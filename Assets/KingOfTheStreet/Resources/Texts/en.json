@@ -1,0 +1,129 @@
+{
+  "language": "en",
+  "entries": [
+    {
+      "key": "menu.titulo",
+      "value": "King of the Street"
+    },
+    {
+      "key": "menu.jugar",
+      "value": "Play"
+    },
+    {
+      "key": "menu.idioma",
+      "value": "Language: English"
+    },
+    {
+      "key": "menu.salir",
+      "value": "Quit"
+    },
+    {
+      "key": "hud.fase",
+      "value": "Phase {0}: {1}"
+    },
+    {
+      "key": "hud.oleada",
+      "value": "Wave {0}/{1}"
+    },
+    {
+      "key": "hud.escapados",
+      "value": "Escaped {0}/{1}"
+    },
+    {
+      "key": "hud.dinero",
+      "value": "{0} Felipesos"
+    },
+    {
+      "key": "fase.casa",
+      "value": "House"
+    },
+    {
+      "key": "fase.calle",
+      "value": "Street"
+    },
+    {
+      "key": "fase.parque",
+      "value": "Park"
+    },
+    {
+      "key": "fase.campo",
+      "value": "Countryside"
+    },
+    {
+      "key": "tienda.titulo",
+      "value": "Shop"
+    },
+    {
+      "key": "tropa.gato_basico",
+      "value": "Basic cat"
+    },
+    {
+      "key": "tropa.gato_lanza_piedras",
+      "value": "Stone-throwing cat"
+    },
+    {
+      "key": "tienda.ayuda",
+      "value": "Drag a cat from the shop onto the map"
+    },
+    {
+      "key": "hud.siguiente_oleada",
+      "value": "Next wave in {0}"
+    },
+    {
+      "key": "velocidad.parado",
+      "value": "Paused"
+    },
+    {
+      "key": "velocidad.lento",
+      "value": "Slow"
+    },
+    {
+      "key": "velocidad.rapido",
+      "value": "Fast"
+    },
+    {
+      "key": "pausa.titulo",
+      "value": "Paused"
+    },
+    {
+      "key": "pausa.continuar",
+      "value": "Resume"
+    },
+    {
+      "key": "menu.principal",
+      "value": "Main menu"
+    },
+    {
+      "key": "fin.jugar_otra_vez",
+      "value": "Play again"
+    },
+    {
+      "key": "fin.fase_titulo",
+      "value": "Phase cleared!"
+    },
+    {
+      "key": "fin.fase_detalle",
+      "value": "Your cats come back with you and you recover what they cost."
+    },
+    {
+      "key": "fin.siguiente_fase",
+      "value": "Next phase"
+    },
+    {
+      "key": "fin.victoria_titulo",
+      "value": "You defended the food!"
+    },
+    {
+      "key": "fin.victoria_detalle",
+      "value": "You cleared all {0} phases."
+    },
+    {
+      "key": "fin.derrota_titulo",
+      "value": "Too much prey has escaped"
+    },
+    {
+      "key": "fin.derrota_detalle",
+      "value": "You reached phase {0}, wave {1}."
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+using System.Collections;
+using System.Collections.Generic;
+using KingOfTheStreet.Core;
+using UnityEngine;
+
+namespace KingOfTheStreet.Game
+{
+    /// <summary>Draws a session: the map, the cats, the enemies and what they throw.</summary>
+    public sealed class BoardView : MonoBehaviour
+    {
+        private const int FloorOrder = 0;
+        private const int RoadOrder = 1;
+        private const int RangeOrder = 5;
+        private const int UnitOrder = 10;
+        private const int ProjectileOrder = 1000;
+        private const int EffectOrder = 1100;
+        private const int PreviewOrder = 1200;
+
+        private const float BossScale = 1.8f;
+        private const float AttackTime = 0.18f;
+        private const float WeakenedTime = 0.9f;
+
+        private static readonly Color Allowed = new Color(1f, 1f, 1f, 0.6f);
+        private static readonly Color Forbidden = new Color(1f, 0.25f, 0.2f, 0.6f);
+
+        private sealed class EnemyView
+        {
+            public SpriteRenderer Body;
+            public SpriteRenderer BarBack;
+            public SpriteRenderer Bar;
+            public float Scale;
+        }
+
+        private sealed class TroopView
+        {
+            public SpriteRenderer Body;
+            public float AttackLeft;
+        }
+
+        private readonly Dictionary<Enemy, EnemyView> enemies = new Dictionary<Enemy, EnemyView>();
+        private readonly Dictionary<Troop, TroopView> troops = new Dictionary<Troop, TroopView>();
+        private readonly Dictionary<Projectile, SpriteRenderer> projectiles = new Dictionary<Projectile, SpriteRenderer>();
+        private readonly HashSet<object> seen = new HashSet<object>();
+        private readonly List<object> gone = new List<object>();
+        private GameSession session;
+        private Transform map;
+        private SpriteRenderer range;
+        private SpriteRenderer preview;
+
+        public Troop Selected { get; set; }
+
+        public void Show(GameSession newSession, GameData data)
+        {
+            Clear();
+            session = newSession;
+            session.TroopAttacked += OnTroopAttacked;
+            session.EnemyWeakened += OnEnemyWeakened;
+            BuildMap(data.run);
+        }
+
+        /// <summary>Draws the map of a new phase.</summary>
+        public void Rebuild(GameData data) => Show(session, data);
+
+        public void Clear()
+        {
+            if (session != null)
+            {
+                session.TroopAttacked -= OnTroopAttacked;
+                session.EnemyWeakened -= OnEnemyWeakened;
+            }
+            StopAllCoroutines();
+            foreach (Transform child in transform)
+                Destroy(child.gameObject);
+            enemies.Clear();
+            troops.Clear();
+            projectiles.Clear();
+            Selected = null;
+            session = null;
+        }
+
+        public void Refresh()
+        {
+            if (session == null)
+                return;
+            RefreshEnemies();
+            RefreshTroops();
+            RefreshProjectiles();
+
+            bool showRange = Selected != null;
+            range.enabled = showRange;
+            if (showRange)
+                PlaceRange(ToVector(Selected.Position), Selected.Data, Allowed);
+            preview.enabled = false;
+        }
+
+        /// <summary>Shows where a dragged troop would go. Call it after <see cref="Refresh"/>.</summary>
+        public void ShowPreview(TroopData troop, Vector2 position, bool allowed)
+        {
+            Color color = allowed ? Allowed : Forbidden;
+            preview.enabled = true;
+            preview.sprite = Art.Get(troop.id);
+            preview.color = allowed ? Color.white : Forbidden;
+            preview.transform.localPosition = position;
+            range.enabled = true;
+            PlaceRange(position, troop, color);
+        }
+
+        private void PlaceRange(Vector2 position, TroopData troop, Color color)
+        {
+            range.transform.localPosition = position;
+            range.transform.localScale = Vector3.one * (session.RangeOf(troop) * 2f);
+            range.color = color;
+        }
+
+        private void BuildMap(RunData run)
+        {
+            map = new GameObject("Map").transform;
+            map.SetParent(transform, false);
+            for (int x = 0; x < run.gridWidth; x++)
+                for (int y = 0; y < run.gridHeight; y++)
+                    AddTile("floor_" + session.Phase.id, x, y, FloorOrder);
+            foreach (Cell cell in session.Route.Cells)
+                AddTile("road_" + session.Phase.id, cell.x, cell.y, RoadOrder);
+
+            Point end = session.Route.PositionAt(session.Route.Length);
+            Art.Create("food_bowl", map, UnitOrder).transform.localPosition = ToVector(end);
+            range = Art.Create("circle", map, RangeOrder);
+            range.enabled = false;
+            preview = Art.Create("basic_cat", map, PreviewOrder);
+            preview.enabled = false;
+        }
+
+        private void AddTile(string picture, int x, int y, int order)
+        {
+            SpriteRenderer tile = Art.Create(picture, map, order);
+            tile.transform.localPosition = new Vector3(x, y);
+            // A slight overlap hides the seams that appear while zooming.
+            tile.transform.localScale = Vector3.one * 1.01f;
+        }
+
+        private void RefreshEnemies()
+        {
+            seen.Clear();
+            foreach (Enemy enemy in session.Enemies)
+            {
+                seen.Add(enemy);
+                if (!enemies.TryGetValue(enemy, out EnemyView view))
+                    enemies.Add(enemy, view = CreateEnemy(enemy));
+
+                Transform body = view.Body.transform;
+                Vector2 position = ToVector(enemy.Position);
+                float step = position.x - body.localPosition.x;
+                if (Mathf.Abs(step) > 0.0001f)
+                    view.Body.flipX = step < 0f;
+                body.localPosition = position;
+                body.localScale = new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f) * view.Scale;
+                view.Body.sortingOrder = OrderAt(position.y);
+
+                float health = enemy.Health / enemy.Data.health;
+                bool hurt = health < 1f;
+                view.BarBack.enabled = hurt;
+                view.Bar.enabled = hurt;
+                view.Bar.transform.localScale = new Vector3(0.66f * health, 0.07f, 1f);
+                view.Bar.transform.localPosition = new Vector3(-0.33f * (1f - health), 0.5f, 0f);
+            }
+            RemoveUnseen(enemies, view => Destroy(view.Body.gameObject));
+        }
+
+        private EnemyView CreateEnemy(Enemy enemy)
+        {
+            bool isBoss = System.Array.IndexOf(session.Phase.bosses, enemy.Data.id) >= 0;
+            var view = new EnemyView { Body = Art.Create(enemy.Data.id, transform, UnitOrder), Scale = isBoss ? BossScale : 0.85f };
+            view.Body.transform.localPosition = ToVector(enemy.Position);
+            view.BarBack = Art.Create("square", view.Body.transform, ProjectileOrder - 2);
+            view.BarBack.color = new Color(0.17f, 0.11f, 0.1f);
+            view.BarBack.transform.localPosition = new Vector3(0f, 0.5f);
+            view.BarBack.transform.localScale = new Vector3(0.72f, 0.12f, 1f);
+            view.Bar = Art.Create("square", view.Body.transform, ProjectileOrder - 1);
+            view.Bar.color = new Color(0.4f, 0.85f, 0.35f);
+            return view;
+        }
+
+        private void RefreshTroops()
+        {
+            seen.Clear();
+            foreach (Troop troop in session.Troops)
+            {
+                seen.Add(troop);
+                if (!troops.TryGetValue(troop, out TroopView view))
+                {
+                    Vector2 position = ToVector(troop.Position);
+                    view = new TroopView { Body = Art.Create(troop.Data.id, transform, OrderAt(position.y)) };
+                    view.Body.transform.localPosition = position;
+                    troops.Add(troop, view);
+                }
+                view.AttackLeft = Mathf.Max(0f, view.AttackLeft - Time.deltaTime);
+                float swing = Mathf.Sin(view.AttackLeft / AttackTime * Mathf.PI);
+                view.Body.transform.localScale = Vector3.one * (1f + 0.18f * swing);
+            }
+            RemoveUnseen(troops, view => Destroy(view.Body.gameObject));
+        }
+
+        private void RefreshProjectiles()
+        {
+            seen.Clear();
+            foreach (Projectile projectile in session.Projectiles)
+            {
+                seen.Add(projectile);
+                if (!projectiles.TryGetValue(projectile, out SpriteRenderer view))
+                {
+                    view = Art.Create("stone", transform, ProjectileOrder);
+                    view.transform.localScale = Vector3.one * 0.3f;
+                    projectiles.Add(projectile, view);
+                }
+                view.transform.localPosition = ToVector(projectile.Position);
+            }
+            RemoveUnseen(projectiles, view => Destroy(view.gameObject));
+        }
+
+        private void RemoveUnseen<TKey, TView>(Dictionary<TKey, TView> views, System.Action<TView> remove)
+        {
+            gone.Clear();
+            foreach (TKey key in views.Keys)
+                if (!seen.Contains(key))
+                    gone.Add(key);
+            foreach (object key in gone)
+            {
+                remove(views[(TKey)key]);
+                views.Remove((TKey)key);
+            }
+        }
+
+        private void OnTroopAttacked(Troop troop)
+        {
+            if (troops.TryGetValue(troop, out TroopView view))
+                view.AttackLeft = AttackTime;
+        }
+
+        // Enemies do not die: they sit dizzy for a moment and fade away.
+        private void OnEnemyWeakened(Enemy enemy)
+        {
+            if (!enemies.TryGetValue(enemy, out EnemyView view))
+                return;
+            enemies.Remove(enemy);
+            Destroy(view.Bar.gameObject);
+            Destroy(view.BarBack.gameObject);
+            StartCoroutine(FadeWeakened(view));
+        }
+
+        private static IEnumerator FadeWeakened(EnemyView view)
+        {
+            Transform body = view.Body.transform;
+            body.localScale = new Vector3(1.05f, 0.8f, 1f) * view.Scale;
+            SpriteRenderer stars = Art.Create("dizzy", body, EffectOrder);
+            stars.transform.localPosition = new Vector3(0f, 0.5f);
+            stars.transform.localScale = Vector3.one * 0.7f;
+            for (float t = 0f; t < WeakenedTime; t += Time.deltaTime)
+            {
+                float alpha = Mathf.Clamp01(2f - 2f * t / WeakenedTime);
+                view.Body.color = new Color(0.8f, 0.8f, 0.8f, alpha);
+                stars.color = new Color(1f, 1f, 1f, alpha);
+                stars.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 14f) * 12f);
+                yield return null;
+            }
+            Destroy(view.Body.gameObject);
+        }
+
+        /// <summary>Whatever stands lower on the screen is drawn in front.</summary>
+        private static int OrderAt(float y) => UnitOrder + Mathf.RoundToInt((20f - y) * 20f);
+
+        private static Vector2 ToVector(Point point) => new Vector2(point.X, point.Y);
+    }
+}

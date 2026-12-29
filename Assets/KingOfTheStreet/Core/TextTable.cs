@@ -1,0 +1,41 @@
+using System;
+using System.Collections.Generic;
+
+namespace KingOfTheStreet.Core
+{
+    /// <summary>Mirrors the files in Resources/Texts, one per language.</summary>
+    [Serializable]
+    public sealed class TextFile
+    {
+        public string language;
+        public TextEntry[] entries;
+    }
+
+    [Serializable]
+    public sealed class TextEntry
+    {
+        public string key;
+        public string value;
+    }
+
+    public sealed class TextTable
+    {
+        private readonly Dictionary<string, string> values = new Dictionary<string, string>();
+
+        public TextTable(TextFile file)
+        {
+            foreach (TextEntry entry in file.entries)
+                values.Add(entry.key, entry.value);
+        }
+
+        public IReadOnlyCollection<string> Keys => values.Keys;
+
+        /// <summary>A missing text shows its key, which makes the gap easy to spot in the game.</summary>
+        public string Get(string key, params object[] args)
+        {
+            if (!values.TryGetValue(key, out string value))
+                return key;
+            return args.Length == 0 ? value : string.Format(value, args);
+        }
+    }
+}

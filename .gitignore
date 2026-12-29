@@ -136,3 +136,8 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# The .NET project that tests the game rules is written by hand
+!/Tools/CoreTests/CoreTests.csproj
+/Tools/CoreTests/bin/
+/Tools/CoreTests/obj/

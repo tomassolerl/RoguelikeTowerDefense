@@ -1,0 +1,129 @@
+{
+  "language": "es",
+  "entries": [
+    {
+      "key": "menu.titulo",
+      "value": "King of the Street"
+    },
+    {
+      "key": "menu.jugar",
+      "value": "Jugar"
+    },
+    {
+      "key": "menu.idioma",
+      "value": "Idioma: español"
+    },
+    {
+      "key": "menu.salir",
+      "value": "Salir"
+    },
+    {
+      "key": "hud.fase",
+      "value": "Fase {0}: {1}"
+    },
+    {
+      "key": "hud.oleada",
+      "value": "Oleada {0}/{1}"
+    },
+    {
+      "key": "hud.escapados",
+      "value": "Escapados {0}/{1}"
+    },
+    {
+      "key": "hud.dinero",
+      "value": "{0} Felipesos"
+    },
+    {
+      "key": "fase.casa",
+      "value": "Casa"
+    },
+    {
+      "key": "fase.calle",
+      "value": "Calle"
+    },
+    {
+      "key": "fase.parque",
+      "value": "Parque"
+    },
+    {
+      "key": "fase.campo",
+      "value": "Campo"
+    },
+    {
+      "key": "tienda.titulo",
+      "value": "Tienda"
+    },
+    {
+      "key": "tropa.gato_basico",
+      "value": "Gato básico"
+    },
+    {
+      "key": "tropa.gato_lanza_piedras",
+      "value": "Gato lanza piedras"
+    },
+    {
+      "key": "tienda.ayuda",
+      "value": "Arrastra un gato desde la tienda hasta el mapa"
+    },
+    {
+      "key": "hud.siguiente_oleada",
+      "value": "Siguiente oleada en {0}"
+    },
+    {
+      "key": "velocidad.parado",
+      "value": "Parado"
+    },
+    {
+      "key": "velocidad.lento",
+      "value": "Lento"
+    },
+    {
+      "key": "velocidad.rapido",
+      "value": "Rápido"
+    },
+    {
+      "key": "pausa.titulo",
+      "value": "Pausa"
+    },
+    {
+      "key": "pausa.continuar",
+      "value": "Continuar"
+    },
+    {
+      "key": "menu.principal",
+      "value": "Menú principal"
+    },
+    {
+      "key": "fin.jugar_otra_vez",
+      "value": "Jugar otra vez"
+    },
+    {
+      "key": "fin.fase_titulo",
+      "value": "¡Fase superada!"
+    },
+    {
+      "key": "fin.fase_detalle",
+      "value": "Tus gatos vuelven contigo y recuperas lo que costaron."
+    },
+    {
+      "key": "fin.siguiente_fase",
+      "value": "Siguiente fase"
+    },
+    {
+      "key": "fin.victoria_titulo",
+      "value": "¡Has defendido la comida!"
+    },
+    {
+      "key": "fin.victoria_detalle",
+      "value": "Has superado las {0} fases."
+    },
+    {
+      "key": "fin.derrota_titulo",
+      "value": "Se han escapado demasiadas presas"
+    },
+    {
+      "key": "fin.derrota_detalle",
+      "value": "Has llegado a la fase {0}, oleada {1}."
+    }
+  ]
+}

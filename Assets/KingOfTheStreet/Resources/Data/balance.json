@@ -1,0 +1,391 @@
+{
+  "run": {
+    "gridWidth": 20,
+    "gridHeight": 12,
+    "maxEscaped": 100,
+    "startingMoney": 150,
+    "waveReward": 25,
+    "phaseReward": 100,
+    "phaseDelay": 30,
+    "waveDelay": 4,
+    "rangeOffset": 0.5
+  },
+  "troops": [
+    {
+      "id": "basic_cat",
+      "nameKey": "tropa.gato_basico",
+      "cost": 50,
+      "damage": 3,
+      "attackInterval": 0.5,
+      "range": 1,
+      "target": "all",
+      "projectileSpeed": 0
+    },
+    {
+      "id": "stone_cat",
+      "nameKey": "tropa.gato_lanza_piedras",
+      "cost": 80,
+      "damage": 2,
+      "attackInterval": 1,
+      "range": 4,
+      "target": "first",
+      "projectileSpeed": 12
+    }
+  ],
+  "enemies": [
+    {
+      "id": "mouse",
+      "health": 30,
+      "speed": 1.3,
+      "reward": 10,
+      "escapeCount": 1
+    },
+    {
+      "id": "bird",
+      "health": 30,
+      "speed": 1.3,
+      "reward": 10,
+      "escapeCount": 1
+    },
+    {
+      "id": "robot_vacuum",
+      "health": 600,
+      "speed": 0.65,
+      "reward": 10,
+      "escapeCount": 1
+    }
+  ],
+  "phases": [
+    {
+      "id": "house",
+      "nameKey": "fase.casa",
+      "route": [
+        { "x": -1, "y": 8 },
+        { "x": 5, "y": 8 },
+        { "x": 5, "y": 3 },
+        { "x": 11, "y": 3 },
+        { "x": 11, "y": 8 },
+        { "x": 16, "y": 8 },
+        { "x": 16, "y": 3 },
+        { "x": 20, "y": 3 }
+      ],
+      "bosses": [
+        "robot_vacuum"
+      ],
+      "waves": [
+        {
+          "spawnInterval": 1.0,
+          "groups": [
+            { "enemy": "mouse", "count": 10 }
+          ]
+        },
+        {
+          "spawnInterval": 0.98,
+          "groups": [
+            { "enemy": "mouse", "count": 12 }
+          ]
+        },
+        {
+          "spawnInterval": 0.96,
+          "groups": [
+            { "enemy": "mouse", "count": 14 }
+          ]
+        },
+        {
+          "spawnInterval": 0.94,
+          "groups": [
+            { "enemy": "mouse", "count": 16 }
+          ]
+        },
+        {
+          "spawnInterval": 0.92,
+          "groups": [
+            { "enemy": "mouse", "count": 18 }
+          ]
+        },
+        {
+          "spawnInterval": 0.9,
+          "groups": [
+            { "enemy": "mouse", "count": 20 }
+          ]
+        },
+        {
+          "spawnInterval": 0.88,
+          "groups": [
+            { "enemy": "mouse", "count": 22 }
+          ]
+        },
+        {
+          "spawnInterval": 0.86,
+          "groups": [
+            { "enemy": "mouse", "count": 24 }
+          ]
+        },
+        {
+          "spawnInterval": 0.84,
+          "groups": [
+            { "enemy": "mouse", "count": 26 }
+          ]
+        },
+        {
+          "spawnInterval": 0.82,
+          "groups": [
+            { "enemy": "mouse", "count": 28 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street",
+      "nameKey": "fase.calle",
+      "route": [
+        { "x": 20, "y": 9 },
+        { "x": 3, "y": 9 },
+        { "x": 3, "y": 6 },
+        { "x": 16, "y": 6 },
+        { "x": 16, "y": 2 },
+        { "x": -1, "y": 2 }
+      ],
+      "bosses": [
+        "robot_vacuum"
+      ],
+      "waves": [
+        {
+          "spawnInterval": 0.8,
+          "groups": [
+            { "enemy": "mouse", "count": 30 }
+          ]
+        },
+        {
+          "spawnInterval": 0.78,
+          "groups": [
+            { "enemy": "mouse", "count": 32 }
+          ]
+        },
+        {
+          "spawnInterval": 0.76,
+          "groups": [
+            { "enemy": "mouse", "count": 34 }
+          ]
+        },
+        {
+          "spawnInterval": 0.74,
+          "groups": [
+            { "enemy": "mouse", "count": 36 }
+          ]
+        },
+        {
+          "spawnInterval": 0.72,
+          "groups": [
+            { "enemy": "mouse", "count": 38 }
+          ]
+        },
+        {
+          "spawnInterval": 0.7,
+          "groups": [
+            { "enemy": "mouse", "count": 40 }
+          ]
+        },
+        {
+          "spawnInterval": 0.68,
+          "groups": [
+            { "enemy": "mouse", "count": 42 }
+          ]
+        },
+        {
+          "spawnInterval": 0.66,
+          "groups": [
+            { "enemy": "mouse", "count": 44 }
+          ]
+        },
+        {
+          "spawnInterval": 0.64,
+          "groups": [
+            { "enemy": "mouse", "count": 46 }
+          ]
+        },
+        {
+          "spawnInterval": 0.62,
+          "groups": [
+            { "enemy": "mouse", "count": 48 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "park",
+      "nameKey": "fase.parque",
+      "route": [
+        { "x": 4, "y": 12 },
+        { "x": 4, "y": 3 },
+        { "x": 9, "y": 3 },
+        { "x": 9, "y": 9 },
+        { "x": 14, "y": 9 },
+        { "x": 14, "y": 3 },
+        { "x": 20, "y": 3 }
+      ],
+      "bosses": [
+        "robot_vacuum"
+      ],
+      "waves": [
+        {
+          "spawnInterval": 0.6,
+          "groups": [
+            { "enemy": "mouse", "count": 40 },
+            { "enemy": "bird", "count": 10 }
+          ]
+        },
+        {
+          "spawnInterval": 0.58,
+          "groups": [
+            { "enemy": "mouse", "count": 42 },
+            { "enemy": "bird", "count": 10 }
+          ]
+        },
+        {
+          "spawnInterval": 0.56,
+          "groups": [
+            { "enemy": "mouse", "count": 43 },
+            { "enemy": "bird", "count": 11 }
+          ]
+        },
+        {
+          "spawnInterval": 0.54,
+          "groups": [
+            { "enemy": "mouse", "count": 45 },
+            { "enemy": "bird", "count": 11 }
+          ]
+        },
+        {
+          "spawnInterval": 0.52,
+          "groups": [
+            { "enemy": "mouse", "count": 46 },
+            { "enemy": "bird", "count": 12 }
+          ]
+        },
+        {
+          "spawnInterval": 0.5,
+          "groups": [
+            { "enemy": "mouse", "count": 48 },
+            { "enemy": "bird", "count": 12 }
+          ]
+        },
+        {
+          "spawnInterval": 0.48,
+          "groups": [
+            { "enemy": "mouse", "count": 50 },
+            { "enemy": "bird", "count": 12 }
+          ]
+        },
+        {
+          "spawnInterval": 0.46,
+          "groups": [
+            { "enemy": "mouse", "count": 51 },
+            { "enemy": "bird", "count": 13 }
+          ]
+        },
+        {
+          "spawnInterval": 0.44,
+          "groups": [
+            { "enemy": "mouse", "count": 53 },
+            { "enemy": "bird", "count": 13 }
+          ]
+        },
+        {
+          "spawnInterval": 0.42,
+          "groups": [
+            { "enemy": "mouse", "count": 54 },
+            { "enemy": "bird", "count": 14 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "countryside",
+      "nameKey": "fase.campo",
+      "route": [
+        { "x": -1, "y": 2 },
+        { "x": 7, "y": 2 },
+        { "x": 7, "y": 9 },
+        { "x": 12, "y": 9 },
+        { "x": 12, "y": 4 },
+        { "x": 20, "y": 4 }
+      ],
+      "bosses": [
+        "robot_vacuum"
+      ],
+      "waves": [
+        {
+          "spawnInterval": 0.4,
+          "groups": [
+            { "enemy": "mouse", "count": 42 },
+            { "enemy": "bird", "count": 28 }
+          ]
+        },
+        {
+          "spawnInterval": 0.38,
+          "groups": [
+            { "enemy": "mouse", "count": 43 },
+            { "enemy": "bird", "count": 29 }
+          ]
+        },
+        {
+          "spawnInterval": 0.36,
+          "groups": [
+            { "enemy": "mouse", "count": 44 },
+            { "enemy": "bird", "count": 30 }
+          ]
+        },
+        {
+          "spawnInterval": 0.34,
+          "groups": [
+            { "enemy": "mouse", "count": 46 },
+            { "enemy": "bird", "count": 30 }
+          ]
+        },
+        {
+          "spawnInterval": 0.32,
+          "groups": [
+            { "enemy": "mouse", "count": 47 },
+            { "enemy": "bird", "count": 31 }
+          ]
+        },
+        {
+          "spawnInterval": 0.3,
+          "groups": [
+            { "enemy": "mouse", "count": 48 },
+            { "enemy": "bird", "count": 32 }
+          ]
+        },
+        {
+          "spawnInterval": 0.3,
+          "groups": [
+            { "enemy": "mouse", "count": 49 },
+            { "enemy": "bird", "count": 33 }
+          ]
+        },
+        {
+          "spawnInterval": 0.3,
+          "groups": [
+            { "enemy": "mouse", "count": 50 },
+            { "enemy": "bird", "count": 34 }
+          ]
+        },
+        {
+          "spawnInterval": 0.3,
+          "groups": [
+            { "enemy": "mouse", "count": 52 },
+            { "enemy": "bird", "count": 34 }
+          ]
+        },
+        {
+          "spawnInterval": 0.3,
+          "groups": [
+            { "enemy": "mouse", "count": 53 },
+            { "enemy": "bird", "count": 35 }
+          ]
+        }
+      ]
+    }
+  ]
+}
