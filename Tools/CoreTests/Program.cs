@@ -47,6 +47,12 @@ internal static class Program
     public static T Load<T>(string path) => JsonSerializer.Deserialize<T>(
         File.ReadAllText(Path.Combine(Assets, path)), new JsonSerializerOptions { IncludeFields = true });
 
+    public static bool HasSprite(string name)
+    {
+        string path = Path.Combine(Assets, "Resources", "Sprites", name + ".png");
+        return File.Exists(path) && File.Exists(path + ".meta");
+    }
+
     /// <summary>Every string in the Unity code that has the shape of a text code.</summary>
     public static IEnumerable<string> TextKeysInCode() =>
         Directory.GetFiles(Path.Combine(Assets, "Game"), "*.cs")

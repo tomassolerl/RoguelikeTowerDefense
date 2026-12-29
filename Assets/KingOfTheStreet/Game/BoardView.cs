@@ -16,6 +16,7 @@ namespace KingOfTheStreet.Game
         private const int EffectOrder = 1100;
         private const int PreviewOrder = 1200;
 
+        private const float EnemyScale = 0.85f;
         private const float BossScale = 1.8f;
         private const float AttackTime = 0.18f;
         private const float WeakenedTime = 0.9f;
@@ -156,7 +157,7 @@ namespace KingOfTheStreet.Game
                 body.localScale = new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f) * view.Scale;
                 view.Body.sortingOrder = OrderAt(position.y);
 
-                float health = enemy.Health / enemy.Data.health;
+                float health = enemy.Health / enemy.MaxHealth;
                 bool hurt = health < 1f;
                 view.BarBack.enabled = hurt;
                 view.Bar.enabled = hurt;
@@ -169,7 +170,13 @@ namespace KingOfTheStreet.Game
         private EnemyView CreateEnemy(Enemy enemy)
         {
             bool isBoss = System.Array.IndexOf(session.Phase.bosses, enemy.Data.id) >= 0;
-            var view = new EnemyView { Body = Art.Create(enemy.Data.id, transform, UnitOrder), Scale = isBoss ? BossScale : 0.85f };
+            VariantData variant = enemy.Variant;
+            string picture = variant == null ? enemy.Data.id : enemy.Data.id + "_" + variant.id;
+            var view = new EnemyView
+            {
+                Body = Art.Create(picture, transform, UnitOrder),
+                Scale = isBoss ? BossScale : EnemyScale * (variant?.size ?? 1f)
+            };
             view.Body.transform.localPosition = ToVector(enemy.Position);
             view.BarBack = Art.Create("square", view.Body.transform, ProjectileOrder - 2);
             view.BarBack.color = new Color(0.17f, 0.11f, 0.1f);

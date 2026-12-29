@@ -25,7 +25,7 @@ namespace KingOfTheStreet.Core
         private readonly List<Enemy> enemies = new List<Enemy>();
         private readonly List<Troop> troops = new List<Troop>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
-        private readonly Queue<EnemyData> spawnQueue = new Queue<EnemyData>();
+        private readonly Queue<Spawn> spawnQueue = new Queue<Spawn>();
         private float pendingTime;
         private float spawnTimer;
 
@@ -57,6 +57,8 @@ namespace KingOfTheStreet.Core
         public IReadOnlyList<Projectile> Projectiles => projectiles;
         public bool IsOver => State == SessionState.Won || State == SessionState.Lost;
 
+        private bool IsPlaying => State == SessionState.Waiting || State == SessionState.Fighting;
+
         public event Action<Enemy> EnemyWeakened;
         public event Action<Enemy> EnemyEscaped;
         public event Action<Troop> TroopAttacked;
@@ -75,8 +77,7 @@ namespace KingOfTheStreet.Core
         /// <summary>Buys and places a troop. Returns null, and charges nothing, when it is not allowed.</summary>
         public Troop PlaceTroop(TroopData type, Cell cell)
         {
-            bool playing = State == SessionState.Waiting || State == SessionState.Fighting;
-            if (!playing || !CanAfford(type) || !IsFree(cell))
+            if (!IsPlaying || !CanAfford(type) || !IsFree(cell))
                 return null;
 
             Money -= type.cost;
@@ -104,13 +105,36 @@ namespace KingOfTheStreet.Core
             SetState(SessionState.Waiting);
         }
 
+        /// <summary>Only for development: leaves the current wave and gets ready for the last one of the phase.</summary>
+        public void SkipToLastWave()
+        {
+            if (!IsPlaying)
+                return;
+            ClearEnemies();
+            WaveIndex = Phase.waves.Length - 1;
+            WaitTime = data.run.waveDelay;
+            SetState(SessionState.Waiting);
+        }
+
+        /// <summary>Only for development: ends the phase as if it were cleared, but pays no reward.</summary>
+        public void SkipPhase()
+        {
+            if (!IsPlaying)
+                return;
+            ClearEnemies();
+            EndPhase();
+        }
+
+        /// <summary>Only for development.</summary>
+        public void AddMoney(int amount) => Money += amount;
+
         public void Advance(float seconds)
         {
             pendingTime += seconds;
             while (pendingTime >= Step)
             {
                 pendingTime -= Step;
-                if (State != SessionState.Waiting && State != SessionState.Fighting)
+                if (!IsPlaying)
                 {
                     pendingTime = 0f;
                     return;
@@ -142,21 +166,7 @@ namespace KingOfTheStreet.Core
 
         private void StartWave()
         {
-            WaveData wave = Phase.waves[WaveIndex];
-            var spawns = new List<EnemyData>();
-            foreach (WaveGroup group in wave.groups)
-                for (int i = 0; i < group.count; i++)
-                    spawns.Add(data.Enemy(group.enemy));
-
-            for (int i = spawns.Count - 1; i > 0; i--)
-            {
-                int j = random.Next(i + 1);
-                (spawns[i], spawns[j]) = (spawns[j], spawns[i]);
-            }
-            if (WaveIndex == Phase.waves.Length - 1)
-                spawns.Add(data.Enemy(Phase.bosses[random.Next(Phase.bosses.Length)]));
-
-            foreach (EnemyData spawn in spawns)
+            foreach (Spawn spawn in WaveGenerator.Create(data, Phase, WaveIndex, random))
                 spawnQueue.Enqueue(spawn);
             spawnTimer = 0f;
             WaitTime = 0f;
@@ -170,15 +180,16 @@ namespace KingOfTheStreet.Core
             spawnTimer -= Step;
             if (spawnTimer > 0f)
                 return;
-            spawnTimer += Phase.waves[WaveIndex].spawnInterval;
             enemies.Add(new Enemy(spawnQueue.Dequeue(), Route.PositionAt(0f)));
+            if (spawnQueue.Count > 0)
+                spawnTimer += spawnQueue.Peek().Delay;
         }
 
         private void MoveEnemies()
         {
             foreach (Enemy enemy in enemies)
             {
-                enemy.Distance += enemy.Data.speed * Step;
+                enemy.Distance += enemy.Speed * Step;
                 enemy.Position = Route.PositionAt(enemy.Distance);
                 if (enemy.Distance < Route.Length)
                     continue;
@@ -281,7 +292,17 @@ namespace KingOfTheStreet.Core
                 return;
             }
             Money += data.run.phaseReward;
+            EndPhase();
+        }
+
+        private void EndPhase() =>
             SetState(PhaseIndex < PhaseCount - 1 ? SessionState.PhaseCleared : SessionState.Won);
+
+        private void ClearEnemies()
+        {
+            spawnQueue.Clear();
+            enemies.Clear();
+            projectiles.Clear();
         }
 
         private void SetState(SessionState state)

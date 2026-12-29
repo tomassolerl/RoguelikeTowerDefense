@@ -25,15 +25,23 @@ internal static class Tests
                 new EnemyData { id = "mouse", health = health, speed = 1.3f, reward = 10, escapeCount = 1 },
                 new EnemyData { id = "boss", health = health, speed = 0.65f, reward = 10, escapeCount = 1 }
             },
+            variants = new[]
+            {
+                new VariantData { id = "tough", health = 2, speed = 0.5f, size = 1, points = 2 },
+                new VariantData { id = "fast", health = 0.5f, speed = 2, size = 1, points = 1 }
+            },
+            patterns = new[] { new PatternData { id = "steady", minSize = 1, maxSize = 1, gap = 1, pause = 1 } },
             phases = Enumerable.Range(0, phases).Select(p => new PhaseData
             {
                 id = "phase" + p,
                 route = new[] { new Cell(-1, 5), new Cell(20, 5) },
                 bosses = new[] { "boss" },
+                enemies = new[] { new EnemyWeight { enemy = "mouse", weight = 1 } },
                 waves = Enumerable.Range(0, waves).Select(w => new WaveData
                 {
+                    points = enemies,
                     spawnInterval = 1,
-                    groups = new[] { new WaveGroup { enemy = "mouse", count = enemies } }
+                    health = 1
                 }).ToArray()
             }).ToArray()
         };
@@ -241,17 +249,110 @@ internal static class Tests
         {
             Equal(10, phase.waves.Length, "waves of " + phase.id);
             True(phase.bosses.Length > 0, "no boss in " + phase.id);
-            foreach (string enemy in phase.bosses.Concat(phase.waves.SelectMany(w => w.groups).Select(g => g.enemy)))
+            foreach (string enemy in phase.bosses.Concat(phase.enemies.Select(e => e.enemy)))
                 data.Enemy(enemy);
+            True(phase.enemies.All(e => e.weight > 0), "weights in " + phase.id);
+            True(phase.waves.All(w => w.points > 0 && w.spawnInterval > 0 && w.health > 0), "waves of " + phase.id);
             var route = new Route(phase.route);
             int outside = route.Cells.Count(c => c.x < 0 || c.y < 0 || c.x >= 20 || c.y >= 12);
             Equal(2, outside, "cells outside the grid in " + phase.id);
         }
+        WaveData[] waves = data.phases.SelectMany(p => p.waves).ToArray();
+        for (int i = 1; i < waves.Length; i++)
+            True(waves[i].points >= waves[i - 1].points && waves[i].health >= waves[i - 1].health &&
+                 waves[i].variantChance >= waves[i - 1].variantChance, "wave " + (i + 1) + " is easier than the one before");
+        foreach (PatternData pattern in data.patterns)
+            True(pattern.minSize > 0 && pattern.maxSize >= pattern.minSize && pattern.gap > 0 && pattern.pause > 0,
+                "pattern " + pattern.id);
+        True(data.variants.Any(v => v.health > 1 && v.speed < 1), "no slow and tough variant");
+        True(data.variants.Any(v => v.health < 1 && v.speed > 1), "no fast and weak variant");
+        True(data.variants.All(v => v.points > 0), "points of the variants");
         foreach (TroopData troop in data.troops)
         {
             True(troop.target == TroopData.TargetAll || troop.target == TroopData.TargetFirst, "target of " + troop.id);
             True(troop.attackInterval > 0, "interval of " + troop.id);
         }
+    }
+
+    public static void EveryCommonEnemyHasAPictureOfEachVariant()
+    {
+        GameData data = Program.LoadGame();
+        foreach (string enemy in data.phases.SelectMany(p => p.enemies).Select(e => e.enemy).Distinct())
+            foreach (VariantData variant in data.variants)
+                True(Program.HasSprite(enemy + "_" + variant.id), "no picture of " + enemy + "_" + variant.id);
+    }
+
+    private static string Describe(IEnumerable<Spawn> wave) =>
+        string.Join(" ", wave.Select(s => $"{s.Enemy.id}/{s.Variant?.id}/{s.Delay:0.00}"));
+
+    public static void WavesChangeFromRunToRunButNotWithTheSameSeed()
+    {
+        GameData data = Program.LoadGame();
+        foreach (PhaseData phase in data.phases)
+            for (int wave = 0; wave < phase.waves.Length; wave++)
+            {
+                string Make(int seed) => Describe(WaveGenerator.Create(data, phase, wave, new Random(seed)));
+                Equal(20, Enumerable.Range(0, 20).Select(Make).Distinct().Count(), $"different waves in {phase.id} {wave + 1}");
+                Equal(Make(7), Make(7), "same seed");
+            }
+    }
+
+    public static void WavesSpendExactlyTheirPoints()
+    {
+        GameData data = Program.LoadGame();
+        foreach (PhaseData phase in data.phases)
+            for (int wave = 0; wave < phase.waves.Length; wave++)
+                for (int seed = 0; seed < 50; seed++)
+                {
+                    List<Spawn> spawns = WaveGenerator.Create(data, phase, wave, new Random(seed));
+                    int common = wave == phase.waves.Length - 1 ? spawns.Count - 1 : spawns.Count;
+                    Equal(phase.waves[wave].points, spawns.Take(common).Sum(s => s.Variant?.points ?? 1), "points");
+                }
+    }
+
+    public static void VariantsChangeHealthAndSpeed()
+    {
+        GameData data = Small(enemies: 40, health: 20, waves: 1);
+        data.phases[0].waves[0].variantChance = 1;
+        data.phases[0].waves[0].health = 3;
+        var session = new GameSession(data, 1);
+        var seen = new Dictionary<string, Enemy>();
+        session.EnemyEscaped += e => seen[e.Variant?.id ?? e.Data.id] = e;
+        RunUntil(session, () => session.State == SessionState.PhaseCleared);
+        Equal(120f, seen["tough"].MaxHealth, "tough health");
+        Near(0.65f, seen["tough"].Speed, 0.001f, "tough speed");
+        Equal(30f, seen["fast"].MaxHealth, "fast health");
+        Near(2.6f, seen["fast"].Speed, 0.001f, "fast speed");
+        Equal(60f, seen["boss"].MaxHealth, "the boss grows with the wave and has no variant");
+        Near(0.65f, seen["boss"].Speed, 0.001f, "boss speed");
+    }
+
+    public static void DevelopmentShortcuts()
+    {
+        GameData data = Small(enemies: 5, waves: 3);
+        var session = new GameSession(data, 1);
+        session.AddMoney(10000);
+        Equal(10200, session.Money, "money");
+        session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
+        RunUntil(session, () => session.Enemies.Count > 0);
+
+        session.SkipToLastWave();
+        Equal(2, session.WaveIndex, "last wave");
+        Equal(0, session.Enemies.Count, "enemies left");
+        Equal(1, session.Troops.Count, "troops stay");
+        RunUntil(session, () => session.Enemies.Any(e => e.Data.id == "boss"));
+
+        int money = session.Money;
+        session.SkipPhase();
+        Equal(SessionState.PhaseCleared, session.State, "first phase");
+        Equal(money, session.Money, "skipping pays nothing");
+        session.SkipToLastWave();
+        Equal(SessionState.PhaseCleared, session.State, "no jump between phases");
+        session.StartNextPhase();
+        session.SkipPhase();
+        Equal(SessionState.Won, session.State, "last phase");
+        session.SkipPhase();
+        Equal(SessionState.Won, session.State, "after the end");
     }
 
     public static void BothLanguagesHaveEveryText()

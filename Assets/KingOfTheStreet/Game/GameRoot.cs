@@ -26,6 +26,9 @@ namespace KingOfTheStreet.Game
         private Hud hud;
         private Dialog dialog;
         private GameObject menu;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private DevTools devTools;
+#endif
         private int speed;
         private TroopData dragged;
 
@@ -41,6 +44,9 @@ namespace KingOfTheStreet.Game
 
             CreateCanvas();
             hud = new Hud(canvas.transform, data, OpenPause, ChangeSpeed, PickTroop);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            devTools = new DevTools(canvas.transform, data.phases[0].waves.Length, SkipToLastWave, SkipPhase, AddMoney);
+#endif
             menu = CreateMenu();
             dialog = new Dialog(canvas.transform);
             ShowMenu();
@@ -159,6 +165,9 @@ namespace KingOfTheStreet.Game
             dragged = null;
             menu.SetActive(false);
             hud.Visible = true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            devTools.Visible = true;
+#endif
             boardCamera.ResetZoom();
             board.Show(session, data);
         }
@@ -170,6 +179,9 @@ namespace KingOfTheStreet.Game
             session = null;
             dragged = null;
             hud.Visible = false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            devTools.Visible = false;
+#endif
             menu.SetActive(true);
         }
 
@@ -205,6 +217,25 @@ namespace KingOfTheStreet.Game
             boardCamera.ResetZoom();
             board.Rebuild(data);
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private void SkipToLastWave()
+        {
+            dragged = null;
+            session.SkipToLastWave();
+        }
+
+        private void SkipPhase()
+        {
+            dragged = null;
+            session.SkipPhase();
+            // Goes straight on, without the message between phases.
+            if (session.State == SessionState.PhaseCleared)
+                StartNextPhase();
+        }
+
+        private void AddMoney() => session.AddMoney(DevTools.Money);
+#endif
 
         private void CreateCanvas()
         {
