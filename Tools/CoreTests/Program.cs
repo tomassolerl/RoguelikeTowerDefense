@@ -22,6 +22,12 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--experience"))
+        {
+            Bots.ReportExperience(LoadGame);
+            return 0;
+        }
+
         int failed = 0;
         MethodInfo[] tests = typeof(Tests).GetMethods(BindingFlags.Static | BindingFlags.Public);
         foreach (MethodInfo test in tests)

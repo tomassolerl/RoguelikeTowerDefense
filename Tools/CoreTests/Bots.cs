@@ -69,7 +69,7 @@ internal static class Bots
         foreach (Player player in Players.Where(p => p.Name.Contains(filter)))
         {
             var results = new (bool won, int phase, int wave, int[] escaped, int troops, float minutes, string attacks)[Runs];
-            Parallel.For(0, Runs, seed => results[seed] = Play(load(), player, seed));
+            Parallel.For(0, Runs, seed => results[seed] = Play(load(), player, seed, null));
             Console.WriteLine($"{player.Name}: wins {results.Count(r => r.won)} of {Runs}");
             var lost = results.Where(r => !r.won).Select(r => $"{r.phase + 1}-{r.wave + 1}").OrderBy(r => r.Length).ThenBy(r => r);
             Console.WriteLine("  lost in: " + string.Join(" ", lost));
@@ -80,11 +80,41 @@ internal static class Bots
         }
     }
 
-    private static (bool, int, int, int[], int, float, string) Play(GameData data, Player player, int seed)
+    /// <summary>
+    /// Plays one run after another with the same progress, from zero, and tells how many it takes to unlock each tier.
+    /// </summary>
+    public static void ReportExperience(Func<GameData> load)
     {
-        var progress = new Progress();
-        foreach (TroopData type in data.troops)
-            progress.Add(type.id, player.Tier == 0 ? 0 : type.ExperienceFor(player.Tier));
+        const int players = 4, limit = 55;
+        TroopData[] types = load().troops;
+        var needed = new int[players, types.Length, UpgradeData.MaxTier];
+        Parallel.For(0, players, p =>
+        {
+            var progress = new Progress();
+            var player = new Player { Buys = AllFour, Choices = 60, Tier = UpgradeData.MaxTier, Branches = "abc" };
+            for (int run = 1; run <= limit && types.Any(t => progress.TierOf(t) < UpgradeData.MaxTier); run++)
+            {
+                Play(load(), player, p * 1000 + run, progress);
+                for (int t = 0; t < types.Length; t++)
+                    for (int tier = progress.TierOf(types[t]); tier > 0 && needed[p, t, tier - 1] == 0; tier--)
+                        needed[p, t, tier - 1] = run;
+            }
+        });
+        Console.WriteLine($"Runs until each tier is unlocked, by {players} players (0: not in {limit} runs)");
+        for (int t = 0; t < types.Length; t++)
+            Console.WriteLine($"  {types[t].id}: " + string.Join("  ", Enumerable.Range(0, UpgradeData.MaxTier)
+                .Select(tier => $"{tier + 1}: " + string.Join("/", Enumerable.Range(0, players).Select(p => needed[p, t, tier])))));
+    }
+
+    /// <param name="progress">Null to start with what the player says.</param>
+    private static (bool, int, int, int[], int, float, string) Play(GameData data, Player player, int seed, Progress progress)
+    {
+        if (progress == null)
+        {
+            progress = new Progress();
+            foreach (TroopData type in data.troops)
+                progress.Add(type.id, player.Tier == 0 ? 0 : type.ExperienceFor(player.Tier));
+        }
         var session = new GameSession(data, seed, progress);
         var attacks = data.troops.ToDictionary(t => t.id, _ => 0);
         session.TroopAttacked += t => attacks[t.Type.id]++;
@@ -117,7 +147,7 @@ internal static class Bots
             // One cat more every two waves, so that it neither fills the map nor keeps to the first ones.
             if (session.Troops.Count < player.UpgradesFrom + (session.PhaseIndex * 10 + session.WaveIndex) / 2)
                 return true;
-            var next = session.Troops.Select((troop, i) => (troop, upgrade: Next(troop, player, i)))
+            var next = session.Troops.Select((troop, i) => (troop, upgrade: Next(session, troop, player, i)))
                 .OrderByDescending(n => player.SlowingBranch != null && n.troop.Type.slow > 0)
                 .FirstOrDefault(n => n.upgrade != null);
             if (next.upgrade == null)
@@ -128,9 +158,9 @@ internal static class Bots
         return true;
     }
 
-    private static UpgradeData Next(Troop troop, Player player, int index)
+    private static UpgradeData Next(GameSession session, Troop troop, Player player, int index)
     {
-        if (troop.Level >= player.Tier)
+        if (troop.Level >= player.Tier || !session.Progress.Unlocks(troop.Type, troop.Level + 1))
             return null;
         string branch = troop.Type.slow > 0 && player.SlowingBranch != null
             ? player.SlowingBranch

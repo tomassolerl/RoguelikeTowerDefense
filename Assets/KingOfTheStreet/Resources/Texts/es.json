@@ -215,7 +215,7 @@
     },
     {
       "key": "mejora.empujon",
-      "value": "Empuja a los enemigos un poco hacia atrás"
+      "value": "Empuja a los enemigos un poco hacia atrás y ataca cada {2} s"
     },
     {
       "key": "mejora.empujon_todos",
@@ -350,8 +350,8 @@
       "value": "Experiencia: {0:N0} / {1:N0}"
     },
     {
-      "key": "mejora.sin_disenar",
-      "value": "Rama por diseñar"
+      "key": "mejora.proximamente",
+      "value": "Próximamente"
     },
     {
       "key": "mejora.nueva",

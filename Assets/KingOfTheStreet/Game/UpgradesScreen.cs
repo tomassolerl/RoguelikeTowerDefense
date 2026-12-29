@@ -170,7 +170,7 @@ namespace KingOfTheStreet.Game
             RectTransform box = UiFactory.Box("Missing " + Branches[row], panel, TopLeft,
                 PlaceOf(UpgradeData.FirstBranchTier, row), new Vector2(3f * CardWidth + 2f * ColumnGap, CardHeight));
             UiFactory.Panel(box, Unreachable);
-            UiFactory.Localized(UiFactory.Fill("Text", box), 28, UiFactory.Brown, "mejora.sin_disenar");
+            UiFactory.Localized(UiFactory.Fill("Text", box), 28, UiFactory.Brown, "mejora.proximamente");
         }
 
         private static void AddLines(Transform panel)

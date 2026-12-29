@@ -110,18 +110,16 @@ namespace KingOfTheStreet.Core
         public float pushImpact;
         /// <summary>Id of its active ability. Empty means none.</summary>
         public string ability;
-        /// <summary>Upgrade number n needs this number to the power of n, in points of experience.</summary>
-        public int experienceBase;
+        /// <summary>Points of experience that unlock the last tier, and with it every upgrade.</summary>
+        public int experienceTotal;
         public UpgradeData[] upgrades;
 
-        /// <summary>Experience that its type needs to unlock the upgrades of a tier.</summary>
-        public int ExperienceFor(int tier)
-        {
-            int points = 1;
-            for (int i = 0; i < tier; i++)
-                points *= experienceBase;
-            return points;
-        }
+        /// <summary>
+        /// Experience that its type needs to unlock the upgrades of a tier. If the total is x to the fifth power, tier
+        /// n needs x to the power of n.
+        /// </summary>
+        public int ExperienceFor(int tier) =>
+            (int)Math.Round(Math.Pow(experienceTotal, (double)tier / UpgradeData.MaxTier));
 
         internal TroopData Copy() => (TroopData)MemberwiseClone();
 

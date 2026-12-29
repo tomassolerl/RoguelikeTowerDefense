@@ -317,7 +317,7 @@ internal static class Tests
             True(troop.slow >= 0 && troop.slow < 1 && (troop.slow == 0 || troop.slowTime > 0), "slowness of " + troop.id);
             True(troop.attackInterval > 0, "interval of " + troop.id);
             True(troop.splashRadius <= 0 || troop.splashTargets > 1, "splash of " + troop.id);
-            True(troop.experienceBase > 1, "experience of " + troop.id);
+            True(troop.experienceTotal > 1, "experience of " + troop.id);
             CheckUpgrades(data, troop);
         }
     }
@@ -567,7 +567,7 @@ internal static class Tests
         UpgradeData Make(int tier, string branch, params StatChange[] changes) =>
             new UpgradeData { tier = tier, branch = branch, cost = 10, changes = changes };
         TroopData type = data.Troop(id);
-        type.experienceBase = 3;
+        type.experienceTotal = 3 * 3 * 3 * 3 * 3;
         type.upgrades = new[]
         {
             Make(1, "", new StatChange { stat = "attackInterval", value = type.attackInterval / 2 }),
@@ -650,11 +650,16 @@ internal static class Tests
         Equal(UpgradeState.Available, new GameSession(data, 2, progress).StateOf(troop, type.upgrades[0]), "in the next run");
     }
 
-    public static void ShippedExperienceFollowsTheDesign()
+    public static void EachTierNeedsMoreExperienceUpToTheTotal()
     {
-        GameData data = Program.LoadGame();
-        Equal("161051,248832,371293,537824", string.Join(",", data.troops.Select(t => t.ExperienceFor(5))), "for the last tier");
-        Equal(11, data.troops[0].ExperienceFor(1), "for the first tier");
+        foreach (TroopData troop in Program.LoadGame().troops)
+        {
+            Equal(troop.experienceTotal, troop.ExperienceFor(5), "last tier of " + troop.id);
+            for (int tier = 2; tier <= 5; tier++)
+                True(troop.ExperienceFor(tier) > troop.ExperienceFor(tier - 1), $"tier {tier} of {troop.id}");
+        }
+        Equal("11,121,1331,14641,161051", string.Join(",", Enumerable.Range(1, 5)
+            .Select(new TroopData { experienceTotal = 161051 }.ExperienceFor)), "powers of eleven");
     }
 
     public static void ProgressSurvivesTheFile()

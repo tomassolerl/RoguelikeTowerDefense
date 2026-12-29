@@ -215,7 +215,7 @@
     },
     {
       "key": "mejora.empujon",
-      "value": "Pushes enemies back a little"
+      "value": "Pushes enemies back a little and attacks every {2} s"
     },
     {
       "key": "mejora.empujon_todos",
@@ -350,8 +350,8 @@
       "value": "Experience: {0:N0} / {1:N0}"
     },
     {
-      "key": "mejora.sin_disenar",
-      "value": "Branch still to be designed"
+      "key": "mejora.proximamente",
+      "value": "Coming soon"
     },
     {
       "key": "mejora.nueva",
