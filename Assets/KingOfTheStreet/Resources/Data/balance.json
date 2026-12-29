@@ -3,7 +3,7 @@
     "gridWidth": 20,
     "gridHeight": 12,
     "maxEscaped": 100,
-    "startingMoney": 150,
+    "startingMoney": 300,
     "waveReward": 25,
     "phaseReward": 100,
     "phaseDelay": 30,
@@ -14,45 +14,99 @@
     {
       "id": "basic_cat",
       "nameKey": "tropa.gato_basico",
-      "cost": 50,
+      "cost": 150,
       "damage": 3,
       "attackInterval": 0.5,
       "range": 1,
-      "target": "all",
+      "target": "first",
+      "splashRadius": 1,
+      "splashTargets": 3,
       "projectileSpeed": 0
     },
     {
       "id": "stone_cat",
       "nameKey": "tropa.gato_lanza_piedras",
-      "cost": 80,
+      "cost": 60,
       "damage": 2,
       "attackInterval": 1,
       "range": 4,
       "target": "first",
+      "splashRadius": 0,
+      "splashTargets": 1,
       "projectileSpeed": 12
     }
   ],
   "enemies": [
     {
       "id": "mouse",
-      "health": 30,
+      "health": 12,
       "speed": 1.3,
       "reward": 10,
       "escapeCount": 1
     },
     {
       "id": "bird",
-      "health": 30,
+      "health": 12,
       "speed": 1.3,
       "reward": 10,
       "escapeCount": 1
     },
     {
       "id": "robot_vacuum",
-      "health": 600,
+      "health": 240,
       "speed": 0.65,
       "reward": 10,
       "escapeCount": 1
+    }
+  ],
+  "variants": [
+    {
+      "id": "tough",
+      "health": 2,
+      "speed": 0.65,
+      "size": 1.2,
+      "points": 2
+    },
+    {
+      "id": "fast",
+      "health": 0.5,
+      "speed": 1.6,
+      "size": 0.85,
+      "points": 1
+    }
+  ],
+  "patterns": [
+    {
+      "id": "trickle",
+      "minSize": 4,
+      "maxSize": 8,
+      "gap": 1,
+      "pause": 1.5,
+      "mixed": true
+    },
+    {
+      "id": "column",
+      "minSize": 4,
+      "maxSize": 7,
+      "gap": 0.6,
+      "pause": 3,
+      "mixed": false
+    },
+    {
+      "id": "horde",
+      "minSize": 6,
+      "maxSize": 10,
+      "gap": 0.3,
+      "pause": 6,
+      "mixed": true
+    },
+    {
+      "id": "pairs",
+      "minSize": 2,
+      "maxSize": 2,
+      "gap": 0.25,
+      "pause": 1.75,
+      "mixed": false
     }
   ],
   "phases": [
@@ -69,70 +123,23 @@
         { "x": 16, "y": 3 },
         { "x": 20, "y": 3 }
       ],
+      "enemies": [
+        { "enemy": "mouse", "weight": 100 }
+      ],
       "bosses": [
         "robot_vacuum"
       ],
       "waves": [
-        {
-          "spawnInterval": 1.0,
-          "groups": [
-            { "enemy": "mouse", "count": 10 }
-          ]
-        },
-        {
-          "spawnInterval": 0.98,
-          "groups": [
-            { "enemy": "mouse", "count": 12 }
-          ]
-        },
-        {
-          "spawnInterval": 0.96,
-          "groups": [
-            { "enemy": "mouse", "count": 14 }
-          ]
-        },
-        {
-          "spawnInterval": 0.94,
-          "groups": [
-            { "enemy": "mouse", "count": 16 }
-          ]
-        },
-        {
-          "spawnInterval": 0.92,
-          "groups": [
-            { "enemy": "mouse", "count": 18 }
-          ]
-        },
-        {
-          "spawnInterval": 0.9,
-          "groups": [
-            { "enemy": "mouse", "count": 20 }
-          ]
-        },
-        {
-          "spawnInterval": 0.88,
-          "groups": [
-            { "enemy": "mouse", "count": 22 }
-          ]
-        },
-        {
-          "spawnInterval": 0.86,
-          "groups": [
-            { "enemy": "mouse", "count": 24 }
-          ]
-        },
-        {
-          "spawnInterval": 0.84,
-          "groups": [
-            { "enemy": "mouse", "count": 26 }
-          ]
-        },
-        {
-          "spawnInterval": 0.82,
-          "groups": [
-            { "enemy": "mouse", "count": 28 }
-          ]
-        }
+        { "points": 10, "spawnInterval": 1.0, "health": 1.0, "variantChance": 0.15 },
+        { "points": 11, "spawnInterval": 0.98, "health": 1.31, "variantChance": 0.16 },
+        { "points": 12, "spawnInterval": 0.97, "health": 1.66, "variantChance": 0.17 },
+        { "points": 12, "spawnInterval": 0.95, "health": 2.04, "variantChance": 0.19 },
+        { "points": 13, "spawnInterval": 0.94, "health": 2.44, "variantChance": 0.2 },
+        { "points": 14, "spawnInterval": 0.93, "health": 2.88, "variantChance": 0.21 },
+        { "points": 15, "spawnInterval": 0.91, "health": 3.34, "variantChance": 0.22 },
+        { "points": 16, "spawnInterval": 0.9, "health": 3.83, "variantChance": 0.23 },
+        { "points": 16, "spawnInterval": 0.88, "health": 4.36, "variantChance": 0.25 },
+        { "points": 17, "spawnInterval": 0.86, "health": 4.91, "variantChance": 0.26 }
       ]
     },
     {
@@ -146,70 +153,23 @@
         { "x": 16, "y": 2 },
         { "x": -1, "y": 2 }
       ],
+      "enemies": [
+        { "enemy": "mouse", "weight": 100 }
+      ],
       "bosses": [
         "robot_vacuum"
       ],
       "waves": [
-        {
-          "spawnInterval": 0.8,
-          "groups": [
-            { "enemy": "mouse", "count": 30 }
-          ]
-        },
-        {
-          "spawnInterval": 0.78,
-          "groups": [
-            { "enemy": "mouse", "count": 32 }
-          ]
-        },
-        {
-          "spawnInterval": 0.76,
-          "groups": [
-            { "enemy": "mouse", "count": 34 }
-          ]
-        },
-        {
-          "spawnInterval": 0.74,
-          "groups": [
-            { "enemy": "mouse", "count": 36 }
-          ]
-        },
-        {
-          "spawnInterval": 0.72,
-          "groups": [
-            { "enemy": "mouse", "count": 38 }
-          ]
-        },
-        {
-          "spawnInterval": 0.7,
-          "groups": [
-            { "enemy": "mouse", "count": 40 }
-          ]
-        },
-        {
-          "spawnInterval": 0.68,
-          "groups": [
-            { "enemy": "mouse", "count": 42 }
-          ]
-        },
-        {
-          "spawnInterval": 0.66,
-          "groups": [
-            { "enemy": "mouse", "count": 44 }
-          ]
-        },
-        {
-          "spawnInterval": 0.64,
-          "groups": [
-            { "enemy": "mouse", "count": 46 }
-          ]
-        },
-        {
-          "spawnInterval": 0.62,
-          "groups": [
-            { "enemy": "mouse", "count": 48 }
-          ]
-        }
+        { "points": 18, "spawnInterval": 0.85, "health": 5.5, "variantChance": 0.27 },
+        { "points": 19, "spawnInterval": 0.83, "health": 6.12, "variantChance": 0.28 },
+        { "points": 20, "spawnInterval": 0.82, "health": 6.76, "variantChance": 0.29 },
+        { "points": 20, "spawnInterval": 0.8, "health": 7.44, "variantChance": 0.31 },
+        { "points": 21, "spawnInterval": 0.79, "health": 8.14, "variantChance": 0.32 },
+        { "points": 22, "spawnInterval": 0.78, "health": 8.88, "variantChance": 0.33 },
+        { "points": 23, "spawnInterval": 0.76, "health": 9.64, "variantChance": 0.34 },
+        { "points": 24, "spawnInterval": 0.74, "health": 10.43, "variantChance": 0.35 },
+        { "points": 24, "spawnInterval": 0.73, "health": 11.26, "variantChance": 0.37 },
+        { "points": 25, "spawnInterval": 0.72, "health": 12.12, "variantChance": 0.38 }
       ]
     },
     {
@@ -224,80 +184,24 @@
         { "x": 14, "y": 3 },
         { "x": 20, "y": 3 }
       ],
+      "enemies": [
+        { "enemy": "mouse", "weight": 80 },
+        { "enemy": "bird", "weight": 20 }
+      ],
       "bosses": [
         "robot_vacuum"
       ],
       "waves": [
-        {
-          "spawnInterval": 0.6,
-          "groups": [
-            { "enemy": "mouse", "count": 40 },
-            { "enemy": "bird", "count": 10 }
-          ]
-        },
-        {
-          "spawnInterval": 0.58,
-          "groups": [
-            { "enemy": "mouse", "count": 42 },
-            { "enemy": "bird", "count": 10 }
-          ]
-        },
-        {
-          "spawnInterval": 0.56,
-          "groups": [
-            { "enemy": "mouse", "count": 43 },
-            { "enemy": "bird", "count": 11 }
-          ]
-        },
-        {
-          "spawnInterval": 0.54,
-          "groups": [
-            { "enemy": "mouse", "count": 45 },
-            { "enemy": "bird", "count": 11 }
-          ]
-        },
-        {
-          "spawnInterval": 0.52,
-          "groups": [
-            { "enemy": "mouse", "count": 46 },
-            { "enemy": "bird", "count": 12 }
-          ]
-        },
-        {
-          "spawnInterval": 0.5,
-          "groups": [
-            { "enemy": "mouse", "count": 48 },
-            { "enemy": "bird", "count": 12 }
-          ]
-        },
-        {
-          "spawnInterval": 0.48,
-          "groups": [
-            { "enemy": "mouse", "count": 50 },
-            { "enemy": "bird", "count": 12 }
-          ]
-        },
-        {
-          "spawnInterval": 0.46,
-          "groups": [
-            { "enemy": "mouse", "count": 51 },
-            { "enemy": "bird", "count": 13 }
-          ]
-        },
-        {
-          "spawnInterval": 0.44,
-          "groups": [
-            { "enemy": "mouse", "count": 53 },
-            { "enemy": "bird", "count": 13 }
-          ]
-        },
-        {
-          "spawnInterval": 0.42,
-          "groups": [
-            { "enemy": "mouse", "count": 54 },
-            { "enemy": "bird", "count": 14 }
-          ]
-        }
+        { "points": 26, "spawnInterval": 0.7, "health": 13.0, "variantChance": 0.39 },
+        { "points": 27, "spawnInterval": 0.69, "health": 13.91, "variantChance": 0.4 },
+        { "points": 28, "spawnInterval": 0.67, "health": 14.86, "variantChance": 0.41 },
+        { "points": 28, "spawnInterval": 0.66, "health": 15.83, "variantChance": 0.43 },
+        { "points": 29, "spawnInterval": 0.64, "health": 16.84, "variantChance": 0.44 },
+        { "points": 30, "spawnInterval": 0.62, "health": 17.88, "variantChance": 0.45 },
+        { "points": 31, "spawnInterval": 0.61, "health": 18.94, "variantChance": 0.46 },
+        { "points": 32, "spawnInterval": 0.59, "health": 20.03, "variantChance": 0.47 },
+        { "points": 32, "spawnInterval": 0.58, "health": 21.16, "variantChance": 0.49 },
+        { "points": 33, "spawnInterval": 0.56, "health": 22.31, "variantChance": 0.5 }
       ]
     },
     {
@@ -311,80 +215,24 @@
         { "x": 12, "y": 4 },
         { "x": 20, "y": 4 }
       ],
+      "enemies": [
+        { "enemy": "mouse", "weight": 60 },
+        { "enemy": "bird", "weight": 40 }
+      ],
       "bosses": [
         "robot_vacuum"
       ],
       "waves": [
-        {
-          "spawnInterval": 0.4,
-          "groups": [
-            { "enemy": "mouse", "count": 42 },
-            { "enemy": "bird", "count": 28 }
-          ]
-        },
-        {
-          "spawnInterval": 0.38,
-          "groups": [
-            { "enemy": "mouse", "count": 43 },
-            { "enemy": "bird", "count": 29 }
-          ]
-        },
-        {
-          "spawnInterval": 0.36,
-          "groups": [
-            { "enemy": "mouse", "count": 44 },
-            { "enemy": "bird", "count": 30 }
-          ]
-        },
-        {
-          "spawnInterval": 0.34,
-          "groups": [
-            { "enemy": "mouse", "count": 46 },
-            { "enemy": "bird", "count": 30 }
-          ]
-        },
-        {
-          "spawnInterval": 0.32,
-          "groups": [
-            { "enemy": "mouse", "count": 47 },
-            { "enemy": "bird", "count": 31 }
-          ]
-        },
-        {
-          "spawnInterval": 0.3,
-          "groups": [
-            { "enemy": "mouse", "count": 48 },
-            { "enemy": "bird", "count": 32 }
-          ]
-        },
-        {
-          "spawnInterval": 0.3,
-          "groups": [
-            { "enemy": "mouse", "count": 49 },
-            { "enemy": "bird", "count": 33 }
-          ]
-        },
-        {
-          "spawnInterval": 0.3,
-          "groups": [
-            { "enemy": "mouse", "count": 50 },
-            { "enemy": "bird", "count": 34 }
-          ]
-        },
-        {
-          "spawnInterval": 0.3,
-          "groups": [
-            { "enemy": "mouse", "count": 52 },
-            { "enemy": "bird", "count": 34 }
-          ]
-        },
-        {
-          "spawnInterval": 0.3,
-          "groups": [
-            { "enemy": "mouse", "count": 53 },
-            { "enemy": "bird", "count": 35 }
-          ]
-        }
+        { "points": 34, "spawnInterval": 0.55, "health": 23.5, "variantChance": 0.51 },
+        { "points": 35, "spawnInterval": 0.54, "health": 24.71, "variantChance": 0.52 },
+        { "points": 36, "spawnInterval": 0.52, "health": 25.96, "variantChance": 0.53 },
+        { "points": 36, "spawnInterval": 0.51, "health": 27.23, "variantChance": 0.55 },
+        { "points": 37, "spawnInterval": 0.49, "health": 28.54, "variantChance": 0.56 },
+        { "points": 38, "spawnInterval": 0.47, "health": 29.88, "variantChance": 0.57 },
+        { "points": 39, "spawnInterval": 0.46, "health": 31.24, "variantChance": 0.58 },
+        { "points": 40, "spawnInterval": 0.45, "health": 32.63, "variantChance": 0.59 },
+        { "points": 40, "spawnInterval": 0.45, "health": 34.06, "variantChance": 0.6 },
+        { "points": 41, "spawnInterval": 0.45, "health": 35.52, "variantChance": 0.6 }
       ]
     }
   ]

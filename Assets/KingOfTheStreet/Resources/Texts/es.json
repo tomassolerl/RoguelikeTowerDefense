@@ -124,6 +124,18 @@
     {
       "key": "fin.derrota_detalle",
       "value": "Has llegado a la fase {0}, oleada {1}."
+    },
+    {
+      "key": "desarrollo.ultima_oleada",
+      "value": "Ir a la oleada {0}"
+    },
+    {
+      "key": "desarrollo.saltar_fase",
+      "value": "Saltar fase"
+    },
+    {
+      "key": "desarrollo.dinero",
+      "value": "+{0} Felipesos"
     }
   ]
 }

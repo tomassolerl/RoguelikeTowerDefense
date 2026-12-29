@@ -16,9 +16,11 @@ namespace KingOfTheStreet.Game
         private const int EffectOrder = 1100;
         private const int PreviewOrder = 1200;
 
+        private const float EnemyScale = 0.85f;
         private const float BossScale = 1.8f;
         private const float AttackTime = 0.18f;
         private const float WeakenedTime = 0.9f;
+        private const float SplashTime = 0.2f;
 
         private static readonly Color Allowed = new Color(1f, 1f, 1f, 0.6f);
         private static readonly Color Forbidden = new Color(1f, 0.25f, 0.2f, 0.6f);
@@ -55,6 +57,7 @@ namespace KingOfTheStreet.Game
             session = newSession;
             session.TroopAttacked += OnTroopAttacked;
             session.EnemyWeakened += OnEnemyWeakened;
+            session.Splashed += OnSplashed;
             BuildMap(data.run);
         }
 
@@ -67,6 +70,7 @@ namespace KingOfTheStreet.Game
             {
                 session.TroopAttacked -= OnTroopAttacked;
                 session.EnemyWeakened -= OnEnemyWeakened;
+                session.Splashed -= OnSplashed;
             }
             StopAllCoroutines();
             foreach (Transform child in transform)
@@ -156,7 +160,7 @@ namespace KingOfTheStreet.Game
                 body.localScale = new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f) * view.Scale;
                 view.Body.sortingOrder = OrderAt(position.y);
 
-                float health = enemy.Health / enemy.Data.health;
+                float health = enemy.Health / enemy.MaxHealth;
                 bool hurt = health < 1f;
                 view.BarBack.enabled = hurt;
                 view.Bar.enabled = hurt;
@@ -169,7 +173,13 @@ namespace KingOfTheStreet.Game
         private EnemyView CreateEnemy(Enemy enemy)
         {
             bool isBoss = System.Array.IndexOf(session.Phase.bosses, enemy.Data.id) >= 0;
-            var view = new EnemyView { Body = Art.Create(enemy.Data.id, transform, UnitOrder), Scale = isBoss ? BossScale : 0.85f };
+            VariantData variant = enemy.Variant;
+            string picture = variant == null ? enemy.Data.id : enemy.Data.id + "_" + variant.id;
+            var view = new EnemyView
+            {
+                Body = Art.Create(picture, transform, UnitOrder),
+                Scale = isBoss ? BossScale : EnemyScale * (variant?.size ?? 1f)
+            };
             view.Body.transform.localPosition = ToVector(enemy.Position);
             view.BarBack = Art.Create("square", view.Body.transform, ProjectileOrder - 2);
             view.BarBack.color = new Color(0.17f, 0.11f, 0.1f);
@@ -234,6 +244,23 @@ namespace KingOfTheStreet.Game
         {
             if (troops.TryGetValue(troop, out TroopView view))
                 view.AttackLeft = AttackTime;
+        }
+
+        private void OnSplashed(Point center, float radius) => StartCoroutine(FadeSplash(center, radius));
+
+        // Shows how far a hit reaches.
+        private IEnumerator FadeSplash(Point center, float radius)
+        {
+            SpriteRenderer circle = Art.Create("circle", transform, RangeOrder);
+            circle.transform.localPosition = ToVector(center);
+            for (float t = 0f; t < SplashTime; t += Time.deltaTime)
+            {
+                float progress = t / SplashTime;
+                circle.transform.localScale = Vector3.one * (radius * 2f * Mathf.Lerp(0.5f, 1f, progress));
+                circle.color = new Color(1f, 0.85f, 0.4f, 0.7f * (1f - progress));
+                yield return null;
+            }
+            Destroy(circle.gameObject);
         }
 
         // Enemies do not die: they sit dizzy for a moment and fade away.

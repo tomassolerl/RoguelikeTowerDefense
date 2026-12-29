@@ -124,6 +124,18 @@
     {
       "key": "fin.derrota_detalle",
       "value": "You reached phase {0}, wave {1}."
+    },
+    {
+      "key": "desarrollo.ultima_oleada",
+      "value": "Go to wave {0}"
+    },
+    {
+      "key": "desarrollo.saltar_fase",
+      "value": "Skip phase"
+    },
+    {
+      "key": "desarrollo.dinero",
+      "value": "+{0} Felipesos"
     }
   ]
 }

@@ -84,12 +84,12 @@ namespace KingOfTheStreet.Game
             return button;
         }
 
-        public static void TextButton(RectTransform rect, string code, UnityAction onClick)
+        public static void TextButton(RectTransform rect, string code, UnityAction onClick, params object[] args)
         {
             Button(rect, onClick);
             RectTransform label = Fill("Label", rect);
             label.sizeDelta = new Vector2(-30f, -16f);
-            Localized(label, 34, Ink, code);
+            Localized(label, 34, Ink, code, args);
         }
     }
 
