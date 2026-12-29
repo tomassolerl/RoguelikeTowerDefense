@@ -13,6 +13,7 @@ namespace KingOfTheStreet.Game
         private const float LogoTime = 2f;
         /// <summary>So that the loading screen does not just flash by.</summary>
         private const float ShortestLoad = 1f;
+        private const int PicturesPerFrame = 4;
         private const float BarWidth = 900f;
 
         private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
@@ -53,14 +54,12 @@ namespace KingOfTheStreet.Game
                 float x = (done - 0.5f) * BarWidth, hop = 14f * Mathf.Abs(Mathf.Sin(t * 14f));
                 mouse.anchoredPosition = new Vector2(x + 90f, -105f + hop);
                 cat.anchoredPosition = new Vector2(x - 60f, -80f + hop);
-                if (loaded < pictures.Count)
+
+                for (int i = 0; i < PicturesPerFrame && loaded < pictures.Count; i++)
                 {
                     ResourceRequest request = Art.LoadAsync(pictures[loaded++]);
                     if (!request.isDone)
                         yield return request;
-                    // Several small pictures fit in one frame.
-                    if (loaded % 4 != 0)
-                        continue;
                 }
                 yield return null;
             }
