@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0 está en `main`. La versión en curso es la 0.2.0.
+- **Estado:** la 0.1.0 y la 0.2.0 están en `main`. La versión en curso es la 0.3.0.
 
 ## Líneas rojas
 
@@ -55,7 +55,10 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 - **Dinero («Felipesos», nombre provisional):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
 - **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Desbloquea las mejoras que luego se compran con dinero.
-- **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa.
+  - Cada ataque suma 1 punto a su tipo. Decidido por Tomás el 29/12/2026. Una ráfaga cuenta como un ataque y las habilidades activas no suman.
+  - El tier n se desbloquea solo al llegar a xⁿ puntos (11, 121, 1331… en el gato básico), así que x⁵ los desbloquea todos. El reparto por tiers es provisional.
+- **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
+- **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
 
 ### Mapa y medidas (§9)
 
@@ -85,15 +88,24 @@ Del gato enfermo, el GDD no dice estos valores, que son provisionales: la mancha
 |---|---|---|---|---|
 | 1 | Velocidad 0,35 s | Daño 4 | Velocidad 1,5 s | Velocidad 0,35 s |
 | 2 | Daño 5 | Velocidad 0,65 s | Alcance largo | Daño 7 |
-| 3A | Quemadura: 0,2 × daño por segundo, 3 s | Rifle: ráfagas de 2 | Ralentización de 5 s | Empuja un poco hacia atrás; velocidad «1 por segundo» |
+| 3A | Quemadura: 0,2 × daño por segundo, 3 s | Rifle: ráfagas de 2 | Ralentización de 5 s | Empuja 0,3 casillas hacia atrás, como mucho una vez por segundo a cada enemigo (P) |
 | 4A | Velocidad 0,20 s | Velocidad 0,5 s | Ralentiza un 75 %; velocidad 1 s | Daño 9 |
 | 5A | Alcance corto; quemadura de 15 por segundo, 5 s | Ráfagas de 4 | 1 de daño por segundo mientras ralentiza | Golpea a todos en su alcance; el choque entre enemigos hace 1 de daño |
-| 3B | Golpea a 2 enemigos | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Sin definir |
+| 3B | Golpea a 4 enemigos (P) | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Sin definir |
 | 4B | Daño 10 | Daño 8 | Ralentización de 7 s | Sin definir |
 | 5B | Golpea a 5 enemigos | Alcance corto; golpea a todos en su alcance | Ataca a todos en su alcance | Sin definir |
-| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance largo | Sin definir |
+| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance muy largo (P) | Sin definir |
 | 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Sin definir |
 | 5C | Activa «Caza» | Activa «Bombardeo» | Activa «Bilis» | Sin definir |
+
+Lo marcado con (P) es provisional: el GDD se contradice o choca con decisiones posteriores, y falta que Tomás lo confirme. También son provisionales estas lecturas:
+
+- 3B del básico: el GDD dice 2 enemigos, menos de los 3 que ya golpea sin mejoras.
+- 3C del enfermo: el GDD dice largo, que ya tiene desde el tier 2.
+- 3A del flotador: «1 por segundo» se aplica al empujón, no al ataque, que sería más lento que con el tier 1. El empujón nunca quita más de la mitad de lo que avanza el enemigo.
+- El rifle, la escopeta y el francotirador son de juguete y disparan corchos, para no pasar de PEGI 7.
+- Las quemaduras no se suman; se renueva el tiempo. Un ataque a varios enemigos deja una sola mancha.
+- La bomba tiene 0,75 casillas de radio y su marca dura hasta que el enemigo se debilita o escapa.
 
 | Habilidad activa (§4.3.3) | Efecto | Recarga |
 |---|---|---|
@@ -123,6 +135,7 @@ Del gato enfermo, el GDD no dice estos valores, que son provisionales: la mancha
 
 ### Pantallas (§7, §8)
 
+- **Hecho en la 0.3.0:** inicio, carga, menú principal, ajustes (idioma y pantalla completa), mejoras y panel de la tropa. Abrir las mejoras o los ajustes pausa la partida.
 - **Flujo:** inicio (logo) → carga → menú principal → juego → modo libre. Ajustes y mejoras se abren desde el menú, el juego y el modo libre, y al cerrarse devuelven a la pantalla anterior.
 - **HUD:** pausa arriba a la izquierda; fase, oleada, vida y dinero arriba a la derecha.
 
@@ -139,8 +152,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | Versión | Alcance | Estimación |
 |---|---|---|
 | 0.1.0 | Movimiento de enemigos, ataque de tropas, fases de combate, interfaz inicial | 8 semanas |
-| **0.2.0** | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
-| 0.3.0 | Todas las interfaces y mejora individual de tropas | 4 semanas |
+| 0.2.0 | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
+| **0.3.0** | Todas las interfaces y mejora individual de tropas | 4 semanas |
 | 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
@@ -159,6 +172,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - No se usa el paquete Localization de Unity.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Pruebas:** todo cambio en las reglas lleva las suyas. Se pasan con `dotnet run --project Tools/CoreTests`; el README explica cómo simular partidas para ver el equilibrio.
@@ -178,16 +192,15 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
 - Cuánto cuenta un jefe que escapa.
 
-**Antes de la 0.3.0**
+**Durante la 0.3.0** (el juego usa valores provisionales, marcados arriba)
 
-- El gato básico ya golpea hasta a 3 enemigos, así que 3B (2 enemigos) lo empeora. 5B (5) sí lo mejora.
-- El 3A del flotador, «1 por segundo», es más lento que su tier 1 (0,35 s).
-- El 3C del enfermo da alcance largo, que ya tiene desde el tier 2.
-- Ramas B y C del flotador y su habilidad activa.
-- La activa está en la rama C de las tablas, pero §4.1 la sitúa por lo general en la central.
-- Si rifle, escopeta y francotirador encajan con PEGI 7, o se cambian por versiones de juguete.
-- La experiencia se gana por ataques (§2.1) o por eliminaciones (§4.1), y cómo se reparte x⁵ entre los tiers.
-- Precio de las mejoras y valor de venta de las tropas.
+- 3B del básico, 3A del flotador y 3C del enfermo.
+- Ramas B y C del flotador y su habilidad activa. En el juego salen como «Rama por diseñar».
+- La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
+- Si rifle, escopeta y francotirador de juguete encajan.
+- Reparto de la experiencia entre tiers. Al ritmo de las partidas simuladas, el enfermo y el flotador tardan muchísimo más que los otros en llegar al tier 5.
+- Precio de las mejoras y valor de venta.
+- Las activas hacen poco daño para la vida que tienen los enemigos en las fases finales.
 
 **Sin fecha**
 

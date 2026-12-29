@@ -12,6 +12,7 @@ namespace KingOfTheStreet.Game
         /// <summary>Heights in canvas units. The camera keeps the map clear of both.</summary>
         public const float TopHeight = 90f;
         public const float ShopHeight = 200f;
+        private const float NoticeTime = 5f;
 
         private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         private static readonly Vector2 TopRight = new Vector2(1f, 1f);
@@ -33,9 +34,13 @@ namespace KingOfTheStreet.Game
         private readonly Text escaped;
         private readonly Text money;
         private readonly Text message;
+        private string notice = "";
+        private float noticeEnd;
+        private readonly TroopPanel troopPanel;
         private readonly List<Card> cards = new List<Card>();
 
-        public Hud(Transform canvas, GameData data, Action pause, Action changeSpeed, Action<TroopData> pickTroop)
+        public Hud(Transform canvas, GameData data, Action pause, Action changeSpeed, Action<TroopData> pickTroop,
+            Action useAbility, Action openUpgrades, Action sell)
         {
             RectTransform area = UiFactory.Fill("HUD", canvas);
             root = area.gameObject;
@@ -72,6 +77,7 @@ namespace KingOfTheStreet.Game
             shopTab = UiFactory.Box("Shop tab", area, BottomLeft, Vector2.zero, new Vector2(180f, 50f));
             UiFactory.TextButton(shopTab, "tienda.titulo", ToggleShop);
             PlaceShopTab();
+            troopPanel = new TroopPanel(area, useAbility, openUpgrades, sell);
         }
 
         public bool Visible
@@ -85,30 +91,37 @@ namespace KingOfTheStreet.Game
             PlaceShopTab();
         }
 
-        public void Refresh(GameSession session, string speedCode)
+        /// <summary>Shows a message for a few seconds.</summary>
+        public void Announce(string text)
         {
-            Set(speed, Texts.Get(speedCode));
-            Set(phase, Texts.Get("hud.fase", session.PhaseIndex + 1, Texts.Get(session.Phase.nameKey)));
-            Set(wave, Texts.Get("hud.oleada", session.WaveIndex + 1, session.Phase.waves.Length));
-            Set(escaped, Texts.Get("hud.escapados", session.Escaped, session.MaxEscaped));
-            Set(money, Texts.Get("hud.dinero", session.Money));
+            notice = text;
+            noticeEnd = Time.unscaledTime + NoticeTime;
+        }
+
+        /// <param name="selected">The troop whose panel is open, or null.</param>
+        /// <param name="isAiming">Whether the player is choosing where an ability lands.</param>
+        public void Refresh(GameSession session, string speedCode, Troop selected, bool isAiming)
+        {
+            troopPanel.Refresh(session, selected);
+            UiFactory.SetText(speed, Texts.Get(speedCode));
+            UiFactory.SetText(phase, Texts.Get("hud.fase", session.PhaseIndex + 1, Texts.Get(session.Phase.nameKey)));
+            UiFactory.SetText(wave, Texts.Get("hud.oleada", session.WaveIndex + 1, session.Phase.waves.Length));
+            UiFactory.SetText(escaped, Texts.Get("hud.escapados", session.Escaped, session.MaxEscaped));
+            UiFactory.SetText(money, Texts.Get("hud.dinero", session.Money));
 
             string text = "";
-            if (session.State == SessionState.Waiting)
+            if (isAiming)
+                text = Texts.Get("habilidad.elegir");
+            else if (Time.unscaledTime < noticeEnd)
+                text = notice;
+            else if (session.State == SessionState.Waiting)
                 text = session.Troops.Count == 0
                     ? Texts.Get("tienda.ayuda")
                     : Texts.Get("hud.siguiente_oleada", Mathf.CeilToInt(session.WaitTime));
-            Set(message, text);
+            UiFactory.SetText(message, text);
 
             foreach (Card card in cards)
                 card.Group.alpha = session.CanBuy(card.Troop) ? 1f : 0.4f;
-        }
-
-        // The layout is rebuilt on every assignment, even of the same text.
-        private static void Set(Text label, string value)
-        {
-            if (label.text != value)
-                label.text = value;
         }
 
         private static Text Indicator(Transform parent, int fromRight)
@@ -134,7 +147,7 @@ namespace KingOfTheStreet.Game
             UiFactory.Localized(UiFactory.Box("Name", box, Left, new Vector2(125f, troop.onWater ? 32f : 24f), new Vector2(180f, troop.onWater ? 50f : 60f)),
                 26, UiFactory.Ink, troop.nameKey);
             UiFactory.Localized(UiFactory.Box("Cost", box, Left, new Vector2(125f, troop.onWater ? -14f : -32f), new Vector2(180f, 40f)),
-                24, new Color(0.65f, 0.35f, 0.05f), "hud.dinero", troop.cost);
+                24, UiFactory.Brown, "hud.dinero", troop.cost);
             if (troop.onWater)
                 UiFactory.Localized(UiFactory.Box("Water", box, Left, new Vector2(125f, -48f), new Vector2(180f, 26f)),
                     20, new Color(0.1f, 0.4f, 0.65f), "tienda.solo_agua");

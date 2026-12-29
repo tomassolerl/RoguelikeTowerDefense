@@ -10,7 +10,9 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 |---|---|
 | Arrastrar con el clic izquierdo | Colocar un gato desde la tienda |
 | Clic derecho | Cancelar el arrastre |
-| Clic en un gato | Ver su alcance. En rojo, el camino que le tapa la decoración |
+| Clic en un gato | Abrir su panel: valores, mejoras, venta y habilidad activa. También se ve su alcance. En rojo, el camino que le tapa la decoración |
+| U o botón de mejoras | Árbol de mejoras del gato elegido |
+| D o botón de vender | Vender el gato elegido |
 | Rueda | Zoom |
 | Espacio o botón de velocidad | Lento, rápido y parado |
 | T o botón de tienda | Mostrar u ocultar la tienda |
@@ -18,7 +20,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Botones de desarrollo
 
-A la derecha de la tienda hay tres botones para probar el juego: ir a la oleada 10, saltar de fase y sumar 10000 Felipesos. Solo existen en el editor y en las compilaciones con **Development Build** marcado.
+A la derecha de la tienda hay cuatro botones para probar el juego: desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos. Solo existen en el editor y en las compilaciones con **Development Build** marcado.
 
 ## Estructura
 
@@ -37,6 +39,19 @@ En `balance.json`:
 - `troops`: además de daño, velocidad y alcance, `target` elige el objetivo (`first`, el más adelantado; `nearest`, el más cercano; `all`, todos), `onWater` la limita al agua y `reachesHigh` le permite alcanzar a los pájaros que vuelan alto. `slow` y `slowTime` ralentizan, y los campos `stain` definen la mancha.
 - `water` de cada fase: rectángulos de agua, desde su casilla inferior izquierda.
 - `props` de cada fase: decoración que tapa la visión. `id` es el nombre de su dibujo.
+
+## Ajustar las mejoras
+
+En `balance.json`, dentro de cada tropa:
+
+- `experienceBase`: el tier n necesita este número elevado a n.
+- `upgrades`: cada mejora tiene su `tier`, su `branch` (`a`, `b`, `c` o vacío en los tiers 1 y 2), su precio (`cost`) y los valores que cambia (`changes`). `textKey` es el código de su descripción, que recibe esos valores en orden. Su dibujo es `Resources/Sprites/{tropa}_{tier}{rama}.png`.
+
+Una rama sin mejoras sale en el juego como «Rama por diseñar». Las habilidades activas están en `abilities`, y `run.sellShare` es la parte del gasto que devuelve una venta.
+
+## Progreso guardado
+
+La experiencia se guarda en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 

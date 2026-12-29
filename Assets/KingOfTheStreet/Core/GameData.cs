@@ -13,12 +13,18 @@ namespace KingOfTheStreet.Core
         public VariantData[] variants;
         public PatternData[] patterns;
         public PhaseData[] phases;
+        public AbilityData[] abilities;
 
         public TroopData Troop(string id) =>
             Array.Find(troops, t => t.id == id) ?? throw new ArgumentException("Unknown troop: " + id);
 
         public EnemyData Enemy(string id) =>
             Array.Find(enemies, e => e.id == id) ?? throw new ArgumentException("Unknown enemy: " + id);
+
+        /// <summary>Null when the troop has no active ability.</summary>
+        public AbilityData AbilityOf(TroopData troop) => string.IsNullOrEmpty(troop.ability)
+            ? null
+            : Array.Find(abilities, a => a.id == troop.ability) ?? throw new ArgumentException("Unknown ability: " + troop.ability);
     }
 
     [Serializable]
@@ -37,6 +43,14 @@ namespace KingOfTheStreet.Core
         public float rangeOffset;
         /// <summary>In cells: how much a prop hides around its centre.</summary>
         public float propRadius;
+        /// <summary>From 0 to 1: how much of what was spent on a troop comes back when it is sold.</summary>
+        public float sellShare;
+        /// <summary>Points that a type of troop earns each time that one of its troops attacks.</summary>
+        public int experiencePerAttack;
+        /// <summary>Seconds between the shots of a burst.</summary>
+        public float burstInterval;
+        /// <summary>In cells: how close a pushed enemy has to come to another one to bump into it.</summary>
+        public float bumpDistance;
     }
 
     [Serializable]
@@ -58,7 +72,7 @@ namespace KingOfTheStreet.Core
         public string target;
         /// <summary>In cells, around the enemy that is hit. Zero means that nobody else is.</summary>
         public float splashRadius;
-        /// <summary>Most enemies hurt by one hit with splash, counting its target.</summary>
+        /// <summary>Most enemies hurt by one hit with splash, counting its target. Zero means no limit.</summary>
         public int splashTargets;
         /// <summary>Cells per second. Zero means that the attack lands at once.</summary>
         public float projectileSpeed;
@@ -78,6 +92,120 @@ namespace KingOfTheStreet.Core
         public float stainRadius;
         /// <summary>Seconds until the stain dries, even if few enemies stepped on it.</summary>
         public float stainTime;
+        /// <summary>Damage per second to the enemies while they are slowed by it.</summary>
+        public float slowDamage;
+        /// <summary>Damage per second of the burn that its hit leaves.</summary>
+        public float burn;
+        /// <summary>The same, as a share of <see cref="damage"/>. Both add up.</summary>
+        public float burnShare;
+        /// <summary>Seconds that the burn lasts.</summary>
+        public float burnTime;
+        /// <summary>Shots of each attack. Zero and one are the same.</summary>
+        public int burst;
+        /// <summary>In cells: how far back its hit sends an enemy.</summary>
+        public float push;
+        /// <summary>Seconds before the same enemy can be pushed again, by any troop.</summary>
+        public float pushInterval;
+        /// <summary>Damage to the enemy that a pushed one bumps into.</summary>
+        public float pushImpact;
+        /// <summary>Id of its active ability. Empty means none.</summary>
+        public string ability;
+        /// <summary>Upgrade number n needs this number to the power of n, in points of experience.</summary>
+        public int experienceBase;
+        public UpgradeData[] upgrades;
+
+        /// <summary>Experience that its type needs to unlock the upgrades of a tier.</summary>
+        public int ExperienceFor(int tier)
+        {
+            int points = 1;
+            for (int i = 0; i < tier; i++)
+                points *= experienceBase;
+            return points;
+        }
+
+        internal TroopData Copy() => (TroopData)MemberwiseClone();
+
+        internal void Apply(StatChange change)
+        {
+            switch (change.stat)
+            {
+                case nameof(damage): damage = change.value; break;
+                case nameof(attackInterval): attackInterval = change.value; break;
+                case nameof(range): range = change.value; break;
+                case nameof(target): target = change.text; break;
+                case nameof(splashRadius): splashRadius = change.value; break;
+                case nameof(splashTargets): splashTargets = (int)change.value; break;
+                case nameof(projectileSpeed): projectileSpeed = change.value; break;
+                case nameof(projectile): projectile = change.text; break;
+                case nameof(slow): slow = change.value; break;
+                case nameof(slowTime): slowTime = change.value; break;
+                case nameof(slowDamage): slowDamage = change.value; break;
+                case nameof(burn): burn = change.value; break;
+                case nameof(burnShare): burnShare = change.value; break;
+                case nameof(burnTime): burnTime = change.value; break;
+                case nameof(burst): burst = (int)change.value; break;
+                case nameof(push): push = change.value; break;
+                case nameof(pushInterval): pushInterval = change.value; break;
+                case nameof(pushImpact): pushImpact = change.value; break;
+                case nameof(ability): ability = change.text; break;
+                default: throw new ArgumentException("Unknown stat: " + change.stat);
+            }
+        }
+    }
+
+    /// <summary>
+    /// One of the improvements of a troop. Tiers 1 and 2 are common, and from the third one on they belong to a branch.
+    /// Its picture is Resources/Sprites/{troop}_{id}.
+    /// </summary>
+    [Serializable]
+    public sealed class UpgradeData
+    {
+        public const int MaxTier = 5;
+        public const int FirstBranchTier = 3;
+
+        public int tier;
+        /// <summary>"a", "b" or "c". Empty in the common tiers.</summary>
+        public string branch;
+        public int cost;
+        /// <summary>Code of its description in Resources/Texts, which receives the value of each change, in order.</summary>
+        public string textKey;
+        public StatChange[] changes;
+
+        public string Id => tier + branch;
+    }
+
+    /// <summary>A new value for one of the fields of <see cref="TroopData"/>.</summary>
+    [Serializable]
+    public sealed class StatChange
+    {
+        public string stat;
+        public float value;
+        /// <summary>Instead of <see cref="value"/>, in the fields that hold a word.</summary>
+        public string text;
+    }
+
+    /// <summary>Something that a troop does when the player asks for it.</summary>
+    [Serializable]
+    public sealed class AbilityData
+    {
+        /// <summary>It lands on the enemy nearest to the troop, wherever it is.</summary>
+        public const string AimNearest = "nearest";
+        /// <summary>The player chooses where it lands.</summary>
+        public const string AimPoint = "point";
+        /// <summary>The usual attack of the troop, at every enemy on the map.</summary>
+        public const string AimEveryone = "everyone";
+
+        public string id;
+        public string nameKey;
+        /// <summary>Receives the damage, the seconds of the cooldown and the bonus of the mark.</summary>
+        public string textKey;
+        public string aim;
+        public float cooldown;
+        public float damage;
+        /// <summary>In cells.</summary>
+        public float radius;
+        /// <summary>From 0 to 1: extra damage that the enemies left receive afterwards from this type of troop.</summary>
+        public float markBonus;
     }
 
     [Serializable]

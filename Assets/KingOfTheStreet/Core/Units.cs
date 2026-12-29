@@ -21,8 +21,18 @@ namespace KingOfTheStreet.Core
         /// <summary>False once it is weakened or has escaped.</summary>
         public bool IsActive { get; internal set; } = true;
 
+        public bool IsBurning => burnLeft > 0f;
+        /// <summary>Whether a type of troop hurts it more than usual.</summary>
+        public bool IsMarked => markBonus > 0f;
+
         private float slow;
         private float slowLeft;
+        private float slowDamage;
+        private float burn;
+        private float burnLeft;
+        private string markedFor;
+        private float markBonus;
+        internal float PushWait;
 
         internal Enemy(Spawn spawn, Point position)
         {
@@ -34,41 +44,97 @@ namespace KingOfTheStreet.Core
         }
 
         /// <summary>Slowness does not add up: the strongest one stays, and each hit starts the time again.</summary>
-        internal void Slow(float amount, float seconds)
+        internal void Slow(float amount, float seconds, float damagePerSecond)
         {
             slow = IsSlowed ? Math.Max(slow, amount) : amount;
+            slowDamage = IsSlowed ? Math.Max(slowDamage, damagePerSecond) : damagePerSecond;
             slowLeft = Math.Max(slowLeft, seconds);
         }
 
-        internal void PassTime(float seconds) => slowLeft = Math.Max(0f, slowLeft - seconds);
+        /// <summary>Burns do not add up either.</summary>
+        internal void Burn(float damagePerSecond, float seconds)
+        {
+            burn = IsBurning ? Math.Max(burn, damagePerSecond) : damagePerSecond;
+            burnLeft = Math.Max(burnLeft, seconds);
+        }
+
+        internal void Mark(string troopId, float bonus)
+        {
+            markedFor = troopId;
+            markBonus = bonus;
+        }
+
+        internal float DamageFrom(string troopId, float amount) =>
+            IsMarked && markedFor == troopId ? amount * (1f + markBonus) : amount;
+
+        /// <summary>Returns the damage that the slowness and the burn do meanwhile.</summary>
+        internal float PassTime(float seconds)
+        {
+            float damage = (IsSlowed ? slowDamage * seconds : 0f) + (IsBurning ? burn * seconds : 0f);
+            slowLeft = Math.Max(0f, slowLeft - seconds);
+            burnLeft = Math.Max(0f, burnLeft - seconds);
+            PushWait = Math.Max(0f, PushWait - seconds);
+            return damage;
+        }
     }
 
     public sealed class Troop
     {
-        public TroopData Data { get; }
+        private readonly List<UpgradeData> upgrades = new List<UpgradeData>();
+
+        /// <summary>What the shop sells, without upgrades.</summary>
+        public TroopData Type { get; }
+        /// <summary>Its current values, with its own upgrades.</summary>
+        public TroopData Data { get; private set; }
         public Cell Cell { get; }
         public Point Position => new Point(Cell.x, Cell.y);
+        /// <summary>From the first to the last.</summary>
+        public IReadOnlyList<UpgradeData> Upgrades => upgrades;
+        public int Level => upgrades.Count;
+        /// <summary>Empty until it takes one.</summary>
+        public string Branch => Level == 0 ? "" : upgrades[Level - 1].branch ?? "";
+        /// <summary>Its price and that of its upgrades.</summary>
+        public int Spent { get; private set; }
+        /// <summary>Seconds until its ability is ready.</summary>
+        public float AbilityWait { get; internal set; }
         internal float Cooldown;
+        internal int ShotsLeft;
+        internal float ShotWait;
 
-        internal Troop(TroopData data, Cell cell)
+        internal Troop(TroopData type, Cell cell)
         {
-            Data = data;
+            Type = Data = type;
             Cell = cell;
+            Spent = type.cost;
+        }
+
+        internal void Add(UpgradeData upgrade)
+        {
+            // A new copy, because what it has already thrown keeps the old values.
+            Data = Data.Copy();
+            foreach (StatChange change in upgrade.changes)
+                Data.Apply(change);
+            upgrades.Add(upgrade);
+            Spent += upgrade.cost;
+            Cooldown = Math.Min(Cooldown, Data.attackInterval);
         }
     }
 
     /// <summary>A thrown object that follows its target until it lands.</summary>
     public sealed class Projectile
     {
-        public Troop Source { get; }
+        /// <summary>The values of the troop when it threw it.</summary>
+        public TroopData Source { get; }
         public Enemy Target { get; }
         public Point Position { get; internal set; }
+        internal bool LeavesStain { get; }
 
-        internal Projectile(Troop source, Enemy target)
+        internal Projectile(Troop source, Enemy target, bool leavesStain)
         {
-            Source = source;
+            Source = source.Data;
             Target = target;
             Position = source.Position;
+            LeavesStain = leavesStain;
         }
     }
 
@@ -97,7 +163,7 @@ namespace KingOfTheStreet.Core
             if (TargetsLeft == 0 || Position.DistanceTo(enemy.Position) > Source.stainRadius || !touched.Add(enemy))
                 return;
             TargetsLeft--;
-            enemy.Slow(Source.slow, Source.slowTime);
+            enemy.Slow(Source.slow, Source.slowTime, Source.slowDamage);
         }
     }
 }

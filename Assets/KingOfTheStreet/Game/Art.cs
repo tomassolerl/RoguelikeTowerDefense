@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using KingOfTheStreet.Core;
 using UnityEngine;
 
 namespace KingOfTheStreet.Game
@@ -10,6 +12,30 @@ namespace KingOfTheStreet.Game
 
         private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
         private static Material material;
+
+        /// <summary>A troop has a picture for each upgrade: that of the last one it took.</summary>
+        public static string PictureOf(Troop troop) =>
+            troop.Level == 0 ? troop.Type.id : PictureOf(troop.Type, troop.Upgrades[troop.Level - 1]);
+
+        public static string PictureOf(TroopData type, UpgradeData upgrade) => type.id + "_" + upgrade.Id;
+
+        public static string PictureOf(EnemyData enemy, VariantData variant) =>
+            variant == null ? enemy.id : enemy.id + "_" + variant.id;
+
+        /// <summary>The ones worth loading before the game starts. The others load when they are first needed.</summary>
+        public static List<string> PicturesOf(GameData data) => data.troops
+            .SelectMany(t => t.upgrades.Select(u => PictureOf(t, u)).Prepend(t.id))
+            .Concat(data.enemies.Select(e => e.id))
+            .Concat(data.phases.SelectMany(p => new[] { "floor_" + p.id, "road_" + p.id }))
+            .ToList();
+
+        /// <summary>Unity keeps what it loads this way, so <see cref="Get"/> finds it at once later.</summary>
+        public static ResourceRequest LoadAsync(string name)
+        {
+            ResourceRequest request = Resources.LoadAsync<Texture2D>("Sprites/" + name);
+            request.completed += _ => Get(name);
+            return request;
+        }
 
         public static Sprite Get(string name)
         {

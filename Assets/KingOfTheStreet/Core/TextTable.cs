@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace KingOfTheStreet.Core
 {
@@ -22,8 +23,12 @@ namespace KingOfTheStreet.Core
     {
         private readonly Dictionary<string, string> values = new Dictionary<string, string>();
 
+        // Numbers follow the language of the game, not that of the computer.
+        private readonly CultureInfo culture;
+
         public TextTable(TextFile file)
         {
+            culture = CultureInfo.GetCultureInfo(file.language);
             foreach (TextEntry entry in file.entries)
                 values.Add(entry.key, entry.value);
         }
@@ -35,7 +40,7 @@ namespace KingOfTheStreet.Core
         {
             if (!values.TryGetValue(key, out string value))
                 return key;
-            return args.Length == 0 ? value : string.Format(value, args);
+            return args.Length == 0 ? value : string.Format(culture, value, args);
         }
     }
 }
