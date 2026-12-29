@@ -278,7 +278,13 @@ namespace KingOfTheStreet.Core
         public string id;
         /// <summary>Code of its name in Resources/Texts.</summary>
         public string nameKey;
-        /// <summary>Corners of the route. The first and the last lie just outside the grid.</summary>
+        /// <summary>Fewest and most cells of its road, which is made up for each run. The shorter it is, the harder.</summary>
+        public int minLength;
+        public int maxLength;
+        /// <summary>
+        /// Corners of a fixed road, for a map that is always the same. The first and the last lie just outside the grid.
+        /// Empty makes up a new one.
+        /// </summary>
         public Cell[] route;
         /// <summary>Where only water troops fit.</summary>
         public Area[] water;

@@ -285,14 +285,12 @@ internal static class Tests
                 data.Enemy(enemy);
             True(phase.enemies.All(e => e.weight > 0), "weights in " + phase.id);
             True(phase.waves.All(w => w.points > 0 && w.spawnInterval > 0 && w.health > 0), "waves of " + phase.id);
-            var route = new Route(phase.route);
-            int outside = route.Cells.Count(c => c.x < 0 || c.y < 0 || c.x >= 20 || c.y >= 12);
-            Equal(2, outside, "cells outside the grid in " + phase.id);
-            var map = new PhaseMap(data.run, phase);
+            True(phase.route == null, "fixed road in " + phase.id);
+            var map = new PhaseMap(data.run, phase, 1);
             True(map.Water.All(c => c.x >= 0 && c.y >= 0 && c.x < 20 && c.y < 12), "water outside the grid in " + phase.id);
             foreach (PropData prop in phase.props ?? new PropData[0])
             {
-                True(!route.Contains(prop.cell) && !map.Water.Contains(prop.cell), "prop on the road or on water in " + phase.id);
+                True(!map.Water.Contains(prop.cell), "prop on water in " + phase.id);
                 True(Program.HasSprite(prop.id), "no picture of " + prop.id);
             }
         }
@@ -320,6 +318,87 @@ internal static class Tests
             True(troop.experienceTotal > 1, "experience of " + troop.id);
             CheckUpgrades(data, troop);
         }
+    }
+
+    public static void EveryRoadIsWellMade()
+    {
+        GameData data = Program.LoadGame();
+        int width = data.run.gridWidth, height = data.run.gridHeight;
+        bool Inside(Cell c) => c.x >= 0 && c.y >= 0 && c.x < width && c.y < height;
+        foreach (PhaseData phase in data.phases)
+        {
+            var shapes = new HashSet<string>();
+            for (int seed = 1; seed <= 2500; seed++)
+            {
+                string where = $"{phase.id}, map {seed}";
+                Cell[] corners = RouteGenerator.Create(data.run, phase.minLength, phase.maxLength, new Random(seed));
+                shapes.Add(string.Join(" ", corners));
+                var route = new Route(corners);
+                True(route.Length >= phase.minLength && route.Length <= phase.maxLength, "length in " + where);
+                Equal((int)route.Length + 1, route.Cells.Count, "the road crosses itself in " + where);
+                Equal(2, route.Cells.Count(c => !Inside(c)), "cells outside the grid in " + where);
+                True(!Inside(corners[0]) && !Inside(corners[corners.Length - 1]), "ends in " + where);
+
+                // Two stretches never run side by side: a cell of the road only touches the one before and the next.
+                foreach (Cell cell in route.Cells)
+                {
+                    int touching = route.Cells.Count(c => Math.Abs(c.x - cell.x) + Math.Abs(c.y - cell.y) == 1);
+                    True(touching <= 2, "the road touches itself in " + where);
+                }
+            }
+            True(shapes.Count > 2250, $"only {shapes.Count} different roads in {phase.id}");
+        }
+    }
+
+    public static void EachPhaseHasShorterRoads()
+    {
+        PhaseData[] phases = Program.LoadGame().phases;
+        for (int i = 1; i < phases.Length; i++)
+            True(phases[i].minLength < phases[i - 1].minLength && phases[i].maxLength <= phases[i - 1].minLength,
+                phases[i].id + " is not shorter than the phase before");
+    }
+
+    private static string Describe(PhaseMap map) =>
+        string.Join(" ", map.Route.Cells) + " / " + string.Join(" ", map.Props.Select(p => p.cell));
+
+    public static void MapsChangeFromRunToRunButNotWithTheSameNumber()
+    {
+        GameData data = Program.LoadGame();
+        var session = new GameSession(data, 5);
+        string first = Describe(session.Map);
+        int number = session.MapSeed;
+        Equal(first, Describe(new GameSession(data, 5).Map), "same run");
+        True(first != Describe(new GameSession(data, 6).Map), "another run has the same map");
+        session.ChangeMap();
+        True(first != Describe(session.Map), "the map did not change");
+        session.ChangeMap(number);
+        Equal(first, Describe(session.Map), "same number");
+    }
+
+    public static void NoPropStandsOnTheRoad()
+    {
+        GameData data = Program.LoadGame();
+        foreach (PhaseData phase in data.phases)
+            for (int seed = 1; seed <= 500; seed++)
+            {
+                var map = new PhaseMap(data.run, phase, seed);
+                True(map.Props.All(p => !map.Route.Contains(p.cell)), $"prop on the road in {phase.id}, map {seed}");
+            }
+    }
+
+    public static void ChangingTheMapStartsThePhaseAgain()
+    {
+        GameData data = Small(enemies: 5);
+        var session = new GameSession(data, 1);
+        int money = session.Money;
+        Troop troop = session.PlaceTroop(data.troops[0], new Cell(4, 4));
+        True(troop != null, "not placed");
+        RunUntil(session, () => session.Enemies.Count > 0);
+        session.ChangeMap();
+        Equal(money, session.Money, "money");
+        Equal(0, session.Troops.Count + session.Enemies.Count, "units left");
+        Equal(SessionState.Waiting, session.State, "state");
+        Equal(0, session.WaveIndex, "wave");
     }
 
     public static void EveryCommonEnemyHasAPictureOfEachVariant()

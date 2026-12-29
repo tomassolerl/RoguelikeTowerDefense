@@ -20,7 +20,9 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Botones de desarrollo
 
-A la derecha de la tienda hay cuatro botones para probar el juego: desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
+A la derecha de la tienda hay seis botones para probar el juego: generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
+
+Los dos botones de mapa empiezan de nuevo la fase actual y devuelven lo gastado en gatos. «Repetir mapa» muestra el número del mapa actual. Para repetir otro, escribe su número en `Map To Repeat`, en el componente `Dev Tools` del objeto `Development`, dentro de `Canvas`; con 0 repite el actual. También se puede cambiar con el juego en marcha. Cada número da un mapa distinto en cada fase, y la consola anota todos los que salen.
 
 En la pantalla de mejoras hay otros tres, que solo afectan al tipo de gato que se está viendo: dos suman 1000 y 500.000 de experiencia, y el tercero la deja a 0 y vuelve a bloquear sus mejoras canjeadas. Los tres cambian el progreso guardado. Los gatos que ya están en el mapa conservan lo que han comprado.
 
@@ -56,8 +58,9 @@ El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Una
 En `balance.json`:
 
 - `troops`: además de daño, velocidad y alcance, `target` elige el objetivo (`first`, el más adelantado; `nearest`, el más cercano; `all`, todos), `onWater` la limita al agua y `reachesHigh` le permite alcanzar a los pájaros que vuelan alto. `slow` y `slowTime` ralentizan, y los campos `stain` definen la mancha.
+- `minLength` y `maxLength` de cada fase: longitud mínima y máxima del camino, que se genera al azar. Con `route`, una lista de esquinas, la fase usa siempre ese camino.
 - `water` de cada fase: rectángulos de agua, desde su casilla inferior izquierda.
-- `props` de cada fase: decoración que tapa la visión. `id` es el que tiene su prefab en `Catalog`.
+- `props` de cada fase: decoración que tapa la visión. La que cae sobre el camino no se coloca. `id` es el que tiene su prefab en `Catalog`.
 
 ## Ajustar las mejoras
 

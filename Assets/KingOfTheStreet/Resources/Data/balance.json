@@ -240,16 +240,8 @@
     {
       "id": "house",
       "nameKey": "fase.casa",
-      "route": [
-        { "x": -1, "y": 8 },
-        { "x": 5, "y": 8 },
-        { "x": 5, "y": 3 },
-        { "x": 11, "y": 3 },
-        { "x": 11, "y": 8 },
-        { "x": 16, "y": 8 },
-        { "x": 16, "y": 3 },
-        { "x": 20, "y": 3 }
-      ],
+      "minLength": 50,
+      "maxLength": 56,
       "enemies": [
         { "enemy": "mouse", "weight": 100 }
       ],
@@ -272,14 +264,8 @@
     {
       "id": "street",
       "nameKey": "fase.calle",
-      "route": [
-        { "x": 20, "y": 9 },
-        { "x": 3, "y": 9 },
-        { "x": 3, "y": 6 },
-        { "x": 16, "y": 6 },
-        { "x": 16, "y": 2 },
-        { "x": -1, "y": 2 }
-      ],
+      "minLength": 44,
+      "maxLength": 50,
       "props": [
         { "id": "container", "cell": { "x": 7, "y": 8 } },
         { "id": "container", "cell": { "x": 13, "y": 7 } },
@@ -311,15 +297,8 @@
     {
       "id": "park",
       "nameKey": "fase.parque",
-      "route": [
-        { "x": 4, "y": 12 },
-        { "x": 4, "y": 3 },
-        { "x": 9, "y": 3 },
-        { "x": 9, "y": 9 },
-        { "x": 14, "y": 9 },
-        { "x": 14, "y": 3 },
-        { "x": 20, "y": 3 }
-      ],
+      "minLength": 38,
+      "maxLength": 44,
       "water": [
         { "x": 5, "y": 5, "width": 2, "height": 4 },
         { "x": 11, "y": 5, "width": 3, "height": 3 },
@@ -348,14 +327,8 @@
     {
       "id": "countryside",
       "nameKey": "fase.campo",
-      "route": [
-        { "x": -1, "y": 2 },
-        { "x": 7, "y": 2 },
-        { "x": 7, "y": 9 },
-        { "x": 12, "y": 9 },
-        { "x": 12, "y": 4 },
-        { "x": 20, "y": 4 }
-      ],
+      "minLength": 32,
+      "maxLength": 38,
       "water": [
         { "x": 10, "y": 0, "width": 2, "height": 12 },
         { "x": 2, "y": 3, "width": 3, "height": 2 }

@@ -9,21 +9,32 @@ namespace KingOfTheStreet.Core
         private readonly RunData run;
         private readonly HashSet<Cell> water = new HashSet<Cell>();
         private readonly HashSet<Cell> props = new HashSet<Cell>();
+        private readonly List<PropData> propList = new List<PropData>();
 
         public Route Route { get; }
         /// <summary>It can include cells of the road, which crosses it on a bridge.</summary>
         public IReadOnlyCollection<Cell> Water => water;
+        public IReadOnlyList<PropData> Props => propList;
 
-        public PhaseMap(RunData run, PhaseData phase)
+        /// <param name="seed">The same one always gives the same map.</param>
+        public PhaseMap(RunData run, PhaseData phase, int seed)
         {
             this.run = run;
-            Route = new Route(phase.route);
+            bool isFixed = phase.route != null && phase.route.Length > 0;
+            Route = new Route(isFixed
+                ? phase.route
+                : RouteGenerator.Create(run, phase.minLength, phase.maxLength, new Random(seed)));
             foreach (Area area in phase.water ?? Array.Empty<Area>())
                 for (int x = area.x; x < area.x + area.width; x++)
                     for (int y = area.y; y < area.y + area.height; y++)
                         water.Add(new Cell(x, y));
             foreach (PropData prop in phase.props ?? Array.Empty<PropData>())
-                props.Add(prop.cell);
+            {
+                // The props are still in the same places on every map, and the road may go through some of them.
+                if (Route.Contains(prop.cell) || !props.Add(prop.cell))
+                    continue;
+                propList.Add(prop);
+            }
         }
 
         /// <summary>Whether the ground of the cell suits the troop, whatever else stands there.</summary>

@@ -150,6 +150,14 @@
       "value": "+{0} Felipesos"
     },
     {
+      "key": "desarrollo.otro_mapa",
+      "value": "Another map"
+    },
+    {
+      "key": "desarrollo.repetir_mapa",
+      "value": "Repeat map {0}"
+    },
+    {
       "key": "mejora.velocidad",
       "value": "Attacks every {0} s"
     },

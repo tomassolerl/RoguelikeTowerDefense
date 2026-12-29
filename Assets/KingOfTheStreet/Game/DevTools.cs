@@ -1,3 +1,4 @@
+using KingOfTheStreet.Core;
 using UnityEngine;
 
 namespace KingOfTheStreet.Game
@@ -9,6 +10,11 @@ namespace KingOfTheStreet.Game
 
         [SerializeField] private TextButton lastWaveButton;
         [SerializeField] private TextButton moneyButton;
+        [SerializeField] private TextButton repeatMapButton;
+        [Tooltip("Map that the repeat button builds. It can be changed while playing. With 0, it repeats the current one.")]
+        [SerializeField] private int mapToRepeat;
+
+        private int shownMap = -1;
 
         public bool Visible
         {
@@ -19,6 +25,18 @@ namespace KingOfTheStreet.Game
         {
             lastWaveButton.SetText("desarrollo.ultima_oleada", lastWave);
             moneyButton.SetText("desarrollo.dinero", Money);
+        }
+
+        /// <summary>The map that the repeat button builds.</summary>
+        public int MapToRepeat(GameSession session) => mapToRepeat > 0 ? mapToRepeat : session.MapSeed;
+
+        public void Refresh(GameSession session)
+        {
+            int map = MapToRepeat(session);
+            if (map == shownMap)
+                return;
+            shownMap = map;
+            repeatMapButton.SetText("desarrollo.repetir_mapa", map);
         }
     }
 }

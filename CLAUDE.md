@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0 y la 0.2.0 están en `main`. La versión en curso es la 0.3.0.
+- **Estado:** la 0.1.0, la 0.2.0 y la 0.3.0 están en `main`. La versión en curso es la 0.4.0, en tres pasos que Tomás prueba por separado: rutas al azar, decoración y agua, y equilibrio.
 
 ## Líneas rojas
 
@@ -49,7 +49,25 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada.
 - La dificultad de una fase arranca donde terminó la anterior.
 - Hay una animación al inicio y otra en cada cambio de fase.
-- Los mapas son procedurales, con restricciones por fase. Llegan en la 0.4.0; hasta entonces se usan mapas fijos.
+- Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». El modo libre queda para la 0.5.0 y los desniveles de §2.1, fuera de momento. Decidido por Tomás el 29/12/2026.
+
+### Dificultad (decidida por Tomás el 29/12/2026)
+
+Se aplica en el tercer paso de la 0.4.0. Hasta entonces, el juego conserva la dificultad de la 0.3.0.
+
+- **Fase 1:** pide al menos mejoras de nivel 2. **Fase 2:** una formación amplia de nivel 3. **Fase 3:** lo mismo con nivel 4. **Fase 4:** al menos 3 o 4 gatos al nivel máximo, y aun así debe ser difícil.
+- Llenar el mapa de gatos de nivel 2 o 3 no puede bastar para superar la fase 4. Sus enemigos llevan un escudo que el jugador no ve: aguanta mucho daño, pero los gatos al nivel máximo lo atraviesan y dañan la vida.
+- Las mejoras de los niveles altos cuestan más Felipesos, y el precio crece con cada nivel. Los niveles bajos se quedan como están.
+- **Objetivo:** una curva en la que se note la progresión pero que pida tiempo de juego, que siga fresca tras muchas horas y que motive a superar todas las fases.
+
+### Mapas al azar
+
+- Cada fase tiene un rango de dificultad, con mínimo y máximo: unas partidas salen más fáciles que otras, pero siempre se nota el salto de una fase a la siguiente. Decidido por Tomás el 29/12/2026.
+- La dificultad de un mapa se mide con la longitud del camino y los tramos tapados: cuanto más corto y más tapado, más difícil. Decidido por Tomás el 29/12/2026.
+- La Casa lleva algún obstáculo, sin que resulte frustrante. Decidido por Tomás el 29/12/2026.
+- Longitud del camino en casillas, provisional: Casa de 50 a 56, Calle de 44 a 50, Parque de 38 a 44 y Campo de 32 a 38.
+- El camino no se cruza ni se toca consigo mismo, y puede entrar y salir por cualquier lado. Es una propuesta de Claude.
+- Cada mapa sale de un número. La misma fase con el mismo número da el mismo mapa.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -73,7 +91,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Velocidad base de los enemigos: 1,3 casillas por segundo.
 - La decoración ocupa su casilla y tapa la visión: una tropa no ataca a un enemigo si hay decoración en la línea recta entre los dos. Al elegir o arrastrar una tropa, el camino tapado se pinta de rojo.
 - Sobre el agua solo se colocan tropas de agua, y las de agua no se colocan en tierra. Si el camino cruza el agua, hace de puente.
-- La posición del agua y de la decoración es provisional hasta los mapas procedurales de la 0.4.0.
+- El agua y la decoración siguen en posiciones fijas y provisionales hasta el segundo paso de la 0.4.0. La decoración que cae sobre el camino no se coloca.
 
 ### Tropas (§4.3.2)
 
@@ -158,8 +176,9 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 |---|---|---|
 | 0.1.0 | Movimiento de enemigos, ataque de tropas, fases de combate, interfaz inicial | 8 semanas |
 | 0.2.0 | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
-| **0.3.0** | Todas las interfaces y mejora individual de tropas | 4 semanas |
-| 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
+| 0.3.0 | Todas las interfaces y mejora individual de tropas | 4 semanas |
+| **0.4.0** | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
+| 0.5.0 | Modo libre. El resto, sin definir | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 
@@ -198,7 +217,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
 - Cuánto cuenta un jefe que escapa.
 
-**Durante la 0.3.0** (el juego usa valores provisionales, marcados arriba)
+**De la 0.3.0** (el juego usa valores provisionales, marcados arriba)
 
 - Ramas B y C del flotador y su habilidad activa. Tomás las verá más adelante; en el juego salen como «Próximamente».
 - La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
@@ -212,4 +231,4 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 - Nombre del juego y de la moneda.
 - Si §6 dice «contrapicado» por error: §2.5 dice «picado».
-- En qué versión entran el tutorial, las animaciones, el sonido y el modo libre.
+- En qué versión entran el tutorial, las animaciones y el sonido.

@@ -35,6 +35,8 @@ namespace KingOfTheStreet.Core
 
         private readonly GameData data;
         private readonly Random random;
+        /// <summary>Apart from the one of the waves, so that a change in one does not alter the other.</summary>
+        private readonly Random mapSeeds;
         private readonly List<Enemy> enemies = new List<Enemy>();
         private readonly List<Troop> troops = new List<Troop>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
@@ -52,9 +54,9 @@ namespace KingOfTheStreet.Core
             Progress = progress ?? new Progress();
             Seed = seed;
             random = new Random(seed);
+            mapSeeds = new Random(~seed);
             Money = data.run.startingMoney;
-            Map = new PhaseMap(data.run, Phase);
-            WaitTime = data.run.phaseDelay;
+            PreparePhase(NextMapSeed());
         }
 
         public int Seed { get; }
@@ -73,6 +75,8 @@ namespace KingOfTheStreet.Core
         /// <summary>Seconds left until the next wave.</summary>
         public float WaitTime { get; private set; }
         public PhaseMap Map { get; private set; }
+        /// <summary>The number that the map of this phase comes from. The same phase and number give the same map.</summary>
+        public int MapSeed { get; private set; }
         public Route Route => Map.Route;
         public IReadOnlyList<Enemy> Enemies => enemies;
         public IReadOnlyList<Troop> Troops => troops;
@@ -205,16 +209,35 @@ namespace KingOfTheStreet.Core
             if (State != SessionState.PhaseCleared)
                 throw new InvalidOperationException("The phase is not cleared.");
 
+            PhaseIndex++;
+            PreparePhase(NextMapSeed());
+            SetState(SessionState.Waiting);
+        }
+
+        /// <summary>Only for development: starts the phase again on another map.</summary>
+        /// <param name="mapSeed">Null for a new one.</param>
+        public void ChangeMap(int? mapSeed = null)
+        {
+            if (!IsPlaying)
+                return;
+            PreparePhase(mapSeed ?? NextMapSeed());
+            SetState(SessionState.Waiting);
+        }
+
+        // Short, so that it is easy to read and to write.
+        private int NextMapSeed() => mapSeeds.Next(1, 1000000);
+
+        /// <summary>Clears the board and returns what was spent on its troops.</summary>
+        private void PreparePhase(int mapSeed)
+        {
             foreach (Troop troop in troops)
                 Money += troop.Spent;
             troops.Clear();
-            projectiles.Clear();
-            stains.Clear();
-            PhaseIndex++;
+            ClearEnemies();
             WaveIndex = 0;
-            Map = new PhaseMap(data.run, Phase);
+            MapSeed = mapSeed;
+            Map = new PhaseMap(data.run, Phase, mapSeed);
             WaitTime = data.run.phaseDelay;
-            SetState(SessionState.Waiting);
         }
 
         /// <summary>Only for development: leaves the current wave and gets ready for the last one of the phase.</summary>

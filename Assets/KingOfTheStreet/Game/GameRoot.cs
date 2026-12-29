@@ -103,6 +103,7 @@ namespace KingOfTheStreet.Game
             RefreshCamera(pointer);
             board.Refresh();
             hud.Refresh(session, Speeds[speed].code, board.Selected, aiming != null);
+            devTools.Refresh(session);
             if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
         }
@@ -254,7 +255,7 @@ namespace KingOfTheStreet.Game
             session.StateChanged += OnStateChanged;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             // With this number the same run can be repeated while looking for a bug.
-            Debug.Log("Run seed: " + session.Seed);
+            Debug.Log("Run seed: " + session.Seed + ". Map of " + session.Phase.id + ": " + session.MapSeed);
             speed = 0;
             StopActions();
             menu.SetActive(false);
@@ -322,6 +323,12 @@ namespace KingOfTheStreet.Game
         {
             dialog.Close();
             session.StartNextPhase();
+            ShowNewMap();
+        }
+
+        private void ShowNewMap()
+        {
+            Debug.Log("Map of " + session.Phase.id + ": " + session.MapSeed);
             boardCamera.ResetZoom();
             board.Rebuild(data);
         }
@@ -339,6 +346,20 @@ namespace KingOfTheStreet.Game
             // Goes straight on, without the message between phases.
             if (session.State == SessionState.PhaseCleared)
                 StartNextPhase();
+        }
+
+        public void AnotherMap()
+        {
+            StopActions();
+            session.ChangeMap();
+            ShowNewMap();
+        }
+
+        public void RepeatMap()
+        {
+            StopActions();
+            session.ChangeMap(devTools.MapToRepeat(session));
+            ShowNewMap();
         }
 
         public void AddMoney() => session.AddMoney(DevTools.Money);
