@@ -1,0 +1,7 @@
+{
+    "name": "KingOfTheStreet.Core",
+    "rootNamespace": "KingOfTheStreet.Core",
+    "references": [],
+    "noEngineReferences": true,
+    "autoReferenced": true
+}
