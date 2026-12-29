@@ -13,8 +13,11 @@ namespace KingOfTheStreet.Game
         [SerializeField] private TextButton repeatMapButton;
         [Tooltip("Map that the repeat button builds. It can be changed while playing. With 0, it repeats the current one.")]
         [SerializeField] private int mapToRepeat;
+        [Tooltip("Tells how hard the map is, and why.")]
+        [SerializeField] private LocalizedText mapDetails;
 
         private int shownMap = -1;
+        private PhaseMap measuredMap;
 
         public bool Visible
         {
@@ -32,6 +35,14 @@ namespace KingOfTheStreet.Game
 
         public void Refresh(GameSession session)
         {
+            PhaseMap current = session.Map;
+            if (current != measuredMap)
+            {
+                measuredMap = current;
+                mapDetails.Set("desarrollo.mapa", Mathf.RoundToInt(current.Difficulty), session.Phase.minDifficulty,
+                    session.Phase.maxDifficulty, current.Route.Length, Mathf.RoundToInt(current.Hidden * 100f),
+                    Mathf.RoundToInt(current.Fold * 100f));
+            }
             int map = MapToRepeat(session);
             if (map == shownMap)
                 return;

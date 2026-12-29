@@ -127,7 +127,7 @@
     },
     {
       "key": "fin.victoria_detalle",
-      "value": "Has superado las {0} fases."
+      "value": "Has superado las {0} fases.\nSeed: {1}"
     },
     {
       "key": "fin.derrota_titulo",
@@ -135,7 +135,7 @@
     },
     {
       "key": "fin.derrota_detalle",
-      "value": "Has llegado a la fase {0}, oleada {1}."
+      "value": "Has llegado a la fase {0}, oleada {1}.\nSeed: {2}"
     },
     {
       "key": "desarrollo.ultima_oleada",
@@ -388,6 +388,70 @@
     {
       "key": "desarrollo.experiencia",
       "value": "+{0:N0} de exp."
+    },
+    {
+      "key": "menu.seed",
+      "value": "Jugar con seed"
+    },
+    {
+      "key": "seed.titulo",
+      "value": "Jugar con una seed"
+    },
+    {
+      "key": "seed.ayuda",
+      "value": "Repite una partida para practicar.\nTus gatos no ganarán experiencia."
+    },
+    {
+      "key": "seed.ejemplo",
+      "value": "Por ejemplo: 1-482913057"
+    },
+    {
+      "key": "seed.pegar",
+      "value": "Pegar"
+    },
+    {
+      "key": "seed.no_valida",
+      "value": "Esa seed no es válida.\nCópiala tal como aparece en la pausa."
+    },
+    {
+      "key": "seed.otra_version",
+      "value": "Esa seed es de otra versión del juego y ya no da la misma partida.\nLas de esta versión empiezan por {0}-."
+    },
+    {
+      "key": "seed.valor",
+      "value": "Seed: {0}"
+    },
+    {
+      "key": "seed.valor_practica",
+      "value": "Partida de práctica\nSeed: {0}"
+    },
+    {
+      "key": "seed.copiar",
+      "value": "Copiar seed"
+    },
+    {
+      "key": "seed.copiada",
+      "value": "Seed copiada: {0}"
+    },
+    {
+      "key": "seed.repetir",
+      "value": "Repetir la práctica"
+    },
+    {
+      "key": "seed.aviso",
+      "value": "Práctica: tus gatos no ganan experiencia"
+    },
+    {
+      "key": "seed.practica",
+      "value": "Partida de práctica"
+    },
+    {
+      "key": "fin.partida_nueva",
+      "value": "Partida nueva"
+    },
+    {
+      "key": "desarrollo.mapa",
+      "value": "Dificultad {0} (de {1} a {2})\nCamino: {3} casillas\nTapado: {4} %\nVueltas: {5} %"
     }
   ]
 }

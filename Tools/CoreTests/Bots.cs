@@ -65,6 +65,33 @@ internal static class Bots
         new Player { Name = "Upgrades of basic, stone and float", Buys = new[] { "basic_cat", "stone_cat", "float_cat" }, Choices = 60, Tier = 5, Branches = "a" },
     };
 
+    /// <summary>Sums up many maps of each phase and draws the first ones.</summary>
+    public static void ReportMaps(GameData data)
+    {
+        const int maps = 1000, drawn = 4;
+        foreach (PhaseData phase in data.phases)
+        {
+            PhaseMap[] all = Enumerable.Range(1, maps).AsParallel().AsOrdered()
+                .Select(seed => MapGenerator.Create(data.run, phase, seed)).ToArray();
+            string Range(Func<PhaseMap, float> value, string format) =>
+                $"{all.Min(value).ToString(format)} to {all.Max(value).ToString(format)}, mean {all.Average(value).ToString(format)}";
+            Console.WriteLine($"{phase.id}: difficulty {Range(m => m.Difficulty, "0")}; length {Range(m => m.Route.Length, "0")}; " +
+                $"hidden {Range(m => m.Hidden, "0%")}; turns {Range(m => m.Fold, "0%")}; props {Range(m => m.Props.Count, "0")}; " +
+                $"water spots {Range(m => m.WaterSpots, "0")}");
+            for (int i = 0; i < drawn; i++)
+            {
+                Console.WriteLine($"  map {i + 1}, difficulty {all[i].Difficulty:0}");
+                for (int y = data.run.gridHeight - 1; y >= 0; y--)
+                    Console.WriteLine("    " + string.Concat(Enumerable.Range(0, data.run.gridWidth).Select(x =>
+                    {
+                        var cell = new Cell(x, y);
+                        return all[i].Route.Contains(cell) ? '#' : all[i].Water.Contains(cell) ? '~' :
+                            all[i].Props.Any(p => p.cell.Equals(cell)) ? 'o' : '.';
+                    })));
+            }
+        }
+    }
+
     /// <param name="filter">Only the ways of playing whose name contains it.</param>
     public static void Report(Func<GameData> load, string filter)
     {

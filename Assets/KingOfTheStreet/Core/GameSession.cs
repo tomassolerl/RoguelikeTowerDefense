@@ -34,9 +34,6 @@ namespace KingOfTheStreet.Core
         public const float Step = 1f / 60f;
 
         private readonly GameData data;
-        private readonly Random random;
-        /// <summary>Apart from the one of the waves, so that a change in one does not alter the other.</summary>
-        private readonly Random mapSeeds;
         private readonly List<Enemy> enemies = new List<Enemy>();
         private readonly List<Troop> troops = new List<Troop>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
@@ -47,19 +44,21 @@ namespace KingOfTheStreet.Core
         private float pendingTime;
         private float spawnTimer;
 
+        /// <param name="seed">The same one gives the same maps and the same enemies, whatever the player does.</param>
         /// <param name="progress">The experience of the player, which grows during the run.</param>
-        public GameSession(GameData data, int seed, Progress progress = null)
+        /// <param name="isPractice">Whether the player chose the seed. Then the cats earn no experience.</param>
+        public GameSession(GameData data, int seed, Progress progress = null, bool isPractice = false)
         {
             this.data = data;
             Progress = progress ?? new Progress();
             Seed = seed;
-            random = new Random(seed);
-            mapSeeds = new Random(~seed);
+            IsPractice = isPractice;
             Money = data.run.startingMoney;
-            PreparePhase(NextMapSeed());
+            PreparePhase(PhaseMapSeed());
         }
 
         public int Seed { get; }
+        public bool IsPractice { get; }
         public Progress Progress { get; }
         /// <summary>Only for development: makes every upgrade available in this run, whatever the experience.</summary>
         public bool AllUnlocked { get; set; }
@@ -210,7 +209,7 @@ namespace KingOfTheStreet.Core
                 throw new InvalidOperationException("The phase is not cleared.");
 
             PhaseIndex++;
-            PreparePhase(NextMapSeed());
+            PreparePhase(PhaseMapSeed());
             SetState(SessionState.Waiting);
         }
 
@@ -220,12 +219,14 @@ namespace KingOfTheStreet.Core
         {
             if (!IsPlaying)
                 return;
-            PreparePhase(mapSeed ?? NextMapSeed());
+            PreparePhase(mapSeed ?? ShortSeed(new SeededRandom(MapSeed)));
             SetState(SessionState.Waiting);
         }
 
-        // Short, so that it is easy to read and to write.
-        private int NextMapSeed() => mapSeeds.Next(1, 1000000);
+        private int PhaseMapSeed() => ShortSeed(new SeededRandom(Seed, PhaseIndex));
+
+        // Easy to read and to write.
+        private static int ShortSeed(Random random) => random.Next(1, 1000000);
 
         /// <summary>Clears the board and returns what was spent on its troops.</summary>
         private void PreparePhase(int mapSeed)
@@ -236,7 +237,7 @@ namespace KingOfTheStreet.Core
             ClearEnemies();
             WaveIndex = 0;
             MapSeed = mapSeed;
-            Map = new PhaseMap(data.run, Phase, mapSeed);
+            Map = MapGenerator.Create(data.run, Phase, mapSeed);
             WaitTime = data.run.phaseDelay;
         }
 
@@ -304,6 +305,8 @@ namespace KingOfTheStreet.Core
 
         private void StartWave()
         {
+            // Each wave has its own random numbers, so that skipping one does not change the next.
+            var random = new SeededRandom(Seed, PhaseIndex, WaveIndex + 1);
             foreach (Spawn spawn in WaveGenerator.Create(data, Phase, WaveIndex, random))
                 spawnQueue.Enqueue(spawn);
             spawnTimer = 0f;
@@ -438,6 +441,8 @@ namespace KingOfTheStreet.Core
 
         private void EarnExperience(Troop troop)
         {
+            if (IsPractice)
+                return;
             TroopData type = troop.Type;
             partialExperience.TryGetValue(type.id, out float points);
             points += PointsPerAttack(troop) * data.run.ExperienceShare(troops.Count);

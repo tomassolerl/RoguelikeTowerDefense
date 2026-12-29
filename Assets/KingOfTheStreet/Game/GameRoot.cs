@@ -86,7 +86,11 @@ namespace KingOfTheStreet.Game
                 escape = false;
             }
             if (session == null)
+            {
+                if (escape && dialog.IsOpen)
+                    dialog.Close();
                 return;
+            }
 
             Vector2 pointer = Pointer.current != null ? Pointer.current.position.ReadValue() : Vector2.zero;
             if (!IsPaused)
@@ -248,14 +252,15 @@ namespace KingOfTheStreet.Game
 
         public void ChangeSpeed() => speed = (speed + 1) % Speeds.Length;
 
-        public void StartRun()
+        public void StartRun() => StartRun(RunSeed.New(), false);
+
+        private void StartRun(int seed, bool isPractice)
         {
             dialog.Close();
-            session = new GameSession(data, Environment.TickCount, progress);
+            session = new GameSession(data, seed, progress, isPractice);
             session.StateChanged += OnStateChanged;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
-            // With this number the same run can be repeated while looking for a bug.
-            Debug.Log("Run seed: " + session.Seed + ". Map of " + session.Phase.id + ": " + session.MapSeed);
+            Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
             speed = 0;
             StopActions();
             menu.SetActive(false);
@@ -263,6 +268,29 @@ namespace KingOfTheStreet.Game
             devTools.Visible = true;
             boardCamera.ResetZoom();
             board.Show(session, data);
+            if (isPractice)
+                hud.Announce(Texts.Get("seed.aviso"));
+        }
+
+        private string SeedText => RunSeed.Format(data.run.generation, session.Seed);
+
+        /// <summary>Asks for the seed of an earlier run, to play it again as practice.</summary>
+        public void OpenSeed() => dialog.Ask("seed.titulo", "seed.ayuda",
+            ("menu.jugar", PlaySeed), ("seed.pegar", () => dialog.Answer = GUIUtility.systemCopyBuffer), ("menu.volver", dialog.Close));
+
+        private void PlaySeed()
+        {
+            SeedCheck check = RunSeed.Read(dialog.Answer, data.run.generation, out int seed);
+            if (check == SeedCheck.Valid)
+                StartRun(seed, true);
+            else
+                dialog.SetDetail(check == SeedCheck.OtherGeneration ? "seed.otra_version" : "seed.no_valida", data.run.generation);
+        }
+
+        private void CopySeed()
+        {
+            GUIUtility.systemCopyBuffer = SeedText;
+            dialog.SetDetail("seed.copiada", SeedText);
         }
 
         private void ShowMenu()
@@ -280,8 +308,8 @@ namespace KingOfTheStreet.Game
         public void OpenPause()
         {
             StopActions();
-            dialog.Open("pausa.titulo", null, null,
-                ("pausa.continuar", dialog.Close), ("menu.mejoras", OpenUpgrades), ("menu.ajustes", OpenSettings),
+            dialog.Open("pausa.titulo", session.IsPractice ? "seed.valor_practica" : "seed.valor", new object[] { SeedText },
+                ("pausa.continuar", dialog.Close), ("seed.copiar", CopySeed), ("menu.mejoras", OpenUpgrades), ("menu.ajustes", OpenSettings),
                 ("menu.principal", ShowMenu));
         }
 
@@ -311,12 +339,20 @@ namespace KingOfTheStreet.Game
                 dialog.Open("fin.fase_titulo", "fin.fase_detalle", new object[0],
                     ("fin.siguiente_fase", StartNextPhase), ("menu.principal", ShowMenu));
             else if (state == SessionState.Won)
-                dialog.Open("fin.victoria_titulo", "fin.victoria_detalle", new object[] { session.PhaseCount },
-                    ("fin.jugar_otra_vez", StartRun), ("menu.principal", ShowMenu));
+                OpenEnd("fin.victoria_titulo", "fin.victoria_detalle", session.PhaseCount, SeedText);
             else
-                dialog.Open("fin.derrota_titulo", "fin.derrota_detalle",
-                    new object[] { session.PhaseIndex + 1, session.WaveIndex + 1 },
-                    ("fin.jugar_otra_vez", StartRun), ("menu.principal", ShowMenu));
+                OpenEnd("fin.derrota_titulo", "fin.derrota_detalle", session.PhaseIndex + 1, session.WaveIndex + 1, SeedText);
+        }
+
+        private void OpenEnd(string titleCode, string detailCode, params object[] detailArgs)
+        {
+            int seed = session.Seed;
+            if (session.IsPractice)
+                dialog.Open(titleCode, detailCode, detailArgs, ("seed.repetir", () => StartRun(seed, true)),
+                    ("fin.partida_nueva", StartRun), ("seed.copiar", CopySeed), ("menu.principal", ShowMenu));
+            else
+                dialog.Open(titleCode, detailCode, detailArgs,
+                    ("fin.jugar_otra_vez", StartRun), ("seed.copiar", CopySeed), ("menu.principal", ShowMenu));
         }
 
         private void StartNextPhase()

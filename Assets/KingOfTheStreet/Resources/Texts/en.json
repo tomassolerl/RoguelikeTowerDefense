@@ -127,7 +127,7 @@
     },
     {
       "key": "fin.victoria_detalle",
-      "value": "You cleared all {0} phases."
+      "value": "You cleared all {0} phases.\nSeed: {1}"
     },
     {
       "key": "fin.derrota_titulo",
@@ -135,7 +135,7 @@
     },
     {
       "key": "fin.derrota_detalle",
-      "value": "You reached phase {0}, wave {1}."
+      "value": "You reached phase {0}, wave {1}.\nSeed: {2}"
     },
     {
       "key": "desarrollo.ultima_oleada",
@@ -388,6 +388,70 @@
     {
       "key": "desarrollo.experiencia",
       "value": "+{0:N0} exp."
+    },
+    {
+      "key": "menu.seed",
+      "value": "Play a seed"
+    },
+    {
+      "key": "seed.titulo",
+      "value": "Play a seed"
+    },
+    {
+      "key": "seed.ayuda",
+      "value": "Replay a run to practise.\nYour cats will not earn experience."
+    },
+    {
+      "key": "seed.ejemplo",
+      "value": "For example: 1-482913057"
+    },
+    {
+      "key": "seed.pegar",
+      "value": "Paste"
+    },
+    {
+      "key": "seed.no_valida",
+      "value": "That seed is not valid.\nCopy it as it appears in the pause menu."
+    },
+    {
+      "key": "seed.otra_version",
+      "value": "That seed is from another version of the game and no longer gives the same run.\nThose of this version start with {0}-."
+    },
+    {
+      "key": "seed.valor",
+      "value": "Seed: {0}"
+    },
+    {
+      "key": "seed.valor_practica",
+      "value": "Practice run\nSeed: {0}"
+    },
+    {
+      "key": "seed.copiar",
+      "value": "Copy seed"
+    },
+    {
+      "key": "seed.copiada",
+      "value": "Seed copied: {0}"
+    },
+    {
+      "key": "seed.repetir",
+      "value": "Practise again"
+    },
+    {
+      "key": "seed.aviso",
+      "value": "Practice: your cats earn no experience"
+    },
+    {
+      "key": "seed.practica",
+      "value": "Practice run"
+    },
+    {
+      "key": "fin.partida_nueva",
+      "value": "New run"
+    },
+    {
+      "key": "desarrollo.mapa",
+      "value": "Difficulty {0} ({1} to {2})\nRoad: {3} cells\nHidden: {4}%\nTurns: {5}%"
     }
   ]
 }

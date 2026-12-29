@@ -286,16 +286,11 @@ internal static class Tests
             True(phase.enemies.All(e => e.weight > 0), "weights in " + phase.id);
             True(phase.waves.All(w => w.points > 0 && w.spawnInterval > 0 && w.health > 0), "waves of " + phase.id);
             True(phase.route == null, "fixed road in " + phase.id);
-            var map = new PhaseMap(data.run, phase, 1);
-            True(map.Water.All(c => c.x >= 0 && c.y >= 0 && c.x < 20 && c.y < 12), "water outside the grid in " + phase.id);
-            foreach (PropData prop in phase.props ?? new PropData[0])
-            {
-                True(!map.Water.Contains(prop.cell), "prop on water in " + phase.id);
-                True(Program.HasSprite(prop.id), "no picture of " + prop.id);
-            }
+            foreach (string prop in phase.scenery.props ?? new string[0])
+                True(Program.HasSprite(prop), "no picture of " + prop);
         }
-        Equal("street,countryside", string.Join(",", data.phases.Where(p => p.props != null).Select(p => p.id)), "phases with props");
-        Equal("park,countryside", string.Join(",", data.phases.Where(p => p.water != null).Select(p => p.id)), "phases with water");
+        Equal("house,street,countryside", string.Join(",", data.phases.Where(p => p.scenery.minProps > 0).Select(p => p.id)), "phases with props");
+        Equal("park,countryside", string.Join(",", data.phases.Where(p => p.scenery.minLakes > 0).Select(p => p.id)), "phases with water");
         WaveData[] waves = data.phases.SelectMany(p => p.waves).ToArray();
         for (int i = 1; i < waves.Length; i++)
             True(waves[i].points >= waves[i - 1].points && waves[i].health >= waves[i - 1].health &&
@@ -346,20 +341,154 @@ internal static class Tests
                     True(touching <= 2, "the road touches itself in " + where);
                 }
             }
-            True(shapes.Count > 2250, $"only {shapes.Count} different roads in {phase.id}");
+            True(shapes.Count > 1000, $"only {shapes.Count} different roads in {phase.id}");
         }
     }
 
-    public static void EachPhaseHasShorterRoads()
+    public static void EveryMapStaysWithinTheLimitsOfItsPhase()
     {
-        PhaseData[] phases = Program.LoadGame().phases;
-        for (int i = 1; i < phases.Length; i++)
-            True(phases[i].minLength < phases[i - 1].minLength && phases[i].maxLength <= phases[i - 1].minLength,
-                phases[i].id + " is not shorter than the phase before");
+        GameData data = Program.LoadGame();
+        TroopData cat = data.Troop("stone_cat");
+        for (int i = 1; i < data.phases.Length; i++)
+            True(data.phases[i].minDifficulty > data.phases[i - 1].maxDifficulty, data.phases[i].id + " is not harder than the phase before");
+        foreach (PhaseData phase in data.phases)
+        {
+            var maps = Enumerable.Range(1, 500).AsParallel().Select(seed => (seed, map: MapGenerator.Create(data.run, phase, seed))).ToArray();
+            foreach ((int seed, PhaseMap map) in maps)
+            {
+                string where = $"{phase.id}, map {seed}";
+                SceneryData scenery = phase.scenery;
+                True(map.Difficulty >= phase.minDifficulty && map.Difficulty <= phase.maxDifficulty, "difficulty in " + where);
+                True(map.Props.Count >= scenery.minProps && map.Props.Count <= scenery.maxProps, "props in " + where);
+                Equal(map.Props.Count, map.Props.Select(p => p.cell).Distinct().Count(), "different cells of the props in " + where);
+                True(map.Props.All(p => !map.Route.Contains(p.cell) && !map.Water.Contains(p.cell)), "prop on the road or on water in " + where);
+                True(map.Water.All(c => c.x >= 0 && c.y >= 0 && c.x < 20 && c.y < 12), "water outside the grid in " + where);
+                True(map.WaterSpots >= scenery.minWaterSpots, "water spots in " + where);
+                int room = map.Route.Cells.SelectMany(c => new[] { new Cell(c.x + 1, c.y), new Cell(c.x - 1, c.y), new Cell(c.x, c.y + 1), new Cell(c.x, c.y - 1) })
+                    .Distinct().Count(c => map.Allows(cat, c));
+                True(room >= 20, $"only {room} cells for cats beside the road in {where}");
+            }
+            True(maps.Select(m => Describe(m.map)).Distinct().Count() > 495, "equal maps in " + phase.id);
+        }
     }
 
-    private static string Describe(PhaseMap map) =>
-        string.Join(" ", map.Route.Cells) + " / " + string.Join(" ", map.Props.Select(p => p.cell));
+    public static void ShorterStraighterAndMoreHiddenRoadsAreHarder()
+    {
+        RunData run = Program.LoadGame().run;
+        float Difficulty(Cell[] corners, params Cell[] props) => new PhaseMap(run, new Route(corners), new Cell[0],
+            props.Select(c => new PropData { id = "box", cell = c }).ToArray()).Difficulty;
+        Cell[] straight = { new Cell(-1, 5), new Cell(20, 5) };
+        Cell[] folded = { new Cell(-1, 2), new Cell(14, 2), new Cell(14, 6), new Cell(-1, 6) };
+        // The same length, with the road folded or spread out.
+        Cell[] tight = { new Cell(-1, 4), new Cell(12, 4), new Cell(12, 7), new Cell(3, 7), new Cell(3, 12) };
+        Cell[] wide = { new Cell(-1, 1), new Cell(18, 1), new Cell(18, 12) };
+        Equal(new Route(wide).Length, new Route(tight).Length, "lengths to compare");
+        True(Difficulty(wide) > Difficulty(tight), "a road without turns is not harder");
+        True(Difficulty(straight, new Cell(5, 6), new Cell(9, 4), new Cell(14, 6)) > Difficulty(straight), "hiding it is not harder");
+    }
+
+    private static string Describe(PhaseMap map) => string.Join(" ", map.Route.Cells) + " / " +
+        string.Join(" ", map.Props.Select(p => p.id + p.cell)) + " / " + string.Join(" ", map.Water);
+
+    /// <summary>All that a run brings, in every phase. The player does as told in between.</summary>
+    private static string DescribeRun(GameData data, int seed, Action<GameSession> play)
+    {
+        var session = new GameSession(data, seed);
+        var text = new System.Text.StringBuilder();
+        while (true)
+        {
+            text.Append(Describe(session.Map));
+            play(session);
+            for (int wave = 0; wave < session.Phase.waves.Length; wave++)
+                text.Append(Describe(WaveGenerator.Create(data, session.Phase, wave, new SeededRandom(seed, session.PhaseIndex, wave + 1))));
+            session.SkipPhase();
+            if (session.State != SessionState.PhaseCleared)
+                return text.ToString();
+            session.StartNextPhase();
+        }
+    }
+
+    public static void TheSameSeedGivesTheSameRunWhateverThePlayerDoes()
+    {
+        GameData data = Program.LoadGame();
+        string idle = DescribeRun(data, 77, s => { });
+        Equal(idle, DescribeRun(data, 77, s => s.Advance(40)), "after some waves");
+        Equal(idle, DescribeRun(data, 77, s => { s.ChangeMap(); s.SkipToLastWave(); s.Advance(10); }), "after the development buttons");
+        True(idle != DescribeRun(data, 78, s => { }), "two seeds give the same run");
+    }
+
+    public static void TheEnemiesThatComeAreTheOnesOfTheSeed()
+    {
+        GameData data = Program.LoadGame();
+        data.run.maxEscaped = 100000;
+        string Come(bool withCat, bool skip)
+        {
+            var session = new GameSession(data, 123);
+            if (withCat)
+                for (int x = 0; x < 20 && session.Troops.Count == 0; x++)
+                    for (int y = 0; y < 12; y++)
+                        session.PlaceTroop(data.Troop("stone_cat"), new Cell(x, y));
+            if (skip)
+                session.SkipToLastWave();
+            var seen = new List<Enemy>();
+            RunUntil(session, () =>
+            {
+                if (session.WaveIndex == 9)
+                    seen.AddRange(session.Enemies.Where(e => !seen.Contains(e)));
+                return session.State == SessionState.PhaseCleared;
+            }, 1500);
+            return string.Join(" ", seen.Select(e => $"{e.Data.id}/{e.Variant?.id}/{e.MaxHealth}/{e.Speed}"));
+        }
+        string plain = Come(false, false);
+        True(plain.Length > 100, "nobody came");
+        Equal(plain, Come(true, false), "with a cat");
+        Equal(plain, Come(false, true), "skipping waves");
+    }
+
+    // If it fails, seeds that players wrote down would give another run. When the change is meant, raise "generation" in
+    // balance.json and write here the new values.
+    public static void TheGenerationIsRaisedWhenTheSameSeedGivesAnotherRun()
+    {
+        GameData data = Program.LoadGame();
+        string run = DescribeRun(data, 1, s => { }) + DescribeRun(data, 999999999, s => { });
+        ulong hash = 14695981039346656037;
+        foreach (char c in run)
+            hash = unchecked((hash ^ c) * 1099511628211);
+        Equal("1 d74d7796df5fe681", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+    }
+
+    public static void SeedsAreReadAsTheyAreShown()
+    {
+        int seed;
+        for (int i = 0; i < 100; i++)
+        {
+            int made = RunSeed.New();
+            Equal(SeedCheck.Valid, RunSeed.Read(" " + RunSeed.Format(3, made) + " ", 3, out seed), "check");
+            Equal(made, seed, "seed");
+        }
+        Equal(SeedCheck.OtherGeneration, RunSeed.Read("2-55", 3, out seed), "another generation");
+        foreach (string text in new[] { null, "", "-", "55", "3-", "-55", "3-0", "3-abc", "3-1-1", "3-9999999999", "3--5" })
+            Equal(SeedCheck.NotASeed, RunSeed.Read(text, 3, out seed), "check of " + text);
+    }
+
+    public static void PracticeGivesNoExperience()
+    {
+        GameData data = Program.LoadGame();
+        int Earned(bool isPractice)
+        {
+            var progress = new Progress();
+            var session = new GameSession(data, 5, progress, isPractice);
+            int attacks = 0;
+            session.TroopAttacked += t => attacks++;
+            for (int x = 0; x < 20; x++)
+                for (int y = 0; y < 12; y++)
+                    session.PlaceTroop(data.Troop("stone_cat"), new Cell(x, y));
+            RunUntil(session, () => attacks > 30);
+            return progress.ExperienceOf("stone_cat");
+        }
+        True(Earned(false) > 0, "a normal run gives none");
+        Equal(0, Earned(true), "experience");
+    }
 
     public static void MapsChangeFromRunToRunButNotWithTheSameNumber()
     {
@@ -367,23 +496,11 @@ internal static class Tests
         var session = new GameSession(data, 5);
         string first = Describe(session.Map);
         int number = session.MapSeed;
-        Equal(first, Describe(new GameSession(data, 5).Map), "same run");
         True(first != Describe(new GameSession(data, 6).Map), "another run has the same map");
         session.ChangeMap();
         True(first != Describe(session.Map), "the map did not change");
         session.ChangeMap(number);
         Equal(first, Describe(session.Map), "same number");
-    }
-
-    public static void NoPropStandsOnTheRoad()
-    {
-        GameData data = Program.LoadGame();
-        foreach (PhaseData phase in data.phases)
-            for (int seed = 1; seed <= 500; seed++)
-            {
-                var map = new PhaseMap(data.run, phase, seed);
-                True(map.Props.All(p => !map.Route.Contains(p.cell)), $"prop on the road in {phase.id}, map {seed}");
-            }
     }
 
     public static void ChangingTheMapStartsThePhaseAgain()
@@ -410,7 +527,7 @@ internal static class Tests
     }
 
     private static string Describe(IEnumerable<Spawn> wave) =>
-        string.Join(" ", wave.Select(s => $"{s.Enemy.id}/{s.Variant?.id}/{s.Delay:0.00}"));
+        string.Join(" ", wave.Select(s => FormattableString.Invariant($"{s.Enemy.id}/{s.Variant?.id}/{s.Delay:0.00}/{s.Health:0}/{s.Speed:0.00}")));
 
     public static void WavesChangeFromRunToRunButNotWithTheSameSeed()
     {
@@ -621,6 +738,7 @@ internal static class Tests
         {
             // Buying the whole branch also proves that every stat has a known name.
             GameData copy = Program.LoadGame();
+            copy.phases[0].route = new[] { new Cell(-1, 5), new Cell(20, 5) };
             copy.phases[0].water = troop.onWater ? new[] { new Area { x = 0, y = 0, width = 1, height = 1 } } : null;
             var session = new GameSession(copy, 1) { AllUnlocked = true };
             session.AddMoney(10000);

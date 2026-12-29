@@ -66,10 +66,20 @@ Se aplica en el tercer paso de la 0.4.0. Hasta entonces, el juego conserva la di
 
 - Cada fase tiene un rango de dificultad, con mínimo y máximo: unas partidas salen más fáciles que otras, pero siempre se nota el salto de una fase a la siguiente. Decidido por Tomás el 29/12/2026.
 - La dificultad de un mapa se mide con la longitud del camino y los tramos tapados: cuanto más corto y más tapado, más difícil. Decidido por Tomás el 29/12/2026.
-- La Casa lleva algún obstáculo, sin que resulte frustrante. Decidido por Tomás el 29/12/2026.
-- Longitud del camino en casillas, provisional: Casa de 50 a 56, Calle de 44 a 50, Parque de 38 a 44 y Campo de 32 a 38.
+- A esa fórmula, Claude le añadió las vueltas: cuanto más se pliega el camino sobre sí mismo, más tramo alcanza cada gato y más fácil es. Falta que Tomás lo confirme. Los pesos salen de simulaciones, que el README explica, y están en `balance.json`, en `run.difficulty`.
+- Rango provisional de dificultad: Casa de 28 a 36, Calle de 37 a 45, Parque de 46 a 54 y Campo de 55 a 63.
+- El agua y los obstáculos también cambian en cada mapa. Obstáculos: Casa de 2 a 4, Calle y Campo de 8 a 14, Parque ninguno. Cantidades provisionales.
+- La Casa lleva algún obstáculo, sin que resulte frustrante. Decidido por Tomás el 29/12/2026. Son un sillón y una planta, dibujados por Claude.
+- Longitud del camino en casillas, provisional: Casa de 44 a 56, Calle de 38 a 52, Parque de 32 a 46 y Campo de 26 a 42. Lo que separa las fases es el rango de dificultad.
 - El camino no se cruza ni se toca consigo mismo, y puede entrar y salir por cualquier lado. Es una propuesta de Claude.
 - Cada mapa sale de un número. La misma fase con el mismo número da el mismo mapa.
+
+### Seed de la partida (decidida por Tomás el 29/12/2026)
+
+- Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
+- Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
+- Cuando haya varios jefes por fase, el jefe también dependerá de la seed.
+- La seed lleva su versión delante, como `1-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -93,7 +103,6 @@ Se aplica en el tercer paso de la 0.4.0. Hasta entonces, el juego conserva la di
 - Velocidad base de los enemigos: 1,3 casillas por segundo.
 - La decoración ocupa su casilla y tapa la visión: una tropa no ataca a un enemigo si hay decoración en la línea recta entre los dos. Al elegir o arrastrar una tropa, el camino tapado se pinta de rojo.
 - Sobre el agua solo se colocan tropas de agua, y las de agua no se colocan en tierra. Si el camino cruza el agua, hace de puente.
-- El agua y la decoración siguen en posiciones fijas y provisionales hasta el segundo paso de la 0.4.0. La decoración que cae sobre el camino no se coloca.
 
 ### Tropas (§4.3.2)
 
@@ -198,7 +207,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - No se usa el paquete Localization de Unity.
 - **Escena:** `Main.unity` tiene la cámara, el tablero y el Canvas con todas las pantallas; los gatos, los enemigos, las casillas y las tarjetas son prefabs. Pedido por Tomás el 29/12/2026, para editarlo todo en el Inspector. Los tamaños, colores, posiciones y dibujos van en la escena y en los prefabs, no en el código. Por código solo se crea lo que depende de los datos o de la partida: casillas, unidades, tarjetas de la tienda, pestañas y botones de los diálogos. `Catalog` relaciona cada `id` de `balance.json` con su prefab.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
-- **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
+- **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
 - **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.

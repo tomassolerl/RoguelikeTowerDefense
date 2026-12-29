@@ -22,6 +22,8 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 A la derecha de la tienda hay seis botones para probar el juego: generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
 
+A su izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
+
 Los dos botones de mapa empiezan de nuevo la fase actual y devuelven lo gastado en gatos. «Repetir mapa» muestra el número del mapa actual. Para repetir otro, escribe su número en `Map To Repeat`, en el componente `Dev Tools` del objeto `Development`, dentro de `Canvas`; con 0 repite el actual. También se puede cambiar con el juego en marcha. Cada número da un mapa distinto en cada fase, y la consola anota todos los que salen.
 
 En la pantalla de mejoras hay otros tres, que solo afectan al tipo de gato que se está viendo: dos suman 1000 y 500.000 de experiencia, y el tercero la deja a 0 y vuelve a bloquear sus mejoras canjeadas. Los tres cambian el progreso guardado. Los gatos que ya están en el mapa conservan lo que han comprado.
@@ -58,9 +60,25 @@ El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Una
 En `balance.json`:
 
 - `troops`: además de daño, velocidad y alcance, `target` elige el objetivo (`first`, el más adelantado; `nearest`, el más cercano; `all`, todos), `onWater` la limita al agua y `reachesHigh` le permite alcanzar a los pájaros que vuelan alto. `slow` y `slowTime` ralentizan, y los campos `stain` definen la mancha.
-- `minLength` y `maxLength` de cada fase: longitud mínima y máxima del camino, que se genera al azar. Con `route`, una lista de esquinas, la fase usa siempre ese camino.
-- `water` de cada fase: rectángulos de agua, desde su casilla inferior izquierda.
-- `props` de cada fase: decoración que tapa la visión. La que cae sobre el camino no se coloca. `id` es el que tiene su prefab en `Catalog`.
+- `minDifficulty` y `maxDifficulty` de cada fase: rango de dificultad. Un mapa que queda fuera se descarta y se genera otro.
+- `minLength` y `maxLength` de cada fase: longitud mínima y máxima del camino.
+- `scenery` de cada fase: qué obstáculos (`props`) y cuántos, cuántos lagos, la probabilidad de que haya un río (`riverChance`) y el mínimo de casillas útiles para el gato flotador (`minWaterSpots`). El `id` de cada obstáculo es el que tiene su prefab en `Catalog`.
+- `run.generation`: versión de los mapas y las oleadas, que cada seed lleva delante. Súbela al cambiar algo que dé otra partida con la misma seed. Una prueba avisa.
+- Para una fase con un mapa siempre igual, usa `route`, una lista de esquinas, con `water` y `props`:
+  - `water`: rectángulos de agua, desde su casilla inferior izquierda.
+  - `props`: obstáculos, con su `id` y su casilla.
+
+### Dificultad de un mapa
+
+Es 50 con los valores habituales (`usualLength`, `usualHidden` y `usualFold`, en `run.difficulty`), y cambia así:
+
+| Cambio en el mapa | Puntos |
+|---|---|
+| Una casilla menos de camino | +1,4 |
+| Los obstáculos tapan un 10 % más del camino | +1,5 |
+| Un gato bien colocado alcanza un 1 % menos del camino, porque da menos vueltas | +1,4 |
+
+Los pesos salen de simular 240 mapas con los enemigos de la Calle y buscar cuánta vida pueden tener los enemigos antes de que escape uno de cada diez. En otros 200 mapas, la correlación entre la dificultad calculada y esa vida fue de 0,86. Un punto equivale a cerca de un 0,8 % de vida. Con los enemigos del Campo la fórmula acierta bastante menos, porque pesan más el jefe y los pocos gatos al máximo.
 
 ## Ajustar las mejoras
 
@@ -95,6 +113,7 @@ dotnet run --project Tools/CoreTests
 dotnet run -c Release --project Tools/CoreTests -- --balance
 dotnet run -c Release --project Tools/CoreTests -- --balance "All four"
 dotnet run -c Release --project Tools/CoreTests -- --experience
+dotnet run -c Release --project Tools/CoreTests -- --maps
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros.

@@ -7,40 +7,96 @@ namespace KingOfTheStreet.Core
     public sealed class PhaseMap
     {
         private readonly RunData run;
-        private readonly HashSet<Cell> water = new HashSet<Cell>();
+        private readonly HashSet<Cell> water;
         private readonly HashSet<Cell> props = new HashSet<Cell>();
-        private readonly List<PropData> propList = new List<PropData>();
 
         public Route Route { get; }
         /// <summary>It can include cells of the road, which crosses it on a bridge.</summary>
         public IReadOnlyCollection<Cell> Water => water;
-        public IReadOnlyList<PropData> Props => propList;
+        public IReadOnlyList<PropData> Props { get; }
 
-        /// <param name="seed">The same one always gives the same map.</param>
-        public PhaseMap(RunData run, PhaseData phase, int seed)
+        /// <summary>From 0 to 1: of the road that the cats could reach from any free cell, how much the props hide.</summary>
+        public float Hidden { get; private set; }
+        /// <summary>
+        /// From 0 to 1: how much of the road a cat reaches from the good cells. The more the road turns back on itself, the more.
+        /// </summary>
+        public float Fold { get; private set; }
+        /// <summary>
+        /// The higher, the harder. A shorter road, more of it hidden and fewer turns raise it. One point is worth about 1 %
+        /// of the health of the enemies. The README explains where the weights come from.
+        /// </summary>
+        public float Difficulty { get; private set; }
+        /// <summary>Cells where a water troop has at least two cells of road beside it.</summary>
+        public int WaterSpots { get; private set; }
+
+        /// <param name="props">Null for none.</param>
+        public PhaseMap(RunData run, Route route, IEnumerable<Cell> water, IReadOnlyList<PropData> props)
         {
             this.run = run;
-            bool isFixed = phase.route != null && phase.route.Length > 0;
-            Route = new Route(isFixed
-                ? phase.route
-                : RouteGenerator.Create(run, phase.minLength, phase.maxLength, new Random(seed)));
-            foreach (Area area in phase.water ?? Array.Empty<Area>())
-                for (int x = area.x; x < area.x + area.width; x++)
-                    for (int y = area.y; y < area.y + area.height; y++)
-                        water.Add(new Cell(x, y));
-            foreach (PropData prop in phase.props ?? Array.Empty<PropData>())
-            {
-                // The props are still in the same places on every map, and the road may go through some of them.
-                if (Route.Contains(prop.cell) || !props.Add(prop.cell))
-                    continue;
-                propList.Add(prop);
-            }
+            Route = route;
+            this.water = new HashSet<Cell>(water);
+            Props = props ?? new PropData[0];
+            foreach (PropData prop in Props)
+                this.props.Add(prop.cell);
+            Measure();
         }
+
+        private void Measure()
+        {
+            const float beside = 1.5f;
+            DifficultyData weights = run.difficulty;
+            if (weights == null)
+                return;
+
+            var road = new List<Point>();
+            foreach (Cell cell in Route.Cells)
+                if (IsInside(cell))
+                    road.Add(new Point(cell.x, cell.y));
+
+            var reached = new List<int>();
+            int total = 0, hidden = 0;
+            for (int x = 0; x < run.gridWidth; x++)
+                for (int y = 0; y < run.gridHeight; y++)
+                {
+                    var cell = new Cell(x, y);
+                    if (Route.Contains(cell) || props.Contains(cell))
+                        continue;
+                    var from = new Point(x, y);
+                    if (water.Contains(cell))
+                    {
+                        if (road.FindAll(p => from.DistanceTo(p) <= beside).Count >= 2)
+                            WaterSpots++;
+                        continue;
+                    }
+                    int count = 0;
+                    foreach (Point to in road)
+                    {
+                        if (from.DistanceTo(to) > weights.sight)
+                            continue;
+                        count++;
+                        if (!CanSee(from, to))
+                            hidden++;
+                    }
+                    total += count;
+                    reached.Add(count);
+                }
+
+            reached.Sort((a, b) => b.CompareTo(a));
+            int cells = Math.Min(weights.goodCells, reached.Count), sum = 0;
+            for (int i = 0; i < cells; i++)
+                sum += reached[i];
+            Hidden = total > 0 ? (float)hidden / total : 0f;
+            Fold = cells > 0 ? (float)sum / cells / Route.Length : 0f;
+            Difficulty = 50f + weights.perCell * (weights.usualLength - Route.Length)
+                + weights.perHidden * (Hidden - weights.usualHidden) + weights.perFold * (weights.usualFold - Fold);
+        }
+
+        private bool IsInside(Cell cell) =>
+            cell.x >= 0 && cell.x < run.gridWidth && cell.y >= 0 && cell.y < run.gridHeight;
 
         /// <summary>Whether the ground of the cell suits the troop, whatever else stands there.</summary>
         public bool Allows(TroopData troop, Cell cell) =>
-            cell.x >= 0 && cell.x < run.gridWidth &&
-            cell.y >= 0 && cell.y < run.gridHeight &&
+            IsInside(cell) &&
             !Route.Contains(cell) &&
             !props.Contains(cell) &&
             water.Contains(cell) == troop.onWater;

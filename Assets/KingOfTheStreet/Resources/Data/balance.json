@@ -16,7 +16,9 @@
     "experienceWithMore": 0.967,
     "experienceFloor": 0.02,
     "burstInterval": 0.1,
-    "bumpDistance": 0.4
+    "bumpDistance": 0.4,
+    "generation": 1,
+    "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
     {
@@ -240,8 +242,11 @@
     {
       "id": "house",
       "nameKey": "fase.casa",
-      "minLength": 50,
+      "minDifficulty": 28,
+      "maxDifficulty": 36,
+      "minLength": 44,
       "maxLength": 56,
+      "scenery": { "props": ["armchair", "plant"], "minProps": 2, "maxProps": 4 },
       "enemies": [
         { "enemy": "mouse", "weight": 100 }
       ],
@@ -264,17 +269,11 @@
     {
       "id": "street",
       "nameKey": "fase.calle",
-      "minLength": 44,
-      "maxLength": 50,
-      "props": [
-        { "id": "container", "cell": { "x": 7, "y": 8 } },
-        { "id": "container", "cell": { "x": 13, "y": 7 } },
-        { "id": "container", "cell": { "x": 9, "y": 5 } },
-        { "id": "container", "cell": { "x": 5, "y": 3 } },
-        { "id": "container", "cell": { "x": 14, "y": 4 } },
-        { "id": "container", "cell": { "x": 17, "y": 8 } },
-        { "id": "container", "cell": { "x": 11, "y": 1 } }
-      ],
+      "minDifficulty": 37,
+      "maxDifficulty": 45,
+      "minLength": 38,
+      "maxLength": 52,
+      "scenery": { "props": ["container"], "minProps": 8, "maxProps": 14 },
       "enemies": [
         { "enemy": "mouse", "weight": 100 }
       ],
@@ -297,13 +296,11 @@
     {
       "id": "park",
       "nameKey": "fase.parque",
-      "minLength": 38,
-      "maxLength": 44,
-      "water": [
-        { "x": 5, "y": 5, "width": 2, "height": 4 },
-        { "x": 11, "y": 5, "width": 3, "height": 3 },
-        { "x": 16, "y": 4, "width": 3, "height": 2 }
-      ],
+      "minDifficulty": 46,
+      "maxDifficulty": 54,
+      "minLength": 32,
+      "maxLength": 46,
+      "scenery": { "minLakes": 2, "maxLakes": 3, "riverChance": 0.4, "minWaterSpots": 8 },
       "enemies": [
         { "enemy": "mouse", "weight": 80 },
         { "enemy": "bird", "weight": 20 }
@@ -327,21 +324,11 @@
     {
       "id": "countryside",
       "nameKey": "fase.campo",
-      "minLength": 32,
-      "maxLength": 38,
-      "water": [
-        { "x": 10, "y": 0, "width": 2, "height": 12 },
-        { "x": 2, "y": 3, "width": 3, "height": 2 }
-      ],
-      "props": [
-        { "id": "tree", "cell": { "x": 5, "y": 4 } },
-        { "id": "tree", "cell": { "x": 8, "y": 6 } },
-        { "id": "tree", "cell": { "x": 6, "y": 7 } },
-        { "id": "tree", "cell": { "x": 8, "y": 3 } },
-        { "id": "tree", "cell": { "x": 13, "y": 7 } },
-        { "id": "tree", "cell": { "x": 15, "y": 5 } },
-        { "id": "tree", "cell": { "x": 17, "y": 3 } }
-      ],
+      "minDifficulty": 55,
+      "maxDifficulty": 63,
+      "minLength": 26,
+      "maxLength": 42,
+      "scenery": { "props": ["tree"], "minProps": 8, "maxProps": 14, "minLakes": 1, "maxLakes": 2, "riverChance": 0.5, "minWaterSpots": 6 },
       "enemies": [
         { "enemy": "mouse", "weight": 60 },
         { "enemy": "bird", "weight": 40 }
