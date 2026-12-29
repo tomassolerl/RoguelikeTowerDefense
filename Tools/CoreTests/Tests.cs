@@ -14,7 +14,7 @@ internal static class Tests
             {
                 gridWidth = 20, gridHeight = 12, maxEscaped = maxEscaped, startingMoney = 200, waveReward = 25,
                 phaseReward = 100, phaseDelay = 30, waveDelay = 4, rangeOffset = 0.5f,
-                propRadius = 0.45f, sellShare = 0.7f, experiencePerAttack = 1, burstInterval = 0.1f, bumpDistance = 0.4f
+                propRadius = 0.45f, sellShare = 0.7f, experiencePerAttack = 1, experienceFloor = 1, burstInterval = 0.1f, bumpDistance = 0.4f
             },
             troops = new[]
             {
@@ -648,6 +648,53 @@ internal static class Tests
         Equal("1,2", string.Join(",", tiers), "3 points for the first tier and 3 x 3 for the second");
         Equal(UpgradeState.Available, session.StateOf(troop, type.upgrades[0]), "after them");
         Equal(UpgradeState.Available, new GameSession(data, 2, progress).StateOf(troop, type.upgrades[0]), "in the next run");
+    }
+
+    public static void UpgradedTroopsEarnMoreAndEachTroopOnTheMapLowersIt()
+    {
+        RunData run = Small().run;
+        run.experiencePerUpgrade = 1;
+        run.experienceWithTwo = 0.6f;
+        run.experienceWithMore = 0.5f;
+        run.experienceFloor = 0.1f;
+        Near(1, run.ExperienceFor(0, 1), 0.001f, "one troop");
+        Near(4, run.ExperienceFor(3, 1), 0.001f, "one troop with three upgrades");
+        Near(0.6f, run.ExperienceFor(0, 2), 0.001f, "two troops");
+        Near(0.3f, run.ExperienceFor(0, 3), 0.001f, "three troops");
+        Near(0.1f, run.ExperienceFor(0, 50), 0.001f, "the floor");
+        Near(0.4f, run.ExperienceFor(3, 50), 0.001f, "the floor, with upgrades");
+    }
+
+    public static void PartsOfAPointAddUpAndOtherTypesCountAsTroops()
+    {
+        GameData data = Small(health: 100000);
+        data.enemies[0].speed = 0.1f;
+        data.run.experienceWithTwo = 0.3f;
+        data.run.experienceWithMore = 1;
+        data.run.experienceFloor = 0;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("melee"), new Cell(0, 4));
+        // Too far to attack, but on the map.
+        session.PlaceTroop(data.Troop("slower"), new Cell(19, 0));
+        int attacks = 0;
+        session.TroopAttacked += _ => attacks++;
+        RunUntil(session, () => attacks == 7);
+        Equal(2, session.Progress.ExperienceOf("melee"), "whole points of 7 x 0.3");
+        Equal(0, session.Progress.ExperienceOf("slower"), "the other type");
+    }
+
+    public static void ShippedExperienceRewardsUpgradesOverCopies()
+    {
+        RunData run = Program.LoadGame().run;
+        Near(1, run.ExperienceFor(0, 1), 0.001f, "one troop");
+        Near(0.6f, run.ExperienceFor(0, 2), 0.001f, "two troops");
+        Near(0.58f, run.ExperienceFor(0, 3), 0.005f, "three troops");
+        for (int troops = 1; troops < 200; troops++)
+        {
+            float earned = run.ExperienceFor(0, troops);
+            True(earned > 0 && earned >= run.ExperienceFor(0, troops + 1), "with " + troops);
+        }
+        True(10 * run.ExperienceFor(4, 10) > 3 * 100 * run.ExperienceFor(0, 100), "ten upgraded troops against a full map");
     }
 
     public static void EachTierNeedsMoreExperienceUpToTheTotal()

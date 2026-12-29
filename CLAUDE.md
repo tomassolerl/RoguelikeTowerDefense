@@ -56,6 +56,9 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - **Dinero («Felipesos», nombre provisional):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
 - **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Desbloquea las mejoras que luego se compran con dinero.
   - Cada ataque suma 1 punto a su tipo. Decidido por Tomás el 29/12/2026. Una ráfaga cuenta como un ataque y las habilidades activas no suman.
+  - Los puntos de cada ataque crecen con las mejoras del gato que ataca, y cada gato en el mapa, del tipo que sea, reduce lo que ganan todos. Así compensa más mejorar que repetir gatos. Decidido por Tomás el 29/12/2026.
+  - Esa reducción no se muestra ni se explica al jugador. Decidido por Tomás el 29/12/2026.
+  - La curva es provisional: un punto más por mejora, y con 2 gatos cada uno gana el 60 %; con 3, el 58 %; con 10, el 46 %; con 50, el 12 %; nunca menos del 2 %.
   - La última mejora pide entre 30 y 50 partidas, más cuanto más fuerte es el nivel final de la tropa. Decidido por Tomás el 29/12/2026; sustituye a los totales del GDD (11⁵ a 14⁵). Los totales se ajustan con `dotnet run -c Release --project Tools/CoreTests -- --experience`.
   - Si el total es x⁵, el tier n se desbloquea al llegar a xⁿ puntos. Este reparto es provisional.
 - **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
@@ -76,10 +79,10 @@ La velocidad de ataque son **segundos entre ataques**, así que menos es más r�
 
 | Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia total |
 |---|---|---|---|---|---|
-| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 600.000 (unas 50 partidas) |
-| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 540.000 (unas 35) |
-| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 45.000 (unas 33) |
-| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 220.000 (unas 41) |
+| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 420.000 (unas 50 partidas) |
+| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 430.000 (unas 35) |
+| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 35.000 (unas 32) |
+| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 200.000 (unas 41) |
 
 El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
 
@@ -105,12 +108,12 @@ También son provisionales estas lecturas:
 
 - El rifle, la escopeta y el francotirador son de juguete y disparan corchos, para no pasar de PEGI 7.
 - Las quemaduras no se suman; se renueva el tiempo. Un ataque a varios enemigos deja una sola mancha.
-- La bomba tiene 0,75 casillas de radio y su marca dura hasta que el enemigo se debilita o escapa.
+- La marca de la bomba dura hasta que el enemigo se debilita o escapa.
 
 | Habilidad activa (§4.3.3) | Efecto | Recarga |
 |---|---|---|
-| Caza | Salta sobre el enemigo más cercano: 15 de daño en área muy corta | 15 s |
-| Bombardeo | Bomba en un área muy pequeña elegida: 10 de daño. Los supervivientes reciben un 50 % más de daño de los gatos lanza piedras | 45 s |
+| Caza | Salta sobre el enemigo más cercano: 100 de daño en área muy corta (provisional) | 15 s |
+| Bombardeo | Bomba en un área elegida de 1,5 casillas de radio: 150 de daño (provisional). Los supervivientes reciben un 50 % más de daño de los gatos lanza piedras | 45 s |
 | Bilis | Lanza el ataque a todos los enemigos del mapa | 30 s |
 
 ### Enemigos (§3.3.2, §4.3.4)
@@ -199,7 +202,8 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Si rifle, escopeta y francotirador de juguete encajan.
 - Reparto de la experiencia entre tiers: los cuatro primeros llegan en unas 4 partidas, y el quinto, en 30 a 50.
 - Precio de las mejoras y valor de venta.
-- Nuevos valores de Caza y Bombardeo: hacen poco daño para la vida que tienen los enemigos en las fases finales, y Tomás ha pedido una alternativa.
+- Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
+- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos llega a su última mejora en unas 24 partidas, la mitad que quien usa los cuatro tipos.
 
 **Sin fecha**
 

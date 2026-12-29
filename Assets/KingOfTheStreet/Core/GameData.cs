@@ -45,12 +45,32 @@ namespace KingOfTheStreet.Core
         public float propRadius;
         /// <summary>From 0 to 1: how much of what was spent on a troop comes back when it is sold.</summary>
         public float sellShare;
-        /// <summary>Points that a type of troop earns each time that one of its troops attacks.</summary>
-        public int experiencePerAttack;
+        /// <summary>Points that a type of troop earns each time that one of its troops attacks, without upgrades.</summary>
+        public float experiencePerAttack;
+        /// <summary>More points for each upgrade of the troop that attacks.</summary>
+        public float experiencePerUpgrade;
+        /// <summary>From 0 to 1: share of those points that every troop earns while there are two on the map.</summary>
+        public float experienceWithTwo;
+        /// <summary>From 0 to 1: multiplies that share for each troop from the third one on.</summary>
+        public float experienceWithMore;
+        /// <summary>From 0 to 1: the share never goes below this.</summary>
+        public float experienceFloor;
         /// <summary>Seconds between the shots of a burst.</summary>
         public float burstInterval;
         /// <summary>In cells: how close a pushed enemy has to come to another one to bump into it.</summary>
         public float bumpDistance;
+
+        /// <summary>
+        /// Points for one attack. A troop with more upgrades earns more, and each troop on the map, of any type,
+        /// lowers what all of them earn. The player is not told about the second part.
+        /// </summary>
+        public float ExperienceFor(int level, int troopsOnMap)
+        {
+            float share = troopsOnMap <= 1
+                ? 1f
+                : Math.Max(experienceFloor, experienceWithTwo * (float)Math.Pow(experienceWithMore, troopsOnMap - 2));
+            return (experiencePerAttack + experiencePerUpgrade * level) * share;
+        }
     }
 
     [Serializable]

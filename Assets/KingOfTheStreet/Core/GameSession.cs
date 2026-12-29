@@ -39,6 +39,8 @@ namespace KingOfTheStreet.Core
         private readonly List<Troop> troops = new List<Troop>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
         private readonly List<Stain> stains = new List<Stain>();
+        /// <summary>What each type of troop has earned and does not add up to a whole point yet.</summary>
+        private readonly Dictionary<string, float> partialExperience = new Dictionary<string, float>();
         private readonly Queue<Spawn> spawnQueue = new Queue<Spawn>();
         private float pendingTime;
         private float spawnTimer;
@@ -379,7 +381,7 @@ namespace KingOfTheStreet.Core
                 troop.ShotWait = data.run.burstInterval;
                 TroopAttacked?.Invoke(troop);
                 Launch(troop, targets);
-                EarnExperience(troop.Type);
+                EarnExperience(troop);
             }
         }
 
@@ -411,10 +413,18 @@ namespace KingOfTheStreet.Core
             }
         }
 
-        private void EarnExperience(TroopData type)
+        private void EarnExperience(Troop troop)
         {
+            TroopData type = troop.Type;
+            partialExperience.TryGetValue(type.id, out float points);
+            points += data.run.ExperienceFor(troop.Level, troops.Count);
+            int whole = (int)points;
+            partialExperience[type.id] = points - whole;
+            if (whole == 0)
+                return;
+
             int before = Progress.TierOf(type);
-            Progress.Add(type.id, data.run.experiencePerAttack);
+            Progress.Add(type.id, whole);
             int after = Progress.TierOf(type);
             if (after > before)
                 TierUnlocked?.Invoke(type, after);

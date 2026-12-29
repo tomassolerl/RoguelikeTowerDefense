@@ -81,29 +81,40 @@ internal static class Bots
     }
 
     /// <summary>
-    /// Plays one run after another with the same progress, from zero, and tells how many it takes to unlock each tier.
+    /// How many runs each way of playing needs to unlock the last tier. The ones that upgrade play one run after
+    /// another from zero. The ones that only repeat cats earn the same in every run, so a few are enough.
     /// </summary>
     public static void ReportExperience(Func<GameData> load)
     {
-        const int players = 4, limit = 55;
-        TroopData[] types = load().troops;
-        var needed = new int[players, types.Length, UpgradeData.MaxTier];
+        var basic = new[] { "basic_cat" };
+        ReportRuns(load, new Player { Name = "All four, with upgrades", Buys = AllFour, Choices = 60, Tier = UpgradeData.MaxTier, Branches = "abc" });
+        ReportRuns(load, new Player { Name = "Only basic cats, with upgrades", Buys = basic, Choices = 60, Tier = UpgradeData.MaxTier, Branches = "abc" });
+        ReportRuns(load, new Player { Name = "All four, only repeating", Buys = AllFour, Choices = 60 });
+        ReportRuns(load, new Player { Name = "Only basic cats, only repeating", Buys = basic, Choices = 60 });
+    }
+
+    private static void ReportRuns(Func<GameData> load, Player player)
+    {
+        const int players = 4, limit = 60;
+        TroopData[] types = load().troops.Where(t => player.Buys.Contains(t.id)).ToArray();
+        var needed = new int[players, types.Length];
         Parallel.For(0, players, p =>
         {
             var progress = new Progress();
-            var player = new Player { Buys = AllFour, Choices = 60, Tier = UpgradeData.MaxTier, Branches = "abc" };
-            for (int run = 1; run <= limit && types.Any(t => progress.TierOf(t) < UpgradeData.MaxTier); run++)
+            int runs = player.Tier > 0 ? limit : 3;
+            for (int run = 1; run <= runs && Enumerable.Range(0, types.Length).Any(t => needed[p, t] == 0); run++)
             {
                 Play(load(), player, p * 1000 + run, progress);
                 for (int t = 0; t < types.Length; t++)
-                    for (int tier = progress.TierOf(types[t]); tier > 0 && needed[p, t, tier - 1] == 0; tier--)
-                        needed[p, t, tier - 1] = run;
+                    if (needed[p, t] == 0 && progress.TierOf(types[t]) == UpgradeData.MaxTier)
+                        needed[p, t] = run;
             }
+            for (int t = 0; t < types.Length; t++)
+                if (needed[p, t] == 0)
+                    needed[p, t] = (int)Math.Ceiling((double)types[t].experienceTotal * runs / Math.Max(1, progress.ExperienceOf(types[t].id)));
         });
-        Console.WriteLine($"Runs until each tier is unlocked, by {players} players (0: not in {limit} runs)");
-        for (int t = 0; t < types.Length; t++)
-            Console.WriteLine($"  {types[t].id}: " + string.Join("  ", Enumerable.Range(0, UpgradeData.MaxTier)
-                .Select(tier => $"{tier + 1}: " + string.Join("/", Enumerable.Range(0, players).Select(p => needed[p, t, tier])))));
+        Console.WriteLine(player.Name + ", runs until the last tier: " + string.Join("  ", types.Select((type, t) =>
+            type.id + " " + string.Join("/", Enumerable.Range(0, players).Select(p => needed[p, t])))));
     }
 
     /// <param name="progress">Null to start with what the player says.</param>
@@ -127,8 +138,9 @@ internal static class Bots
         {
             if (session.State == SessionState.PhaseCleared)
                 session.StartNextPhase();
-            if (Upgrade(session, player))
-                Buy(data, session, player, random, ref turn);
+            while (Upgrade(session, player) && Buy(data, session, player, random, ref turn))
+            {
+            }
             foreach (Troop troop in session.Troops.Where(session.CanUseAbility))
                 session.UseAbility(troop, session.Enemies.OrderBy(e => -e.Distance).Select(e => e.Position).FirstOrDefault());
             troops = Math.Max(troops, session.Troops.Count);
@@ -170,7 +182,8 @@ internal static class Bots
         return options.FirstOrDefault(u => u.branch == branch) ?? options[0];
     }
 
-    private static void Buy(GameData data, GameSession session, Player player, Random random, ref int turn)
+    /// <summary>Buys one troop. Returns false when it cannot.</summary>
+    private static bool Buy(GameData data, GameSession session, Player player, Random random, ref int turn)
     {
         int skipped = 0;
         while (session.Troops.Count < player.MaxTroops && skipped < player.Buys.Length)
@@ -183,7 +196,7 @@ internal static class Bots
                 continue;
             }
             if (!session.CanAfford(type))
-                return;
+                return false;
             var best = (from x in Enumerable.Range(0, data.run.gridWidth)
                         from y in Enumerable.Range(0, data.run.gridHeight)
                         let cell = new Cell(x, y)
@@ -200,8 +213,9 @@ internal static class Bots
                 skipped++;
                 continue;
             }
-            skipped = 0;
             session.PlaceTroop(type, best[random.Next(best.Count)]);
+            return true;
         }
+        return false;
     }
 }
