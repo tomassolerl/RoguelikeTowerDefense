@@ -28,6 +28,12 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--career"))
+        {
+            Bots.ReportCareer(LoadGame);
+            return 0;
+        }
+
         if (args.Contains("--maps"))
         {
             Bots.ReportMaps(LoadGame());

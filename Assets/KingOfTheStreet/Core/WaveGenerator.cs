@@ -10,16 +10,22 @@ namespace KingOfTheStreet.Core
         /// <summary>Null for a plain enemy.</summary>
         public VariantData Variant { get; }
         public float Health { get; }
+        /// <summary>Damage that the shield absorbs.</summary>
+        public float Shield { get; }
+        /// <summary>Upgrades that a troop needs to ignore the shield.</summary>
+        public int ShieldLevel { get; }
         /// <summary>Cells per second.</summary>
         public float Speed { get; }
         /// <summary>Seconds since the previous one.</summary>
         public float Delay { get; }
 
-        internal Spawn(EnemyData enemy, VariantData variant, WaveData wave, float delay)
+        internal Spawn(EnemyData enemy, VariantData variant, WaveData wave, int shieldLevel, float delay)
         {
             Enemy = enemy;
             Variant = variant;
             Health = Math.Max(1f, (float)Math.Round(enemy.health * wave.health * Grow(variant?.health ?? 1f, wave)));
+            Shield = Health * wave.shield;
+            ShieldLevel = shieldLevel;
             Speed = enemy.speed * Grow(variant?.speed ?? 1f, wave);
             Delay = delay;
         }
@@ -59,7 +65,7 @@ namespace KingOfTheStreet.Core
                     if (variant != null && variant.points > points)
                         variant = null;
                     points -= variant?.points ?? 1;
-                    spawns.Add(new Spawn(enemy, variant, wave, delay));
+                    spawns.Add(new Spawn(enemy, variant, wave, phase.shieldLevel, delay));
                     delay = pattern.gap * wave.spawnInterval;
                 }
                 delay = pattern.pause * wave.spawnInterval;
@@ -68,7 +74,7 @@ namespace KingOfTheStreet.Core
             if (waveIndex == phase.waves.Length - 1)
             {
                 EnemyData boss = data.Enemy(phase.bosses[random.Next(phase.bosses.Length)]);
-                spawns.Add(new Spawn(boss, null, wave, delay));
+                spawns.Add(new Spawn(boss, null, wave, phase.shieldLevel, delay));
             }
             return spawns;
         }

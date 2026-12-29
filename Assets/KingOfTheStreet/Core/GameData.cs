@@ -166,16 +166,14 @@ namespace KingOfTheStreet.Core
         public float pushImpact;
         /// <summary>Id of its active ability. Empty means none.</summary>
         public string ability;
-        /// <summary>Points of experience that unlock the last tier, and with it every upgrade.</summary>
-        public int experienceTotal;
+        /// <summary>Points of experience that its type spends to unlock one upgrade of each tier, in one branch.</summary>
+        public int[] experienceCosts;
         public UpgradeData[] upgrades;
 
-        /// <summary>
-        /// Experience that its type spends to unlock one upgrade of a tier, in one branch. If the total is x to the fifth power, tier
-        /// n needs x to the power of n.
-        /// </summary>
-        public int ExperienceFor(int tier) =>
-            (int)Math.Round(Math.Pow(experienceTotal, (double)tier / UpgradeData.MaxTier));
+        /// <summary>How many upgrades it has. The shield of the enemies depends on it.</summary>
+        [NonSerialized] internal int Level;
+
+        public int ExperienceFor(int tier) => experienceCosts[tier - 1];
 
         internal TroopData Copy() => (TroopData)MemberwiseClone();
 
@@ -338,6 +336,8 @@ namespace KingOfTheStreet.Core
         public PropData[] props;
         /// <summary>The common enemies that can come, and how often.</summary>
         public EnemyWeight[] enemies;
+        /// <summary>The troops with this many upgrades ignore the shield of the enemies. The player is not told about it.</summary>
+        public int shieldLevel;
         public WaveData[] waves;
         /// <summary>One of these, chosen at random, closes the last wave.</summary>
         public string[] bosses;
@@ -352,6 +352,11 @@ namespace KingOfTheStreet.Core
         public float spawnInterval;
         /// <summary>Multiplies the health of every enemy, the boss included.</summary>
         public float health;
+        /// <summary>
+        /// Damage that the shield of every enemy absorbs before its health goes down, as a multiple of that health.
+        /// See <see cref="PhaseData.shieldLevel"/>.
+        /// </summary>
+        public float shield;
         /// <summary>From 0 to 1: how likely an enemy is to be a variant.</summary>
         public float variantChance;
         /// <summary>Multiplies what the variants gain: with 1.5, one with double health has 2.5 times as much.</summary>

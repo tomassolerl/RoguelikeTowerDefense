@@ -296,6 +296,8 @@ internal static class Tests
             True(waves[i].points >= waves[i - 1].points && waves[i].health >= waves[i - 1].health &&
                  waves[i].variantChance >= waves[i - 1].variantChance &&
                  waves[i].variantPower >= waves[i - 1].variantPower, "wave " + (i + 1) + " is easier than the one before");
+        Equal("2,3,4,5", string.Join(",", data.phases.Select(p => p.shieldLevel)), "upgrades that ignore the shield in each phase");
+        True(waves.All(w => w.shield > 0), "waves without shield");
         foreach (PatternData pattern in data.patterns)
             True(pattern.minSize > 0 && pattern.maxSize >= pattern.minSize && pattern.gap > 0 && pattern.pause > 0,
                 "pattern " + pattern.id);
@@ -310,7 +312,7 @@ internal static class Tests
             True(troop.slow >= 0 && troop.slow < 1 && (troop.slow == 0 || troop.slowTime > 0), "slowness of " + troop.id);
             True(troop.attackInterval > 0, "interval of " + troop.id);
             True(troop.splashRadius <= 0 || troop.splashTargets > 1, "splash of " + troop.id);
-            True(troop.experienceTotal > 1, "experience of " + troop.id);
+            Equal(UpgradeData.MaxTier, troop.experienceCosts.Length, "experience of " + troop.id);
             CheckUpgrades(data, troop);
         }
     }
@@ -454,7 +456,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("1 d74d7796df5fe681", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("2 b8df49cfb0d7b259", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -750,6 +752,8 @@ internal static class Tests
                 True(upgrade.cost > 0 && upgrade.changes.Length > 0, $"{upgrade.Id} of {troop.id}");
                 True(Program.HasSprite(troop.id + "_" + upgrade.Id), $"no picture of {upgrade.Id} of {troop.id}");
             }
+            for (int tier = 1; tier < 5; tier++)
+                True(placed.Upgrades[tier].cost > placed.Upgrades[tier - 1].cost, $"{placed.Upgrades[tier].Id} of {troop.id} is not dearer");
             True(placed.Data.projectileSpeed <= 0 || Program.HasSprite(placed.Data.projectile), "no picture of what it throws");
             AbilityData ability = session.AbilityOf(placed);
             True(ability == null || ability.cooldown > 0, "cooldown");
@@ -764,7 +768,7 @@ internal static class Tests
         UpgradeData Make(int tier, string branch, params StatChange[] changes) =>
             new UpgradeData { tier = tier, branch = branch, cost = 10, experience = tier + 1, changes = changes };
         TroopData type = data.Troop(id);
-        type.experienceTotal = 3 * 3 * 3 * 3 * 3;
+        type.experienceCosts = new[] { 3, 9, 27, 81, 243 };
         type.upgrades = new[]
         {
             Make(1, "", new StatChange { stat = "attackInterval", value = type.attackInterval / 2 }),
@@ -1027,16 +1031,11 @@ internal static class Tests
             }
     }
 
-    public static void EachTierNeedsMoreExperienceUpToTheTotal()
+    public static void EachTierNeedsMoreExperience()
     {
         foreach (TroopData troop in Program.LoadGame().troops)
-        {
-            Equal(troop.experienceTotal, troop.ExperienceFor(5), "last tier of " + troop.id);
             for (int tier = 2; tier <= 5; tier++)
                 True(troop.ExperienceFor(tier) > troop.ExperienceFor(tier - 1), $"tier {tier} of {troop.id}");
-        }
-        Equal("11,121,1331,14641,161051", string.Join(",", Enumerable.Range(1, 5)
-            .Select(new TroopData { experienceTotal = 161051 }.ExperienceFor)), "powers of eleven");
     }
 
     public static void ProgressSurvivesTheFile()
@@ -1097,6 +1096,45 @@ internal static class Tests
         session.Advance(5);
         // Two hits of 7 and one burn of 0.2 x 7 + 1 per second, for three seconds.
         Near(14 + 7.2f, 1000 - session.Enemies[0].Health, 0.1f, "damage");
+    }
+
+    public static void ShieldAbsorbsTheHitsOfTroopsWithFewUpgrades()
+    {
+        // The first two hits of 3 go to the shield, and the third one gets through in part.
+        Equal(98f, HealthAfterHits(shieldLevel: 1, upgrades: 0, hits: 3), "health behind the shield");
+        Equal(100f - 3 * 7, HealthAfterHits(shieldLevel: 3, upgrades: 3, hits: 3), "health with enough upgrades");
+        Equal(100f - 3 * 7 + 7, HealthAfterHits(shieldLevel: 4, upgrades: 3, hits: 3), "health one upgrade short");
+    }
+
+    private static float HealthAfterHits(int shieldLevel, int upgrades, int hits)
+    {
+        GameData data = WithUpgrades(Small(health: 100), "melee", Stat("splashTargets", 1));
+        data.phases[0].shieldLevel = shieldLevel;
+        data.phases[0].waves[0].shield = 0.07f;
+        var session = new GameSession(data, 1) { AllUnlocked = true };
+        int attacks = 0;
+        session.TroopAttacked += _ => attacks++;
+        if (upgrades > 0)
+            PlaceUpgraded(session, data.Troop("melee"), new Cell(5, 4));
+        else
+            session.PlaceTroop(data.Troop("melee"), new Cell(5, 4));
+        RunUntil(session, () => attacks == hits);
+        return session.Enemies[0].Health;
+    }
+
+    public static void ShieldAlsoAbsorbsBurns()
+    {
+        foreach (int level in new[] { 3, 4 })
+        {
+            GameData data = WithUpgrades(Small(health: 1000), "melee", Stat("damage", 0), Stat("burn", 10), Stat("burnTime", 3), Stat("attackInterval", 1000));
+            data.phases[0].shieldLevel = level;
+            data.phases[0].waves[0].shield = 1;
+            var session = new GameSession(data, 1);
+            PlaceUpgraded(session, data.Troop("melee"), new Cell(5, 4));
+            RunUntil(session, () => session.Enemies.Count == 1 && session.Enemies[0].IsBurning);
+            session.Advance(4);
+            Near(level == 3 ? 970 : 1000, session.Enemies[0].Health, 0.5f, "health after the burn, shield level " + level);
+        }
     }
 
     public static void BurstThrowsSeveralShotsPerAttack()

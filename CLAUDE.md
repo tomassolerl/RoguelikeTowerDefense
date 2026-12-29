@@ -53,13 +53,14 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 ### Dificultad (decidida por Tomás el 29/12/2026)
 
-Se aplica en el tercer paso de la 0.4.0. Hasta entonces, el juego conserva la dificultad de la 0.3.0.
-
 - **Fase 1:** pide al menos mejoras de nivel 2. **Fase 2:** una formación amplia de nivel 3. **Fase 3:** lo mismo con nivel 4. **Fase 4:** al menos 3 o 4 gatos al nivel máximo, y aun así debe ser difícil.
 - Llenar el mapa de gatos de nivel 2 o 3 no puede bastar para superar la fase 4. Para evitarlo, los enemigos llevan un escudo que el jugador no ve: aguanta mucho daño, pero los gatos con el nivel que pide la fase lo atraviesan y dañan la vida.
 - El escudo está en las cuatro fases y lo atraviesan los gatos de nivel 2, 3, 4 y 5, en ese orden.
 - Las mejoras de los niveles altos cuestan más Felipesos, y el precio crece con cada nivel. Los niveles bajos se quedan como están.
-- El coste en experiencia de los niveles 3, 4 y 5 se reparte en un punto medio entre el de la 0.3.0 y el que propuso Claude: el 3 y el 4 suben y el 5 baja. En las simulaciones, la primera victoria llega entre las partidas 42 y 46, y la racha más larga sin desbloquear nada es de 24 a 27.
+- El coste en experiencia de los niveles 3 y 4 sube y el del 5 baja, a medio camino entre la 0.3.0 y lo que propuso Claude. Como la fase 4 es ahora más dura, el 5 baja más que el punto medio exacto, para que la primera victoria no se retrase.
+- Valores provisionales del escudo, en veces la vida del enemigo, de la primera oleada a la última: Casa de 1,25 a 5; Calle de 2 a 4; Parque de 3 a 6; Campo de 2,4 a 3.
+- El Campo empieza con un 44 % más de vida que el final del Parque.
+- En las simulaciones, con hasta 2 gatos al máximo se gana la partida entre el 0 y el 8 % de las veces; con 3, entre el 10 y el 51 %; con 4, entre el 44 y el 88 %, y sin límite, entre el 62 y el 96 %. La cifra baja es de quien coloca sin fijarse y la alta, de quien coloca bien. Sin gatos al máximo no se gana. La primera victoria llega entre las partidas 39 y 50.
 - **Objetivo:** una curva en la que se note la progresión pero que pida tiempo de juego, que siga fresca tras muchas horas y que motive a superar todas las fases.
 
 ### Mapas al azar
@@ -79,7 +80,7 @@ Se aplica en el tercer paso de la 0.4.0. Hasta entonces, el juego conserva la di
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - Cuando haya varios jefes por fase, el jefe también dependerá de la seed.
-- La seed lleva su versión delante, como `1-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `2-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -92,7 +93,7 @@ Se aplica en el tercer paso de la 0.4.0. Hasta entonces, el juego conserva la di
   - Esa reducción no se muestra ni se explica al jugador. Decidido por Tomás el 29/12/2026.
   - La curva es provisional: en `balance.json`, el campo `experience` de cada mejora son los puntos por ataque, que suben con el tier y suben más en las ramas que atacan menos. Con 2 gatos cada uno gana el 60 %; con 3, el 58 %; con 10, el 46 %; con 50, el 12 %; nunca menos del 2 %.
   - Cada rama pide entre 30 y 50 partidas, la primera y las siguientes por igual. Decidido por Tomás el 29/12/2026; sustituye a los totales del GDD (11⁵ a 14⁵). Los totales se ajustan con `dotnet run -c Release --project Tools/CoreTests -- --experience`.
-  - Si la última mejora cuesta x⁵, la del tier n cuesta xⁿ. Este reparto es provisional.
+  - El coste de cada tier está en `experienceCosts`, en `balance.json`, y es provisional.
 - **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
 - **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
 
@@ -110,10 +111,10 @@ La velocidad de ataque son **segundos entre ataques**, así que menos es más r�
 
 | Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia de la última mejora |
 |---|---|---|---|---|---|
-| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 420.000 (unas 45 partidas por rama) |
-| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 450.000 (unas 41) |
-| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 60.000 (unas 31) |
-| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 200.000 (unas 42) |
+| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 218.000 (primera rama en 39 a 47 partidas) |
+| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 234.000 (33 a 37) |
+| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 40.000 (29 a 40) |
+| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 100.000 (43 a 47) |
 
 El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
 
@@ -233,10 +234,10 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Ramas B y C del flotador y su habilidad activa. Tomás las verá más adelante; en el juego salen como «Próximamente».
 - La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
 - Si rifle, escopeta y francotirador de juguete encajan.
-- Reparto de la experiencia entre tiers: los cuatro primeros llegan en 3 a 8 partidas, y el quinto, en 30 a 50.
-- Precio de las mejoras y valor de venta.
+- Reparto de la experiencia entre tiers: el cuarto llega en 10 a 20 partidas, y el quinto, en 30 a 47.
+- Valor de venta. Los precios de los tiers 3, 4 y 5 son provisionales: básico 190, 380 y 750 (900 en 5A); lanza piedras 150, 300 y 600; enfermo y flotador 100, 210 y 420.
 - Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
-- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa cada rama en unas 21 partidas, la mitad que quien usa los cuatro tipos.
+- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa la primera rama en 45 a 68 partidas, más que quien usa los cuatro tipos.
 
 **Sin fecha**
 

@@ -17,7 +17,7 @@
     "experienceFloor": 0.02,
     "burstInterval": 0.1,
     "bumpDistance": 0.4,
-    "generation": 1,
+    "generation": 2,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -33,19 +33,19 @@
       "splashTargets": 3,
       "projectileSpeed": 0,
       "reachesHigh": false,
-      "experienceTotal": 420000,
+      "experienceCosts": [13, 178, 7100, 45400, 218000],
       "upgrades": [
         { "tier": 1, "branch": "", "cost": 45, "experience": 2, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.35 }] },
         { "tier": 2, "branch": "", "cost": 100, "experience": 3, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 5 }] },
-        { "tier": 3, "branch": "a", "cost": 50, "experience": 4, "textKey": "mejora.quemadura", "changes": [{ "stat": "burnShare", "value": 0.2 }, { "stat": "burnTime", "value": 3 }] },
-        { "tier": 4, "branch": "a", "cost": 180, "experience": 5, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.2 }] },
-        { "tier": 5, "branch": "a", "cost": 850, "experience": 8, "textKey": "mejora.quemadura_fuerte", "changes": [{ "stat": "range", "value": 2 }, { "stat": "burn", "value": 15 }, { "stat": "burnTime", "value": 5 }, { "stat": "burnShare", "value": 0 }] },
-        { "tier": 3, "branch": "b", "cost": 40, "experience": 5, "textKey": "mejora.objetivos", "changes": [{ "stat": "splashTargets", "value": 4 }] },
-        { "tier": 4, "branch": "b", "cost": 200, "experience": 9, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 10 }] },
-        { "tier": 5, "branch": "b", "cost": 100, "experience": 13, "textKey": "mejora.objetivos", "changes": [{ "stat": "splashTargets", "value": 5 }] },
-        { "tier": 3, "branch": "c", "cost": 50, "experience": 4, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 2 }] },
-        { "tier": 4, "branch": "c", "cost": 130, "experience": 6, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 8 }] },
-        { "tier": 5, "branch": "c", "cost": 90, "experience": 13, "textKey": "", "changes": [{ "stat": "ability", "text": "hunt" }] }
+        { "tier": 3, "branch": "a", "cost": 190, "experience": 4, "textKey": "mejora.quemadura", "changes": [{ "stat": "burnShare", "value": 0.2 }, { "stat": "burnTime", "value": 3 }] },
+        { "tier": 4, "branch": "a", "cost": 380, "experience": 5, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.2 }] },
+        { "tier": 5, "branch": "a", "cost": 900, "experience": 8, "textKey": "mejora.quemadura_fuerte", "changes": [{ "stat": "range", "value": 2 }, { "stat": "burn", "value": 15 }, { "stat": "burnTime", "value": 5 }, { "stat": "burnShare", "value": 0 }] },
+        { "tier": 3, "branch": "b", "cost": 190, "experience": 5, "textKey": "mejora.objetivos", "changes": [{ "stat": "splashTargets", "value": 4 }] },
+        { "tier": 4, "branch": "b", "cost": 380, "experience": 9, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 10 }] },
+        { "tier": 5, "branch": "b", "cost": 750, "experience": 13, "textKey": "mejora.objetivos", "changes": [{ "stat": "splashTargets", "value": 5 }] },
+        { "tier": 3, "branch": "c", "cost": 190, "experience": 4, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 2 }] },
+        { "tier": 4, "branch": "c", "cost": 380, "experience": 6, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 8 }] },
+        { "tier": 5, "branch": "c", "cost": 750, "experience": 13, "textKey": "", "changes": [{ "stat": "ability", "text": "hunt" }] }
       ]
     },
     {
@@ -61,19 +61,19 @@
       "projectileSpeed": 12,
       "projectile": "stone",
       "reachesHigh": true,
-      "experienceTotal": 450000,
+      "experienceCosts": [14, 183, 7700, 48600, 234000],
       "upgrades": [
         { "tier": 1, "branch": "", "cost": 40, "experience": 2, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 4 }] },
         { "tier": 2, "branch": "", "cost": 45, "experience": 3, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.65 }] },
-        { "tier": 3, "branch": "a", "cost": 130, "experience": 4, "textKey": "mejora.rifle", "changes": [{ "stat": "burst", "value": 2 }, { "stat": "projectile", "text": "cork" }] },
-        { "tier": 4, "branch": "a", "cost": 100, "experience": 6, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.5 }] },
-        { "tier": 5, "branch": "a", "cost": 330, "experience": 13, "textKey": "mejora.rafaga", "changes": [{ "stat": "burst", "value": 4 }] },
-        { "tier": 3, "branch": "b", "cost": 90, "experience": 5, "textKey": "mejora.escopeta", "changes": [{ "stat": "range", "value": 3 }, { "stat": "splashRadius", "value": 1 }, { "stat": "splashTargets", "value": 0 }, { "stat": "projectile", "text": "cork" }] },
-        { "tier": 4, "branch": "b", "cost": 180, "experience": 10, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 8 }] },
-        { "tier": 5, "branch": "b", "cost": 90, "experience": 14, "textKey": "mejora.todos_corto", "changes": [{ "stat": "range", "value": 2 }, { "stat": "target", "text": "all" }, { "stat": "splashRadius", "value": 0 }] },
-        { "tier": 3, "branch": "c", "cost": 45, "experience": 3.5, "textKey": "mejora.francotirador", "changes": [{ "stat": "range", "value": 30 }, { "stat": "projectileSpeed", "value": 40 }, { "stat": "projectile", "text": "cork" }] },
-        { "tier": 4, "branch": "c", "cost": 50, "experience": 4, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 5 }] },
-        { "tier": 5, "branch": "c", "cost": 60, "experience": 7.5, "textKey": "", "changes": [{ "stat": "ability", "text": "bombardment" }] }
+        { "tier": 3, "branch": "a", "cost": 150, "experience": 4, "textKey": "mejora.rifle", "changes": [{ "stat": "burst", "value": 2 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "a", "cost": 300, "experience": 6, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.5 }] },
+        { "tier": 5, "branch": "a", "cost": 600, "experience": 13, "textKey": "mejora.rafaga", "changes": [{ "stat": "burst", "value": 4 }] },
+        { "tier": 3, "branch": "b", "cost": 150, "experience": 5, "textKey": "mejora.escopeta", "changes": [{ "stat": "range", "value": 3 }, { "stat": "splashRadius", "value": 1 }, { "stat": "splashTargets", "value": 0 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "b", "cost": 300, "experience": 10, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 8 }] },
+        { "tier": 5, "branch": "b", "cost": 600, "experience": 14, "textKey": "mejora.todos_corto", "changes": [{ "stat": "range", "value": 2 }, { "stat": "target", "text": "all" }, { "stat": "splashRadius", "value": 0 }] },
+        { "tier": 3, "branch": "c", "cost": 150, "experience": 3.5, "textKey": "mejora.francotirador", "changes": [{ "stat": "range", "value": 30 }, { "stat": "projectileSpeed", "value": 40 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "c", "cost": 300, "experience": 4, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 5 }] },
+        { "tier": 5, "branch": "c", "cost": 600, "experience": 7.5, "textKey": "", "changes": [{ "stat": "ability", "text": "bombardment" }] }
       ]
     },
     {
@@ -92,19 +92,19 @@
       "stainTargets": 4,
       "stainRadius": 0.5,
       "stainTime": 6,
-      "experienceTotal": 60000,
+      "experienceCosts": [9, 82, 1000, 6500, 40000],
       "upgrades": [
         { "tier": 1, "branch": "", "cost": 25, "experience": 2, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 1.5 }] },
         { "tier": 2, "branch": "", "cost": 40, "experience": 3, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 4 }] },
-        { "tier": 3, "branch": "a", "cost": 50, "experience": 4, "textKey": "mejora.lentitud_tiempo", "changes": [{ "stat": "slowTime", "value": 5 }] },
-        { "tier": 4, "branch": "a", "cost": 90, "experience": 5, "textKey": "mejora.lentitud_velocidad", "changes": [{ "stat": "slow", "value": 0.75 }, { "stat": "attackInterval", "value": 1 }] },
-        { "tier": 5, "branch": "a", "cost": 100, "experience": 6, "textKey": "mejora.lentitud_dano", "changes": [{ "stat": "slowDamage", "value": 1 }] },
-        { "tier": 3, "branch": "b", "cost": 40, "experience": 4, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 1 }] },
-        { "tier": 4, "branch": "b", "cost": 60, "experience": 6, "textKey": "mejora.lentitud_tiempo", "changes": [{ "stat": "slowTime", "value": 7 }] },
-        { "tier": 5, "branch": "b", "cost": 180, "experience": 7, "textKey": "mejora.todos", "changes": [{ "stat": "target", "text": "all" }] },
-        { "tier": 3, "branch": "c", "cost": 30, "experience": 5, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 5 }] },
-        { "tier": 4, "branch": "c", "cost": 90, "experience": 8, "textKey": "mejora.lentitud", "changes": [{ "stat": "slow", "value": 0.8 }] },
-        { "tier": 5, "branch": "c", "cost": 120, "experience": 9, "textKey": "", "changes": [{ "stat": "ability", "text": "bile" }] }
+        { "tier": 3, "branch": "a", "cost": 100, "experience": 4, "textKey": "mejora.lentitud_tiempo", "changes": [{ "stat": "slowTime", "value": 5 }] },
+        { "tier": 4, "branch": "a", "cost": 210, "experience": 5, "textKey": "mejora.lentitud_velocidad", "changes": [{ "stat": "slow", "value": 0.75 }, { "stat": "attackInterval", "value": 1 }] },
+        { "tier": 5, "branch": "a", "cost": 420, "experience": 6, "textKey": "mejora.lentitud_dano", "changes": [{ "stat": "slowDamage", "value": 1 }] },
+        { "tier": 3, "branch": "b", "cost": 100, "experience": 4, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 1 }] },
+        { "tier": 4, "branch": "b", "cost": 210, "experience": 6, "textKey": "mejora.lentitud_tiempo", "changes": [{ "stat": "slowTime", "value": 7 }] },
+        { "tier": 5, "branch": "b", "cost": 420, "experience": 7, "textKey": "mejora.todos", "changes": [{ "stat": "target", "text": "all" }] },
+        { "tier": 3, "branch": "c", "cost": 100, "experience": 5, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 5 }] },
+        { "tier": 4, "branch": "c", "cost": 210, "experience": 8, "textKey": "mejora.lentitud", "changes": [{ "stat": "slow", "value": 0.8 }] },
+        { "tier": 5, "branch": "c", "cost": 420, "experience": 9, "textKey": "", "changes": [{ "stat": "ability", "text": "bile" }] }
       ]
     },
     {
@@ -118,13 +118,13 @@
       "projectileSpeed": 0,
       "onWater": true,
       "reachesHigh": false,
-      "experienceTotal": 200000,
+      "experienceCosts": [11, 132, 3400, 21600, 100000],
       "upgrades": [
         { "tier": 1, "branch": "", "cost": 25, "experience": 2, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.35 }] },
         { "tier": 2, "branch": "", "cost": 35, "experience": 3, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 7 }] },
-        { "tier": 3, "branch": "a", "cost": 30, "experience": 4, "textKey": "mejora.empujon", "changes": [{ "stat": "push", "value": 0.3 }, { "stat": "pushInterval", "value": 1 }, { "stat": "attackInterval", "value": 0.3 }] },
-        { "tier": 4, "branch": "a", "cost": 40, "experience": 5, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 9 }] },
-        { "tier": 5, "branch": "a", "cost": 380, "experience": 9, "textKey": "mejora.empujon_todos", "changes": [{ "stat": "target", "text": "all" }, { "stat": "pushImpact", "value": 1 }] }
+        { "tier": 3, "branch": "a", "cost": 100, "experience": 4, "textKey": "mejora.empujon", "changes": [{ "stat": "push", "value": 0.3 }, { "stat": "pushInterval", "value": 1 }, { "stat": "attackInterval", "value": 0.3 }] },
+        { "tier": 4, "branch": "a", "cost": 210, "experience": 5, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 9 }] },
+        { "tier": 5, "branch": "a", "cost": 420, "experience": 9, "textKey": "mejora.empujon_todos", "changes": [{ "stat": "target", "text": "all" }, { "stat": "pushImpact", "value": 1 }] }
       ]
     }
   ],
@@ -253,17 +253,18 @@
       "bosses": [
         "robot_vacuum"
       ],
+      "shieldLevel": 2,
       "waves": [
-        { "points": 10, "spawnInterval": 1.0, "health": 1.0, "variantChance": 0.15, "variantPower": 1.0 },
-        { "points": 11, "spawnInterval": 0.98, "health": 1.31, "variantChance": 0.16, "variantPower": 1.01 },
-        { "points": 12, "spawnInterval": 0.97, "health": 1.66, "variantChance": 0.17, "variantPower": 1.02 },
-        { "points": 12, "spawnInterval": 0.95, "health": 2.04, "variantChance": 0.19, "variantPower": 1.03 },
-        { "points": 13, "spawnInterval": 0.94, "health": 2.44, "variantChance": 0.2, "variantPower": 1.04 },
-        { "points": 14, "spawnInterval": 0.93, "health": 2.88, "variantChance": 0.21, "variantPower": 1.05 },
-        { "points": 15, "spawnInterval": 0.91, "health": 3.34, "variantChance": 0.22, "variantPower": 1.06 },
-        { "points": 16, "spawnInterval": 0.9, "health": 3.83, "variantChance": 0.23, "variantPower": 1.07 },
-        { "points": 16, "spawnInterval": 0.88, "health": 4.36, "variantChance": 0.25, "variantPower": 1.08 },
-        { "points": 17, "spawnInterval": 0.86, "health": 4.91, "variantChance": 0.26, "variantPower": 1.09 }
+        { "points": 10, "spawnInterval": 1.0, "health": 1.0, "shield": 1.25, "variantChance": 0.15, "variantPower": 1.0 },
+        { "points": 11, "spawnInterval": 0.98, "health": 1.31, "shield": 1.67, "variantChance": 0.16, "variantPower": 1.01 },
+        { "points": 12, "spawnInterval": 0.97, "health": 1.66, "shield": 2.08, "variantChance": 0.17, "variantPower": 1.02 },
+        { "points": 12, "spawnInterval": 0.95, "health": 2.04, "shield": 2.5, "variantChance": 0.19, "variantPower": 1.03 },
+        { "points": 13, "spawnInterval": 0.94, "health": 2.44, "shield": 2.92, "variantChance": 0.2, "variantPower": 1.04 },
+        { "points": 14, "spawnInterval": 0.93, "health": 2.88, "shield": 3.33, "variantChance": 0.21, "variantPower": 1.05 },
+        { "points": 15, "spawnInterval": 0.91, "health": 3.34, "shield": 3.75, "variantChance": 0.22, "variantPower": 1.06 },
+        { "points": 16, "spawnInterval": 0.9, "health": 3.83, "shield": 4.17, "variantChance": 0.23, "variantPower": 1.07 },
+        { "points": 16, "spawnInterval": 0.88, "health": 4.36, "shield": 4.58, "variantChance": 0.25, "variantPower": 1.08 },
+        { "points": 17, "spawnInterval": 0.86, "health": 4.91, "shield": 5.0, "variantChance": 0.26, "variantPower": 1.09 }
       ]
     },
     {
@@ -280,17 +281,18 @@
       "bosses": [
         "robot_vacuum"
       ],
+      "shieldLevel": 3,
       "waves": [
-        { "points": 18, "spawnInterval": 0.85, "health": 5.5, "variantChance": 0.27, "variantPower": 1.1 },
-        { "points": 19, "spawnInterval": 0.83, "health": 6.12, "variantChance": 0.28, "variantPower": 1.11 },
-        { "points": 20, "spawnInterval": 0.82, "health": 6.76, "variantChance": 0.29, "variantPower": 1.12 },
-        { "points": 20, "spawnInterval": 0.8, "health": 7.44, "variantChance": 0.31, "variantPower": 1.13 },
-        { "points": 21, "spawnInterval": 0.79, "health": 8.14, "variantChance": 0.32, "variantPower": 1.14 },
-        { "points": 22, "spawnInterval": 0.78, "health": 8.88, "variantChance": 0.33, "variantPower": 1.15 },
-        { "points": 23, "spawnInterval": 0.76, "health": 9.64, "variantChance": 0.34, "variantPower": 1.16 },
-        { "points": 24, "spawnInterval": 0.74, "health": 10.43, "variantChance": 0.35, "variantPower": 1.17 },
-        { "points": 24, "spawnInterval": 0.73, "health": 11.26, "variantChance": 0.37, "variantPower": 1.18 },
-        { "points": 25, "spawnInterval": 0.72, "health": 12.12, "variantChance": 0.38, "variantPower": 1.19 }
+        { "points": 18, "spawnInterval": 0.85, "health": 5.5, "shield": 2.0, "variantChance": 0.27, "variantPower": 1.1 },
+        { "points": 19, "spawnInterval": 0.83, "health": 5.98, "shield": 2.22, "variantChance": 0.28, "variantPower": 1.11 },
+        { "points": 20, "spawnInterval": 0.82, "health": 6.46, "shield": 2.44, "variantChance": 0.29, "variantPower": 1.12 },
+        { "points": 20, "spawnInterval": 0.8, "health": 6.94, "shield": 2.67, "variantChance": 0.31, "variantPower": 1.13 },
+        { "points": 21, "spawnInterval": 0.79, "health": 7.42, "shield": 2.89, "variantChance": 0.32, "variantPower": 1.14 },
+        { "points": 22, "spawnInterval": 0.78, "health": 7.89, "shield": 3.11, "variantChance": 0.33, "variantPower": 1.15 },
+        { "points": 23, "spawnInterval": 0.76, "health": 8.35, "shield": 3.33, "variantChance": 0.34, "variantPower": 1.16 },
+        { "points": 24, "spawnInterval": 0.74, "health": 8.81, "shield": 3.56, "variantChance": 0.35, "variantPower": 1.17 },
+        { "points": 24, "spawnInterval": 0.73, "health": 9.26, "shield": 3.78, "variantChance": 0.37, "variantPower": 1.18 },
+        { "points": 25, "spawnInterval": 0.72, "health": 9.7, "shield": 4.0, "variantChance": 0.38, "variantPower": 1.19 }
       ]
     },
     {
@@ -308,17 +310,18 @@
       "bosses": [
         "robot_vacuum"
       ],
+      "shieldLevel": 4,
       "waves": [
-        { "points": 26, "spawnInterval": 0.7, "health": 12.84, "variantChance": 0.39, "variantPower": 1.21 },
-        { "points": 27, "spawnInterval": 0.69, "health": 13.56, "variantChance": 0.4, "variantPower": 1.22 },
-        { "points": 28, "spawnInterval": 0.67, "health": 14.3, "variantChance": 0.41, "variantPower": 1.23 },
-        { "points": 28, "spawnInterval": 0.66, "health": 15.04, "variantChance": 0.43, "variantPower": 1.24 },
-        { "points": 29, "spawnInterval": 0.64, "health": 15.79, "variantChance": 0.44, "variantPower": 1.25 },
-        { "points": 30, "spawnInterval": 0.62, "health": 16.54, "variantChance": 0.45, "variantPower": 1.26 },
-        { "points": 31, "spawnInterval": 0.61, "health": 17.28, "variantChance": 0.46, "variantPower": 1.27 },
-        { "points": 32, "spawnInterval": 0.59, "health": 18.03, "variantChance": 0.47, "variantPower": 1.28 },
-        { "points": 32, "spawnInterval": 0.58, "health": 18.78, "variantChance": 0.49, "variantPower": 1.29 },
-        { "points": 33, "spawnInterval": 0.56, "health": 19.52, "variantChance": 0.5, "variantPower": 1.3 }
+        { "points": 26, "spawnInterval": 0.7, "health": 10.27, "shield": 3.0, "variantChance": 0.39, "variantPower": 1.21 },
+        { "points": 27, "spawnInterval": 0.69, "health": 10.7, "shield": 3.33, "variantChance": 0.4, "variantPower": 1.22 },
+        { "points": 28, "spawnInterval": 0.67, "health": 11.12, "shield": 3.67, "variantChance": 0.41, "variantPower": 1.23 },
+        { "points": 28, "spawnInterval": 0.66, "health": 11.53, "shield": 4.0, "variantChance": 0.43, "variantPower": 1.24 },
+        { "points": 29, "spawnInterval": 0.64, "health": 11.93, "shield": 4.33, "variantChance": 0.44, "variantPower": 1.25 },
+        { "points": 30, "spawnInterval": 0.62, "health": 12.31, "shield": 4.67, "variantChance": 0.45, "variantPower": 1.26 },
+        { "points": 31, "spawnInterval": 0.61, "health": 12.67, "shield": 5.0, "variantChance": 0.46, "variantPower": 1.27 },
+        { "points": 32, "spawnInterval": 0.59, "health": 13.02, "shield": 5.33, "variantChance": 0.47, "variantPower": 1.28 },
+        { "points": 32, "spawnInterval": 0.58, "health": 13.35, "shield": 5.67, "variantChance": 0.49, "variantPower": 1.29 },
+        { "points": 33, "spawnInterval": 0.56, "health": 13.66, "shield": 6.0, "variantChance": 0.5, "variantPower": 1.3 }
       ]
     },
     {
@@ -336,17 +339,18 @@
       "bosses": [
         "robot_vacuum"
       ],
+      "shieldLevel": 5,
       "waves": [
-        { "points": 34, "spawnInterval": 0.55, "health": 20.27, "variantChance": 0.51, "variantPower": 1.31 },
-        { "points": 35, "spawnInterval": 0.54, "health": 21.0, "variantChance": 0.52, "variantPower": 1.32 },
-        { "points": 36, "spawnInterval": 0.52, "health": 21.74, "variantChance": 0.53, "variantPower": 1.33 },
-        { "points": 36, "spawnInterval": 0.51, "health": 22.46, "variantChance": 0.55, "variantPower": 1.34 },
-        { "points": 37, "spawnInterval": 0.49, "health": 23.19, "variantChance": 0.56, "variantPower": 1.35 },
-        { "points": 38, "spawnInterval": 0.47, "health": 23.9, "variantChance": 0.57, "variantPower": 1.36 },
-        { "points": 39, "spawnInterval": 0.46, "health": 24.6, "variantChance": 0.58, "variantPower": 1.37 },
-        { "points": 40, "spawnInterval": 0.45, "health": 25.29, "variantChance": 0.59, "variantPower": 1.38 },
-        { "points": 40, "spawnInterval": 0.45, "health": 25.97, "variantChance": 0.6, "variantPower": 1.39 },
-        { "points": 41, "spawnInterval": 0.45, "health": 26.64, "variantChance": 0.6, "variantPower": 1.4 }
+        { "points": 34, "spawnInterval": 0.55, "health": 19.66, "shield": 2.4, "variantChance": 0.51, "variantPower": 1.31 },
+        { "points": 35, "spawnInterval": 0.54, "health": 20.09, "shield": 2.47, "variantChance": 0.52, "variantPower": 1.32 },
+        { "points": 36, "spawnInterval": 0.52, "health": 20.51, "shield": 2.53, "variantChance": 0.53, "variantPower": 1.33 },
+        { "points": 36, "spawnInterval": 0.51, "health": 20.89, "shield": 2.6, "variantChance": 0.55, "variantPower": 1.34 },
+        { "points": 37, "spawnInterval": 0.49, "health": 21.26, "shield": 2.67, "variantChance": 0.56, "variantPower": 1.35 },
+        { "points": 38, "spawnInterval": 0.47, "health": 21.59, "shield": 2.73, "variantChance": 0.57, "variantPower": 1.36 },
+        { "points": 39, "spawnInterval": 0.46, "health": 21.89, "shield": 2.8, "variantChance": 0.58, "variantPower": 1.37 },
+        { "points": 40, "spawnInterval": 0.45, "health": 22.17, "shield": 2.87, "variantChance": 0.59, "variantPower": 1.38 },
+        { "points": 40, "spawnInterval": 0.45, "health": 22.42, "shield": 2.93, "variantChance": 0.6, "variantPower": 1.39 },
+        { "points": 41, "spawnInterval": 0.45, "health": 22.64, "shield": 3.0, "variantChance": 0.6, "variantPower": 1.4 }
       ]
     }
   ]

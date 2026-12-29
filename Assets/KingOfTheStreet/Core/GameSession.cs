@@ -195,7 +195,7 @@ namespace KingOfTheStreet.Core
             {
                 if (point.DistanceTo(enemy.Position) > ability.radius)
                     continue;
-                Damage(enemy, enemy.DamageFrom(troop.Type.id, ability.damage));
+                Damage(enemy, enemy.DamageFrom(troop.Type.id, ability.damage), troop.Level);
                 if (ability.markBonus > 0f)
                     enemy.Mark(troop.Type.id, ability.markBonus);
             }
@@ -334,7 +334,7 @@ namespace KingOfTheStreet.Core
                 enemy.Position = Route.PositionAt(enemy.Distance);
                 float damage = enemy.PassTime(Step);
                 if (damage > 0f)
-                    Damage(enemy, damage);
+                    LoseHealth(enemy, damage);
                 if (!enemy.IsActive)
                     continue;
                 if (enemy.Distance < Route.Length)
@@ -521,12 +521,12 @@ namespace KingOfTheStreet.Core
         private void Affect(Enemy enemy, TroopData troop)
         {
             if (troop.slow > 0f)
-                enemy.Slow(troop.slow, troop.slowTime, troop.slowDamage);
+                enemy.Slow(troop.slow, troop.slowTime, troop.slowDamage, troop.Level);
             float burn = troop.burn + troop.burnShare * troop.damage;
             if (burn > 0f)
-                enemy.Burn(burn, troop.burnTime);
+                enemy.Burn(burn, troop.burnTime, troop.Level);
             if (troop.damage > 0f)
-                Damage(enemy, enemy.DamageFrom(troop.id, troop.damage));
+                Damage(enemy, enemy.DamageFrom(troop.id, troop.damage), troop.Level);
             if (troop.push > 0f && enemy.IsActive && enemy.PushWait <= 0f)
                 Push(enemy, troop);
         }
@@ -545,10 +545,13 @@ namespace KingOfTheStreet.Core
             List<Enemy> behind = enemies.FindAll(e => e != enemy && e.IsActive && CanReach(troop, e) &&
                 e.Distance <= from && e.Distance >= enemy.Distance - data.run.bumpDistance);
             if (behind.Count > 0)
-                Damage(Best(behind, e => e.Distance), troop.pushImpact);
+                Damage(Best(behind, e => e.Distance), troop.pushImpact, troop.Level);
         }
 
-        private void Damage(Enemy enemy, float amount)
+        /// <param name="level">Upgrades of the troop that does it.</param>
+        private void Damage(Enemy enemy, float amount, int level) => LoseHealth(enemy, enemy.ThroughShield(amount, level));
+
+        private void LoseHealth(Enemy enemy, float amount)
         {
             if (!enemy.IsActive)
                 return;
