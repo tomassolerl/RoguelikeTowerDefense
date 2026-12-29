@@ -62,6 +62,18 @@
       "value": "Gato lanza piedras"
     },
     {
+      "key": "tropa.gato_enfermo",
+      "value": "Gato enfermo"
+    },
+    {
+      "key": "tropa.gato_flotador",
+      "value": "Gato flotador"
+    },
+    {
+      "key": "tienda.solo_agua",
+      "value": "Solo en agua"
+    },
+    {
       "key": "tienda.ayuda",
       "value": "Arrastra un gato desde la tienda hasta el mapa"
     },

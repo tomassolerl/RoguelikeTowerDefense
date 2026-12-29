@@ -112,7 +112,7 @@ namespace KingOfTheStreet.Game
                 return;
             }
 
-            bool allowed = !overInterface && session.IsFree(cell);
+            bool allowed = !overInterface && session.CanPlace(dragged, cell);
             if (pointer.press.isPressed)
             {
                 board.ShowPreview(dragged, allowed ? new Vector2(cell.x, cell.y) : position, allowed);
@@ -146,7 +146,7 @@ namespace KingOfTheStreet.Game
 
         private void PickTroop(TroopData troop)
         {
-            if (!session.CanAfford(troop))
+            if (!session.CanBuy(troop))
                 return;
             board.Selected = null;
             dragged = troop;

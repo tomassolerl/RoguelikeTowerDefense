@@ -10,16 +10,23 @@ namespace KingOfTheStreet.Core
         /// <summary>Null for a plain enemy.</summary>
         public VariantData Variant { get; }
         public float Health { get; }
+        /// <summary>Cells per second.</summary>
+        public float Speed { get; }
         /// <summary>Seconds since the previous one.</summary>
         public float Delay { get; }
 
-        internal Spawn(EnemyData enemy, VariantData variant, float waveHealth, float delay)
+        internal Spawn(EnemyData enemy, VariantData variant, WaveData wave, float delay)
         {
             Enemy = enemy;
             Variant = variant;
-            Health = Math.Max(1f, (float)Math.Round(enemy.health * waveHealth * (variant?.health ?? 1f)));
+            Health = Math.Max(1f, (float)Math.Round(enemy.health * wave.health * Grow(variant?.health ?? 1f, wave)));
+            Speed = enemy.speed * Grow(variant?.speed ?? 1f, wave);
             Delay = delay;
         }
+
+        /// <summary>Only what the variant gains grows with the waves. What it loses stays the same.</summary>
+        private static float Grow(float multiplier, WaveData wave) =>
+            multiplier <= 1f ? multiplier : 1f + (multiplier - 1f) * wave.variantPower;
     }
 
     /// <summary>
@@ -47,12 +54,12 @@ namespace KingOfTheStreet.Core
                     if (i == 0 || pattern.mixed)
                     {
                         enemy = data.Enemy(PickEnemy(phase.enemies, random));
-                        variant = PickVariant(data.variants, wave.variantChance, random);
+                        variant = PickVariant(data.variants, enemy, wave.variantChance, random);
                     }
                     if (variant != null && variant.points > points)
                         variant = null;
                     points -= variant?.points ?? 1;
-                    spawns.Add(new Spawn(enemy, variant, wave.health, delay));
+                    spawns.Add(new Spawn(enemy, variant, wave, delay));
                     delay = pattern.gap * wave.spawnInterval;
                 }
                 delay = pattern.pause * wave.spawnInterval;
@@ -61,7 +68,7 @@ namespace KingOfTheStreet.Core
             if (waveIndex == phase.waves.Length - 1)
             {
                 EnemyData boss = data.Enemy(phase.bosses[random.Next(phase.bosses.Length)]);
-                spawns.Add(new Spawn(boss, null, wave.health, delay));
+                spawns.Add(new Spawn(boss, null, wave, delay));
             }
             return spawns;
         }
@@ -90,7 +97,12 @@ namespace KingOfTheStreet.Core
             throw new InvalidOperationException();
         }
 
-        private static VariantData PickVariant(VariantData[] variants, float chance, Random random) =>
-            variants.Length > 0 && random.NextDouble() < chance ? variants[random.Next(variants.Length)] : null;
+        private static VariantData PickVariant(VariantData[] variants, EnemyData enemy, float chance, Random random)
+        {
+            if (random.NextDouble() >= chance)
+                return null;
+            VariantData[] options = Array.FindAll(variants, v => string.IsNullOrEmpty(v.enemy) || v.enemy == enemy.id);
+            return options.Length > 0 ? options[random.Next(options.Length)] : null;
+        }
     }
 }

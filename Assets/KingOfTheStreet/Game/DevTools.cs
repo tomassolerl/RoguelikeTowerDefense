@@ -10,7 +10,7 @@ namespace KingOfTheStreet.Game
         public const int Money = 10000;
 
         private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
-        private static readonly Vector2 Size = new Vector2(270f, 70f);
+        private static readonly Vector2 Size = new Vector2(260f, 44f);
 
         private readonly GameObject root;
 
@@ -28,11 +28,11 @@ namespace KingOfTheStreet.Game
             set => root.SetActive(value);
         }
 
-        // To the right of the shop, over its panel.
-        private static void Add(Transform parent, int fromRight, string code, Action action, params object[] args)
+        // In a column to the right of the shop, over its panel.
+        private static void Add(Transform parent, int fromBottom, string code, Action action, params object[] args)
         {
             RectTransform box = UiFactory.Box(code, parent, BottomRight,
-                new Vector2(-20f - fromRight * (Size.x + 10f), 45f), Size);
+                new Vector2(-20f, 9f + fromBottom * (Size.y + 5f)), Size);
             UiFactory.TextButton(box, code, () => action(), args);
         }
     }

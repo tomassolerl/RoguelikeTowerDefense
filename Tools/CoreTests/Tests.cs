@@ -13,12 +13,15 @@ internal static class Tests
             run = new RunData
             {
                 gridWidth = 20, gridHeight = 12, maxEscaped = maxEscaped, startingMoney = 200, waveReward = 25,
-                phaseReward = 100, phaseDelay = 30, waveDelay = 4, rangeOffset = 0.5f
+                phaseReward = 100, phaseDelay = 30, waveDelay = 4, rangeOffset = 0.5f,
+                propRadius = 0.45f
             },
             troops = new[]
             {
                 new TroopData { id = "melee", cost = 50, damage = 3, attackInterval = 0.5f, range = 1, target = "first", splashRadius = 1, splashTargets = 3 },
-                new TroopData { id = "thrower", cost = 80, damage = 2, attackInterval = 1, range = 4, target = "first", projectileSpeed = 12 }
+                new TroopData { id = "thrower", cost = 80, damage = 2, attackInterval = 1, range = 4, target = "first", projectileSpeed = 12, reachesHigh = true },
+                new TroopData { id = "slower", cost = 10, attackInterval = 2, range = 3, target = "first", projectileSpeed = 10, reachesHigh = true, slow = 0.5f, slowTime = 3 },
+                new TroopData { id = "float", cost = 10, damage = 5, attackInterval = 0.5f, range = 1, target = "nearest", onWater = true }
             },
             enemies = new[]
             {
@@ -41,7 +44,8 @@ internal static class Tests
                 {
                     points = enemies,
                     spawnInterval = 1,
-                    health = 1
+                    health = 1,
+                    variantPower = 1
                 }).ToArray()
             }).ToArray()
         };
@@ -284,11 +288,21 @@ internal static class Tests
             var route = new Route(phase.route);
             int outside = route.Cells.Count(c => c.x < 0 || c.y < 0 || c.x >= 20 || c.y >= 12);
             Equal(2, outside, "cells outside the grid in " + phase.id);
+            var map = new PhaseMap(data.run, phase);
+            True(map.Water.All(c => c.x >= 0 && c.y >= 0 && c.x < 20 && c.y < 12), "water outside the grid in " + phase.id);
+            foreach (PropData prop in phase.props ?? new PropData[0])
+            {
+                True(!route.Contains(prop.cell) && !map.Water.Contains(prop.cell), "prop on the road or on water in " + phase.id);
+                True(Program.HasSprite(prop.id), "no picture of " + prop.id);
+            }
         }
+        Equal("street,countryside", string.Join(",", data.phases.Where(p => p.props != null).Select(p => p.id)), "phases with props");
+        Equal("park,countryside", string.Join(",", data.phases.Where(p => p.water != null).Select(p => p.id)), "phases with water");
         WaveData[] waves = data.phases.SelectMany(p => p.waves).ToArray();
         for (int i = 1; i < waves.Length; i++)
             True(waves[i].points >= waves[i - 1].points && waves[i].health >= waves[i - 1].health &&
-                 waves[i].variantChance >= waves[i - 1].variantChance, "wave " + (i + 1) + " is easier than the one before");
+                 waves[i].variantChance >= waves[i - 1].variantChance &&
+                 waves[i].variantPower >= waves[i - 1].variantPower, "wave " + (i + 1) + " is easier than the one before");
         foreach (PatternData pattern in data.patterns)
             True(pattern.minSize > 0 && pattern.maxSize >= pattern.minSize && pattern.gap > 0 && pattern.pause > 0,
                 "pattern " + pattern.id);
@@ -297,7 +311,10 @@ internal static class Tests
         True(data.variants.All(v => v.points > 0), "points of the variants");
         foreach (TroopData troop in data.troops)
         {
-            True(troop.target == TroopData.TargetAll || troop.target == TroopData.TargetFirst, "target of " + troop.id);
+            True(new[] { TroopData.TargetAll, TroopData.TargetFirst, TroopData.TargetNearest }.Contains(troop.target), "target of " + troop.id);
+            True(Program.HasSprite(troop.id), "no picture of " + troop.id);
+            True(troop.projectileSpeed <= 0 || Program.HasSprite(troop.projectile), "no picture of what " + troop.id + " throws");
+            True(troop.slow >= 0 && troop.slow < 1 && (troop.slow == 0 || troop.slowTime > 0), "slowness of " + troop.id);
             True(troop.attackInterval > 0, "interval of " + troop.id);
             True(troop.splashRadius <= 0 || troop.splashTargets > 1, "splash of " + troop.id);
         }
@@ -307,7 +324,7 @@ internal static class Tests
     {
         GameData data = Program.LoadGame();
         foreach (string enemy in data.phases.SelectMany(p => p.enemies).Select(e => e.enemy).Distinct())
-            foreach (VariantData variant in data.variants)
+            foreach (VariantData variant in data.variants.Where(v => string.IsNullOrEmpty(v.enemy) || v.enemy == enemy))
                 True(Program.HasSprite(enemy + "_" + variant.id), "no picture of " + enemy + "_" + variant.id);
     }
 
@@ -354,6 +371,163 @@ internal static class Tests
         Near(2.6f, seen["fast"].Speed, 0.001f, "fast speed");
         Equal(60f, seen["boss"].MaxHealth, "the boss grows with the wave and has no variant");
         Near(0.65f, seen["boss"].Speed, 0.001f, "boss speed");
+    }
+
+    public static void VariantsGrowOnlyInWhatTheyGain()
+    {
+        GameData data = Small(enemies: 40, health: 20, waves: 1);
+        WaveData wave = data.phases[0].waves[0];
+        wave.variantChance = 1;
+        wave.variantPower = 1.5f;
+        List<Spawn> spawns = WaveGenerator.Create(data, data.phases[0], 0, new Random(1));
+        Spawn tough = spawns.First(s => s.Variant?.id == "tough"), fast = spawns.First(s => s.Variant?.id == "fast");
+        Equal(50f, tough.Health, "tough health");
+        Near(0.65f, tough.Speed, 0.001f, "tough speed");
+        Equal(10f, fast.Health, "fast health");
+        Near(3.25f, fast.Speed, 0.001f, "fast speed");
+    }
+
+    public static void VariantOfOneEnemyDoesNotComeOnOthers()
+    {
+        GameData data = Program.LoadGame();
+        for (int seed = 0; seed < 50; seed++)
+            foreach (PhaseData phase in data.phases)
+                True(WaveGenerator.Create(data, phase, 8, new Random(seed))
+                    .All(s => s.Variant == null || !s.Variant.fliesHigh || s.Enemy.id == "bird"), "something else flies high");
+    }
+
+    private static GameSession WithHighFlyers(GameData data)
+    {
+        data.variants = new[] { new VariantData { id = "high", fliesHigh = true, health = 1, speed = 1, size = 1, points = 1 } };
+        data.phases[0].waves[0].variantChance = 1;
+        return new GameSession(data, 1);
+    }
+
+    public static void MeleeDoesNotReachHighFlyers()
+    {
+        GameData data = Small(enemies: 3);
+        GameSession session = WithHighFlyers(data);
+        session.PlaceTroop(data.Troop("melee"), new Cell(5, 4));
+        RunUntil(session, () => session.WaveIndex == 1);
+        Equal(3, session.Escaped, "escaped");
+    }
+
+    public static void ThrowerReachesHighFlyers()
+    {
+        GameData data = Small(enemies: 3);
+        GameSession session = WithHighFlyers(data);
+        session.PlaceTroop(data.Troop("thrower"), new Cell(5, 4));
+        RunUntil(session, () => session.WaveIndex == 1);
+        Equal(0, session.Escaped, "escaped");
+    }
+
+    public static void SlowHalvesTheSpeedAndDoesNotAddUp()
+    {
+        GameData data = Small();
+        // It attacks once and then waits for longer than the slowness lasts.
+        data.Troop("slower").attackInterval = 100;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("slower"), new Cell(3, 4));
+        session.PlaceTroop(data.Troop("slower"), new Cell(3, 6));
+        RunUntil(session, () => session.Enemies.Count == 1 && session.Enemies[0].IsSlowed);
+        Enemy enemy = session.Enemies[0];
+        float start = enemy.Distance;
+        session.Advance(2);
+        Near(1.3f, enemy.Distance - start, 0.05f, "distance while slowed");
+        Equal(5f, enemy.Health, "health");
+        session.Advance(1.2f);
+        True(!enemy.IsSlowed, "still slowed after three seconds");
+        start = enemy.Distance;
+        session.Advance(2);
+        Near(2.6f, enemy.Distance - start, 0.05f, "distance afterwards");
+    }
+
+    public static void StainSlowsTheNextFourEnemies()
+    {
+        GameData data = Small(enemies: 8);
+        TroopData slower = data.Troop("slower");
+        slower.attackInterval = 1000;
+        slower.stainTargets = 4;
+        slower.stainRadius = 0.5f;
+        slower.stainTime = 100;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(slower, new Cell(3, 4));
+        var slowed = new HashSet<Enemy>();
+        int most = 0;
+        RunUntil(session, () =>
+        {
+            slowed.UnionWith(session.Enemies.Where(e => e.IsSlowed));
+            most = Math.Max(most, session.Stains.Count);
+            return session.WaveIndex == 1;
+        });
+        Equal(5, slowed.Count, "the target and the next four");
+        Equal(1, most, "stains");
+        Equal(0, session.Stains.Count, "stains left");
+    }
+
+    public static void StainDries()
+    {
+        GameData data = Small();
+        TroopData slower = data.Troop("slower");
+        slower.attackInterval = 1000;
+        slower.stainTargets = 4;
+        slower.stainRadius = 0.5f;
+        slower.stainTime = 2;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(slower, new Cell(3, 4));
+        RunUntil(session, () => session.Stains.Count == 1);
+        session.Advance(1.9f);
+        Equal(1, session.Stains.Count, "before");
+        session.Advance(0.2f);
+        Equal(0, session.Stains.Count, "after");
+    }
+
+    public static void WaterIsOnlyForWaterTroops()
+    {
+        GameData data = Small();
+        data.phases[0].water = new[] { new Area { x = 4, y = 3, width = 2, height = 3 } };
+        var session = new GameSession(data, 1);
+        TroopData melee = data.Troop("melee"), floating = data.Troop("float");
+        True(!session.CanPlace(melee, new Cell(4, 4)), "land troop on water");
+        True(!session.CanPlace(floating, new Cell(6, 4)), "water troop on land");
+        True(!session.CanPlace(floating, new Cell(4, 5)), "water troop on a bridge");
+        True(session.PlaceTroop(floating, new Cell(5, 4)) != null, "water troop refused on water");
+        True(session.CanPlace(melee, new Cell(6, 4)), "land troop refused on the shore");
+    }
+
+    public static void NearestTargetIsNotTheMostAdvanced()
+    {
+        GameData data = Small(enemies: 2, health: 1000);
+        data.phases[0].water = new[] { new Area { x = 5, y = 4, width = 1, height = 1 } };
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("float"), new Cell(5, 4));
+        // The first one has just gone past the cat, and the second one is about to.
+        RunUntil(session, () => session.Enemies.Count == 2 && session.Enemies[1].Position.X > 4.6f);
+        float before = session.Enemies[0].Health, second = session.Enemies[1].Health;
+        session.Advance(0.55f);
+        Equal(before, session.Enemies[0].Health, "health of the first");
+        True(session.Enemies[1].Health < second, "the nearest one was not hit");
+    }
+
+    public static void PropsTakeUpTheirCellAndHideWhatIsBehind()
+    {
+        GameData data = Small(health: 1000);
+        data.phases[0].props = new[] { new PropData { id = "box", cell = new Cell(5, 4) } };
+        var session = new GameSession(data, 1);
+        TroopData thrower = data.Troop("thrower");
+        True(!session.CanPlace(thrower, new Cell(5, 4)), "placed on a prop");
+        var from = new Point(5, 2);
+        True(!session.Covers(thrower, from, new Point(5, 5)), "sees through the prop");
+        True(session.Covers(thrower, from, new Point(7, 5)), "does not see past the side of the prop");
+        True(!session.Covers(thrower, from, new Point(9, 5)), "sees further than its range");
+
+        Troop troop = session.PlaceTroop(thrower, new Cell(5, 2));
+        var seen = new List<float>();
+        session.TroopAttacked += _ => seen.Add(session.Enemies[0].Position.X);
+        thrower.attackInterval = 0.05f;
+        RunUntil(session, () => session.WaveIndex == 1);
+        True(seen.Any(x => x < 4) && seen.Any(x => x > 6), "it must attack on both sides");
+        True(seen.All(x => Math.Abs(x - 5) > 0.4f), "it attacked through the prop");
     }
 
     public static void DevelopmentShortcuts()

@@ -62,6 +62,18 @@
       "value": "Stone-throwing cat"
     },
     {
+      "key": "tropa.gato_enfermo",
+      "value": "Sick cat"
+    },
+    {
+      "key": "tropa.gato_flotador",
+      "value": "Floating cat"
+    },
+    {
+      "key": "tienda.solo_agua",
+      "value": "Water only"
+    },
+    {
       "key": "tienda.ayuda",
       "value": "Drag a cat from the shop onto the map"
     },

@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace KingOfTheStreet.Core
 {
     public sealed class Enemy
@@ -6,8 +9,11 @@ namespace KingOfTheStreet.Core
         /// <summary>Null for a plain enemy.</summary>
         public VariantData Variant { get; }
         public float MaxHealth { get; }
-        /// <summary>Cells per second.</summary>
+        /// <summary>Cells per second, while nothing slows it down.</summary>
         public float Speed { get; }
+        public bool FliesHigh => Variant != null && Variant.fliesHigh;
+        public bool IsSlowed => slowLeft > 0f;
+        internal float CurrentSpeed => IsSlowed ? Speed * (1f - slow) : Speed;
         public float Health { get; internal set; }
         /// <summary>Cells covered since the start of the route.</summary>
         public float Distance { get; internal set; }
@@ -15,14 +21,26 @@ namespace KingOfTheStreet.Core
         /// <summary>False once it is weakened or has escaped.</summary>
         public bool IsActive { get; internal set; } = true;
 
+        private float slow;
+        private float slowLeft;
+
         internal Enemy(Spawn spawn, Point position)
         {
             Data = spawn.Enemy;
             Variant = spawn.Variant;
             Health = MaxHealth = spawn.Health;
-            Speed = Data.speed * (Variant?.speed ?? 1f);
+            Speed = spawn.Speed;
             Position = position;
         }
+
+        /// <summary>Slowness does not add up: the strongest one stays, and each hit starts the time again.</summary>
+        internal void Slow(float amount, float seconds)
+        {
+            slow = IsSlowed ? Math.Max(slow, amount) : amount;
+            slowLeft = Math.Max(slowLeft, seconds);
+        }
+
+        internal void PassTime(float seconds) => slowLeft = Math.Max(0f, slowLeft - seconds);
     }
 
     public sealed class Troop
@@ -51,6 +69,35 @@ namespace KingOfTheStreet.Core
             Source = source;
             Target = target;
             Position = source.Position;
+        }
+    }
+
+    /// <summary>What a hit leaves on the road. It slows down the next enemies that step on it, once each.</summary>
+    public sealed class Stain
+    {
+        private readonly HashSet<Enemy> touched = new HashSet<Enemy>();
+
+        public TroopData Source { get; }
+        public Point Position { get; }
+        public int TargetsLeft { get; private set; }
+        /// <summary>Seconds until it dries.</summary>
+        public float TimeLeft { get; internal set; }
+
+        internal Stain(TroopData source, Enemy hit)
+        {
+            Source = source;
+            Position = hit.Position;
+            TargetsLeft = source.stainTargets;
+            TimeLeft = source.stainTime;
+            touched.Add(hit);
+        }
+
+        internal void Touch(Enemy enemy)
+        {
+            if (TargetsLeft == 0 || Position.DistanceTo(enemy.Position) > Source.stainRadius || !touched.Add(enemy))
+                return;
+            TargetsLeft--;
+            enemy.Slow(Source.slow, Source.slowTime);
         }
     }
 }
