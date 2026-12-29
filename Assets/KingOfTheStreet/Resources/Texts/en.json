@@ -379,7 +379,7 @@
     },
     {
       "key": "desarrollo.experiencia",
-      "value": "+{0} experience"
+      "value": "+{0:N0} exp."
     }
   ]
 }

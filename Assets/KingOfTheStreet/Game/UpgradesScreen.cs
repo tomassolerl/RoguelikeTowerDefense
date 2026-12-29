@@ -104,7 +104,7 @@ namespace KingOfTheStreet.Game
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             DevTools.AddExperienceButtons(panel,
                 () => ChangeProgress(() => progress.Reset(type.id)),
-                () => ChangeProgress(() => progress.Add(type.id, DevTools.Experience)));
+                points => ChangeProgress(() => progress.Add(type.id, points)));
 #endif
         }
 

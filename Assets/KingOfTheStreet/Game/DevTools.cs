@@ -8,8 +8,8 @@ namespace KingOfTheStreet.Game
     public sealed class DevTools
     {
         public const int Money = 10000;
-        public const int Experience = 1000;
 
+        private static readonly int[] Experience = { 1000, 500000 };
         private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
         private static readonly Vector2 Size = new Vector2(260f, 36f);
 
@@ -31,14 +31,18 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>For the type of troop that the upgrades screen shows, on both sides of its lower button.</summary>
-        public static void AddExperienceButtons(Transform panel, Action reset, Action add)
+        public static void AddExperienceButtons(Transform panel, Action reset, Action<int> add)
         {
             var top = new Vector2(0.5f, 1f);
-            var size = new Vector2(400f, 60f);
-            UiFactory.TextButton(UiFactory.Box("Reset", panel, top, new Vector2(-450f, -908f), size),
+            var size = new Vector2(320f, 60f);
+            UiFactory.TextButton(UiFactory.Box("Reset", panel, top, new Vector2(-390f, -908f), size),
                 "desarrollo.reiniciar_experiencia", () => reset());
-            UiFactory.TextButton(UiFactory.Box("Add", panel, top, new Vector2(450f, -908f), size),
-                "desarrollo.experiencia", () => add(), Experience);
+            for (int i = 0; i < Experience.Length; i++)
+            {
+                int points = Experience[i];
+                UiFactory.TextButton(UiFactory.Box("Add " + points, panel, top, new Vector2(390f + i * (size.x + 15f), -908f), size),
+                    "desarrollo.experiencia", () => add(points), points);
+            }
         }
 
         // In a column to the right of the shop, over its panel.
