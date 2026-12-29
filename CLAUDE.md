@@ -66,7 +66,7 @@ Se aplica en el tercer paso de la 0.4.0. Hasta entonces, el juego conserva la di
 
 - Cada fase tiene un rango de dificultad, con mínimo y máximo: unas partidas salen más fáciles que otras, pero siempre se nota el salto de una fase a la siguiente. Decidido por Tomás el 29/12/2026.
 - La dificultad de un mapa se mide con la longitud del camino y los tramos tapados: cuanto más corto y más tapado, más difícil. Decidido por Tomás el 29/12/2026.
-- A esa fórmula, Claude le añadió las vueltas: cuanto más se pliega el camino sobre sí mismo, más tramo alcanza cada gato y más fácil es. Falta que Tomás lo confirme. Los pesos salen de simulaciones, que el README explica, y están en `balance.json`, en `run.difficulty`.
+- También cuentan las vueltas: cuanto más se pliega el camino sobre sí mismo, más tramo alcanza cada gato y más fácil es. Lo propuso Claude y Tomás lo aceptó el 29/12/2026. Los pesos salen de simulaciones, que el README explica, y están en `balance.json`, en `run.difficulty`.
 - Rango provisional de dificultad: Casa de 28 a 36, Calle de 37 a 45, Parque de 46 a 54 y Campo de 55 a 63.
 - El agua y los obstáculos también cambian en cada mapa. Obstáculos: Casa de 2 a 4, Calle y Campo de 8 a 14, Parque ninguno. Cantidades provisionales.
 - La Casa lleva algún obstáculo, sin que resulte frustrante. Decidido por Tomás el 29/12/2026. Son un sillón y una planta, dibujados por Claude.
