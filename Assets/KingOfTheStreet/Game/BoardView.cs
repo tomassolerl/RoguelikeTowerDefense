@@ -9,9 +9,13 @@ namespace KingOfTheStreet.Game
     public sealed class BoardView : MonoBehaviour
     {
         private const int FloorOrder = 0;
-        private const int RoadOrder = 1;
+        private const int WaterOrder = 1;
+        private const int RoadOrder = 2;
+        private const int StainOrder = 3;
         private const int RangeOrder = 5;
+        private const int HiddenOrder = 6;
         private const int UnitOrder = 10;
+        private const int HighFlyerOrder = 900;
         private const int ProjectileOrder = 1000;
         private const int EffectOrder = 1100;
         private const int PreviewOrder = 1200;
@@ -21,9 +25,14 @@ namespace KingOfTheStreet.Game
         private const float AttackTime = 0.18f;
         private const float WeakenedTime = 0.9f;
         private const float SplashTime = 0.2f;
+        private const float PropScale = 1.15f;
+        /// <summary>The hidden part of the road is worked out in squares of this many cells.</summary>
+        private const float HiddenSquare = 0.25f;
 
         private static readonly Color Allowed = new Color(1f, 1f, 1f, 0.6f);
         private static readonly Color Forbidden = new Color(1f, 0.25f, 0.2f, 0.6f);
+        private static readonly Color Hidden = new Color(0.9f, 0.1f, 0.1f, 0.45f);
+        private static readonly Color Slowed = new Color(0.65f, 1f, 0.5f);
 
         private sealed class EnemyView
         {
@@ -42,12 +51,16 @@ namespace KingOfTheStreet.Game
         private readonly Dictionary<Enemy, EnemyView> enemies = new Dictionary<Enemy, EnemyView>();
         private readonly Dictionary<Troop, TroopView> troops = new Dictionary<Troop, TroopView>();
         private readonly Dictionary<Projectile, SpriteRenderer> projectiles = new Dictionary<Projectile, SpriteRenderer>();
+        private readonly Dictionary<Stain, SpriteRenderer> stains = new Dictionary<Stain, SpriteRenderer>();
+        private readonly List<SpriteRenderer> hidden = new List<SpriteRenderer>();
         private readonly HashSet<object> seen = new HashSet<object>();
         private readonly List<object> gone = new List<object>();
         private GameSession session;
         private Transform map;
         private SpriteRenderer range;
         private SpriteRenderer preview;
+        private TroopData rangeTroop;
+        private Vector2 rangePosition;
 
         public Troop Selected { get; set; }
 
@@ -78,6 +91,9 @@ namespace KingOfTheStreet.Game
             enemies.Clear();
             troops.Clear();
             projectiles.Clear();
+            stains.Clear();
+            hidden.Clear();
+            rangeTroop = null;
             Selected = null;
             session = null;
         }
@@ -89,11 +105,14 @@ namespace KingOfTheStreet.Game
             RefreshEnemies();
             RefreshTroops();
             RefreshProjectiles();
+            RefreshStains();
 
             bool showRange = Selected != null;
             range.enabled = showRange;
             if (showRange)
                 PlaceRange(ToVector(Selected.Position), Selected.Data, Allowed);
+            else
+                HideHidden();
             preview.enabled = false;
         }
 
@@ -114,6 +133,45 @@ namespace KingOfTheStreet.Game
             range.transform.localPosition = position;
             range.transform.localScale = Vector3.one * (session.RangeOf(troop) * 2f);
             range.color = color;
+            ShowHidden(position, troop);
+        }
+
+        // Paints red the road that is within range but behind a prop.
+        private void ShowHidden(Vector2 position, TroopData troop)
+        {
+            if (rangeTroop == troop && rangePosition == position)
+                return;
+            HideHidden();
+            rangeTroop = troop;
+            rangePosition = position;
+
+            var from = new Point(position.x, position.y);
+            int used = 0;
+            foreach (Cell cell in session.Route.Cells)
+                for (float x = (HiddenSquare - 1f) / 2f; x < 0.5f; x += HiddenSquare)
+                    for (float y = (HiddenSquare - 1f) / 2f; y < 0.5f; y += HiddenSquare)
+                    {
+                        var to = new Point(cell.x + x, cell.y + y);
+                        if (from.DistanceTo(to) > session.RangeOf(troop) || session.Map.CanSee(from, to))
+                            continue;
+                        if (used == hidden.Count)
+                        {
+                            SpriteRenderer square = Art.Create("square", map, HiddenOrder);
+                            square.color = Hidden;
+                            square.transform.localScale = Vector3.one * HiddenSquare;
+                            hidden.Add(square);
+                        }
+                        hidden[used].enabled = true;
+                        hidden[used].transform.localPosition = ToVector(to);
+                        used++;
+                    }
+        }
+
+        private void HideHidden()
+        {
+            rangeTroop = null;
+            foreach (SpriteRenderer square in hidden)
+                square.enabled = false;
         }
 
         private void BuildMap(RunData run)
@@ -123,8 +181,17 @@ namespace KingOfTheStreet.Game
             for (int x = 0; x < run.gridWidth; x++)
                 for (int y = 0; y < run.gridHeight; y++)
                     AddTile("floor_" + session.Phase.id, x, y, FloorOrder);
+            foreach (Cell cell in session.Map.Water)
+                AddTile("water", cell.x, cell.y, WaterOrder);
             foreach (Cell cell in session.Route.Cells)
                 AddTile("road_" + session.Phase.id, cell.x, cell.y, RoadOrder);
+
+            foreach (PropData prop in session.Phase.props ?? System.Array.Empty<PropData>())
+            {
+                SpriteRenderer view = Art.Create(prop.id, map, OrderAt(prop.cell.y));
+                view.transform.localPosition = new Vector3(prop.cell.x, prop.cell.y);
+                view.transform.localScale = Vector3.one * PropScale;
+            }
 
             Point end = session.Route.PositionAt(session.Route.Length);
             Art.Create("food_bowl", map, UnitOrder).transform.localPosition = ToVector(end);
@@ -158,7 +225,8 @@ namespace KingOfTheStreet.Game
                     view.Body.flipX = step < 0f;
                 body.localPosition = position;
                 body.localScale = new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f) * view.Scale;
-                view.Body.sortingOrder = OrderAt(position.y);
+                view.Body.sortingOrder = enemy.FliesHigh ? HighFlyerOrder : OrderAt(position.y);
+                view.Body.color = enemy.IsSlowed ? Slowed : Color.white;
 
                 float health = enemy.Health / enemy.MaxHealth;
                 bool hurt = health < 1f;
@@ -218,13 +286,33 @@ namespace KingOfTheStreet.Game
                 seen.Add(projectile);
                 if (!projectiles.TryGetValue(projectile, out SpriteRenderer view))
                 {
-                    view = Art.Create("stone", transform, ProjectileOrder);
+                    view = Art.Create(projectile.Source.Data.projectile, transform, ProjectileOrder);
                     view.transform.localScale = Vector3.one * 0.3f;
                     projectiles.Add(projectile, view);
                 }
                 view.transform.localPosition = ToVector(projectile.Position);
             }
             RemoveUnseen(projectiles, view => Destroy(view.gameObject));
+        }
+
+        private void RefreshStains()
+        {
+            seen.Clear();
+            foreach (Stain stain in session.Stains)
+            {
+                seen.Add(stain);
+                if (!stains.TryGetValue(stain, out SpriteRenderer view))
+                {
+                    view = Art.Create("stain", transform, StainOrder);
+                    view.transform.localPosition = ToVector(stain.Position);
+                    stains.Add(stain, view);
+                }
+                // It shrinks as enemies carry it away, and fades out in its last second.
+                float left = (float)stain.TargetsLeft / stain.Source.stainTargets;
+                view.transform.localScale = Vector3.one * (stain.Source.stainRadius * 2f * Mathf.Lerp(0.6f, 1f, left));
+                view.color = new Color(1f, 1f, 1f, Mathf.Clamp01(stain.TimeLeft));
+            }
+            RemoveUnseen(stains, view => Destroy(view.gameObject));
         }
 
         private void RemoveUnseen<TKey, TView>(Dictionary<TKey, TView> views, System.Action<TView> remove)

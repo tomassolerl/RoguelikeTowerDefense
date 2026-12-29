@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using KingOfTheStreet.Core;
 
-/// <summary>Plays whole runs to judge the balance: dotnet run -c Release --project Tools/CoreTests -- --balance</summary>
+/// <summary>Plays whole runs to judge the balance: dotnet run -c Release --project Tools/CoreTests -- --balance [name]</summary>
 internal static class Bots
 {
     private const int Runs = 20;
@@ -15,9 +15,13 @@ internal static class Bots
         /// <summary>The troops it buys, in turns.</summary>
         public string[] Buys;
         public int MaxTroops = int.MaxValue;
+        /// <summary>One cat that slows down for each of this many cats: more would only slow down the same enemies.</summary>
+        public int SlowingShare = 10;
         /// <summary>It takes one of this many best cells, at random.</summary>
         public int Choices = 1;
     }
+
+    private static readonly string[] AllFour = { "basic_cat", "stone_cat", "float_cat", "sick_cat" };
 
     private static readonly Player[] Players =
     {
@@ -26,13 +30,17 @@ internal static class Bots
         new Player { Name = "At most 10 cats", Buys = new[] { "basic_cat", "stone_cat" }, MaxTroops = 10 },
         new Player { Name = "Only basic cats, best cells", Buys = new[] { "basic_cat" } },
         new Player { Name = "Only stone cats, best cells", Buys = new[] { "stone_cat" } },
-        new Player { Name = "Both, best cells", Buys = new[] { "basic_cat", "stone_cat" } },
-        new Player { Name = "Both, careless cells", Buys = new[] { "basic_cat", "stone_cat" }, Choices = 60 },
+        new Player { Name = "Basic and stone, best cells", Buys = new[] { "basic_cat", "stone_cat" } },
+        new Player { Name = "Basic and stone, careless cells", Buys = new[] { "basic_cat", "stone_cat" }, Choices = 60 },
+        new Player { Name = "Basic, stone and float, best cells", Buys = new[] { "basic_cat", "stone_cat", "float_cat" } },
+        new Player { Name = "All four, best cells", Buys = AllFour },
+        new Player { Name = "All four, careless cells", Buys = AllFour, Choices = 60 },
     };
 
-    public static void Report(Func<GameData> load)
+    /// <param name="filter">Only the ways of playing whose name contains it.</param>
+    public static void Report(Func<GameData> load, string filter)
     {
-        foreach (Player player in Players)
+        foreach (Player player in Players.Where(p => p.Name.Contains(filter)))
         {
             var results = new (bool won, int phase, int wave, int[] escaped, int troops, float minutes)[Runs];
             Parallel.For(0, Runs, seed => results[seed] = Play(load(), player, seed));
@@ -51,13 +59,13 @@ internal static class Bots
         var random = new Random(seed);
         var escaped = new int[data.phases.Length];
         session.EnemyEscaped += _ => escaped[session.PhaseIndex]++;
-        int troops = 0;
+        int troops = 0, turn = 0;
         float time = 0;
         while (!session.IsOver)
         {
             if (session.State == SessionState.PhaseCleared)
                 session.StartNextPhase();
-            Buy(data, session, player, random);
+            Buy(data, session, player, random, ref turn);
             troops = Math.Max(troops, session.Troops.Count);
             session.Advance(0.5f);
             time += 0.5f;
@@ -65,24 +73,37 @@ internal static class Bots
         return (session.State == SessionState.Won, session.PhaseIndex, session.WaveIndex, escaped, troops, time / 60);
     }
 
-    private static void Buy(GameData data, GameSession session, Player player, Random random)
+    private static void Buy(GameData data, GameSession session, Player player, Random random, ref int turn)
     {
-        while (session.Troops.Count < player.MaxTroops)
+        int skipped = 0;
+        while (session.Troops.Count < player.MaxTroops && skipped < player.Buys.Length)
         {
-            TroopData type = data.Troop(player.Buys[session.Troops.Count % player.Buys.Length]);
+            TroopData type = data.Troop(player.Buys[turn % player.Buys.Length]);
+            if (type.slow > 0 && session.Troops.Count(t => t.Data.slow > 0) >= session.Troops.Count / player.SlowingShare)
+            {
+                turn++;
+                skipped++;
+                continue;
+            }
             if (!session.CanAfford(type))
                 return;
             var best = (from x in Enumerable.Range(0, data.run.gridWidth)
                         from y in Enumerable.Range(0, data.run.gridHeight)
                         let cell = new Cell(x, y)
-                        where session.IsFree(cell)
+                        where session.CanPlace(type, cell)
                         let covered = session.Route.Cells.Count(c =>
-                            new Point(x, y).DistanceTo(new Point(c.x, c.y)) <= session.RangeOf(type))
+                            session.Covers(type, new Point(x, y), new Point(c.x, c.y)))
                         where covered > 0
                         orderby covered descending
                         select cell).Take(player.Choices).ToList();
+            turn++;
+            // There is no cell for it, such as a water troop on a map without water.
             if (best.Count == 0)
-                return;
+            {
+                skipped++;
+                continue;
+            }
+            skipped = 0;
             session.PlaceTroop(type, best[random.Next(best.Count)]);
         }
     }

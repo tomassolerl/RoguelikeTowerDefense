@@ -101,7 +101,7 @@ namespace KingOfTheStreet.Game
             Set(message, text);
 
             foreach (Card card in cards)
-                card.Group.alpha = session.CanAfford(card.Troop) ? 1f : 0.4f;
+                card.Group.alpha = session.CanBuy(card.Troop) ? 1f : 0.4f;
         }
 
         // The layout is rebuilt on every assignment, even of the same text.
@@ -131,10 +131,13 @@ namespace KingOfTheStreet.Game
             cards.Add(new Card { Troop = troop, Group = group });
 
             UiFactory.Picture(UiFactory.Box("Picture", box, Left, new Vector2(10f, 0f), new Vector2(110f, 110f)), troop.id);
-            UiFactory.Localized(UiFactory.Box("Name", box, Left, new Vector2(125f, 24f), new Vector2(180f, 60f)),
+            UiFactory.Localized(UiFactory.Box("Name", box, Left, new Vector2(125f, troop.onWater ? 32f : 24f), new Vector2(180f, troop.onWater ? 50f : 60f)),
                 26, UiFactory.Ink, troop.nameKey);
-            UiFactory.Localized(UiFactory.Box("Cost", box, Left, new Vector2(125f, -32f), new Vector2(180f, 40f)),
+            UiFactory.Localized(UiFactory.Box("Cost", box, Left, new Vector2(125f, troop.onWater ? -14f : -32f), new Vector2(180f, 40f)),
                 24, new Color(0.65f, 0.35f, 0.05f), "hud.dinero", troop.cost);
+            if (troop.onWater)
+                UiFactory.Localized(UiFactory.Box("Water", box, Left, new Vector2(125f, -48f), new Vector2(180f, 26f)),
+                    20, new Color(0.1f, 0.4f, 0.65f), "tienda.solo_agua");
         }
 
         private void PlaceShopTab() =>

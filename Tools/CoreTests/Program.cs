@@ -18,7 +18,7 @@ internal static class Program
     {
         if (args.Contains("--balance"))
         {
-            Bots.Report(LoadGame);
+            Bots.Report(LoadGame, args.SkipWhile(a => a != "--balance").Skip(1).FirstOrDefault() ?? "");
             return 0;
         }
 

@@ -35,6 +35,8 @@ namespace KingOfTheStreet.Core
         public float waveDelay;
         /// <summary>Added to every range, so that ranges count from the edge of the troop's cell.</summary>
         public float rangeOffset;
+        /// <summary>In cells: how much a prop hides around its centre.</summary>
+        public float propRadius;
     }
 
     [Serializable]
@@ -42,6 +44,7 @@ namespace KingOfTheStreet.Core
     {
         public const string TargetAll = "all";
         public const string TargetFirst = "first";
+        public const string TargetNearest = "nearest";
 
         public string id;
         /// <summary>Code of its name in Resources/Texts.</summary>
@@ -59,6 +62,22 @@ namespace KingOfTheStreet.Core
         public int splashTargets;
         /// <summary>Cells per second. Zero means that the attack lands at once.</summary>
         public float projectileSpeed;
+        /// <summary>Picture of what it throws, in Resources/Sprites.</summary>
+        public string projectile;
+        /// <summary>It only fits on water. The others only fit on land.</summary>
+        public bool onWater;
+        /// <summary>Whether its attacks reach the enemies that fly high.</summary>
+        public bool reachesHigh;
+        /// <summary>From 0 to 1: the speed that its hit takes away.</summary>
+        public float slow;
+        /// <summary>Seconds that the slowness lasts.</summary>
+        public float slowTime;
+        /// <summary>How many more enemies are slowed by the stain that its hit leaves. Zero means no stain.</summary>
+        public int stainTargets;
+        /// <summary>In cells.</summary>
+        public float stainRadius;
+        /// <summary>Seconds until the stain dries, even if few enemies stepped on it.</summary>
+        public float stainTime;
     }
 
     [Serializable]
@@ -73,12 +92,16 @@ namespace KingOfTheStreet.Core
     }
 
     /// <summary>
-    /// A special kind of any common enemy. Its picture is Resources/Sprites/{enemy}_{variant}.
+    /// A special kind of a common enemy. Its picture is Resources/Sprites/{enemy}_{variant}.
     /// </summary>
     [Serializable]
     public sealed class VariantData
     {
         public string id;
+        /// <summary>The only enemy that has it. Empty means that all of them do.</summary>
+        public string enemy;
+        /// <summary>Troops need <see cref="TroopData.reachesHigh"/> to hit it.</summary>
+        public bool fliesHigh;
         /// <summary>Multiplies the health of the enemy.</summary>
         public float health;
         /// <summary>Multiplies the speed of the enemy.</summary>
@@ -112,6 +135,10 @@ namespace KingOfTheStreet.Core
         public string nameKey;
         /// <summary>Corners of the route. The first and the last lie just outside the grid.</summary>
         public Cell[] route;
+        /// <summary>Where only water troops fit.</summary>
+        public Area[] water;
+        /// <summary>Things that take up a cell and hide what is behind them.</summary>
+        public PropData[] props;
         /// <summary>The common enemies that can come, and how often.</summary>
         public EnemyWeight[] enemies;
         public WaveData[] waves;
@@ -130,6 +157,26 @@ namespace KingOfTheStreet.Core
         public float health;
         /// <summary>From 0 to 1: how likely an enemy is to be a variant.</summary>
         public float variantChance;
+        /// <summary>Multiplies what the variants gain: with 1.5, one with double health has 2.5 times as much.</summary>
+        public float variantPower;
+    }
+
+    /// <summary>A rectangle of cells, from its lower left corner.</summary>
+    [Serializable]
+    public sealed class Area
+    {
+        public int x;
+        public int y;
+        public int width;
+        public int height;
+    }
+
+    [Serializable]
+    public sealed class PropData
+    {
+        /// <summary>Its picture in Resources/Sprites.</summary>
+        public string id;
+        public Cell cell;
     }
 
     [Serializable]

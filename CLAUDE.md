@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la base jugable de la 0.1.0 ya está hecha y se está puliendo.
+- **Estado:** la 0.1.0 está en `main`. La versión en curso es la 0.2.0.
 
 ## Líneas rojas
 
@@ -62,7 +62,9 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cuadrícula de 20 × 12.
 - Alcance en casillas: muy corto 1, corto 2, medio 3, largo 4, muy largo 5.
 - Velocidad base de los enemigos: 1,3 casillas por segundo.
-- La decoración puede bloquear la visión de las tropas. Sobre el agua solo se colocan tropas de agua.
+- La decoración ocupa su casilla y tapa la visión: una tropa no ataca a un enemigo si hay decoración en la línea recta entre los dos. Al elegir o arrastrar una tropa, el camino tapado se pinta de rojo.
+- Sobre el agua solo se colocan tropas de agua, y las de agua no se colocan en tierra. Si el camino cruza el agua, hace de puente.
+- La posición del agua y de la decoración es provisional hasta los mapas procedurales de la 0.4.0.
 
 ### Tropas (§4.3.2)
 
@@ -76,6 +78,8 @@ La velocidad de ataque son **segundos entre ataques**, así que menos es más r�
 | Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 14⁵ |
 
 El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
+
+Del gato enfermo, el GDD no dice estos valores, que son provisionales: la mancha mide 0,5 casillas de radio y se seca a los 6 segundos, y las ralentizaciones no se suman, sino que se renueva el tiempo.
 
 | Tier | Básico | Lanza piedras | Enfermo | Flotador |
 |---|---|---|---|---|
@@ -100,9 +104,9 @@ El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba
 ### Enemigos (§3.3.2, §4.3.4)
 
 - **Ratón:** enemigo base. Sus variantes tienen más velocidad, más vida o ambas.
-- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo.
+- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). Provisional: el lanza piedras, el enfermo y su mancha sí les afectan.
 - **Robot aspirador:** jefe con mucha más vida que el resto y más lento.
-- Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase.
+- Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase. Por decisión de Tomás del 29/12/2026, los de más vida son más lentos y los más rápidos tienen menos vida; crece solo lo que ganan.
 - El sprite de un enemigo cambia cada 5 puntos de vida. El de una tropa, con cada mejora.
 
 ### Controles en PC (§5)
@@ -134,8 +138,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 
 | Versión | Alcance | Estimación |
 |---|---|---|
-| **0.1.0** | Movimiento de enemigos, ataque de tropas, fases de combate, interfaz inicial | 8 semanas |
-| 0.2.0 | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
+| 0.1.0 | Movimiento de enemigos, ataque de tropas, fases de combate, interfaz inicial | 8 semanas |
+| **0.2.0** | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
 | 0.3.0 | Todas las interfaces y mejora individual de tropas | 4 semanas |
 | 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
 
@@ -157,7 +161,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
-- **Pruebas:** todo cambio en las reglas lleva las suyas. Los comandos se añadirán aquí cuando exista el proyecto.
+- **Pruebas:** todo cambio en las reglas lleva las suyas. Se pasan con `dotnet run --project Tools/CoreTests`; el README explica cómo simular partidas para ver el equilibrio.
 
 ## Pendiente de decidir
 
@@ -174,18 +178,14 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
 - Cuánto cuenta un jefe que escapa.
 
-**Antes de la 0.2.0**
+**Antes de la 0.3.0**
 
 - El gato básico ya golpea hasta a 3 enemigos, así que 3B (2 enemigos) lo empeora. 5B (5) sí lo mejora.
 - El 3A del flotador, «1 por segundo», es más lento que su tier 1 (0,35 s).
 - El 3C del enfermo da alcance largo, que ya tiene desde el tier 2.
 - Ramas B y C del flotador y su habilidad activa.
 - La activa está en la rama C de las tablas, pero §4.1 la sitúa por lo general en la central.
-- Qué tropas alcanzan a los pájaros que vuelan alto.
 - Si rifle, escopeta y francotirador encajan con PEGI 7, o se cambian por versiones de juguete.
-
-**Antes de la 0.3.0**
-
 - La experiencia se gana por ataques (§2.1) o por eliminaciones (§4.1), y cómo se reparte x⁵ entre los tiers.
 - Precio de las mejoras y valor de venta de las tropas.
 

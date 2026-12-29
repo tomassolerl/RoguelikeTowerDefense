@@ -25,6 +25,7 @@ namespace KingOfTheStreet.Core
         private readonly List<Enemy> enemies = new List<Enemy>();
         private readonly List<Troop> troops = new List<Troop>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
+        private readonly List<Stain> stains = new List<Stain>();
         private readonly Queue<Spawn> spawnQueue = new Queue<Spawn>();
         private float pendingTime;
         private float spawnTimer;
@@ -35,7 +36,7 @@ namespace KingOfTheStreet.Core
             Seed = seed;
             random = new Random(seed);
             Money = data.run.startingMoney;
-            Route = new Route(Phase.route);
+            Map = new PhaseMap(data.run, Phase);
             WaitTime = data.run.phaseDelay;
         }
 
@@ -51,10 +52,12 @@ namespace KingOfTheStreet.Core
         public int WaveIndex { get; private set; }
         /// <summary>Seconds left until the next wave.</summary>
         public float WaitTime { get; private set; }
-        public Route Route { get; private set; }
+        public PhaseMap Map { get; private set; }
+        public Route Route => Map.Route;
         public IReadOnlyList<Enemy> Enemies => enemies;
         public IReadOnlyList<Troop> Troops => troops;
         public IReadOnlyList<Projectile> Projectiles => projectiles;
+        public IReadOnlyList<Stain> Stains => stains;
         public bool IsOver => State == SessionState.Won || State == SessionState.Lost;
 
         private bool IsPlaying => State == SessionState.Waiting || State == SessionState.Fighting;
@@ -68,18 +71,23 @@ namespace KingOfTheStreet.Core
 
         public float RangeOf(TroopData troop) => troop.range + data.run.rangeOffset;
 
+        /// <summary>Whether the shop offers it now: there is money for it and ground where it fits.</summary>
+        public bool CanBuy(TroopData troop) => CanAfford(troop) && Map.Suits(troop);
+
         public bool CanAfford(TroopData troop) => Money >= troop.cost;
 
-        public bool IsFree(Cell cell) =>
-            cell.x >= 0 && cell.x < data.run.gridWidth &&
-            cell.y >= 0 && cell.y < data.run.gridHeight &&
-            !Route.Contains(cell) &&
-            !troops.Exists(t => t.Cell.Equals(cell));
+        /// <summary>Whether the troop fits in the cell, money aside.</summary>
+        public bool CanPlace(TroopData type, Cell cell) =>
+            Map.Allows(type, cell) && !troops.Exists(t => t.Cell.Equals(cell));
+
+        /// <summary>Whether a troop placed there would have the point within range, with nothing in between.</summary>
+        public bool Covers(TroopData type, Point from, Point to) =>
+            from.DistanceTo(to) <= RangeOf(type) && Map.CanSee(from, to);
 
         /// <summary>Buys and places a troop. Returns null, and charges nothing, when it is not allowed.</summary>
         public Troop PlaceTroop(TroopData type, Cell cell)
         {
-            if (!IsPlaying || !CanAfford(type) || !IsFree(cell))
+            if (!IsPlaying || !CanAfford(type) || !CanPlace(type, cell))
                 return null;
 
             Money -= type.cost;
@@ -100,9 +108,10 @@ namespace KingOfTheStreet.Core
                 Money += troop.Data.cost;
             troops.Clear();
             projectiles.Clear();
+            stains.Clear();
             PhaseIndex++;
             WaveIndex = 0;
-            Route = new Route(Phase.route);
+            Map = new PhaseMap(data.run, Phase);
             WaitTime = data.run.phaseDelay;
             SetState(SessionState.Waiting);
         }
@@ -159,6 +168,7 @@ namespace KingOfTheStreet.Core
             MoveEnemies();
             if (State == SessionState.Lost)
                 return;
+            SpreadStains();
             MoveProjectiles();
             AttackWithTroops();
             enemies.RemoveAll(e => !e.IsActive);
@@ -191,7 +201,8 @@ namespace KingOfTheStreet.Core
         {
             foreach (Enemy enemy in enemies)
             {
-                enemy.Distance += enemy.Speed * Step;
+                enemy.Distance += enemy.CurrentSpeed * Step;
+                enemy.PassTime(Step);
                 enemy.Position = Route.PositionAt(enemy.Distance);
                 if (enemy.Distance < Route.Length)
                     continue;
@@ -205,6 +216,18 @@ namespace KingOfTheStreet.Core
                     return;
                 }
             }
+        }
+
+        private void SpreadStains()
+        {
+            foreach (Stain stain in stains)
+            {
+                stain.TimeLeft -= Step;
+                foreach (Enemy enemy in enemies)
+                    if (enemy.IsActive && CanReach(stain.Source, enemy))
+                        stain.Touch(enemy);
+            }
+            stains.RemoveAll(s => s.TargetsLeft == 0 || s.TimeLeft <= 0f);
         }
 
         private void MoveProjectiles()
@@ -259,36 +282,50 @@ namespace KingOfTheStreet.Core
 
         private List<Enemy> FindTargets(Troop troop)
         {
-            float range = RangeOf(troop.Data);
             List<Enemy> targets = enemies.FindAll(
-                e => e.IsActive && troop.Position.DistanceTo(e.Position) <= range);
+                e => e.IsActive && CanReach(troop.Data, e) && Covers(troop.Data, troop.Position, e.Position));
             if (troop.Data.target == TroopData.TargetAll || targets.Count <= 1)
                 return targets;
 
-            Enemy first = targets[0];
+            bool nearest = troop.Data.target == TroopData.TargetNearest;
+            Enemy best = targets[0];
             foreach (Enemy enemy in targets)
-                if (enemy.Distance > first.Distance)
-                    first = enemy;
-            return new List<Enemy> { first };
+                if (nearest
+                    ? troop.Position.DistanceTo(enemy.Position) < troop.Position.DistanceTo(best.Position)
+                    : enemy.Distance > best.Distance)
+                    best = enemy;
+            return new List<Enemy> { best };
         }
 
-        /// <summary>Hurts the target and, if the troop has splash, the enemies nearest to it.</summary>
+        private static bool CanReach(TroopData troop, Enemy enemy) => troop.reachesHigh || !enemy.FliesHigh;
+
+        /// <summary>Affects the target and, if the troop has splash, the enemies nearest to it.</summary>
         private void Hit(Enemy target, TroopData troop)
         {
+            if (troop.stainTargets > 0)
+                stains.Add(new Stain(troop, target));
             if (troop.splashRadius <= 0f)
             {
-                Damage(target, troop.damage);
+                Affect(target, troop);
                 return;
             }
 
             Point center = target.Position;
             List<Enemy> others = enemies.FindAll(
-                e => e != target && e.IsActive && center.DistanceTo(e.Position) <= troop.splashRadius);
+                e => e != target && e.IsActive && CanReach(troop, e) && center.DistanceTo(e.Position) <= troop.splashRadius);
             others.Sort((a, b) => center.DistanceTo(a.Position).CompareTo(center.DistanceTo(b.Position)));
             Splashed?.Invoke(center, troop.splashRadius);
-            Damage(target, troop.damage);
+            Affect(target, troop);
             for (int i = 0; i < others.Count && i < troop.splashTargets - 1; i++)
-                Damage(others[i], troop.damage);
+                Affect(others[i], troop);
+        }
+
+        private void Affect(Enemy enemy, TroopData troop)
+        {
+            if (troop.slow > 0f)
+                enemy.Slow(troop.slow, troop.slowTime);
+            if (troop.damage > 0f)
+                Damage(enemy, troop.damage);
         }
 
         private void Damage(Enemy enemy, float amount)
@@ -304,6 +341,7 @@ namespace KingOfTheStreet.Core
         private void CompleteWave()
         {
             projectiles.Clear();
+            stains.Clear();
             Money += data.run.waveReward;
             if (WaveIndex < Phase.waves.Length - 1)
             {
@@ -324,6 +362,7 @@ namespace KingOfTheStreet.Core
             spawnQueue.Clear();
             enemies.Clear();
             projectiles.Clear();
+            stains.Clear();
         }
 
         private void SetState(SessionState state)
