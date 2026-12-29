@@ -139,9 +139,11 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 
-## Técnica (propuesta)
+## Técnica
 
-- **Motor:** Unity con C#. El GDD no nombra motor; se deduce del `.gitignore`. Versión por defecto: 6.3 LTS, propuesta por Claude; Tomás puede cambiarla.
+Salvo el motor, esta sección es una propuesta de Claude.
+
+- **Motor:** Unity 6.7 LTS con C#. Decidido por Tomás el 29/12/2026. La revisión exacta será la que figure en `ProjectSettings/ProjectVersion.txt` cuando exista el proyecto.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
@@ -154,7 +156,6 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **Antes de la 0.1.0**
 
-- Confirmar Unity 6.3 LTS, que por ahora es solo el valor por defecto.
 - 2D o 3D. El GDD habla de sprites, lo que apunta a 2D.
 - Dinero inicial, precio de las tropas y vida base de los enemigos.
 - Cantidad de enemigos por oleada.
