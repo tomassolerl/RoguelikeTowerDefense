@@ -1077,6 +1077,7 @@ internal static class Tests
         var english = new TextTable(Program.Load<TextFile>("Resources/Texts/en.json"));
         True(new HashSet<string>(spanish.Keys).SetEquals(english.Keys), "the languages have different texts");
         var needed = new HashSet<string>(Program.TextKeysInCode()
+            .Concat(Program.TextKeysInScene())
             .Concat(data.phases.Select(p => p.nameKey))
             .Concat(data.troops.Select(t => t.nameKey))
             .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))

@@ -1,76 +1,54 @@
 using System.Collections;
-using System.Collections.Generic;
-using KingOfTheStreet.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace KingOfTheStreet.Game
 {
     /// <summary>What shows before the main menu: who makes the game, and then the loading screen.</summary>
-    public static class StartScreens
+    public sealed class StartScreens : MonoBehaviour
     {
-        private const float LogoTime = 2f;
-        /// <summary>So that the loading screen does not just flash by.</summary>
-        private const float ShortestLoad = 1f;
-        private const int PicturesPerFrame = 4;
-        private const float BarWidth = 900f;
+        [Tooltip("Another picture can replace the placeholder logo.")]
+        [SerializeField] private GameObject logo;
+        [SerializeField] private float logoTime = 2f;
 
-        private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
+        [SerializeField] private GameObject loading;
+        [Tooltip("The scene brings everything loaded, so this is all that it lasts.")]
+        [SerializeField] private float loadingTime = 1f;
+        [SerializeField] private RectTransform bar;
+        [Tooltip("What fills the bar. The scene has it full.")]
+        [SerializeField] private RectTransform progress;
+        [Tooltip("They run along the bar, from where the scene has them.")]
+        [SerializeField] private RectTransform[] runners;
 
-        public static IEnumerator Play(Transform canvas, GameData data)
+        // The first frames can take long, and would use up the time of the screens.
+        private static float Step => Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+
+        /// <summary>They cover the menu, which is already there when they go away.</summary>
+        public IEnumerator Play()
         {
-            // Another image can replace the placeholder logo.
-            RectTransform logo = Screen("Logo", canvas, UiFactory.Cream);
-            UiFactory.Picture(UiFactory.Box("Picture", logo, Middle, new Vector2(0f, 90f), new Vector2(340f, 340f)), "basic_cat");
-            UiFactory.Localized(UiFactory.Box("Name", logo, Middle, new Vector2(0f, -170f), new Vector2(1200f, 110f)),
-                72, UiFactory.Ink, "inicio.desarrolladora");
+            gameObject.SetActive(true);
+            logo.SetActive(true);
+            loading.SetActive(false);
             // A click skips it.
-            for (float t = 0f; t < LogoTime && !(Pointer.current?.press.wasPressedThisFrame ?? false); t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < logoTime && !(Pointer.current?.press.wasPressedThisFrame ?? false); t += Step)
                 yield return null;
-            Object.Destroy(logo.gameObject);
+            logo.SetActive(false);
 
-            RectTransform loading = Screen("Loading", canvas, UiFactory.Sand);
-            UiFactory.Localized(UiFactory.Box("Title", loading, Middle, new Vector2(0f, 250f), new Vector2(1300f, 150f)),
-                110, UiFactory.Ink, "menu.titulo");
-            RectTransform cat = UiFactory.Box("Cat", loading, Middle, Vector2.zero, new Vector2(150f, 150f));
-            UiFactory.Picture(cat, "basic_cat");
-            RectTransform mouse = UiFactory.Box("Mouse", loading, Middle, Vector2.zero, new Vector2(100f, 100f));
-            UiFactory.Picture(mouse, "mouse");
-            RectTransform back = UiFactory.Box("Bar", loading, Middle, new Vector2(0f, -170f), new Vector2(BarWidth, 26f));
-            back.gameObject.AddComponent<Image>().color = UiFactory.Ink;
-            RectTransform bar = UiFactory.Box("Progress", back, new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(0f, 18f));
-            bar.gameObject.AddComponent<Image>().color = UiFactory.Orange;
-            UiFactory.Localized(UiFactory.Box("Text", loading, Middle, new Vector2(0f, -230f), new Vector2(600f, 60f)),
-                36, UiFactory.Ink, "carga.cargando");
-
-            List<string> pictures = Art.PicturesOf(data);
-            int loaded = 0;
-            for (float t = 0f; loaded < pictures.Count || t < ShortestLoad; t += Time.unscaledDeltaTime)
+            loading.SetActive(true);
+            Vector2 full = progress.sizeDelta;
+            var starts = new Vector2[runners.Length];
+            for (int i = 0; i < runners.Length; i++)
+                starts[i] = runners[i].anchoredPosition;
+            for (float t = 0f; t < loadingTime; t += Step)
             {
-                float done = Mathf.Min((float)loaded / pictures.Count, t / ShortestLoad);
-                bar.sizeDelta = new Vector2((BarWidth - 8f) * done, 18f);
-                // The cat runs after the mouse along the bar.
-                float x = (done - 0.5f) * BarWidth, hop = 14f * Mathf.Abs(Mathf.Sin(t * 14f));
-                mouse.anchoredPosition = new Vector2(x + 90f, -105f + hop);
-                cat.anchoredPosition = new Vector2(x - 60f, -80f + hop);
-
-                for (int i = 0; i < PicturesPerFrame && loaded < pictures.Count; i++)
-                {
-                    ResourceRequest request = Art.LoadAsync(pictures[loaded++]);
-                    if (!request.isDone)
-                        yield return request;
-                }
+                float done = t / loadingTime;
+                progress.sizeDelta = new Vector2(full.x * done, full.y);
+                var step = new Vector2(done * bar.rect.width, 14f * Mathf.Abs(Mathf.Sin(t * 14f)));
+                for (int i = 0; i < runners.Length; i++)
+                    runners[i].anchoredPosition = starts[i] + step;
                 yield return null;
             }
-            Object.Destroy(loading.gameObject);
-        }
-
-        private static RectTransform Screen(string name, Transform canvas, Color color)
-        {
-            RectTransform area = UiFactory.Fill(name, canvas);
-            area.gameObject.AddComponent<Image>().color = color;
-            return area;
+            gameObject.SetActive(false);
         }
     }
 }

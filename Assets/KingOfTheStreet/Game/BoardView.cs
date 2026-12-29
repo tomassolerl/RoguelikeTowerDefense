@@ -8,54 +8,38 @@ namespace KingOfTheStreet.Game
     /// <summary>Draws a session: the map, the cats, the enemies and what they throw.</summary>
     public sealed class BoardView : MonoBehaviour
     {
-        private const int FloorOrder = 0;
-        private const int WaterOrder = 1;
-        private const int RoadOrder = 2;
-        private const int StainOrder = 3;
-        private const int RangeOrder = 5;
-        private const int HiddenOrder = 6;
         private const int UnitOrder = 10;
-        private const int HighFlyerOrder = 900;
-        private const int ProjectileOrder = 1000;
-        private const int EffectOrder = 1100;
-        private const int PreviewOrder = 1200;
+        public const int HighFlyerOrder = 900;
 
-        private const float EnemyScale = 0.85f;
-        private const float BossScale = 1.8f;
-        private const float AttackTime = 0.18f;
-        private const float WeakenedTime = 0.9f;
-        private const float SplashTime = 0.2f;
-        private const float LeapTime = 0.45f;
-        private const float BombTime = 0.35f;
-        private const float PropScale = 1.15f;
-        /// <summary>The hidden part of the road is worked out in squares of this many cells.</summary>
-        private const float HiddenSquare = 0.25f;
+        [SerializeField] private Catalog catalog;
 
-        private static readonly Color Allowed = new Color(1f, 1f, 1f, 0.6f);
-        private static readonly Color Forbidden = new Color(1f, 0.25f, 0.2f, 0.6f);
-        private static readonly Color Aim = new Color(1f, 0.45f, 0.2f, 0.9f);
-        private static readonly Color Hidden = new Color(0.9f, 0.1f, 0.1f, 0.45f);
-        private static readonly Color Slowed = new Color(0.65f, 1f, 0.5f);
-        private static readonly Color Burning = new Color(1f, 0.6f, 0.35f);
+        [Header("In the scene")]
+        [Tooltip("Holds the cells and the props, which are created for each phase.")]
+        [SerializeField] private Transform map;
+        [Tooltip("Holds the cats, the enemies and what they throw.")]
+        [SerializeField] private Transform units;
+        [SerializeField] private SpriteRenderer foodBowl;
+        [SerializeField] private SpriteRenderer range;
+        [SerializeField] private SpriteRenderer preview;
 
-        private sealed class EnemyView
-        {
-            public SpriteRenderer Body;
-            public SpriteRenderer BarBack;
-            public SpriteRenderer Bar;
-            /// <summary>Shows that a type of troop hurts it more. Null until then.</summary>
-            public SpriteRenderer Mark;
-            public float Scale;
-        }
+        [Header("Prefabs")]
+        [SerializeField] private SpriteRenderer floor;
+        [SerializeField] private SpriteRenderer road;
+        [SerializeField] private SpriteRenderer water;
+        [Tooltip("Paints a piece of the road that a prop hides. Its size, in cells, is that of the pieces.")]
+        [SerializeField] private SpriteRenderer hiddenRoad;
+        [SerializeField] private SpriteRenderer stain;
+        [SerializeField] private SpriteRenderer splash;
+        [SerializeField] private SpriteRenderer bomb;
 
-        private sealed class TroopView
-        {
-            public SpriteRenderer Body;
-            public float AttackLeft;
-            public int Level;
-            public float LeapLeft;
-            public Vector2 LeapTo;
-        }
+        [Header("Colours of the range")]
+        [SerializeField] private Color allowed = Color.white;
+        [SerializeField] private Color forbidden = Color.white;
+        [SerializeField] private Color aim = Color.white;
+
+        [Header("Seconds")]
+        [SerializeField] private float splashTime = 0.2f;
+        [SerializeField] private float bombTime = 0.35f;
 
         private readonly Dictionary<Enemy, EnemyView> enemies = new Dictionary<Enemy, EnemyView>();
         private readonly Dictionary<Troop, TroopView> troops = new Dictionary<Troop, TroopView>();
@@ -65,9 +49,6 @@ namespace KingOfTheStreet.Game
         private readonly HashSet<object> seen = new HashSet<object>();
         private readonly List<object> gone = new List<object>();
         private GameSession session;
-        private Transform map;
-        private SpriteRenderer range;
-        private SpriteRenderer preview;
         private TroopData rangeTroop;
         private Vector2 rangePosition;
 
@@ -97,13 +78,18 @@ namespace KingOfTheStreet.Game
                 session.AbilityUsed -= OnAbilityUsed;
             }
             StopAllCoroutines();
-            foreach (Transform child in transform)
+            foreach (Transform child in map)
+                Destroy(child.gameObject);
+            foreach (Transform child in units)
                 Destroy(child.gameObject);
             enemies.Clear();
             troops.Clear();
             projectiles.Clear();
             stains.Clear();
             hidden.Clear();
+            foodBowl.enabled = false;
+            range.enabled = false;
+            preview.enabled = false;
             rangeTroop = null;
             Selected = null;
             session = null;
@@ -121,22 +107,21 @@ namespace KingOfTheStreet.Game
             bool showRange = Selected != null;
             range.enabled = showRange;
             if (showRange)
-                PlaceRange(ToVector(Selected.Position), Selected.Data, Allowed);
+                PlaceRange(ToVector(Selected.Position), Selected.Data, allowed);
             else
                 HideHidden();
             preview.enabled = false;
         }
 
         /// <summary>Shows where a dragged troop would go. Call it after <see cref="Refresh"/>.</summary>
-        public void ShowPreview(TroopData troop, Vector2 position, bool allowed)
+        public void ShowPreview(TroopData troop, Vector2 position, bool fits)
         {
-            Color color = allowed ? Allowed : Forbidden;
             preview.enabled = true;
-            preview.sprite = Art.Get(troop.id);
-            preview.color = allowed ? Color.white : Forbidden;
+            preview.sprite = catalog.CatOf(troop.id).Plain;
+            preview.color = fits ? Color.white : forbidden;
             preview.transform.localPosition = position;
             range.enabled = true;
-            PlaceRange(position, troop, color);
+            PlaceRange(position, troop, fits ? allowed : forbidden);
         }
 
         /// <summary>Shows where an ability would land. Call it after <see cref="Refresh"/>.</summary>
@@ -146,7 +131,7 @@ namespace KingOfTheStreet.Game
             range.enabled = true;
             range.transform.localPosition = position;
             range.transform.localScale = Vector3.one * (radius * 2f);
-            range.color = Aim;
+            range.color = aim;
         }
 
         private void PlaceRange(Vector2 position, TroopData troop, Color color)
@@ -169,21 +154,18 @@ namespace KingOfTheStreet.Game
             rangePosition = position;
 
             var from = new Point(position.x, position.y);
+            // At least a tenth of a cell, so that a tiny prefab cannot freeze the game.
+            float square = Mathf.Max(0.1f, hiddenRoad.transform.localScale.x);
             int used = 0;
             foreach (Cell cell in session.Route.Cells)
-                for (float x = (HiddenSquare - 1f) / 2f; x < 0.5f; x += HiddenSquare)
-                    for (float y = (HiddenSquare - 1f) / 2f; y < 0.5f; y += HiddenSquare)
+                for (float x = (square - 1f) / 2f; x < 0.5f; x += square)
+                    for (float y = (square - 1f) / 2f; y < 0.5f; y += square)
                     {
                         var to = new Point(cell.x + x, cell.y + y);
                         if (from.DistanceTo(to) > session.RangeOf(troop) || session.Map.CanSee(from, to))
                             continue;
                         if (used == hidden.Count)
-                        {
-                            SpriteRenderer square = Art.Create("square", map, HiddenOrder);
-                            square.color = Hidden;
-                            square.transform.localScale = Vector3.one * HiddenSquare;
-                            hidden.Add(square);
-                        }
+                            hidden.Add(Instantiate(hiddenRoad, map));
                         hidden[used].enabled = true;
                         hidden[used].transform.localPosition = ToVector(to);
                         used++;
@@ -199,37 +181,26 @@ namespace KingOfTheStreet.Game
 
         private void BuildMap(RunData run)
         {
-            map = new GameObject("Map").transform;
-            map.SetParent(transform, false);
+            Sprite floorPicture = catalog.FloorOf(session.Phase), roadPicture = catalog.RoadOf(session.Phase);
             for (int x = 0; x < run.gridWidth; x++)
                 for (int y = 0; y < run.gridHeight; y++)
-                    AddTile("floor_" + session.Phase.id, x, y, FloorOrder);
+                    Place(floor, x, y).sprite = floorPicture;
             foreach (Cell cell in session.Map.Water)
-                AddTile("water", cell.x, cell.y, WaterOrder);
+                Place(water, cell.x, cell.y);
             foreach (Cell cell in session.Route.Cells)
-                AddTile("road_" + session.Phase.id, cell.x, cell.y, RoadOrder);
-
+                Place(road, cell.x, cell.y).sprite = roadPicture;
             foreach (PropData prop in session.Phase.props ?? System.Array.Empty<PropData>())
-            {
-                SpriteRenderer view = Art.Create(prop.id, map, OrderAt(prop.cell.y));
-                view.transform.localPosition = new Vector3(prop.cell.x, prop.cell.y);
-                view.transform.localScale = Vector3.one * PropScale;
-            }
+                Place(catalog.PropOf(prop.id), prop.cell.x, prop.cell.y).sortingOrder = OrderAt(prop.cell.y);
 
-            Point end = session.Route.PositionAt(session.Route.Length);
-            Art.Create("food_bowl", map, UnitOrder).transform.localPosition = ToVector(end);
-            range = Art.Create("circle", map, RangeOrder);
-            range.enabled = false;
-            preview = Art.Create("basic_cat", map, PreviewOrder);
-            preview.enabled = false;
+            foodBowl.enabled = true;
+            foodBowl.transform.localPosition = ToVector(session.Route.PositionAt(session.Route.Length));
         }
 
-        private void AddTile(string picture, int x, int y, int order)
+        private SpriteRenderer Place(SpriteRenderer prefab, int x, int y)
         {
-            SpriteRenderer tile = Art.Create(picture, map, order);
-            tile.transform.localPosition = new Vector3(x, y);
-            // A slight overlap hides the seams that appear while zooming.
-            tile.transform.localScale = Vector3.one * 1.01f;
+            SpriteRenderer view = Instantiate(prefab, map);
+            view.transform.localPosition = new Vector3(x, y);
+            return view;
         }
 
         private void RefreshEnemies()
@@ -239,48 +210,14 @@ namespace KingOfTheStreet.Game
             {
                 seen.Add(enemy);
                 if (!enemies.TryGetValue(enemy, out EnemyView view))
-                    enemies.Add(enemy, view = CreateEnemy(enemy));
-
-                Transform body = view.Body.transform;
-                Vector2 position = ToVector(enemy.Position);
+                {
+                    enemies.Add(enemy, view = Instantiate(catalog.EnemyOf(enemy.Data.id), units));
+                    view.Init(enemy);
+                }
                 // It faces where it goes, also when a hit pushes it back.
-                float ahead = session.Route.PositionAt(enemy.Distance + 0.1f).X - enemy.Position.X;
-                if (Mathf.Abs(ahead) > 0.01f)
-                    view.Body.flipX = ahead < 0f;
-                body.localPosition = position;
-                body.localScale = new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f) * view.Scale;
-                view.Body.sortingOrder = enemy.FliesHigh ? HighFlyerOrder : OrderAt(position.y);
-                view.Body.color = (enemy.IsSlowed ? Slowed : Color.white) * (enemy.IsBurning ? Burning : Color.white);
-                if (enemy.IsMarked && view.Mark == null)
-                    view.Mark = Art.Create("mark", body, ProjectileOrder - 3);
-
-                float health = enemy.Health / enemy.MaxHealth;
-                bool hurt = health < 1f;
-                view.BarBack.enabled = hurt;
-                view.Bar.enabled = hurt;
-                view.Bar.transform.localScale = new Vector3(0.66f * health, 0.07f, 1f);
-                view.Bar.transform.localPosition = new Vector3(-0.33f * (1f - health), 0.5f, 0f);
+                view.Refresh(enemy, session.Route.PositionAt(enemy.Distance + 0.1f).X - enemy.Position.X);
             }
-            RemoveUnseen(enemies, view => Destroy(view.Body.gameObject));
-        }
-
-        private EnemyView CreateEnemy(Enemy enemy)
-        {
-            bool isBoss = System.Array.IndexOf(session.Phase.bosses, enemy.Data.id) >= 0;
-            VariantData variant = enemy.Variant;
-            var view = new EnemyView
-            {
-                Body = Art.Create(Art.PictureOf(enemy.Data, variant), transform, UnitOrder),
-                Scale = isBoss ? BossScale : EnemyScale * (variant?.size ?? 1f)
-            };
-            view.Body.transform.localPosition = ToVector(enemy.Position);
-            view.BarBack = Art.Create("square", view.Body.transform, ProjectileOrder - 2);
-            view.BarBack.color = new Color(0.17f, 0.11f, 0.1f);
-            view.BarBack.transform.localPosition = new Vector3(0f, 0.5f);
-            view.BarBack.transform.localScale = new Vector3(0.72f, 0.12f, 1f);
-            view.Bar = Art.Create("square", view.Body.transform, ProjectileOrder - 1);
-            view.Bar.color = new Color(0.4f, 0.85f, 0.35f);
-            return view;
+            RemoveUnseen(enemies);
         }
 
         private void RefreshTroops()
@@ -290,26 +227,10 @@ namespace KingOfTheStreet.Game
             {
                 seen.Add(troop);
                 if (!troops.TryGetValue(troop, out TroopView view))
-                {
-                    view = new TroopView { Body = Art.Create(Art.PictureOf(troop), transform, UnitOrder), Level = troop.Level };
-                    troops.Add(troop, view);
-                }
-                if (view.Level != troop.Level)
-                {
-                    view.Level = troop.Level;
-                    view.Body.sprite = Art.Get(Art.PictureOf(troop));
-                }
-                // It leaps to where its ability lands, and back.
-                Vector2 home = ToVector(troop.Position);
-                view.LeapLeft = Mathf.Max(0f, view.LeapLeft - Time.deltaTime);
-                float away = Mathf.Sin(view.LeapLeft / LeapTime * Mathf.PI);
-                view.Body.transform.localPosition = Vector2.Lerp(home, view.LeapTo, away);
-                view.Body.sortingOrder = view.LeapLeft > 0f ? HighFlyerOrder : OrderAt(home.y);
-                view.AttackLeft = Mathf.Max(0f, view.AttackLeft - Time.deltaTime);
-                float swing = Mathf.Sin(view.AttackLeft / AttackTime * Mathf.PI);
-                view.Body.transform.localScale = Vector3.one * (1f + 0.18f * swing);
+                    troops.Add(troop, view = Instantiate(catalog.CatOf(troop.Type.id), units));
+                view.Refresh(troop);
             }
-            RemoveUnseen(troops, view => Destroy(view.Body.gameObject));
+            RemoveUnseen(troops);
         }
 
         private void RefreshProjectiles()
@@ -319,37 +240,32 @@ namespace KingOfTheStreet.Game
             {
                 seen.Add(projectile);
                 if (!projectiles.TryGetValue(projectile, out SpriteRenderer view))
-                {
-                    view = Art.Create(projectile.Source.projectile, transform, ProjectileOrder);
-                    view.transform.localScale = Vector3.one * 0.3f;
-                    projectiles.Add(projectile, view);
-                }
+                    projectiles.Add(projectile, view = Instantiate(catalog.ProjectileOf(projectile.Source.projectile), units));
                 view.transform.localPosition = ToVector(projectile.Position);
             }
-            RemoveUnseen(projectiles, view => Destroy(view.gameObject));
+            RemoveUnseen(projectiles);
         }
 
         private void RefreshStains()
         {
             seen.Clear();
-            foreach (Stain stain in session.Stains)
+            foreach (Stain spot in session.Stains)
             {
-                seen.Add(stain);
-                if (!stains.TryGetValue(stain, out SpriteRenderer view))
+                seen.Add(spot);
+                if (!stains.TryGetValue(spot, out SpriteRenderer view))
                 {
-                    view = Art.Create("stain", transform, StainOrder);
-                    view.transform.localPosition = ToVector(stain.Position);
-                    stains.Add(stain, view);
+                    stains.Add(spot, view = Instantiate(stain, units));
+                    view.transform.localPosition = ToVector(spot.Position);
                 }
                 // It shrinks as enemies carry it away, and fades out in its last second.
-                float left = (float)stain.TargetsLeft / stain.Source.stainTargets;
-                view.transform.localScale = Vector3.one * (stain.Source.stainRadius * 2f * Mathf.Lerp(0.6f, 1f, left));
-                view.color = new Color(1f, 1f, 1f, Mathf.Clamp01(stain.TimeLeft));
+                float left = (float)spot.TargetsLeft / spot.Source.stainTargets;
+                view.transform.localScale = Vector3.one * (spot.Source.stainRadius * 2f * Mathf.Lerp(0.6f, 1f, left));
+                SetAlpha(view, stain.color.a * Mathf.Clamp01(spot.TimeLeft));
             }
-            RemoveUnseen(stains, view => Destroy(view.gameObject));
+            RemoveUnseen(stains);
         }
 
-        private void RemoveUnseen<TKey, TView>(Dictionary<TKey, TView> views, System.Action<TView> remove)
+        private void RemoveUnseen<TKey, TView>(Dictionary<TKey, TView> views) where TView : Component
         {
             gone.Clear();
             foreach (TKey key in views.Keys)
@@ -357,7 +273,7 @@ namespace KingOfTheStreet.Game
                     gone.Add(key);
             foreach (object key in gone)
             {
-                remove(views[(TKey)key]);
+                Destroy(views[(TKey)key].gameObject);
                 views.Remove((TKey)key);
             }
         }
@@ -365,7 +281,7 @@ namespace KingOfTheStreet.Game
         private void OnTroopAttacked(Troop troop)
         {
             if (troops.TryGetValue(troop, out TroopView view))
-                view.AttackLeft = AttackTime;
+                view.Attack();
         }
 
         private void OnAbilityUsed(Troop troop, Point point)
@@ -374,23 +290,20 @@ namespace KingOfTheStreet.Game
             if (ability.aim == AbilityData.AimPoint)
                 StartCoroutine(DropBomb(ToVector(point)));
             else if (ability.aim == AbilityData.AimNearest && troops.TryGetValue(troop, out TroopView view))
-            {
-                view.LeapLeft = LeapTime;
-                view.LeapTo = ToVector(point);
-            }
+                view.LeapTo(ToVector(point));
         }
 
         private IEnumerator DropBomb(Vector2 position)
         {
-            SpriteRenderer bomb = Art.Create("bomb", transform, EffectOrder);
-            for (float t = 0f; t < BombTime; t += Time.deltaTime)
+            SpriteRenderer view = Instantiate(bomb, units);
+            for (float t = 0f; t < bombTime; t += Time.deltaTime)
             {
-                float progress = t / BombTime;
-                bomb.transform.localPosition = position + Vector2.up * Mathf.Max(0f, 1.5f * (1f - 2f * progress));
-                bomb.color = new Color(1f, 1f, 1f, Mathf.Clamp01(2f - 2f * progress));
+                float progress = t / bombTime;
+                view.transform.localPosition = position + Vector2.up * Mathf.Max(0f, 1.5f * (1f - 2f * progress));
+                SetAlpha(view, bomb.color.a * Mathf.Clamp01(2f - 2f * progress));
                 yield return null;
             }
-            Destroy(bomb.gameObject);
+            Destroy(view.gameObject);
         }
 
         private void OnSplashed(Point center, float radius) => StartCoroutine(FadeSplash(center, radius));
@@ -398,52 +311,34 @@ namespace KingOfTheStreet.Game
         // Shows how far a hit reaches.
         private IEnumerator FadeSplash(Point center, float radius)
         {
-            SpriteRenderer circle = Art.Create("circle", transform, RangeOrder);
-            circle.transform.localPosition = ToVector(center);
-            for (float t = 0f; t < SplashTime; t += Time.deltaTime)
+            SpriteRenderer view = Instantiate(splash, units);
+            view.transform.localPosition = ToVector(center);
+            for (float t = 0f; t < splashTime; t += Time.deltaTime)
             {
-                float progress = t / SplashTime;
-                circle.transform.localScale = Vector3.one * (radius * 2f * Mathf.Lerp(0.5f, 1f, progress));
-                circle.color = new Color(1f, 0.85f, 0.4f, 0.7f * (1f - progress));
+                float progress = t / splashTime;
+                view.transform.localScale = Vector3.one * (radius * 2f * Mathf.Lerp(0.5f, 1f, progress));
+                SetAlpha(view, splash.color.a * (1f - progress));
                 yield return null;
             }
-            Destroy(circle.gameObject);
+            Destroy(view.gameObject);
         }
 
-        // Enemies do not die: they sit dizzy for a moment and fade away.
         private void OnEnemyWeakened(Enemy enemy)
         {
-            if (!enemies.TryGetValue(enemy, out EnemyView view))
-                return;
-            enemies.Remove(enemy);
-            Destroy(view.Bar.gameObject);
-            Destroy(view.BarBack.gameObject);
-            if (view.Mark != null)
-                Destroy(view.Mark.gameObject);
-            StartCoroutine(FadeWeakened(view));
+            if (enemies.Remove(enemy, out EnemyView view))
+                view.Weaken();
         }
 
-        private static IEnumerator FadeWeakened(EnemyView view)
+        private static void SetAlpha(SpriteRenderer view, float alpha)
         {
-            Transform body = view.Body.transform;
-            body.localScale = new Vector3(1.05f, 0.8f, 1f) * view.Scale;
-            SpriteRenderer stars = Art.Create("dizzy", body, EffectOrder);
-            stars.transform.localPosition = new Vector3(0f, 0.5f);
-            stars.transform.localScale = Vector3.one * 0.7f;
-            for (float t = 0f; t < WeakenedTime; t += Time.deltaTime)
-            {
-                float alpha = Mathf.Clamp01(2f - 2f * t / WeakenedTime);
-                view.Body.color = new Color(0.8f, 0.8f, 0.8f, alpha);
-                stars.color = new Color(1f, 1f, 1f, alpha);
-                stars.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 14f) * 12f);
-                yield return null;
-            }
-            Destroy(view.Body.gameObject);
+            Color color = view.color;
+            color.a = alpha;
+            view.color = color;
         }
 
         /// <summary>Whatever stands lower on the screen is drawn in front.</summary>
-        private static int OrderAt(float y) => UnitOrder + Mathf.RoundToInt((20f - y) * 20f);
+        internal static int OrderAt(float y) => UnitOrder + Mathf.RoundToInt((20f - y) * 20f);
 
-        private static Vector2 ToVector(Point point) => new Vector2(point.X, point.Y);
+        internal static Vector2 ToVector(Point point) => new Vector2(point.X, point.Y);
     }
 }

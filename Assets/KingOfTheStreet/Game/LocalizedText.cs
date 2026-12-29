@@ -7,13 +7,18 @@ namespace KingOfTheStreet.Game
     [RequireComponent(typeof(Text))]
     public sealed class LocalizedText : MonoBehaviour
     {
-        private string code;
+        [Tooltip("Code of the text in Resources/Texts. What the label says in the editor is only a sample. Empty if a script writes it.")]
+        [SerializeField] private string code;
+
         private object[] args = new object[0];
 
+        /// <param name="newCode">Null leaves the label empty.</param>
         public void Set(string newCode, params object[] newArgs)
         {
             code = newCode;
             args = newArgs;
+            if (string.IsNullOrEmpty(code))
+                GetComponent<Text>().text = "";
             Refresh();
         }
 
@@ -27,7 +32,7 @@ namespace KingOfTheStreet.Game
 
         private void Refresh()
         {
-            if (code != null)
+            if (!string.IsNullOrEmpty(code))
                 GetComponent<Text>().text = Texts.Get(code, args);
         }
     }

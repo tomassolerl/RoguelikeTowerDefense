@@ -1,0 +1,88 @@
+using System.Collections;
+using KingOfTheStreet.Core;
+using UnityEngine;
+
+namespace KingOfTheStreet.Game
+{
+    /// <summary>An enemy on the map. The size of its prefab is the size it has in the game, before that of its variant.</summary>
+    public sealed class EnemyView : MonoBehaviour
+    {
+        [Tooltip("The same as in balance.json.")]
+        [SerializeField] private string id;
+        [SerializeField] private SpriteRenderer body;
+        [Tooltip("One for each variant that it can have.")]
+        [SerializeField] private Picture[] variants;
+        [SerializeField] private SpriteRenderer barBack;
+        [SerializeField] private SpriteRenderer bar;
+        [Tooltip("Shows that a type of cat hurts it more.")]
+        [SerializeField] private SpriteRenderer mark;
+        [Tooltip("What it shows when it is weakened.")]
+        [SerializeField] private SpriteRenderer dizzy;
+        [SerializeField] private Color slowed = Color.white;
+        [SerializeField] private Color burning = Color.white;
+        [SerializeField] private Color weakened = Color.white;
+        [SerializeField] private float weakenedTime = 0.9f;
+
+        private Vector3 size;
+        private Vector3 fullBar;
+        private Vector3 barPlace;
+
+        public string Id => id;
+
+        public void Init(Enemy enemy)
+        {
+            size = transform.localScale;
+            fullBar = bar.transform.localScale;
+            barPlace = bar.transform.localPosition;
+            if (enemy.Variant != null)
+            {
+                size *= enemy.Variant.size;
+                body.sprite = Picture.Find(variants, enemy.Variant.id, body);
+            }
+            mark.gameObject.SetActive(false);
+            dizzy.gameObject.SetActive(false);
+        }
+
+        /// <param name="ahead">Where it goes: to the left if it is negative.</param>
+        public void Refresh(Enemy enemy, float ahead)
+        {
+            if (Mathf.Abs(ahead) > 0.01f)
+                body.flipX = ahead < 0f;
+            transform.localPosition = BoardView.ToVector(enemy.Position);
+            transform.localScale = Vector3.Scale(size, new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f));
+            body.sortingOrder = enemy.FliesHigh ? BoardView.HighFlyerOrder : BoardView.OrderAt(enemy.Position.Y);
+            body.color = (enemy.IsSlowed ? slowed : Color.white) * (enemy.IsBurning ? burning : Color.white);
+            if (enemy.IsMarked)
+                mark.gameObject.SetActive(true);
+
+            float health = enemy.Health / enemy.MaxHealth;
+            bool hurt = health < 1f;
+            barBack.enabled = hurt;
+            bar.enabled = hurt;
+            // It empties towards the left.
+            bar.transform.localScale = new Vector3(fullBar.x * health, fullBar.y, fullBar.z);
+            bar.transform.localPosition = barPlace + Vector3.left * (fullBar.x * (1f - health) / 2f);
+        }
+
+        /// <summary>Enemies do not die: they sit dizzy for a moment and fade away.</summary>
+        public void Weaken() => StartCoroutine(FadeWeakened());
+
+        private IEnumerator FadeWeakened()
+        {
+            barBack.gameObject.SetActive(false);
+            bar.gameObject.SetActive(false);
+            mark.gameObject.SetActive(false);
+            dizzy.gameObject.SetActive(true);
+            transform.localScale = Vector3.Scale(size, new Vector3(1.05f, 0.8f, 1f));
+            for (float t = 0f; t < weakenedTime; t += Time.deltaTime)
+            {
+                float alpha = Mathf.Clamp01(2f - 2f * t / weakenedTime);
+                body.color = new Color(weakened.r, weakened.g, weakened.b, alpha);
+                dizzy.color = new Color(1f, 1f, 1f, alpha);
+                dizzy.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 14f) * 12f);
+                yield return null;
+            }
+            Destroy(gameObject);
+        }
+    }
+}
