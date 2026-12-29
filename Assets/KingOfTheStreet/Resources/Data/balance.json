@@ -16,7 +16,7 @@
     "experienceFloor": 0.02,
     "burstInterval": 0.1,
     "bumpDistance": 0.4,
-    "generation": 3,
+    "generation": 4,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -301,7 +301,7 @@
       "maxDifficulty": 54,
       "minLength": 32,
       "maxLength": 46,
-      "scenery": { "minLakes": 2, "maxLakes": 3, "riverChance": 0.4, "minWaterSpots": 8 },
+      "scenery": { "props": ["tree"], "minProps": 4, "maxProps": 7, "minLakes": 2, "maxLakes": 3, "riverChance": 0.4, "minWaterSpots": 8 },
       "enemies": [
         { "enemy": "mouse", "weight": 80 },
         { "enemy": "bird", "weight": 20 }

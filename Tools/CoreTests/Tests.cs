@@ -290,7 +290,10 @@ internal static class Tests
             foreach (string prop in phase.scenery.props ?? new string[0])
                 True(Program.HasSprite(prop), "no picture of " + prop);
         }
-        Equal("house,street,countryside", string.Join(",", data.phases.Where(p => p.scenery.minProps > 0).Select(p => p.id)), "phases with props");
+        Equal("", string.Join(",", data.phases.Where(p => p.scenery.minProps == 0).Select(p => p.id)), "phases without props");
+        SceneryData park = data.phases.First(p => p.id == "park").scenery;
+        foreach (PhaseData phase in data.phases.Where(p => p.id == "street" || p.id == "countryside"))
+            True(park.maxProps < phase.scenery.minProps, "the park has fewer props than " + phase.id);
         Equal("park,countryside", string.Join(",", data.phases.Where(p => p.scenery.minLakes > 0).Select(p => p.id)), "phases with water");
         WaveData[] waves = data.phases.SelectMany(p => p.waves).ToArray();
         for (int i = 1; i < waves.Length; i++)
@@ -457,7 +460,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("3 c176ee408971630c", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("4 1e70c20b8d637861", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
