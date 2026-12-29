@@ -62,6 +62,8 @@ namespace KingOfTheStreet.Core
         public event Action<Enemy> EnemyWeakened;
         public event Action<Enemy> EnemyEscaped;
         public event Action<Troop> TroopAttacked;
+        /// <summary>A hit with splash: where, and its radius in cells.</summary>
+        public event Action<Point, float> Splashed;
         public event Action<SessionState> StateChanged;
 
         public float RangeOf(TroopData troop) => troop.range + data.run.rangeOffset;
@@ -222,7 +224,7 @@ namespace KingOfTheStreet.Core
                 if (distance <= travel)
                 {
                     projectiles.RemoveAt(i);
-                    Damage(projectile.Target, projectile.Source.Data.damage);
+                    Hit(projectile.Target, projectile.Source.Data);
                     continue;
                 }
                 float t = travel / distance;
@@ -250,7 +252,7 @@ namespace KingOfTheStreet.Core
                     if (troop.Data.projectileSpeed > 0f)
                         projectiles.Add(new Projectile(troop, target));
                     else
-                        Damage(target, troop.Data.damage);
+                        Hit(target, troop.Data);
                 }
             }
         }
@@ -268,6 +270,25 @@ namespace KingOfTheStreet.Core
                 if (enemy.Distance > first.Distance)
                     first = enemy;
             return new List<Enemy> { first };
+        }
+
+        /// <summary>Hurts the target and, if the troop has splash, the enemies nearest to it.</summary>
+        private void Hit(Enemy target, TroopData troop)
+        {
+            if (troop.splashRadius <= 0f)
+            {
+                Damage(target, troop.damage);
+                return;
+            }
+
+            Point center = target.Position;
+            List<Enemy> others = enemies.FindAll(
+                e => e != target && e.IsActive && center.DistanceTo(e.Position) <= troop.splashRadius);
+            others.Sort((a, b) => center.DistanceTo(a.Position).CompareTo(center.DistanceTo(b.Position)));
+            Splashed?.Invoke(center, troop.splashRadius);
+            Damage(target, troop.damage);
+            for (int i = 0; i < others.Count && i < troop.splashTargets - 1; i++)
+                Damage(others[i], troop.damage);
         }
 
         private void Damage(Enemy enemy, float amount)

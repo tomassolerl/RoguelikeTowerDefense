@@ -20,6 +20,7 @@ namespace KingOfTheStreet.Game
         private const float BossScale = 1.8f;
         private const float AttackTime = 0.18f;
         private const float WeakenedTime = 0.9f;
+        private const float SplashTime = 0.2f;
 
         private static readonly Color Allowed = new Color(1f, 1f, 1f, 0.6f);
         private static readonly Color Forbidden = new Color(1f, 0.25f, 0.2f, 0.6f);
@@ -56,6 +57,7 @@ namespace KingOfTheStreet.Game
             session = newSession;
             session.TroopAttacked += OnTroopAttacked;
             session.EnemyWeakened += OnEnemyWeakened;
+            session.Splashed += OnSplashed;
             BuildMap(data.run);
         }
 
@@ -68,6 +70,7 @@ namespace KingOfTheStreet.Game
             {
                 session.TroopAttacked -= OnTroopAttacked;
                 session.EnemyWeakened -= OnEnemyWeakened;
+                session.Splashed -= OnSplashed;
             }
             StopAllCoroutines();
             foreach (Transform child in transform)
@@ -241,6 +244,23 @@ namespace KingOfTheStreet.Game
         {
             if (troops.TryGetValue(troop, out TroopView view))
                 view.AttackLeft = AttackTime;
+        }
+
+        private void OnSplashed(Point center, float radius) => StartCoroutine(FadeSplash(center, radius));
+
+        // Shows how far a hit reaches.
+        private IEnumerator FadeSplash(Point center, float radius)
+        {
+            SpriteRenderer circle = Art.Create("circle", transform, RangeOrder);
+            circle.transform.localPosition = ToVector(center);
+            for (float t = 0f; t < SplashTime; t += Time.deltaTime)
+            {
+                float progress = t / SplashTime;
+                circle.transform.localScale = Vector3.one * (radius * 2f * Mathf.Lerp(0.5f, 1f, progress));
+                circle.color = new Color(1f, 0.85f, 0.4f, 0.7f * (1f - progress));
+                yield return null;
+            }
+            Destroy(circle.gameObject);
         }
 
         // Enemies do not die: they sit dizzy for a moment and fade away.

@@ -17,7 +17,7 @@ internal static class Tests
             },
             troops = new[]
             {
-                new TroopData { id = "melee", cost = 50, damage = 3, attackInterval = 0.5f, range = 1, target = "all" },
+                new TroopData { id = "melee", cost = 50, damage = 3, attackInterval = 0.5f, range = 1, target = "first", splashRadius = 1, splashTargets = 3 },
                 new TroopData { id = "thrower", cost = 80, damage = 2, attackInterval = 1, range = 4, target = "first", projectileSpeed = 12 }
             },
             enemies = new[]
@@ -113,7 +113,7 @@ internal static class Tests
         True(session.PlaceTroop(Small().Troop("melee"), new Cell(0, 0)) == null, "placed after the end");
     }
 
-    public static void MeleeHitsEveryoneInRangeAndRewardsTen()
+    public static void OneMeleeHitWeakensNeighboursAndRewardsTen()
     {
         GameData data = Small(enemies: 2);
         data.phases[0].waves[0].spawnInterval = 0.1f;
@@ -126,6 +126,34 @@ internal static class Tests
         Equal(2, weakened, "weakened");
         True(attacks <= 3, "one attack must hit both enemies, attacks: " + attacks);
         Equal(200 - 50 + 20 + 25, session.Money, "money");
+    }
+
+    public static void SplashHurtsTheMostAdvancedAndItsTwoNearest()
+    {
+        GameData data = Small(enemies: 6, health: 1000);
+        // One enemy every 0.26 cells: four of them fit in the area.
+        data.phases[0].waves[0].spawnInterval = 0.2f;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("melee"), new Cell(5, 4));
+        int attacks = 0;
+        session.TroopAttacked += _ => attacks++;
+        RunUntil(session, () => session.Enemies.Count == 6 && attacks == 0);
+        RunUntil(session, () => attacks == 2);
+        List<Enemy> byAdvance = session.Enemies.OrderByDescending(e => e.Distance).ToList();
+        Equal("6,6,6,0,0,0", string.Join(",", byAdvance.Select(e => 1000 - e.Health)), "damage by order of advance");
+    }
+
+    public static void SplashDoesNotReachFarEnemies()
+    {
+        GameData data = Small(enemies: 2, health: 1000);
+        // 1.3 cells apart: both in range, but out of the area of each other.
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("melee"), new Cell(5, 4));
+        int attacks = 0;
+        session.TroopAttacked += _ => attacks++;
+        RunUntil(session, () => attacks == 3);
+        Equal(9f, 1000 - session.Enemies[0].Health, "damage of the first");
+        Equal(1000f, session.Enemies[1].Health, "health of the second");
     }
 
     public static void MeleeDoesNotReachTwoRowsAway()
@@ -271,6 +299,7 @@ internal static class Tests
         {
             True(troop.target == TroopData.TargetAll || troop.target == TroopData.TargetFirst, "target of " + troop.id);
             True(troop.attackInterval > 0, "interval of " + troop.id);
+            True(troop.splashRadius <= 0 || troop.splashTargets > 1, "splash of " + troop.id);
         }
     }
 

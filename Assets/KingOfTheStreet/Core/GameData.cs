@@ -53,6 +53,10 @@ namespace KingOfTheStreet.Core
         /// <summary>In cells.</summary>
         public float range;
         public string target;
+        /// <summary>In cells, around the enemy that is hit. Zero means that nobody else is.</summary>
+        public float splashRadius;
+        /// <summary>Most enemies hurt by one hit with splash, counting its target.</summary>
+        public int splashTargets;
         /// <summary>Cells per second. Zero means that the attack lands at once.</summary>
         public float projectileSpeed;
     }

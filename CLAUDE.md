@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** se parte de cero, solo con el GDD. No existe ningún proyecto previo de Unity. La siguiente versión es la 0.1.0.
+- **Estado:** la base jugable de la 0.1.0 ya está hecha y se está puliendo.
 
 ## Líneas rojas
 
@@ -70,10 +70,12 @@ La velocidad de ataque son **segundos entre ataques**, así que menos es más r�
 
 | Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia total |
 |---|---|---|---|---|---|
-| Gato básico | 3 | 0,5 s | Muy corto | Todos los que estén en rango | 11⁵ |
+| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 11⁵ |
 | Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 12⁵ |
 | Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 13⁵ |
 | Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 14⁵ |
+
+El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
 
 | Tier | Básico | Lanza piedras | Enfermo | Flotador |
 |---|---|---|---|---|
@@ -174,7 +176,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **Antes de la 0.2.0**
 
-- El gato básico ya golpea a todos en su rango, así que 3B (2 enemigos) y 5B (5) lo empeoran.
+- El gato básico ya golpea hasta a 3 enemigos, así que 3B (2 enemigos) lo empeora. 5B (5) sí lo mejora.
 - El 3A del flotador, «1 por segundo», es más lento que su tier 1 (0,35 s).
 - El 3C del enfermo da alcance largo, que ya tiene desde el tier 2.
 - Ramas B y C del flotador y su habilidad activa.
