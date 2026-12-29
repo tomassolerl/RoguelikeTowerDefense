@@ -10,29 +10,29 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 No se cruzan sin permiso explícito de Tomás. Si una tarea obliga a cruzar una, para y pregunta.
 
-Origen: **[GDD]** sale del documento; **[Propuesta]** la sugirió Claude y vale cuando Tomás la acepte.
+Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]** la sugirió Claude y Tomás la aceptó el 29/12/2026; **[Propuesta]** la sugirió Claude y vale cuando Tomás la acepte.
 
 ### Diseño
 
-1. **Nada que supere PEGI 7.** Sin sangre, crueldad ni violencia realista. Los enemigos y jefes con forma de persona o animal se ahuyentan o se rinden, no mueren en pantalla. [GDD §2.6; el trato a los jefes es Propuesta]
+1. **Nada que supere PEGI 7.** Sin sangre, crueldad ni violencia realista. Los enemigos y los jefes no mueren: se debilitan, al estilo de Pokémon. Donde este archivo dice «eliminar», significa debilitar. [GDD §2.6; lo de debilitar, Tomás]
 2. **La ambientación no cambia:** las tropas son gatos, los enemigos comunes son ratones y pájaros, y el estilo es cartoon. [GDD §2.4]
 3. **Las reglas básicas de la partida no se tocan:** 4 fases de 10 oleadas, jefe en la última oleada de cada fase, derrota con 100 presas escapadas y modo libre al terminar la fase 4. [GDD §2.1]
 4. **La cámara no rota.** Ángulo fijo, mapa completo visible y solo zoom. [GDD §2.5]
 5. **Todo se puede hacer solo con el ratón.** Las teclas son atajos, para no cerrar la puerta a la versión táctil. [GDD §2.2 y §5]
-6. **No se inventa diseño.** Lo que figure en «Pendiente de decidir» se pregunta. Si hace falta un valor para avanzar, se marca como provisional y se avisa. [Propuesta]
-7. **Bloons TD6 es solo una referencia de estilo.** No se copian sus gráficos, sonidos, nombres, textos ni mapas. [Propuesta]
-8. **Sin anuncios, micropagos ni recogida de datos del jugador.** [Propuesta]
+6. **No se inventa diseño.** Lo que figure en «Pendiente de decidir» se pregunta. Si hace falta un valor para avanzar, se marca como provisional y se avisa. [Aceptada]
+7. **Bloons TD6 es solo una referencia de estilo.** No se copian sus gráficos, sonidos, nombres, textos ni mapas. [Aceptada]
+8. **Sin anuncios, micropagos ni recogida de datos del jugador.** [Aceptada]
 
 ### Técnica y forma de trabajar
 
-9. **No se adelantan versiones de la hoja de ruta.** Cada tarea se ciñe a la versión en curso. [Propuesta]
-10. **Nada se sube directamente a `main`.** Todo entra por pull request, y solo Tomás lo fusiona. [Propuesta]
-11. **No se da por probado lo que no se ha ejecutado.** El entorno en la nube no tiene el editor de Unity: cada pull request dice qué se probó y qué debe comprobar Tomás en el editor. [Propuesta]
-12. **No se cambia la versión de Unity ni se añaden paquetes o assets de terceros sin preguntar.** Todo recurso externo necesita una licencia que permita uso comercial, anotada en el repositorio. [Propuesta]
-13. **No se pierde el progreso del jugador.** Un cambio en el formato de guardado incluye la migración de las partidas anteriores. [Propuesta]
-14. **Los valores de equilibrio no van escritos en el código.** Daño, vida, precios y oleadas viven en archivos de datos. [Propuesta]
-15. **Ningún texto visible va escrito en el código.** Siempre pasa por localización, en español de España y en inglés. [Idiomas: GDD §2.7; el método es Propuesta]
-16. **Sin contraseñas, claves ni datos personales en el repositorio.** Es público. [Propuesta]
+9. **No se adelantan versiones de la hoja de ruta.** Cada tarea se ciñe a la versión en curso. [Aceptada]
+10. **Nada se sube directamente a `main`.** Todo entra por pull request, y solo Tomás lo fusiona. [Aceptada]
+11. **No se da por probado lo que no se ha ejecutado.** El entorno en la nube no tiene el editor de Unity: cada pull request dice qué se probó y qué debe comprobar Tomás en el editor. [Aceptada]
+12. **No se cambia la versión de Unity ni se añaden paquetes o assets de terceros sin preguntar.** Todo recurso externo necesita una licencia que permita uso comercial, anotada en el repositorio. [Aceptada]
+13. **No se pierde el progreso del jugador.** Un cambio en el formato de guardado incluye la migración de las partidas anteriores. [Aceptada]
+14. **Los valores de equilibrio no van escritos en el código.** Daño, vida, precios y oleadas viven en archivos de datos. [Aceptada]
+15. **El juego está en español de España y en inglés.** [GDD §2.7] Los textos que ve el jugador (botones, menús, descripciones) se guardan en un archivo por idioma, no dentro del código. Así se corrigen o traducen sin tocar el programa. [Lo de los archivos: Propuesta]
+16. **Sin contraseñas, claves ni datos personales en el repositorio.** Es público. [Aceptada]
 
 ## El juego
 
