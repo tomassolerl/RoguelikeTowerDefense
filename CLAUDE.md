@@ -10,7 +10,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 No se cruzan sin permiso explícito de Tomás. Si una tarea obliga a cruzar una, para y pregunta.
 
-Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]** la sugirió Claude y Tomás la aceptó el 29/12/2026; **[Propuesta]** la sugirió Claude y vale cuando Tomás la acepte.
+Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]** la sugirió Claude y Tomás la aceptó el 29/12/2026. Una línea roja nueva que sugiera Claude se marca **[Propuesta]** hasta que Tomás la acepte.
 
 ### Diseño
 
@@ -31,7 +31,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 12. **No se cambia la versión de Unity ni se añaden paquetes o assets de terceros sin preguntar.** Todo recurso externo necesita una licencia que permita uso comercial, anotada en el repositorio. [Aceptada]
 13. **No se pierde el progreso del jugador.** Un cambio en el formato de guardado incluye la migración de las partidas anteriores. [Aceptada]
 14. **Los valores de equilibrio no van escritos en el código.** Daño, vida, precios y oleadas viven en archivos de datos. [Aceptada]
-15. **El juego está en español de España y en inglés.** [GDD §2.7] Cada texto que ve el jugador (botones, menús, descripciones) tiene un código único, y un método lo carga según el idioma activo del juego. [Tomás] Los textos se guardan en un archivo por idioma, no dentro del código, para corregirlos o traducirlos sin tocar el programa. [Propuesta]
+15. **El juego está en español de España y en inglés, y ningún texto visible va escrito en el código.** Se guardan en un archivo por idioma y se cargan por su código, como explica «Textos» en la sección Técnica. [Idiomas: GDD §2.7; el método, Tomás]
 16. **Sin contraseñas, claves ni datos personales en el repositorio.** Es público. [Aceptada]
 
 ## El juego
@@ -141,10 +141,16 @@ Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asign
 
 ## Técnica
 
-Salvo el motor y los gráficos, esta sección es una propuesta de Claude.
+Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Claude.
 
 - **Motor:** Unity 6.7 LTS con C#. Decidido por Tomás el 29/12/2026. La revisión exacta será la que figure en `ProjectSettings/ProjectVersion.txt` cuando exista el proyecto.
 - **Gráficos:** 2D inicialmente. Decidido por Tomás el 29/12/2026.
+- **Textos:** idea de Tomás, cerrada el 29/12/2026.
+  - Cada texto tiene un código único y legible, como `tienda.comprar`.
+  - Un método propio recibe solo el código, `Texto("tienda.comprar")`, y lee por dentro la variable global de idioma.
+  - Hay un archivo por idioma. Si falta una traducción, se muestra el código.
+  - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
+  - No se usa el paquete Localization de Unity.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
@@ -157,7 +163,6 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **Antes de la 0.1.0**
 
-- Método de textos: si recibe el código y el idioma (idea inicial de Tomás) o solo el código y lee él mismo el idioma activo (sugerencia de Claude).
 - Dinero inicial, precio de las tropas y vida base de los enemigos.
 - Cantidad de enemigos por oleada.
 - Recompensa por superar oleadas y fases.
