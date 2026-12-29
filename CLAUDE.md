@@ -1,0 +1,194 @@
+# King of the Street (nombre provisional)
+
+Tower defense con elementos roguelike: gatos que defienden su comida de ratones y pájaros. Estilo cartoon, para todos los públicos.
+
+- **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
+- **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
+- **Estado:** se parte de cero, solo con el GDD. No existe ningún proyecto previo de Unity. La siguiente versión es la 0.1.0.
+
+## Líneas rojas
+
+No se cruzan sin permiso explícito de Tomás. Si una tarea obliga a cruzar una, para y pregunta.
+
+Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]** la sugirió Claude y Tomás la aceptó el 29/12/2026. Una línea roja nueva que sugiera Claude se marca **[Propuesta]** hasta que Tomás la acepte.
+
+### Diseño
+
+1. **Nada que supere PEGI 7.** Sin sangre, crueldad ni violencia realista. Los enemigos y los jefes no mueren: se debilitan, al estilo de Pokémon. Donde este archivo dice «eliminar», significa debilitar. [GDD §2.6; lo de debilitar, Tomás]
+2. **La ambientación no cambia:** las tropas son gatos, los enemigos comunes son ratones y pájaros, y el estilo es cartoon. [GDD §2.4]
+3. **Las reglas básicas de la partida no se tocan:** 4 fases de 10 oleadas, jefe en la última oleada de cada fase, derrota con 100 presas escapadas y modo libre al terminar la fase 4. [GDD §2.1]
+4. **La cámara no rota.** Ángulo fijo, mapa completo visible y solo zoom. [GDD §2.5]
+5. **Todo se puede hacer solo con el ratón.** Las teclas son atajos, para no cerrar la puerta a la versión táctil. [GDD §2.2 y §5]
+6. **No se inventa diseño.** Lo que figure en «Pendiente de decidir» se pregunta. Si hace falta un valor para avanzar, se marca como provisional y se avisa. [Aceptada]
+7. **Bloons TD6 es solo una referencia de estilo.** No se copian sus gráficos, sonidos, nombres, textos ni mapas. [Aceptada]
+8. **Sin anuncios, micropagos ni recogida de datos del jugador.** [Aceptada]
+
+### Técnica y forma de trabajar
+
+9. **No se adelantan versiones de la hoja de ruta.** Cada tarea se ciñe a la versión en curso. [Aceptada]
+10. **Nada se sube directamente a `main`.** Todo entra por pull request, y solo Tomás lo fusiona. [Aceptada]
+11. **No se da por probado lo que no se ha ejecutado.** El entorno en la nube no tiene el editor de Unity: cada pull request dice qué se probó y qué debe comprobar Tomás en el editor. [Aceptada]
+12. **No se cambia la versión de Unity ni se añaden paquetes o assets de terceros sin preguntar.** Todo recurso externo necesita una licencia que permita uso comercial, anotada en el repositorio. [Aceptada]
+13. **No se pierde el progreso del jugador.** Un cambio en el formato de guardado incluye la migración de las partidas anteriores. [Aceptada]
+14. **Los valores de equilibrio no van escritos en el código.** Daño, vida, precios y oleadas viven en archivos de datos. [Aceptada]
+15. **El juego está en español de España y en inglés, y ningún texto visible va escrito en el código.** Se guardan en un archivo por idioma y se cargan por su código, como explica «Textos» en la sección Técnica. [Idiomas: GDD §2.7; el método, Tomás]
+16. **Sin contraseñas, claves ni datos personales en el repositorio.** Es público. [Aceptada]
+
+## El juego
+
+### Partida (§2.1, §3.2)
+
+| Fase | Zona | Novedad del mapa | Ejemplos de jefe (se elige uno al azar) |
+|---|---|---|---|
+| 1 | Casa | Plano, pocos obstáculos | Robot aspirador, juguete radiocontrol, caña con pluma |
+| 2 | Calle | Decoración que tapa la visión | Coche, persona andando |
+| 3 | Parque | Elementos naturales, como agua | Perro, niño jugando |
+| 4 | Campo | Decoración y elementos naturales | Lobo, cazador |
+| Libre | Campo de noche | Mapa nuevo, oleadas infinitas | Sin definir |
+
+- Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada.
+- La dificultad de una fase arranca donde terminó la anterior.
+- Hay una animación al inicio y otra en cada cambio de fase.
+- Los mapas son procedurales, con restricciones por fase. Llegan en la 0.4.0; hasta entonces se usan mapas fijos.
+
+### Economía y progresión (§3.1.1, §4.1)
+
+- **Dinero («Felipesos», nombre provisional):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
+- **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Desbloquea las mejoras que luego se compran con dinero.
+- **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa.
+
+### Mapa y medidas (§9)
+
+- Cuadrícula de 20 × 12.
+- Alcance en casillas: muy corto 1, corto 2, medio 3, largo 4, muy largo 5.
+- Velocidad base de los enemigos: 1,3 casillas por segundo.
+- La decoración puede bloquear la visión de las tropas. Sobre el agua solo se colocan tropas de agua.
+
+### Tropas (§4.3.2)
+
+La velocidad de ataque son **segundos entre ataques**, así que menos es más rápido.
+
+| Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia total |
+|---|---|---|---|---|---|
+| Gato básico | 3 | 0,5 s | Muy corto | Todos los que estén en rango | 11⁵ |
+| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 12⁵ |
+| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 13⁵ |
+| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 14⁵ |
+
+| Tier | Básico | Lanza piedras | Enfermo | Flotador |
+|---|---|---|---|---|
+| 1 | Velocidad 0,35 s | Daño 4 | Velocidad 1,5 s | Velocidad 0,35 s |
+| 2 | Daño 5 | Velocidad 0,65 s | Alcance largo | Daño 7 |
+| 3A | Quemadura: 0,2 × daño por segundo, 3 s | Rifle: ráfagas de 2 | Ralentización de 5 s | Empuja un poco hacia atrás; velocidad «1 por segundo» |
+| 4A | Velocidad 0,20 s | Velocidad 0,5 s | Ralentiza un 75 %; velocidad 1 s | Daño 9 |
+| 5A | Alcance corto; quemadura de 15 por segundo, 5 s | Ráfagas de 4 | 1 de daño por segundo mientras ralentiza | Golpea a todos en su alcance; el choque entre enemigos hace 1 de daño |
+| 3B | Golpea a 2 enemigos | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Sin definir |
+| 4B | Daño 10 | Daño 8 | Ralentización de 7 s | Sin definir |
+| 5B | Golpea a 5 enemigos | Alcance corto; golpea a todos en su alcance | Ataca a todos en su alcance | Sin definir |
+| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance largo | Sin definir |
+| 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Sin definir |
+| 5C | Activa «Caza» | Activa «Bombardeo» | Activa «Bilis» | Sin definir |
+
+| Habilidad activa (§4.3.3) | Efecto | Recarga |
+|---|---|---|
+| Caza | Salta sobre el enemigo más cercano: 15 de daño en área muy corta | 15 s |
+| Bombardeo | Bomba en un área muy pequeña elegida: 10 de daño. Los supervivientes reciben un 50 % más de daño de los gatos lanza piedras | 45 s |
+| Bilis | Lanza el ataque a todos los enemigos del mapa | 30 s |
+
+### Enemigos (§3.3.2, §4.3.4)
+
+- **Ratón:** enemigo base. Sus variantes tienen más velocidad, más vida o ambas.
+- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo.
+- **Robot aspirador:** jefe con mucha más vida que el resto y más lento.
+- Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase.
+- El sprite de un enemigo cambia cada 5 puntos de vida. El de una tropa, con cada mejora.
+
+### Controles en PC (§5)
+
+| Entrada | Acción |
+|---|---|
+| Clic izquierdo | Tienda, pausa, seleccionar, mejorar y vender tropa |
+| Mantener clic izquierdo y arrastrar | Colocar una tropa; al soltar en un lugar no válido se cancela la compra |
+| Clic derecho | Cancelar el arrastre |
+| Rueda | Zoom |
+| T / D / U | Tienda / vender tropa / mejoras de la tropa |
+| Espacio | Alternar rápido, lento y pausa |
+| Escape | Menú de pausa |
+
+### Pantallas (§7, §8)
+
+- **Flujo:** inicio (logo) → carga → menú principal → juego → modo libre. Ajustes y mejoras se abren desde el menú, el juego y el modo libre, y al cerrarse devuelven a la pantalla anterior.
+- **HUD:** pausa arriba a la izquierda; fase, oleada, vida y dinero arriba a la derecha.
+
+### Tutorial (§9.1)
+
+Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad variada y 20 con velocidad y vida variadas. Empieza en pausa hasta colocar la primera tropa, y se pausa para explicar las mejoras y cada tipo de modificador.
+
+### Sonido (§2.8)
+
+Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
+
+## Hoja de ruta (§2.9)
+
+| Versión | Alcance | Estimación |
+|---|---|---|
+| **0.1.0** | Movimiento de enemigos, ataque de tropas, fases de combate, interfaz inicial | 8 semanas |
+| 0.2.0 | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
+| 0.3.0 | Todas las interfaces y mejora individual de tropas | 4 semanas |
+| 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
+
+Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
+
+## Técnica
+
+Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Claude.
+
+- **Motor:** Unity 6.7 LTS con C#. Decidido por Tomás el 29/12/2026. La revisión exacta será la que figure en `ProjectSettings/ProjectVersion.txt` cuando exista el proyecto.
+- **Gráficos:** 2D inicialmente. Decidido por Tomás el 29/12/2026.
+- **Textos:** idea de Tomás, cerrada el 29/12/2026.
+  - Cada texto tiene un código único y legible, como `tienda.comprar`.
+  - Un método propio recibe solo el código, `Texto("tienda.comprar")`, y lee por dentro la variable global de idioma.
+  - Hay un archivo por idioma. Si falta una traducción, se muestra el código.
+  - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
+  - No se usa el paquete Localization de Unity.
+- **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
+- **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
+- **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
+- **Idioma:** código en inglés; documentación, commits y pull requests en español.
+- **Pruebas:** todo cambio en las reglas lleva las suyas. Los comandos se añadirán aquí cuando exista el proyecto.
+
+## Pendiente de decidir
+
+Al resolver un punto, pásalo a su sección y bórralo de aquí.
+
+**Antes de la 0.1.0**
+
+- Dinero inicial, precio de las tropas y vida base de los enemigos.
+- Cantidad de enemigos por oleada.
+- Recompensa por superar oleadas y fases.
+- Tienda a la derecha (§4.1) o abajo (§7).
+- Contador de presas escapadas de 0 a 100 (§2.1) o vida que baja desde 100 (§7).
+- Desde dónde se mide el alcance. Desde el centro del gato, un alcance de 1 apenas toca el camino de la casilla vecina.
+- Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
+- Cuánto cuenta un jefe que escapa.
+
+**Antes de la 0.2.0**
+
+- El gato básico ya golpea a todos en su rango, así que 3B (2 enemigos) y 5B (5) lo empeoran.
+- El 3A del flotador, «1 por segundo», es más lento que su tier 1 (0,35 s).
+- El 3C del enfermo da alcance largo, que ya tiene desde el tier 2.
+- Ramas B y C del flotador y su habilidad activa.
+- La activa está en la rama C de las tablas, pero §4.1 la sitúa por lo general en la central.
+- Qué tropas alcanzan a los pájaros que vuelan alto.
+- Si rifle, escopeta y francotirador encajan con PEGI 7, o se cambian por versiones de juguete.
+
+**Antes de la 0.3.0**
+
+- La experiencia se gana por ataques (§2.1) o por eliminaciones (§4.1), y cómo se reparte x⁵ entre los tiers.
+- Precio de las mejoras y valor de venta de las tropas.
+
+**Sin fecha**
+
+- Nombre del juego y de la moneda.
+- Si §6 dice «contrapicado» por error: §2.5 dice «picado».
+- En qué versión entran el tutorial, las animaciones, el sonido y el modo libre.
