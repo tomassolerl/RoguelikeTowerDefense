@@ -372,6 +372,14 @@
     {
       "key": "desarrollo.mejoras",
       "value": "Unlock upgrades"
+    },
+    {
+      "key": "desarrollo.reiniciar_experiencia",
+      "value": "Reset experience"
+    },
+    {
+      "key": "desarrollo.experiencia",
+      "value": "+{0:N0} exp."
     }
   ]
 }

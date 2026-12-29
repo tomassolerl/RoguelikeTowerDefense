@@ -20,7 +20,11 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Botones de desarrollo
 
-A la derecha de la tienda hay cuatro botones para probar el juego: desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos. Solo se ven en el editor y en las compilaciones con **Development Build** marcado.
+A la derecha de la tienda hay cuatro botones para probar el juego: desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
+
+En la pantalla de mejoras hay otros tres, que solo afectan al tipo de gato que se está viendo: dos suman 1000 y 500.000 de experiencia, y el tercero la deja a 0 y vuelve a bloquear sus mejoras canjeadas. Los tres cambian el progreso guardado. Los gatos que ya están en el mapa conservan lo que han comprado.
+
+Todos estos botones solo se ven en el editor y en las compilaciones con **Development Build** marcado.
 
 ## Estructura
 

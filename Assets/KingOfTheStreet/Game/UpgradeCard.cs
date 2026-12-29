@@ -41,7 +41,7 @@ namespace KingOfTheStreet.Game
             bool canClick = newState == UpgradeState.Available || canUnlock;
             state.color = canClick ? availableText : otherText;
             button.enabled = canClick;
-            background.color = isConfirming ? confirming : canUnlock ? reachable : ColorOf(newState);
+            background.color = isConfirming ? confirming : canUnlock && newState != UpgradeState.Bought ? reachable : ColorOf(newState);
         }
 
         private Color ColorOf(UpgradeState newState)

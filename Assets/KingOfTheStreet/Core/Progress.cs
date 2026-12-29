@@ -87,6 +87,13 @@ namespace KingOfTheStreet.Core
         public void Add(string troopId, int points) =>
             experience[troopId] = (int)Math.Min(int.MaxValue, (long)ExperienceOf(troopId) + Math.Max(0, points));
 
+        /// <summary>Only for development: leaves a type without experience or unlocked upgrades.</summary>
+        public void Reset(string troopId)
+        {
+            experience.Remove(troopId);
+            unlocked.Remove(troopId);
+        }
+
         public bool IsUnlocked(TroopData type, UpgradeData upgrade) =>
             unlocked.TryGetValue(type.id, out List<string> upgrades) && upgrades.Contains(upgrade.Id);
 

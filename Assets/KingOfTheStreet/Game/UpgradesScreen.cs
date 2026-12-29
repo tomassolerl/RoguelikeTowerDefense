@@ -20,6 +20,13 @@ namespace KingOfTheStreet.Game
             public GameObject missing;
         }
 
+        [Serializable]
+        private sealed class ExperienceButton
+        {
+            public TextButton button;
+            public int points;
+        }
+
         [SerializeField] private LocalizedText title;
         [SerializeField] private LocalizedText money;
         [SerializeField] private LocalizedText experience;
@@ -28,6 +35,11 @@ namespace KingOfTheStreet.Game
         [SerializeField] private UpgradeTab tabPrefab;
         [SerializeField] private UpgradeCard[] cards;
         [SerializeField] private Branch[] branches;
+
+        [Header("Development")]
+        [Tooltip("Holds the buttons that change the experience. They never show in the final game.")]
+        [SerializeField] private GameObject devButtons;
+        [SerializeField] private ExperienceButton[] experienceButtons;
 
         private readonly List<UpgradeTab> tabList = new List<UpgradeTab>();
         private GameData data;
@@ -60,6 +72,13 @@ namespace KingOfTheStreet.Game
             }
             foreach (UpgradeCard card in cards)
                 card.Button.onClick.AddListener(() => Click(UpgradeOf(card)));
+
+            devButtons.SetActive(Debug.isDebugBuild);
+            foreach (ExperienceButton item in experienceButtons)
+            {
+                item.button.Set("desarrollo.experiencia", () => ChangeProgress(() => progress.Add(type.id, item.points)));
+                item.button.SetText("desarrollo.experiencia", item.points);
+            }
         }
 
         /// <summary>Every type of troop.</summary>
@@ -84,6 +103,16 @@ namespace KingOfTheStreet.Game
         }
 
         public void Close() => gameObject.SetActive(false);
+
+        /// <summary>Only for development.</summary>
+        public void ResetExperience() => ChangeProgress(() => progress.Reset(type.id));
+
+        private void ChangeProgress(Action change)
+        {
+            change();
+            save();
+            Refresh();
+        }
 
         private void Click(UpgradeData upgrade)
         {
@@ -118,8 +147,9 @@ namespace KingOfTheStreet.Game
                 if (upgrade == null)
                     continue;
                 UpgradeState state = StateOf(upgrade);
+                bool canUnlock = CanUnlock(upgrade);
                 card.Show(catalog.CatOf(type.id).PictureOf(upgrade), UpgradeTexts.Describe(data, upgrade),
-                    StateText(upgrade, state), state, CanUnlock(upgrade), confirming == upgrade);
+                    canUnlock ? UnlockText(upgrade) : StateText(upgrade, state), state, canUnlock, confirming == upgrade);
             }
             foreach (Branch branch in branches)
                 branch.missing.SetActive(!type.upgrades.Any(u => u.branch == branch.id));
@@ -134,7 +164,9 @@ namespace KingOfTheStreet.Game
             return progress.IsUnlocked(type, upgrade) ? UpgradeState.NeedsPrevious : UpgradeState.Locked;
         }
 
-        private bool CanUnlock(UpgradeData upgrade) => StateOf(upgrade) == UpgradeState.Locked && progress.CanUnlock(type, upgrade);
+        // A troop can have upgrades that are locked again, if the experience was reset during the run.
+        private bool CanUnlock(UpgradeData upgrade) =>
+            StateOf(upgrade) is UpgradeState.Locked or UpgradeState.Bought && progress.CanUnlock(type, upgrade);
 
         private string StateText(UpgradeData upgrade, UpgradeState state)
         {
@@ -148,11 +180,12 @@ namespace KingOfTheStreet.Game
             }
         }
 
+        private string UnlockText(UpgradeData upgrade) =>
+            Texts.Get(confirming == upgrade ? "mejora.confirmar" : "mejora.canjear", type.ExperienceFor(upgrade.tier));
+
         private string LockedText(UpgradeData upgrade)
         {
             int cost = type.ExperienceFor(upgrade.tier);
-            if (progress.CanUnlock(type, upgrade))
-                return Texts.Get(confirming == upgrade ? "mejora.confirmar" : "mejora.canjear", cost);
             return progress.ExperienceOf(type.id) < cost
                 ? Texts.Get("mejora.experiencia", progress.ExperienceOf(type.id), cost)
                 : Texts.Get("mejora.falta_anterior");
