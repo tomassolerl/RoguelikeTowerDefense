@@ -202,7 +202,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Ramas B y C del flotador y su habilidad activa. Tomás las verá más adelante; en el juego salen como «Próximamente».
 - La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
 - Si rifle, escopeta y francotirador de juguete encajan.
-- Reparto de la experiencia entre tiers: los cuatro primeros llegan en unas 4 partidas, y el quinto, en 30 a 50.
+- Reparto de la experiencia entre tiers: los cuatro primeros llegan en 3 a 8 partidas, y el quinto, en 30 a 50.
 - Precio de las mejoras y valor de venta.
 - Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
 - Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa cada rama en unas 21 partidas, la mitad que quien usa los cuatro tipos.
