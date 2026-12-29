@@ -34,7 +34,6 @@ namespace KingOfTheStreet.Core
         public int gridHeight;
         public int maxEscaped;
         public int startingMoney;
-        public int waveReward;
         public int phaseReward;
         /// <summary>Seconds before the first wave of a phase. Placing a troop starts it at once.</summary>
         public float phaseDelay;
@@ -361,6 +360,8 @@ namespace KingOfTheStreet.Core
         public float variantChance;
         /// <summary>Multiplies what the variants gain: with 1.5, one with double health has 2.5 times as much.</summary>
         public float variantPower;
+        /// <summary>Money for clearing the wave.</summary>
+        public int reward;
     }
 
     /// <summary>A rectangle of cells, from its lower left corner.</summary>

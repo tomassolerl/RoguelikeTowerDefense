@@ -57,10 +57,11 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Llenar el mapa de gatos de nivel 2 o 3 no puede bastar para superar la fase 4. Para evitarlo, los enemigos llevan un escudo que el jugador no ve: aguanta mucho daño, pero los gatos con el nivel que pide la fase lo atraviesan y dañan la vida.
 - El escudo está en las cuatro fases y lo atraviesan los gatos de nivel 2, 3, 4 y 5, en ese orden.
 - Las mejoras de los niveles altos cuestan más Felipesos, y el precio crece con cada nivel. Los niveles bajos se quedan como están.
-- El coste en experiencia de los niveles 3 y 4 sube y el del 5 baja, a medio camino entre la 0.3.0 y lo que propuso Claude. Como la fase 4 es ahora más dura, el 5 baja más que el punto medio exacto, para que la primera victoria no se retrase.
-- Valores provisionales del escudo, en veces la vida del enemigo, de la primera oleada a la última: Casa de 1,25 a 5; Calle de 2 a 4; Parque de 3 a 6; Campo de 2,4 a 3.
-- El Campo empieza con un 44 % más de vida que el final del Parque.
-- En las simulaciones, con hasta 2 gatos al máximo se gana la partida entre el 0 y el 8 % de las veces; con 3, entre el 10 y el 51 %; con 4, entre el 44 y el 88 %, y sin límite, entre el 62 y el 96 %. La cifra baja es de quien coloca sin fijarse y la alta, de quien coloca bien. Sin gatos al máximo no se gana. La primera victoria llega entre las partidas 39 y 50.
+- El coste en experiencia de los niveles 3 y 4 sube y el del 5 baja, a medio camino entre la 0.3.0 y lo que propuso Claude. El 5 baja más que el punto medio exacto, para que la primera victoria no se retrase; Tomás lo aceptó el 29/12/2026.
+- Valores provisionales del escudo, en veces la vida del enemigo, de la primera oleada a la última: Casa de 1,25 a 5; Calle de 2 a 4; Parque de 3 a 6; Campo, ninguno hasta la oleada 5 y de 0,3 a 30 entre la 6 y la 10.
+- **Economía de la fase 4:** hasta la oleada 5, tener un gato al máximo debe ser muy raro. Quien planifica bien llega a unos 4 en las últimas oleadas; con una mala gestión del dinero no se gana o es muy difícil. Decidido por Tomás el 29/12/2026.
+- Para lograrlo, con valores provisionales: la mejora 5 cuesta entre 2700 y 3960, superar las oleadas 5 a 9 del Campo da entre 1900 y 2400 Felipesos, y en las últimas salen muchos más enemigos, hasta 96 en la 10.
+- En las simulaciones, quien planifica bien tiene 3 gatos al máximo en la oleada 8 y entre 4 y 5 al final, y gana el 26 % de las veces si coloca sin fijarse y el 83 % si coloca bien. Quien nunca ahorra gana el 5 % y el 22 %, y quien compra el primer gato al máximo nada más entrar en el Campo, el 1 % y el 7 %. Sin gatos al máximo no se gana. La primera victoria llega entre las partidas 34 y 60, con una media de 44.
 - **Objetivo:** una curva en la que se note la progresión pero que pida tiempo de juego, que siga fresca tras muchas horas y que motive a superar todas las fases.
 
 ### Mapas al azar
@@ -80,7 +81,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - Cuando haya varios jefes por fase, el jefe también dependerá de la seed.
-- La seed lleva su versión delante, como `2-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `3-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -111,10 +112,10 @@ La velocidad de ataque son **segundos entre ataques**, así que menos es más r�
 
 | Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia de la última mejora |
 |---|---|---|---|---|---|
-| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 218.000 (primera rama en 39 a 47 partidas) |
-| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 234.000 (33 a 37) |
-| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 40.000 (29 a 40) |
-| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 100.000 (43 a 47) |
+| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 260.000 (primera rama en 38 a 49 partidas) |
+| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 279.000 (34 a 39) |
+| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 48.000 (30 a 44) |
+| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 130.000 (40 a 46) |
 
 El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
 
@@ -234,10 +235,10 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Ramas B y C del flotador y su habilidad activa. Tomás las verá más adelante; en el juego salen como «Próximamente».
 - La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
 - Si rifle, escopeta y francotirador de juguete encajan.
-- Reparto de la experiencia entre tiers: el cuarto llega en 10 a 20 partidas, y el quinto, en 30 a 47.
-- Valor de venta. Los precios de los tiers 3, 4 y 5 son provisionales: básico 190, 380 y 750 (900 en 5A); lanza piedras 150, 300 y 600; enfermo y flotador 100, 210 y 420.
+- Reparto de la experiencia entre tiers: el cuarto llega en 10 a 20 partidas, y el quinto, en 30 a 49.
+- Valor de venta. Los precios de los tiers 3, 4 y 5 son provisionales: básico 180, 420 y 3600 (3960 en 5A); lanza piedras 150, 350 y 3000; enfermo y flotador 140, 320 y 2700.
 - Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
-- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa la primera rama en 45 a 68 partidas, más que quien usa los cuatro tipos.
+- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa la primera rama en 45 a 66 partidas, más que quien usa los cuatro tipos.
 
 **Sin fecha**
 

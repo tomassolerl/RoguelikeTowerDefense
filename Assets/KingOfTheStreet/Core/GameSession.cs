@@ -567,7 +567,7 @@ namespace KingOfTheStreet.Core
         {
             projectiles.Clear();
             stains.Clear();
-            Money += data.run.waveReward;
+            Money += Phase.waves[WaveIndex].reward;
             if (WaveIndex < Phase.waves.Length - 1)
             {
                 WaveIndex++;

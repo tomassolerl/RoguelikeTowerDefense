@@ -28,10 +28,33 @@ internal static class Bots
         /// <summary>The most cats that it takes to the last tier, among those that do damage. The others stay in <see cref="Rest"/>.</summary>
         public int MaxedCats = int.MaxValue;
         public int Rest = UpgradeData.MaxTier - 1;
+        /// <summary>In the last phase it goes straight for cats at the last tier, instead of getting enough of the tier before.</summary>
+        public bool Rushes;
+        /// <summary>Bad with money: in the last phase it buys this many cats and takes all of them up at the same time.</summary>
+        public int Spreads;
+        /// <summary>Bad with money: every three waves it sells a cat, at a loss, to buy another one.</summary>
+        public bool Resells;
+        /// <summary>Bad with money: it never saves. It buys the best upgrade that it can pay now or, without one, another cat.</summary>
+        public bool Impulsive;
         /// <summary>With this many cats, it starts to upgrade them.</summary>
         public int UpgradesFrom = 2;
         /// <summary>If set, it spends its experience on whole branches, in this order.</summary>
         public string UnlockOrder;
+    }
+
+    private sealed class Result
+    {
+        public bool Won;
+        public int Phase;
+        public int Wave;
+        public int[] Escaped;
+        public int Troops;
+        public float Minutes;
+        public string Attacks;
+        /// <summary>Cats at the last tier when each wave of the last phase starts, and at the end. Shorter if the run ends before.</summary>
+        public readonly List<int> Maxed = new List<int>();
+        /// <summary>All the money earned until the same moments, spent or not.</summary>
+        public readonly List<int> Earned = new List<int>();
     }
 
     private static readonly string[] AllFour = { "basic_cat", "stone_cat", "float_cat", "sick_cat" };
@@ -61,6 +84,14 @@ internal static class Bots
         new Player { Name = "3 at 5, the rest up to 4", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", MaxedCats = 3 },
         new Player { Name = "4 at 5, the rest up to 4", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", MaxedCats = 4 },
         new Player { Name = "6 at 5, the rest up to 4", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", MaxedCats = 6 },
+        new Player { Name = "Rushes", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", Rushes = true },
+        new Player { Name = "Rushes, good cells", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", Rushes = true },
+        new Player { Name = "14 cats before saving", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", Spreads = 14 },
+        new Player { Name = "Bad with money: resells", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", Resells = true },
+        new Player { Name = "Bad with money: never saves", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", Impulsive = true },
+        new Player { Name = "14 cats before saving, good cells", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", Spreads = 14 },
+        new Player { Name = "Bad with money: resells, good cells", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", Resells = true },
+        new Player { Name = "Bad with money: never saves, good cells", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", Impulsive = true },
         new Player { Name = "2 at 5, good cells", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", MaxedCats = 2 },
         new Player { Name = "3 at 5, good cells", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", MaxedCats = 3 },
         new Player { Name = "4 at 5, good cells", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", MaxedCats = 4 },
@@ -111,15 +142,22 @@ internal static class Bots
     {
         foreach (Player player in Players.Where(p => p.Name.Contains(filter)))
         {
-            var results = new (bool won, int phase, int wave, int[] escaped, int troops, float minutes, string attacks)[Runs];
+            var results = new Result[Runs];
             Parallel.For(0, Runs, seed => results[seed] = Play(load(), player, seed, null));
-            Console.WriteLine($"{player.Name}: wins {results.Count(r => r.won)} of {Runs}");
-            var lost = results.Where(r => !r.won).Select(r => $"{r.phase + 1}-{r.wave + 1}").OrderBy(r => r.Length).ThenBy(r => r);
+            Console.WriteLine($"{player.Name}: wins {results.Count(r => r.Won)} of {Runs}");
+            var lost = results.Where(r => !r.Won).Select(r => $"{r.Phase + 1}-{r.Wave + 1}").OrderBy(r => r.Length).ThenBy(r => r);
             Console.WriteLine("  lost in: " + string.Join(" ", lost));
             Console.WriteLine("  mean escaped by phase: " + string.Join(" / ",
-                Enumerable.Range(0, 4).Select(p => results.Average(r => r.escaped[p]).ToString("0"))) +
-                $", most troops {results.Max(r => r.troops)}, {results.Average(r => r.minutes):0} min");
-            Console.WriteLine("  attacks in the first run: " + results[0].attacks);
+                Enumerable.Range(0, 4).Select(p => results.Average(r => r.Escaped[p]).ToString("0"))) +
+                $", most troops {results.Max(r => r.Troops)}, {results.Average(r => r.Minutes):0} min");
+            Console.WriteLine("  attacks in the first run: " + results[0].Attacks);
+            foreach (int wave in new[] { 1, 5, 8, 10, 11 })
+            {
+                Result[] there = results.Where(r => r.Maxed.Count >= wave).ToArray();
+                if (there.Length > 0)
+                    Console.WriteLine($"  {(wave > 10 ? "after the last wave" : "4-" + wave)}: {there.Average(r => r.Maxed[wave - 1]):0.0} cats at the last tier " +
+                        $"({there.Min(r => r.Maxed[wave - 1])} to {there.Max(r => r.Maxed[wave - 1])}), {there.Average(r => r.Earned[wave - 1]):0} earned, in {there.Length} runs");
+            }
         }
     }
 
@@ -185,10 +223,10 @@ internal static class Bots
             for (int run = 0; run < runs; run++)
             {
                 GameData data = load();
-                var (won, phase, wave, _, _, minutes, _) = Play(data, player, p * 1000 + run + 1, progress);
+                Result result = Play(data, player, p * 1000 + run + 1, progress);
                 Unlock(data, progress, player);
-                hours += minutes / 60;
-                results[p, run] = (won, phase, wave, data.troops.Sum(t => t.upgrades.Count(u => progress.IsUnlocked(t, u))), hours);
+                hours += result.Minutes / 60;
+                results[p, run] = (result.Won, result.Phase, result.Wave, data.troops.Sum(t => t.upgrades.Count(u => progress.IsUnlocked(t, u))), hours);
             }
         });
         string Row(Func<int, string> value) => string.Join("  ", Enumerable.Range(0, players).Select(value));
@@ -231,7 +269,7 @@ internal static class Bots
     }
 
     /// <param name="progress">Null to start with what the player says.</param>
-    private static (bool, int, int, int[], int, float, string) Play(GameData data, Player player, int seed, Progress progress)
+    private static Result Play(GameData data, Player player, int seed, Progress progress)
     {
         if (progress == null)
         {
@@ -247,27 +285,53 @@ internal static class Bots
         var attacks = data.troops.ToDictionary(t => t.id, _ => 0);
         session.TroopAttacked += t => attacks[t.Type.id]++;
         var random = new Random(seed);
+        int lost = 0;
+        bool resell = false;
         var escaped = new int[data.phases.Length];
         session.EnemyEscaped += _ => escaped[session.PhaseIndex]++;
-        int troops = 0, turn = 0;
-        float time = 0;
+        var result = new Result { Escaped = escaped };
+        void Note()
+        {
+            if (session.PhaseIndex < data.phases.Length - 1)
+                return;
+            result.Maxed.Add(session.Troops.Count(t => t.Level == UpgradeData.MaxTier));
+            result.Earned.Add(session.Money + session.Troops.Sum(t => t.Spent) + lost);
+        }
+        session.StateChanged += state =>
+        {
+            if (state == SessionState.Won || state == SessionState.Fighting)
+                Note();
+            if (state == SessionState.Fighting)
+                resell = player.Resells && session.WaveIndex % 3 == 2;
+        };
+        int turn = 0;
         while (!session.IsOver)
         {
             if (session.State == SessionState.PhaseCleared)
                 session.StartNextPhase();
             if (player.UnlockOrder != null)
                 Unlock(data, progress, player);
+            if (resell && session.Troops.Count > 1)
+            {
+                Troop sold = session.Troops[random.Next(session.Troops.Count)];
+                lost += sold.Spent - session.SellValue(sold);
+                session.Sell(sold);
+            }
+            resell = false;
             while (Upgrade(session, player) && Buy(data, session, player, random, ref turn))
             {
             }
             foreach (Troop troop in session.Troops.Where(session.CanUseAbility))
                 session.UseAbility(troop, session.Enemies.OrderBy(e => -e.Distance).Select(e => e.Position).FirstOrDefault());
-            troops = Math.Max(troops, session.Troops.Count);
+            result.Troops = Math.Max(result.Troops, session.Troops.Count);
             session.Advance(0.5f);
-            time += 0.5f;
+            result.Minutes += 0.5f / 60;
         }
-        return (session.State == SessionState.Won, session.PhaseIndex, session.WaveIndex, escaped, troops, time / 60,
-            string.Join(", ", attacks.Select(a => a.Key + " " + a.Value)));
+        result.Won = session.State == SessionState.Won;
+        result.Phase = session.PhaseIndex;
+        result.Wave = session.WaveIndex;
+        result.Attacks = string.Join(", ", attacks.Select(a => a.Key + " " + a.Value));
+        return result;
     }
 
     /// <summary>
@@ -282,8 +346,28 @@ internal static class Bots
                 return true;
             var options = session.Troops.Select((troop, i) => (troop, upgrade: Next(session, troop, player, i)))
                 .Where(n => n.upgrade != null).OrderByDescending(n => n.troop.Level).ToList();
-            var next = options.FirstOrDefault(n => n.troop.Level < session.Phase.shieldLevel);
-            if (next.upgrade == null && session.Troops.Count >= 5 + session.PhaseIndex + session.WaveIndex / 2)
+            if (player.Spreads > 0 && session.PhaseIndex == 3)
+            {
+                // Everyone goes up together, the last one first.
+                var lowest = options.LastOrDefault();
+                if (session.Troops.Count < player.Spreads || lowest.upgrade == null)
+                    return true;
+                if (!session.Upgrade(lowest.troop, lowest.upgrade))
+                    return false;
+                continue;
+            }
+            if (player.Impulsive)
+            {
+                var now = options.FirstOrDefault(n => n.upgrade.cost <= session.Money);
+                if (now.upgrade == null)
+                    return true;
+                session.Upgrade(now.troop, now.upgrade);
+                continue;
+            }
+            bool isLast = session.PhaseIndex == 3;
+            int needed = isLast && !player.Rushes ? UpgradeData.MaxTier - 1 : session.Phase.shieldLevel;
+            var next = options.FirstOrDefault(n => n.troop.Level < needed);
+            if (next.upgrade == null && session.Troops.Count >= (isLast ? 8 : 5 + session.PhaseIndex + session.WaveIndex / 2))
                 next = options.FirstOrDefault();
             if (next.upgrade == null)
                 return true;

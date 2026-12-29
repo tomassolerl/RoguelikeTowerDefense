@@ -12,7 +12,7 @@ internal static class Tests
         {
             run = new RunData
             {
-                gridWidth = 20, gridHeight = 12, maxEscaped = maxEscaped, startingMoney = 200, waveReward = 25,
+                gridWidth = 20, gridHeight = 12, maxEscaped = maxEscaped, startingMoney = 200,
                 phaseReward = 100, phaseDelay = 30, waveDelay = 4, rangeOffset = 0.5f,
                 propRadius = 0.45f, sellShare = 0.7f, experiencePerAttack = 1, experienceFloor = 1, burstInterval = 0.1f, bumpDistance = 0.4f
             },
@@ -45,7 +45,8 @@ internal static class Tests
                     points = enemies,
                     spawnInterval = 1,
                     health = 1,
-                    variantPower = 1
+                    variantPower = 1,
+                    reward = 25
                 }).ToArray()
             }).ToArray()
         };
@@ -297,7 +298,7 @@ internal static class Tests
                  waves[i].variantChance >= waves[i - 1].variantChance &&
                  waves[i].variantPower >= waves[i - 1].variantPower, "wave " + (i + 1) + " is easier than the one before");
         Equal("2,3,4,5", string.Join(",", data.phases.Select(p => p.shieldLevel)), "upgrades that ignore the shield in each phase");
-        True(waves.All(w => w.shield > 0), "waves without shield");
+        True(data.phases.All(p => p.waves[p.waves.Length - 1].shield > 0), "a phase without shield");
         foreach (PatternData pattern in data.patterns)
             True(pattern.minSize > 0 && pattern.maxSize >= pattern.minSize && pattern.gap > 0 && pattern.pause > 0,
                 "pattern " + pattern.id);
@@ -456,7 +457,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("2 b8df49cfb0d7b259", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("3 c176ee408971630c", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()

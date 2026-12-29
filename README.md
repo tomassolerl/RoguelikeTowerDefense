@@ -103,6 +103,7 @@ Cada oleada se genera al empezar, con la semilla de la partida. Todo se configur
 - `patterns`: formas de salir de un grupo, con su tamaño, el tiempo entre enemigos (`gap`) y la pausa posterior (`pause`).
 - `enemies` de cada fase: qué enemigos comunes salen y con qué frecuencia.
 - `waves` de cada fase: `points` limita cuántos enemigos salen, `health` multiplica su vida y `variantChance` es la probabilidad de que un enemigo sea especial y `variantPower` multiplica lo que gana la variante.
+- `reward` de cada oleada: Felipesos que da superarla.
 - `shieldLevel` de cada fase y `shield` de cada oleada: el escudo oculto. Los gatos con menos mejoras que `shieldLevel` tienen que gastarlo antes de quitar vida; los demás lo ignoran. `shield` es su tamaño, en veces la vida del enemigo.
 
 ## Probar las reglas sin Unity
