@@ -682,6 +682,70 @@ internal static class Tests
         Equal(UpgradeState.Locked, session.StateOf(troop, Find("4b")), "the fourth in the run");
     }
 
+    public static void ResettingATypeLeavesTheOthers()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        var progress = new Progress();
+        progress.Add("melee", 20);
+        progress.Add("thrower", 7);
+        progress.Unlock(type, type.upgrades[0]);
+        progress.Reset("melee");
+        Equal(0, progress.ExperienceOf("melee"), "experience");
+        True(!progress.IsUnlocked(type, type.upgrades[0]), "its upgrades are locked again");
+        Equal(7, progress.ExperienceOf("thrower"), "the other type");
+        progress.Add("melee", 3);
+        True(progress.Unlock(type, type.upgrades[0]), "and can be unlocked again");
+    }
+
+    public static void ResettingDoesNotTouchTheTroopsOnTheMap()
+    {
+        GameData data = WithUpgrades(Small(health: 100000), "melee");
+        data.enemies[0].speed = 0.1f;
+        data.abilities = new[] { new AbilityData { id = "hunt", aim = "nearest", damage = 15, radius = 1, cooldown = 1 } };
+        TroopData type = data.Troop("melee");
+        UpgradeData Find(string id) => type.upgrades.First(u => u.Id == id);
+        Find("5b").changes = new[] { new StatChange { stat = "ability", text = "hunt" } };
+        var progress = new Progress();
+        progress.Add("melee", 10000);
+        foreach (string id in new[] { "1", "2", "3a", "3b", "4b", "5b" })
+            True(progress.Unlock(type, Find(id)), "unlock " + id);
+        var session = new GameSession(data, 1, progress);
+        session.AddMoney(1000);
+        Troop third = session.PlaceTroop(type, new Cell(0, 4)), fifth = session.PlaceTroop(type, new Cell(0, 6));
+        foreach (string id in new[] { "1", "2", "3a" })
+            True(session.Upgrade(third, Find(id)), "buy " + id);
+        foreach (string id in new[] { "1", "2", "3b", "4b", "5b" })
+            True(session.Upgrade(fifth, Find(id)), "buy " + id);
+        RunUntil(session, () => session.Enemies.Count > 0);
+
+        progress.Reset("melee");
+        // The same as closing the game and opening it again.
+        Progress read = Progress.FromFile(progress.ToFile(), data.troops);
+        Equal(0, read.ExperienceOf("melee"), "saved experience");
+        True(type.upgrades.All(u => !read.IsUnlocked(type, u)), "nothing comes back from the file");
+
+        Equal(3, third.Level, "level on the map");
+        Equal(7f, third.Data.damage, "its values");
+        Equal(UpgradeState.Bought, session.StateOf(third, Find("3a")), "what it has");
+        Equal(UpgradeState.Closed, session.StateOf(third, Find("3b")), "the other branch");
+        Equal(UpgradeState.Locked, session.StateOf(third, Find("4a")), "the next one");
+        True(!session.Upgrade(third, Find("4a")), "cannot be bought");
+        int attacks = 0;
+        session.TroopAttacked += t => attacks += t == third ? 1 : 0;
+        RunUntil(session, () => attacks == 3);
+        True(progress.ExperienceOf("melee") > 0, "it earns experience again");
+        True(session.UseAbility(fifth), "the ability still works");
+
+        progress.Add("melee", 3 + 9 + 27 + 81);
+        foreach (string id in new[] { "1", "2", "3a", "4a" })
+            True(progress.Unlock(type, Find(id)), "unlock again " + id);
+        True(session.Upgrade(third, Find("4a")), "and then the next one can be bought");
+        progress.Reset("melee");
+        True(session.Sell(third) && session.Sell(fifth), "both can be sold");
+        session.Advance(5);
+    }
+
     public static void ProgressOfVersionOneKeepsEverything()
     {
         GameData data = WithUpgrades(Small(), "melee");

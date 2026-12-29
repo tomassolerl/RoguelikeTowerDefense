@@ -101,7 +101,21 @@ namespace KingOfTheStreet.Game
                     AddMissingBranch(panel, row);
 
             UiFactory.TextButton(UiFactory.Box("Back", panel, Top, new Vector2(0f, -900f), new Vector2(420f, 76f)), "menu.volver", Close);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            DevTools.AddExperienceButtons(panel,
+                () => ChangeProgress(() => progress.Reset(type.id)),
+                () => ChangeProgress(() => progress.Add(type.id, DevTools.Experience)));
+#endif
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private void ChangeProgress(Action change)
+        {
+            change();
+            save();
+            Build();
+        }
+#endif
 
         private bool HasBranch(int row) => type.upgrades.Any(u => u.branch == Branches[row]);
 
@@ -136,7 +150,8 @@ namespace KingOfTheStreet.Game
             UpgradeState state = troop != null
                 ? session.StateOf(troop, upgrade)
                 : progress.IsUnlocked(type, upgrade) ? UpgradeState.NeedsPrevious : UpgradeState.Locked;
-            bool canUnlock = state == UpgradeState.Locked && progress.CanUnlock(type, upgrade);
+            // A troop can have upgrades that are locked again, if the experience was reset during the run.
+            bool canUnlock = (state == UpgradeState.Locked || state == UpgradeState.Bought) && progress.CanUnlock(type, upgrade);
 
             RectTransform box = UiFactory.Box(upgrade.Id, panel, TopLeft, PlaceOf(upgrade.tier, row), new Vector2(CardWidth, CardHeight));
             if (state == UpgradeState.Available)
@@ -146,7 +161,8 @@ namespace KingOfTheStreet.Game
                     Build();
                 });
             else if (canUnlock)
-                UiFactory.Button(box, () => Unlock(upgrade)).targetGraphic.color = confirming == upgrade ? UiFactory.Orange : Color.white;
+                UiFactory.Button(box, () => Unlock(upgrade)).targetGraphic.color = confirming == upgrade ? UiFactory.Orange
+                    : state == UpgradeState.Bought ? Bought : Color.white;
             else
                 UiFactory.Panel(box, state == UpgradeState.Bought ? Bought
                     : state == UpgradeState.Closed || state == UpgradeState.Locked ? Unreachable : Reachable);
@@ -158,7 +174,7 @@ namespace KingOfTheStreet.Game
             UiFactory.Label(UiFactory.Box("Detail", box, TopLeft, new Vector2(106f, -46f), new Vector2(200f, 104f)),
                 22, UiFactory.Ink).text = UpgradeTexts.Describe(data, upgrade);
             UiFactory.Label(UiFactory.Box("State", box, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(290f, 34f)),
-                24, state == UpgradeState.Available || canUnlock ? UiFactory.Ink : UiFactory.Brown).text = StateText(upgrade, state);
+                24, state == UpgradeState.Available || canUnlock ? UiFactory.Ink : UiFactory.Brown).text = canUnlock ? UnlockText(upgrade) : StateText(upgrade, state);
         }
 
         private void Unlock(UpgradeData upgrade)
@@ -185,11 +201,12 @@ namespace KingOfTheStreet.Game
             }
         }
 
+        private string UnlockText(UpgradeData upgrade) =>
+            Texts.Get(confirming == upgrade ? "mejora.confirmar" : "mejora.canjear", type.ExperienceFor(upgrade.tier));
+
         private string LockedText(UpgradeData upgrade)
         {
             int cost = type.ExperienceFor(upgrade.tier);
-            if (progress.CanUnlock(type, upgrade))
-                return Texts.Get(confirming == upgrade ? "mejora.confirmar" : "mejora.canjear", cost);
             return progress.ExperienceOf(type.id) < cost
                 ? Texts.Get("mejora.experiencia", progress.ExperienceOf(type.id), cost)
                 : Texts.Get("mejora.falta_anterior");
