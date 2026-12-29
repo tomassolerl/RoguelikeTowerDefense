@@ -19,19 +19,27 @@ namespace KingOfTheStreet.Core
     public sealed class TroopProgress
     {
         public string id;
+        /// <summary>What it has left to spend. In version 1, all that it had earned.</summary>
         public int experience;
+        /// <summary>The upgrades it has unlocked, by <see cref="UpgradeData.Id"/>. Since version 2.</summary>
+        public string[] upgrades;
     }
 
-    /// <summary>What the player keeps from one run to the next: the experience of each type of troop.</summary>
+    /// <summary>
+    /// What the player keeps from one run to the next. Each type of troop saves experience and spends it to unlock
+    /// upgrades, one by one, which stay unlocked.
+    /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
+        private readonly Dictionary<string, List<string>> unlocked = new Dictionary<string, List<string>>();
 
         /// <summary>Throws an exception when the file is broken or comes from a later version of the game.</summary>
-        public static Progress FromFile(ProgressFile file)
+        /// <param name="types">The troops of the game, needed to convert older files.</param>
+        public static Progress FromFile(ProgressFile file, TroopData[] types)
         {
             if (file == null || file.version < 1 || file.troops == null)
                 throw new FormatException("The progress file is broken.");
@@ -40,32 +48,72 @@ namespace KingOfTheStreet.Core
 
             var progress = new Progress();
             foreach (TroopProgress troop in file.troops)
+            {
                 progress.Add(troop.id, troop.experience);
+                if (troop.upgrades != null)
+                    foreach (string upgrade in troop.upgrades)
+                        progress.Keep(troop.id, upgrade);
+            }
+            if (file.version == 1)
+                progress.KeepReachedTiers(types);
             return progress;
+        }
+
+        // In version 1, reaching a tier unlocked it in every branch, and nothing was spent.
+        private void KeepReachedTiers(TroopData[] types)
+        {
+            foreach (TroopData type in types)
+                foreach (UpgradeData upgrade in type.upgrades ?? new UpgradeData[0])
+                    if (ExperienceOf(type.id) >= type.ExperienceFor(upgrade.tier))
+                        Keep(type.id, upgrade.Id);
         }
 
         public ProgressFile ToFile()
         {
             var troops = new List<TroopProgress>();
             foreach (KeyValuePair<string, int> pair in experience)
-                troops.Add(new TroopProgress { id = pair.Key, experience = pair.Value });
+                troops.Add(new TroopProgress
+                {
+                    id = pair.Key,
+                    experience = pair.Value,
+                    upgrades = unlocked.TryGetValue(pair.Key, out List<string> upgrades) ? upgrades.ToArray() : new string[0]
+                });
             return new ProgressFile { version = CurrentVersion, troops = troops.ToArray() };
         }
 
+        /// <summary>What the type has left to spend.</summary>
         public int ExperienceOf(string troopId) => experience.TryGetValue(troopId, out int points) ? points : 0;
 
         public void Add(string troopId, int points) =>
             experience[troopId] = (int)Math.Min(int.MaxValue, (long)ExperienceOf(troopId) + Math.Max(0, points));
 
-        public bool Unlocks(TroopData type, int tier) => ExperienceOf(type.id) >= type.ExperienceFor(tier);
+        public bool IsUnlocked(TroopData type, UpgradeData upgrade) =>
+            unlocked.TryGetValue(type.id, out List<string> upgrades) && upgrades.Contains(upgrade.Id);
 
-        /// <summary>The highest tier that is unlocked. Zero means none.</summary>
-        public int TierOf(TroopData type)
+        /// <summary>Whether the upgrade is still locked, the one before it is not, and there is experience for it.</summary>
+        public bool CanUnlock(TroopData type, UpgradeData upgrade) =>
+            ExperienceOf(type.id) >= type.ExperienceFor(upgrade.tier) && !IsUnlocked(type, upgrade) && FollowsUnlocked(type, upgrade);
+
+        /// <summary>Spends experience on one upgrade of one branch. Returns false, and spends nothing, when it cannot.</summary>
+        public bool Unlock(TroopData type, UpgradeData upgrade)
         {
-            int tier = 0;
-            while (tier < UpgradeData.MaxTier && Unlocks(type, tier + 1))
-                tier++;
-            return tier;
+            if (!CanUnlock(type, upgrade))
+                return false;
+            experience[type.id] -= type.ExperienceFor(upgrade.tier);
+            Keep(type.id, upgrade.Id);
+            return true;
+        }
+
+        private bool FollowsUnlocked(TroopData type, UpgradeData upgrade) =>
+            upgrade.tier == 1 || Array.Exists(type.upgrades, before => before.tier == upgrade.tier - 1 &&
+                (string.IsNullOrEmpty(before.branch) || before.branch == upgrade.branch) && IsUnlocked(type, before));
+
+        private void Keep(string troopId, string upgradeId)
+        {
+            if (!unlocked.TryGetValue(troopId, out List<string> upgrades))
+                unlocked[troopId] = upgrades = new List<string>();
+            if (!upgrades.Contains(upgradeId))
+                upgrades.Add(upgradeId);
         }
     }
 }

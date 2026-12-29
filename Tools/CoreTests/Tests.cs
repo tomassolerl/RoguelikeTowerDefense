@@ -565,7 +565,7 @@ internal static class Tests
     private static GameData WithUpgrades(GameData data, string id, params StatChange[] thirdTier)
     {
         UpgradeData Make(int tier, string branch, params StatChange[] changes) =>
-            new UpgradeData { tier = tier, branch = branch, cost = 10, changes = changes };
+            new UpgradeData { tier = tier, branch = branch, cost = 10, experience = tier + 1, changes = changes };
         TroopData type = data.Troop(id);
         type.experienceTotal = 3 * 3 * 3 * 3 * 3;
         type.upgrades = new[]
@@ -629,7 +629,7 @@ internal static class Tests
         Equal(UpgradeState.TooExpensive, session.StateOf(other, Find("1")), "without money");
     }
 
-    public static void ExperienceComesFromAttacksAndUnlocksTiers()
+    public static void ExperienceComesFromAttacksAndIsSpentOnUpgrades()
     {
         GameData data = WithUpgrades(Small(health: 100000), "melee");
         data.enemies[0].speed = 0.1f;
@@ -637,32 +637,94 @@ internal static class Tests
         var progress = new Progress();
         var session = new GameSession(data, 1, progress);
         Troop troop = session.PlaceTroop(type, new Cell(0, 4));
-        Equal(UpgradeState.NeedsExperience, session.StateOf(troop, type.upgrades[0]), "at the start");
         int attacks = 0;
-        var tiers = new List<int>();
+        var reached = new List<int>();
         session.TroopAttacked += _ => attacks++;
-        session.TierUnlocked += (_, tier) => tiers.Add(tier);
-        RunUntil(session, () => attacks == 9);
-        Equal(9, progress.ExperienceOf("melee"), "one point for each attack");
+        session.UnlockReached += (_, tier) => reached.Add(tier);
+        RunUntil(session, () => attacks == 5);
+        Equal(5, progress.ExperienceOf("melee"), "one point for each attack");
         Equal(0, progress.ExperienceOf("thrower"), "other types");
-        Equal("1,2", string.Join(",", tiers), "3 points for the first tier and 3 x 3 for the second");
-        Equal(UpgradeState.Available, session.StateOf(troop, type.upgrades[0]), "after them");
+        Equal("1", string.Join(",", reached), "3 points for the first tier");
+        Equal(UpgradeState.Locked, session.StateOf(troop, type.upgrades[0]), "with the points, before spending them");
+        True(progress.Unlock(type, type.upgrades[0]), "unlock the first");
+        Equal(2, progress.ExperienceOf("melee"), "what is left");
+        True(!progress.Unlock(type, type.upgrades[0]), "the same one twice");
+        Equal(2, progress.ExperienceOf("melee"), "nothing is spent the second time");
+        Equal(UpgradeState.Available, session.StateOf(troop, type.upgrades[0]), "after unlocking it");
         Equal(UpgradeState.Available, new GameSession(data, 2, progress).StateOf(troop, type.upgrades[0]), "in the next run");
+        RunUntil(session, () => attacks == 12);
+        Equal("1,2", string.Join(",", reached), "3 x 3 points for the second tier");
     }
 
-    public static void UpgradedTroopsEarnMoreAndEachTroopOnTheMapLowersIt()
+    public static void EachBranchIsUnlockedApart()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        UpgradeData Find(string id) => type.upgrades.First(u => u.Id == id);
+        var progress = new Progress();
+        progress.Add("melee", 3 + 9 + 27 + 81);
+        True(!progress.CanUnlock(type, Find("3a")), "third before the first");
+        True(progress.Unlock(type, Find("1")) && progress.Unlock(type, Find("2")), "the common ones");
+        True(progress.CanUnlock(type, Find("3a")) && progress.CanUnlock(type, Find("3b")), "either branch");
+        True(progress.Unlock(type, Find("3a")), "one of them");
+        Equal(81, progress.ExperienceOf("melee"), "what is left");
+        True(!progress.IsUnlocked(type, Find("3b")), "the other stays locked");
+        True(!progress.CanUnlock(type, Find("4b")), "nor can it be skipped");
+        True(progress.CanUnlock(type, Find("4a")), "the next one of the same branch");
+        True(progress.Unlock(type, Find("3b")), "or the other branch, paying again");
+        Equal(54, progress.ExperienceOf("melee"), "after paying twice for the third tier");
+        True(!progress.CanUnlock(type, Find("4a")), "then the fourth has to wait");
+
+        data.run.startingMoney = 10000;
+        var session = new GameSession(data, 1, progress);
+        Troop troop = session.PlaceTroop(type, new Cell(0, 4));
+        True(session.Upgrade(troop, Find("1")) && session.Upgrade(troop, Find("2")) && session.Upgrade(troop, Find("3b")), "bought in the run");
+        Equal(UpgradeState.Locked, session.StateOf(troop, Find("4b")), "the fourth in the run");
+    }
+
+    public static void ProgressOfVersionOneKeepsEverything()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        var old = new ProgressFile { version = 1, troops = new[]
+        {
+            new TroopProgress { id = "melee", experience = 100 },
+            new TroopProgress { id = "thrower", experience = 40 }
+        } };
+        Progress read = Progress.FromFile(old, data.troops);
+        Equal(100, read.ExperienceOf("melee"), "experience");
+        Equal(40, read.ExperienceOf("thrower"), "a type without upgrades");
+        foreach (UpgradeData upgrade in type.upgrades)
+            Equal(upgrade.tier <= 4, read.IsUnlocked(type, upgrade), "upgrade " + upgrade.Id + ", with 100 points of the 81 for the fourth tier");
+
+        read.Unlock(type, type.upgrades[0]);
+        ProgressFile file = read.ToFile();
+        Equal(Progress.CurrentVersion, file.version, "version");
+        Equal(100, Progress.FromFile(file, data.troops).ExperienceOf("melee"), "not converted twice");
+    }
+
+    public static void EachTroopOnTheMapLowersTheExperience()
     {
         RunData run = Small().run;
-        run.experiencePerUpgrade = 1;
         run.experienceWithTwo = 0.6f;
         run.experienceWithMore = 0.5f;
         run.experienceFloor = 0.1f;
-        Near(1, run.ExperienceFor(0, 1), 0.001f, "one troop");
-        Near(4, run.ExperienceFor(3, 1), 0.001f, "one troop with three upgrades");
-        Near(0.6f, run.ExperienceFor(0, 2), 0.001f, "two troops");
-        Near(0.3f, run.ExperienceFor(0, 3), 0.001f, "three troops");
-        Near(0.1f, run.ExperienceFor(0, 50), 0.001f, "the floor");
-        Near(0.4f, run.ExperienceFor(3, 50), 0.001f, "the floor, with upgrades");
+        Near(1, run.ExperienceShare(1), 0.001f, "one troop");
+        Near(0.6f, run.ExperienceShare(2), 0.001f, "two troops");
+        Near(0.3f, run.ExperienceShare(3), 0.001f, "three troops");
+        Near(0.1f, run.ExperienceShare(50), 0.001f, "the floor");
+    }
+
+    public static void UpgradedTroopsEarnMore()
+    {
+        GameData data = WithUpgrades(Small(health: 100000), "melee");
+        data.enemies[0].speed = 0.1f;
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, data.Troop("melee"), new Cell(0, 4));
+        int attacks = 0;
+        session.TroopAttacked += _ => attacks++;
+        RunUntil(session, () => attacks == 5);
+        Equal(20, session.Progress.ExperienceOf("melee"), "four points for each attack of the third tier");
     }
 
     public static void PartsOfAPointAddUpAndOtherTypesCountAsTroops()
@@ -685,16 +747,23 @@ internal static class Tests
 
     public static void ShippedExperienceRewardsUpgradesOverCopies()
     {
-        RunData run = Program.LoadGame().run;
-        Near(1, run.ExperienceFor(0, 1), 0.001f, "one troop");
-        Near(0.6f, run.ExperienceFor(0, 2), 0.001f, "two troops");
-        Near(0.58f, run.ExperienceFor(0, 3), 0.005f, "three troops");
+        GameData data = Program.LoadGame();
+        RunData run = data.run;
+        Near(1, run.ExperienceShare(1), 0.001f, "one troop");
+        Near(0.6f, run.ExperienceShare(2), 0.001f, "two troops");
+        Near(0.58f, run.ExperienceShare(3), 0.005f, "three troops");
         for (int troops = 1; troops < 200; troops++)
         {
-            float earned = run.ExperienceFor(0, troops);
-            True(earned > 0 && earned >= run.ExperienceFor(0, troops + 1), "with " + troops);
+            float share = run.ExperienceShare(troops);
+            True(share > 0 && share >= run.ExperienceShare(troops + 1), "with " + troops);
         }
-        True(10 * run.ExperienceFor(4, 10) > 3 * 100 * run.ExperienceFor(0, 100), "ten upgraded troops against a full map");
+        foreach (TroopData type in data.troops)
+            foreach (UpgradeData upgrade in type.upgrades)
+            {
+                float before = upgrade.tier == 1 ? run.experiencePerAttack : type.upgrades
+                    .First(u => u.tier == upgrade.tier - 1 && (u.branch == "" || u.branch == upgrade.branch)).experience;
+                True(upgrade.experience > before, $"{type.id} {upgrade.Id} earns more than the one before");
+            }
     }
 
     public static void EachTierNeedsMoreExperienceUpToTheTotal()
@@ -715,15 +784,19 @@ internal static class Tests
         progress.Add("melee", 120);
         // A type that this version does not have stays in the file.
         progress.Add("from_another_version", 7);
-        Progress read = Progress.FromFile(progress.ToFile());
-        Equal(120, read.ExperienceOf("melee"), "experience");
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        progress.Unlock(type, type.upgrades[0]);
+        Progress read = Progress.FromFile(progress.ToFile(), data.troops);
+        True(read.IsUnlocked(type, type.upgrades[0]) && !read.IsUnlocked(type, type.upgrades[1]), "only the unlocked upgrade");
+        Equal(117, read.ExperienceOf("melee"), "experience");
         Equal(7, read.ExperienceOf("from_another_version"), "unknown type");
         Equal(0, read.ExperienceOf("thrower"), "nothing yet");
 
         foreach (ProgressFile bad in new[] { null, new ProgressFile(), new ProgressFile { version = 99, troops = new TroopProgress[0] } })
         {
             bool refused = false;
-            try { Progress.FromFile(bad); }
+            try { Progress.FromFile(bad, data.troops); }
             catch (Exception) { refused = true; }
             True(refused, "a broken or later file must not pass as an empty one");
         }
@@ -776,7 +849,7 @@ internal static class Tests
         session.Advance(3);
         Equal(28f, 1000 - session.Enemies[0].Health, "damage of four shots");
         Equal(1, attacks, "attacks");
-        Equal(1, session.Progress.ExperienceOf("thrower"), "experience");
+        Equal(4, session.Progress.ExperienceOf("thrower"), "experience of one attack of the third tier");
     }
 
     public static void SplashWithoutLimitReachesEveryoneInTheArea()

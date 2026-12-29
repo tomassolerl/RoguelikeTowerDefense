@@ -47,8 +47,6 @@ namespace KingOfTheStreet.Core
         public float sellShare;
         /// <summary>Points that a type of troop earns each time that one of its troops attacks, without upgrades.</summary>
         public float experiencePerAttack;
-        /// <summary>More points for each upgrade of the troop that attacks.</summary>
-        public float experiencePerUpgrade;
         /// <summary>From 0 to 1: share of those points that every troop earns while there are two on the map.</summary>
         public float experienceWithTwo;
         /// <summary>From 0 to 1: multiplies that share for each troop from the third one on.</summary>
@@ -61,16 +59,12 @@ namespace KingOfTheStreet.Core
         public float bumpDistance;
 
         /// <summary>
-        /// Points for one attack. A troop with more upgrades earns more, and each troop on the map, of any type,
-        /// lowers what all of them earn. The player is not told about the second part.
+        /// From 0 to 1: the part of its points that every troop earns. Each troop on the map, of any type, lowers it.
+        /// The player is not told about it.
         /// </summary>
-        public float ExperienceFor(int level, int troopsOnMap)
-        {
-            float share = troopsOnMap <= 1
-                ? 1f
-                : Math.Max(experienceFloor, experienceWithTwo * (float)Math.Pow(experienceWithMore, troopsOnMap - 2));
-            return (experiencePerAttack + experiencePerUpgrade * level) * share;
-        }
+        public float ExperienceShare(int troopsOnMap) => troopsOnMap <= 1
+            ? 1f
+            : Math.Max(experienceFloor, experienceWithTwo * (float)Math.Pow(experienceWithMore, troopsOnMap - 2));
     }
 
     [Serializable]
@@ -135,7 +129,7 @@ namespace KingOfTheStreet.Core
         public UpgradeData[] upgrades;
 
         /// <summary>
-        /// Experience that its type needs to unlock the upgrades of a tier. If the total is x to the fifth power, tier
+        /// Experience that its type spends to unlock one upgrade of a tier, in one branch. If the total is x to the fifth power, tier
         /// n needs x to the power of n.
         /// </summary>
         public int ExperienceFor(int tier) =>
@@ -185,6 +179,11 @@ namespace KingOfTheStreet.Core
         /// <summary>"a", "b" or "c". Empty in the common tiers.</summary>
         public string branch;
         public int cost;
+        /// <summary>
+        /// Points for each attack of a troop from this upgrade until the next one. They grow with the tier, and more in the
+        /// branches that attack less, so that every branch takes a similar number of runs.
+        /// </summary>
+        public float experience;
         /// <summary>Code of its description in Resources/Texts, which receives the value of each change, in order.</summary>
         public string textKey;
         public StatChange[] changes;

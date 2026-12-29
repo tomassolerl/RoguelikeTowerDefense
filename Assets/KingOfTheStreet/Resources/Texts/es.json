@@ -355,7 +355,19 @@
     },
     {
       "key": "mejora.nueva",
-      "value": "{0}: mejoras de nivel {1} desbloqueadas"
+      "value": "{0}: ya puedes canjear una mejora de nivel {1}"
+    },
+    {
+      "key": "mejora.canjear",
+      "value": "Canjear {0:N0} de exp."
+    },
+    {
+      "key": "mejora.confirmar",
+      "value": "¿Gastar {0:N0}? Pulsa otra vez"
+    },
+    {
+      "key": "mejora.falta_anterior",
+      "value": "Canjea antes la anterior"
     },
     {
       "key": "desarrollo.mejoras",

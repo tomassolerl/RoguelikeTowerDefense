@@ -54,13 +54,15 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Economía y progresión (§3.1.1, §4.1)
 
 - **Dinero («Felipesos», nombre provisional):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
-- **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Desbloquea las mejoras que luego se compran con dinero.
+- **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Se ahorra y se gasta en canjear mejoras, que luego se compran con dinero en cada partida.
+  - Cada canje abre una sola mejora de una rama. Para abrir otra rama hay que volver a reunir su coste, o se puede ahorrar para la siguiente mejora de la misma. Decidido por Tomás el 29/12/2026.
+  - Lo canjeado se conserva para siempre. Las mejoras 1 y 2, comunes, se canjean una sola vez, y siempre hace falta la anterior.
   - Cada ataque suma 1 punto a su tipo. Decidido por Tomás el 29/12/2026. Una ráfaga cuenta como un ataque y las habilidades activas no suman.
   - Los puntos de cada ataque crecen con las mejoras del gato que ataca, y cada gato en el mapa, del tipo que sea, reduce lo que ganan todos. Así compensa más mejorar que repetir gatos. Decidido por Tomás el 29/12/2026.
   - Esa reducción no se muestra ni se explica al jugador. Decidido por Tomás el 29/12/2026.
-  - La curva es provisional: un punto más por mejora, y con 2 gatos cada uno gana el 60 %; con 3, el 58 %; con 10, el 46 %; con 50, el 12 %; nunca menos del 2 %.
-  - La última mejora pide entre 30 y 50 partidas, más cuanto más fuerte es el nivel final de la tropa. Decidido por Tomás el 29/12/2026; sustituye a los totales del GDD (11⁵ a 14⁵). Los totales se ajustan con `dotnet run -c Release --project Tools/CoreTests -- --experience`.
-  - Si el total es x⁵, el tier n se desbloquea al llegar a xⁿ puntos. Este reparto es provisional.
+  - La curva es provisional: en `balance.json`, el campo `experience` de cada mejora son los puntos por ataque, que suben con el tier y suben más en las ramas que atacan menos. Con 2 gatos cada uno gana el 60 %; con 3, el 58 %; con 10, el 46 %; con 50, el 12 %; nunca menos del 2 %.
+  - Cada rama pide entre 30 y 50 partidas, la primera y las siguientes por igual. Decidido por Tomás el 29/12/2026; sustituye a los totales del GDD (11⁵ a 14⁵). Los totales se ajustan con `dotnet run -c Release --project Tools/CoreTests -- --experience`.
+  - Si la última mejora cuesta x⁵, la del tier n cuesta xⁿ. Este reparto es provisional.
 - **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
 - **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
 
@@ -77,12 +79,12 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 La velocidad de ataque son **segundos entre ataques**, así que menos es más rápido.
 
-| Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia total |
+| Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia de la última mejora |
 |---|---|---|---|---|---|
-| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 420.000 (unas 50 partidas) |
-| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 430.000 (unas 35) |
-| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 35.000 (unas 32) |
-| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 200.000 (unas 41) |
+| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 420.000 (unas 45 partidas por rama) |
+| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 450.000 (unas 41) |
+| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 60.000 (unas 31) |
+| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 200.000 (unas 42) |
 
 El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
 
@@ -203,7 +205,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Reparto de la experiencia entre tiers: los cuatro primeros llegan en unas 4 partidas, y el quinto, en 30 a 50.
 - Precio de las mejoras y valor de venta.
 - Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
-- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos llega a su última mejora en unas 24 partidas, la mitad que quien usa los cuatro tipos.
+- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa cada rama en unas 21 partidas, la mitad que quien usa los cuatro tipos.
 
 **Sin fecha**
 

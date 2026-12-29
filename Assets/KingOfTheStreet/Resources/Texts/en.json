@@ -355,7 +355,19 @@
     },
     {
       "key": "mejora.nueva",
-      "value": "{0}: level {1} upgrades unlocked"
+      "value": "{0}: you can now unlock a level {1} upgrade"
+    },
+    {
+      "key": "mejora.canjear",
+      "value": "Unlock for {0:N0} exp."
+    },
+    {
+      "key": "mejora.confirmar",
+      "value": "Spend {0:N0}? Click again"
+    },
+    {
+      "key": "mejora.falta_anterior",
+      "value": "Unlock the previous one first"
     },
     {
       "key": "desarrollo.mejoras",

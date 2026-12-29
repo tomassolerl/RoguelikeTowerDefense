@@ -19,8 +19,8 @@ namespace KingOfTheStreet.Core
         Bought,
         /// <summary>The troop took another branch.</summary>
         Closed,
-        /// <summary>Its type lacks experience.</summary>
-        NeedsExperience,
+        /// <summary>The player has not unlocked it for its type.</summary>
+        Locked,
         /// <summary>The troop lacks the upgrade before it.</summary>
         NeedsPrevious,
         TooExpensive,
@@ -89,8 +89,8 @@ namespace KingOfTheStreet.Core
         public event Action<Point, float> Splashed;
         /// <summary>A troop used its ability, and where. For the ones that reach everyone, on the troop itself.</summary>
         public event Action<Troop, Point> AbilityUsed;
-        /// <summary>A type of troop earned enough experience for the upgrades of a tier.</summary>
-        public event Action<TroopData, int> TierUnlocked;
+        /// <summary>A type of troop has just earned enough experience to unlock an upgrade of a tier.</summary>
+        public event Action<TroopData, int> UnlockReached;
         public event Action<SessionState> StateChanged;
 
         public float RangeOf(TroopData troop) => troop.range + data.run.rangeOffset;
@@ -132,8 +132,8 @@ namespace KingOfTheStreet.Core
                     return UpgradeState.Bought;
             if (troop.Branch != "" && upgrade.branch != troop.Branch)
                 return UpgradeState.Closed;
-            if (!AllUnlocked && !Progress.Unlocks(troop.Type, upgrade.tier))
-                return UpgradeState.NeedsExperience;
+            if (!AllUnlocked && !Progress.IsUnlocked(troop.Type, upgrade))
+                return UpgradeState.Locked;
             if (upgrade.tier != troop.Level + 1)
                 return UpgradeState.NeedsPrevious;
             return Money < upgrade.cost ? UpgradeState.TooExpensive : UpgradeState.Available;
@@ -417,17 +417,30 @@ namespace KingOfTheStreet.Core
         {
             TroopData type = troop.Type;
             partialExperience.TryGetValue(type.id, out float points);
-            points += data.run.ExperienceFor(troop.Level, troops.Count);
+            points += PointsPerAttack(troop) * data.run.ExperienceShare(troops.Count);
             int whole = (int)points;
             partialExperience[type.id] = points - whole;
             if (whole == 0)
                 return;
 
-            int before = Progress.TierOf(type);
+            int before = TierWithinReach(type);
             Progress.Add(type.id, whole);
-            int after = Progress.TierOf(type);
+            int after = TierWithinReach(type);
             if (after > before)
-                TierUnlocked?.Invoke(type, after);
+                UnlockReached?.Invoke(type, after);
+        }
+
+        private float PointsPerAttack(Troop troop) =>
+            troop.Level == 0 ? data.run.experiencePerAttack : troop.Upgrades[troop.Level - 1].experience;
+
+        /// <summary>The highest tier with an upgrade that can be unlocked now. Zero means none.</summary>
+        private int TierWithinReach(TroopData type)
+        {
+            int tier = 0;
+            foreach (UpgradeData upgrade in type.upgrades ?? new UpgradeData[0])
+                if (upgrade.tier > tier && Progress.CanUnlock(type, upgrade))
+                    tier = upgrade.tier;
+            return tier;
         }
 
         private List<Enemy> FindTargets(Troop troop)

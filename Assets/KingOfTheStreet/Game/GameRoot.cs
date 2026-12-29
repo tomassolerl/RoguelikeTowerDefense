@@ -43,7 +43,7 @@ namespace KingOfTheStreet.Game
         {
             data = JsonUtility.FromJson<GameData>(Resources.Load<TextAsset>("Data/balance").text);
             store = new ProgressStore();
-            progress = store.Load();
+            progress = store.Load(data.troops);
 
             var view = new GameObject("Camera").AddComponent<Camera>();
             view.clearFlags = CameraClearFlags.SolidColor;
@@ -59,7 +59,7 @@ namespace KingOfTheStreet.Game
             menu = CreateMenu();
             dialog = new Dialog(canvas.transform);
             settings = new Dialog(canvas.transform);
-            upgrades = new UpgradesScreen(canvas.transform, data);
+            upgrades = new UpgradesScreen(canvas.transform, data, () => store.Save(progress));
             ShowMenu();
         }
 
@@ -257,7 +257,7 @@ namespace KingOfTheStreet.Game
             dialog.Close();
             session = new GameSession(data, Environment.TickCount, progress);
             session.StateChanged += OnStateChanged;
-            session.TierUnlocked += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
+            session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             // With this number the same run can be repeated while looking for a bug.
             Debug.Log("Run seed: " + session.Seed);
             speed = 0;

@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace KingOfTheStreet.Game
 {
     /// <summary>
-    /// The tree of upgrades. It shows what each type of troop has unlocked or, during a run, the tree of one troop,
-    /// where upgrades are bought.
+    /// The tree of upgrades. It shows each type of troop, where experience unlocks upgrades for good, or the tree of
+    /// one troop of a run, where the unlocked ones are also bought for it.
     /// </summary>
     public sealed class UpgradesScreen
     {
@@ -28,22 +28,26 @@ namespace KingOfTheStreet.Game
 
         private readonly Transform canvas;
         private readonly GameData data;
+        private readonly Action save;
         private GameObject root;
         private Progress progress;
         private TroopData type;
         private GameSession session;
         private Troop troop;
+        /// <summary>Unlocking spends what may have taken many runs, so it asks for a second click.</summary>
+        private UpgradeData confirming;
 
-        public UpgradesScreen(Transform canvas, GameData data)
+        public UpgradesScreen(Transform canvas, GameData data, Action save)
         {
             this.canvas = canvas;
             this.data = data;
+            this.save = save;
             type = data.troops[0];
         }
 
         public bool IsOpen => root != null;
 
-        /// <summary>Every type of troop, only to look.</summary>
+        /// <summary>Every type of troop.</summary>
         public void Open(Progress currentProgress)
         {
             progress = currentProgress;
@@ -67,11 +71,13 @@ namespace KingOfTheStreet.Game
             if (root != null)
                 UnityEngine.Object.Destroy(root);
             root = null;
+            confirming = null;
         }
 
-        private void Build()
+        private void Build(UpgradeData toConfirm = null)
         {
             Close();
+            confirming = toConfirm;
             RectTransform shade = UiFactory.Shade("Upgrades", canvas);
             root = shade.gameObject;
             RectTransform panel = UiFactory.Box("Panel", shade, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1800f, 1000f));
@@ -129,7 +135,8 @@ namespace KingOfTheStreet.Game
             int row = string.IsNullOrEmpty(upgrade.branch) ? 1 : Array.IndexOf(Branches, upgrade.branch);
             UpgradeState state = troop != null
                 ? session.StateOf(troop, upgrade)
-                : progress.Unlocks(type, upgrade.tier) ? UpgradeState.NeedsPrevious : UpgradeState.NeedsExperience;
+                : progress.IsUnlocked(type, upgrade) ? UpgradeState.NeedsPrevious : UpgradeState.Locked;
+            bool canUnlock = state == UpgradeState.Locked && progress.CanUnlock(type, upgrade);
 
             RectTransform box = UiFactory.Box(upgrade.Id, panel, TopLeft, PlaceOf(upgrade.tier, row), new Vector2(CardWidth, CardHeight));
             if (state == UpgradeState.Available)
@@ -138,9 +145,11 @@ namespace KingOfTheStreet.Game
                     session.Upgrade(troop, upgrade);
                     Build();
                 });
+            else if (canUnlock)
+                UiFactory.Button(box, () => Unlock(upgrade)).targetGraphic.color = confirming == upgrade ? UiFactory.Orange : Color.white;
             else
                 UiFactory.Panel(box, state == UpgradeState.Bought ? Bought
-                    : state == UpgradeState.Closed || state == UpgradeState.NeedsExperience ? Unreachable : Reachable);
+                    : state == UpgradeState.Closed || state == UpgradeState.Locked ? Unreachable : Reachable);
 
             UiFactory.Picture(UiFactory.Box("Picture", box, TopLeft, new Vector2(12f, -14f), new Vector2(90f, 90f)),
                 Art.PictureOf(type, upgrade));
@@ -149,7 +158,19 @@ namespace KingOfTheStreet.Game
             UiFactory.Label(UiFactory.Box("Detail", box, TopLeft, new Vector2(106f, -46f), new Vector2(200f, 104f)),
                 22, UiFactory.Ink).text = UpgradeTexts.Describe(data, upgrade);
             UiFactory.Label(UiFactory.Box("State", box, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(290f, 34f)),
-                24, state == UpgradeState.Available ? UiFactory.Ink : UiFactory.Brown).text = StateText(upgrade, state);
+                24, state == UpgradeState.Available || canUnlock ? UiFactory.Ink : UiFactory.Brown).text = StateText(upgrade, state);
+        }
+
+        private void Unlock(UpgradeData upgrade)
+        {
+            if (confirming != upgrade)
+            {
+                Build(upgrade);
+                return;
+            }
+            if (progress.Unlock(type, upgrade))
+                save();
+            Build();
         }
 
         private string StateText(UpgradeData upgrade, UpgradeState state)
@@ -159,10 +180,19 @@ namespace KingOfTheStreet.Game
                 case UpgradeState.Bought: return Texts.Get("mejora.comprada");
                 case UpgradeState.Closed: return Texts.Get("mejora.cerrada");
                 case UpgradeState.Available: return Texts.Get("mejora.comprar", upgrade.cost);
-                case UpgradeState.NeedsExperience:
-                    return Texts.Get("mejora.experiencia", progress.ExperienceOf(type.id), type.ExperienceFor(upgrade.tier));
+                case UpgradeState.Locked: return LockedText(upgrade);
                 default: return Texts.Get(troop == null ? "mejora.desbloqueada" : "mejora.precio", upgrade.cost);
             }
+        }
+
+        private string LockedText(UpgradeData upgrade)
+        {
+            int cost = type.ExperienceFor(upgrade.tier);
+            if (progress.CanUnlock(type, upgrade))
+                return Texts.Get(confirming == upgrade ? "mejora.confirmar" : "mejora.canjear", cost);
+            return progress.ExperienceOf(type.id) < cost
+                ? Texts.Get("mejora.experiencia", progress.ExperienceOf(type.id), cost)
+                : Texts.Get("mejora.falta_anterior");
         }
 
         private static void AddMissingBranch(Transform panel, int row)

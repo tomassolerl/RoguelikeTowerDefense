@@ -44,9 +44,9 @@ En `balance.json`:
 
 En `balance.json`, dentro de cada tropa:
 
-- `experiencePerAttack` y `experiencePerUpgrade`: puntos por ataque y puntos de más por cada mejora del gato.
+- `experiencePerAttack`: puntos por ataque de un gato sin mejoras. En cada mejora, `experience` son los puntos por ataque desde que se compra.
 - `experienceWithTwo`, `experienceWithMore` y `experienceFloor`: parte de esos puntos que gana cada gato cuando hay dos en el mapa, lo que se multiplica por cada gato más y el mínimo.
-- `experienceTotal`: puntos que desbloquean la última mejora. Si es x elevado a 5, el tier n necesita x elevado a n.
+- `experienceTotal`: puntos que cuesta canjear la última mejora de una rama. Si es x elevado a 5, la del tier n cuesta x elevado a n.
 - `upgrades`: cada mejora tiene su `tier`, su `branch` (`a`, `b`, `c` o vacío en los tiers 1 y 2), su precio (`cost`) y los valores que cambia (`changes`). `textKey` es el código de su descripción, que recibe esos valores en orden. Su dibujo es `Resources/Sprites/{tropa}_{tier}{rama}.png`.
 
 Una rama sin mejoras sale en el juego como «Próximamente». Las habilidades activas están en `abilities`, y `run.sellShare` es la parte del gasto que devuelve una venta.
@@ -75,4 +75,4 @@ dotnet run -c Release --project Tools/CoreTests -- --balance "All four"
 dotnet run -c Release --project Tools/CoreTests -- --experience
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para la última mejora de cada gato, mejorando y repitiendo gatos.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos.
