@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** el repositorio aún no contiene un proyecto de Unity. La siguiente versión es la 0.1.0.
+- **Estado:** se parte de cero, solo con el GDD. No existe ningún proyecto previo de Unity. La siguiente versión es la 0.1.0.
 
 ## Líneas rojas
 
@@ -141,7 +141,7 @@ Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asign
 
 ## Técnica (propuesta)
 
-- **Motor:** Unity con C#. El GDD no nombra motor; se deduce del `.gitignore`. Versión pendiente.
+- **Motor:** Unity con C#. El GDD no nombra motor; se deduce del `.gitignore`. Versión por defecto: 6.3 LTS, propuesta por Claude; Tomás puede cambiarla.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
@@ -154,7 +154,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **Antes de la 0.1.0**
 
-- Versión de Unity, y si ya existe un proyecto en el ordenador de Tomás.
+- Confirmar Unity 6.3 LTS, que por ahora es solo el valor por defecto.
 - 2D o 3D. El GDD habla de sprites, lo que apunta a 2D.
 - Dinero inicial, precio de las tropas y vida base de los enemigos.
 - Cantidad de enemigos por oleada.
