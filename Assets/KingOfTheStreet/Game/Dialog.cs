@@ -4,48 +4,31 @@ using UnityEngine;
 namespace KingOfTheStreet.Game
 {
     /// <summary>A panel over a dimmed screen, with a title, an optional detail and a column of buttons.</summary>
-    public sealed class Dialog
+    public sealed class Dialog : MonoBehaviour
     {
-        private static readonly Vector2 Top = new Vector2(0.5f, 1f);
+        [SerializeField] private LocalizedText title;
+        [SerializeField] private LocalizedText detail;
+        [Tooltip("Holds the buttons, which are created each time that it opens.")]
+        [SerializeField] private Transform buttons;
+        [SerializeField] private TextButton buttonPrefab;
 
-        private readonly Transform canvas;
-        private GameObject root;
+        public bool IsOpen => gameObject.activeSelf;
 
-        public Dialog(Transform canvas)
+        public void Open(string titleCode, string detailCode, object[] detailArgs, params (string code, Action action)[] options)
         {
-            this.canvas = canvas;
-        }
-
-        public bool IsOpen => root != null;
-
-        public void Open(string titleCode, string detailCode, object[] detailArgs, params (string code, Action action)[] buttons)
-        {
-            Close();
-            RectTransform shade = UiFactory.Shade("Dialog", canvas);
-            root = shade.gameObject;
-
-            float height = 250f + buttons.Length * 95f;
-            RectTransform panel = UiFactory.Box("Panel", shade, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, height));
-            UiFactory.Panel(panel, UiFactory.Cream);
-            UiFactory.Localized(UiFactory.Box("Title", panel, Top, new Vector2(0f, -35f), new Vector2(700f, 80f)),
-                54, UiFactory.Ink, titleCode);
-            if (detailCode != null)
-                UiFactory.Localized(UiFactory.Box("Detail", panel, Top, new Vector2(0f, -120f), new Vector2(680f, 80f)),
-                    30, UiFactory.Ink, detailCode, detailArgs);
-            for (int i = 0; i < buttons.Length; i++)
+            title.Set(titleCode);
+            detail.Set(detailCode, detailArgs ?? new object[0]);
+            foreach (Transform old in buttons)
             {
-                Action action = buttons[i].action;
-                UiFactory.TextButton(
-                    UiFactory.Box("Button", panel, Top, new Vector2(0f, -215f - i * 95f), new Vector2(460f, 80f)),
-                    buttons[i].code, () => action());
+                // It stays until the end of the frame, and the layout would count it.
+                old.gameObject.SetActive(false);
+                Destroy(old.gameObject);
             }
+            foreach ((string code, Action action) in options)
+                Instantiate(buttonPrefab, buttons).Set(code, () => action());
+            gameObject.SetActive(true);
         }
 
-        public void Close()
-        {
-            if (root != null)
-                UnityEngine.Object.Destroy(root);
-            root = null;
-        }
+        public void Close() => gameObject.SetActive(false);
     }
 }

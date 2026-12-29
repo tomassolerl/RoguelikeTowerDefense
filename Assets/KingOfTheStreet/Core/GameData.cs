@@ -90,7 +90,7 @@ namespace KingOfTheStreet.Core
         public int splashTargets;
         /// <summary>Cells per second. Zero means that the attack lands at once.</summary>
         public float projectileSpeed;
-        /// <summary>Picture of what it throws, in Resources/Sprites.</summary>
+        /// <summary>What it throws: an id in the Catalog of the scene.</summary>
         public string projectile;
         /// <summary>It only fits on water. The others only fit on land.</summary>
         public bool onWater;
@@ -167,7 +167,7 @@ namespace KingOfTheStreet.Core
 
     /// <summary>
     /// One of the improvements of a troop. Tiers 1 and 2 are common, and from the third one on they belong to a branch.
-    /// Its picture is Resources/Sprites/{troop}_{id}.
+    /// Its picture is in the prefab of the troop.
     /// </summary>
     [Serializable]
     public sealed class UpgradeData
@@ -237,7 +237,7 @@ namespace KingOfTheStreet.Core
     }
 
     /// <summary>
-    /// A special kind of a common enemy. Its picture is Resources/Sprites/{enemy}_{variant}.
+    /// A special kind of a common enemy. Its picture is in the prefab of the enemy.
     /// </summary>
     [Serializable]
     public sealed class VariantData
@@ -319,7 +319,7 @@ namespace KingOfTheStreet.Core
     [Serializable]
     public sealed class PropData
     {
-        /// <summary>Its picture in Resources/Sprites.</summary>
+        /// <summary>Its prefab in the Catalog of the scene.</summary>
         public string id;
         public Cell cell;
     }

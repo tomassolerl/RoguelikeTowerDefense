@@ -64,4 +64,12 @@ internal static class Program
         Directory.GetFiles(Path.Combine(Assets, "Game"), "*.cs")
             .SelectMany(file => Regex.Matches(File.ReadAllText(file), "\"([a-z]+\\.[a-z_]+)\""))
             .Select(match => match.Groups[1].Value);
+
+    /// <summary>The codes that the labels of the scene and of the prefabs have in the Inspector.</summary>
+    public static IEnumerable<string> TextKeysInScene() =>
+        new[] { "*.unity", "*.prefab" }
+            .SelectMany(type => Directory.GetFiles(Assets, type, SearchOption.AllDirectories))
+            // What a prefab placed in the scene changes is written in another way.
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:  code|propertyPath: code\s+value): ([a-z]+\.[a-z_]+)"))
+            .Select(match => match.Groups[1].Value);
 }

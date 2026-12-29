@@ -1,15 +1,15 @@
 using System;
-using System.Collections;
 using KingOfTheStreet.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
-using UnityEngine.UI;
 
 namespace KingOfTheStreet.Game
 {
-    /// <summary>Entry point of the Main scene: joins the rules, the map, the interface and the controls.</summary>
+    /// <summary>
+    /// Joins the rules with what the Main scene has: the map, the interface and the controls. The buttons of the scene
+    /// call its public methods.
+    /// </summary>
     public sealed class GameRoot : MonoBehaviour
     {
         private static readonly (string code, float scale)[] Speeds =
@@ -19,21 +19,25 @@ namespace KingOfTheStreet.Game
             ("velocidad.parado", 0f)
         };
 
+        [Header("Map")]
+        [SerializeField] private Catalog catalog;
+        [SerializeField] private BoardCamera boardCamera;
+        [SerializeField] private BoardView board;
+
+        [Header("Interface")]
+        [SerializeField] private Canvas canvas;
+        [SerializeField] private Hud hud;
+        [SerializeField] private DevTools devTools;
+        [SerializeField] private GameObject menu;
+        [SerializeField] private Dialog dialog;
+        [SerializeField] private Dialog settings;
+        [SerializeField] private UpgradesScreen upgrades;
+        [SerializeField] private StartScreens startScreens;
+
         private GameData data;
         private GameSession session;
-        private BoardView board;
-        private BoardCamera boardCamera;
-        private Canvas canvas;
-        private Hud hud;
-        private Dialog dialog;
-        private Dialog settings;
-        private UpgradesScreen upgrades;
         private ProgressStore store;
         private Progress progress;
-        private GameObject menu;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private DevTools devTools;
-#endif
         private int speed;
         private TroopData dragged;
         /// <summary>The troop whose ability waits for the player to choose where it lands.</summary>
@@ -45,26 +49,17 @@ namespace KingOfTheStreet.Game
             store = new ProgressStore();
             progress = store.Load(data.troops);
 
-            var view = new GameObject("Camera").AddComponent<Camera>();
-            view.clearFlags = CameraClearFlags.SolidColor;
-            view.backgroundColor = new Color(0.2f, 0.16f, 0.22f);
-            boardCamera = new BoardCamera(view, data.run.gridWidth, data.run.gridHeight);
-            board = new GameObject("Board").AddComponent<BoardView>();
+            boardCamera.Init(data.run.gridWidth, data.run.gridHeight);
+            hud.Init(data, catalog, PickTroop);
+            devTools.Init(data.phases[0].waves.Length);
+            upgrades.Init(data, catalog, () => store.Save(progress));
 
-            CreateCanvas();
-            hud = new Hud(canvas.transform, data, OpenPause, ChangeSpeed, PickTroop, UseAbility, OpenTroopUpgrades, SellTroop);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            devTools = new DevTools(canvas.transform, data.phases[0].waves.Length, SkipToLastWave, SkipPhase, AddMoney, UnlockUpgrades);
-#endif
-            menu = CreateMenu();
-            dialog = new Dialog(canvas.transform);
-            settings = new Dialog(canvas.transform);
-            upgrades = new UpgradesScreen(canvas.transform, data, () => store.Save(progress));
+            // Whatever the scene was saved with, the game starts in the menu.
+            settings.Close();
+            upgrades.Close();
             ShowMenu();
+            StartCoroutine(startScreens.Play());
         }
-
-        // The start screens cover the menu, which is already there when they go away.
-        private IEnumerator Start() => StartScreens.Play(canvas.transform, data);
 
         private void OnApplicationQuit() => store.Save(progress);
 
@@ -187,7 +182,7 @@ namespace KingOfTheStreet.Game
             aiming = null;
         }
 
-        private void UseAbility()
+        public void UseAbility()
         {
             Troop troop = board.Selected;
             if (IsPaused || troop == null || !session.CanUseAbility(troop))
@@ -198,7 +193,7 @@ namespace KingOfTheStreet.Game
                 session.UseAbility(troop);
         }
 
-        private void OpenTroopUpgrades()
+        public void OpenTroopUpgrades()
         {
             if (IsPaused || board.Selected == null)
                 return;
@@ -206,7 +201,7 @@ namespace KingOfTheStreet.Game
             upgrades.Open(session, board.Selected);
         }
 
-        private void SellTroop()
+        public void SellTroop()
         {
             if (IsPaused || board.Selected == null || !session.Sell(board.Selected))
                 return;
@@ -238,7 +233,7 @@ namespace KingOfTheStreet.Game
                 notches = scroll == 0f ? 0f : Mathf.Sign(scroll);
             }
             float unit = canvas.scaleFactor / Screen.height;
-            boardCamera.Refresh(Hud.TopHeight * unit, Hud.ShopHeight * unit, notches, pointer);
+            boardCamera.Refresh(hud.TopHeight * unit, hud.ShopHeight * unit, notches, pointer);
         }
 
         private void PickTroop(TroopData troop)
@@ -250,9 +245,9 @@ namespace KingOfTheStreet.Game
             dragged = troop;
         }
 
-        private void ChangeSpeed() => speed = (speed + 1) % Speeds.Length;
+        public void ChangeSpeed() => speed = (speed + 1) % Speeds.Length;
 
-        private void StartRun()
+        public void StartRun()
         {
             dialog.Close();
             session = new GameSession(data, Environment.TickCount, progress);
@@ -264,9 +259,7 @@ namespace KingOfTheStreet.Game
             StopActions();
             menu.SetActive(false);
             hud.Visible = true;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             devTools.Visible = true;
-#endif
             boardCamera.ResetZoom();
             board.Show(session, data);
         }
@@ -279,13 +272,11 @@ namespace KingOfTheStreet.Game
             StopActions();
             store.Save(progress);
             hud.Visible = false;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             devTools.Visible = false;
-#endif
             menu.SetActive(true);
         }
 
-        private void OpenPause()
+        public void OpenPause()
         {
             StopActions();
             dialog.Open("pausa.titulo", null, null,
@@ -294,9 +285,9 @@ namespace KingOfTheStreet.Game
         }
 
         // Both open over the screen that is there, so closing them returns to it.
-        private void OpenUpgrades() => upgrades.Open(progress);
+        public void OpenUpgrades() => upgrades.Open(progress);
 
-        private void OpenSettings() => ShowSettings(Screen.fullScreen);
+        public void OpenSettings() => ShowSettings(Screen.fullScreen);
 
         private void ShowSettings(bool fullScreen) => settings.Open("menu.ajustes", null, null,
             ("menu.idioma", NextLanguage),
@@ -335,14 +326,13 @@ namespace KingOfTheStreet.Game
             board.Rebuild(data);
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private void SkipToLastWave()
+        public void SkipToLastWave()
         {
             StopActions();
             session.SkipToLastWave();
         }
 
-        private void SkipPhase()
+        public void SkipPhase()
         {
             StopActions();
             session.SkipPhase();
@@ -351,46 +341,11 @@ namespace KingOfTheStreet.Game
                 StartNextPhase();
         }
 
-        private void AddMoney() => session.AddMoney(DevTools.Money);
+        public void AddMoney() => session.AddMoney(DevTools.Money);
 
-        private void UnlockUpgrades() => session.AllUnlocked = true;
-#endif
+        public void UnlockUpgrades() => session.AllUnlocked = true;
 
-        private void CreateCanvas()
-        {
-            canvas = new GameObject("Canvas").AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            canvas.gameObject.AddComponent<GraphicRaycaster>();
-
-            var events = new GameObject("Events").AddComponent<EventSystem>();
-            // Otherwise Space would also press the last button that was clicked.
-            events.sendNavigationEvents = false;
-            events.gameObject.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
-        }
-
-        private GameObject CreateMenu()
-        {
-            var middle = new Vector2(0.5f, 0.5f);
-            RectTransform area = UiFactory.Fill("Menu", canvas.transform);
-            area.gameObject.AddComponent<Image>().color = UiFactory.Sand;
-            UiFactory.Localized(UiFactory.Box("Title", area, middle, new Vector2(0f, 330f), new Vector2(1300f, 150f)),
-                110, UiFactory.Ink, "menu.titulo");
-            UiFactory.Picture(UiFactory.Box("Cat", area, middle, new Vector2(-560f, -60f), new Vector2(440f, 440f)), "basic_cat");
-            UiFactory.Picture(UiFactory.Box("Mouse", area, middle, new Vector2(560f, -100f), new Vector2(360f, 360f)), "mouse");
-            UiFactory.TextButton(UiFactory.Box("Play", area, middle, new Vector2(0f, 90f), new Vector2(480f, 110f)),
-                "menu.jugar", StartRun);
-            UiFactory.TextButton(UiFactory.Box("Upgrades", area, middle, new Vector2(0f, -30f), new Vector2(480f, 90f)),
-                "menu.mejoras", OpenUpgrades);
-            UiFactory.TextButton(UiFactory.Box("Settings", area, middle, new Vector2(0f, -135f), new Vector2(480f, 90f)),
-                "menu.ajustes", OpenSettings);
-            UiFactory.TextButton(UiFactory.Box("Quit", area, middle, new Vector2(0f, -240f), new Vector2(480f, 90f)),
-                "menu.salir", Application.Quit);
-            return area.gameObject;
-        }
+        public void Quit() => Application.Quit();
 
         private static void NextLanguage()
         {
