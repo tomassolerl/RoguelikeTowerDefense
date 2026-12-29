@@ -56,8 +56,10 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 Se aplica en el tercer paso de la 0.4.0. Hasta entonces, el juego conserva la dificultad de la 0.3.0.
 
 - **Fase 1:** pide al menos mejoras de nivel 2. **Fase 2:** una formación amplia de nivel 3. **Fase 3:** lo mismo con nivel 4. **Fase 4:** al menos 3 o 4 gatos al nivel máximo, y aun así debe ser difícil.
-- Llenar el mapa de gatos de nivel 2 o 3 no puede bastar para superar la fase 4. Sus enemigos llevan un escudo que el jugador no ve: aguanta mucho daño, pero los gatos al nivel máximo lo atraviesan y dañan la vida.
+- Llenar el mapa de gatos de nivel 2 o 3 no puede bastar para superar la fase 4. Para evitarlo, los enemigos llevan un escudo que el jugador no ve: aguanta mucho daño, pero los gatos con el nivel que pide la fase lo atraviesan y dañan la vida.
+- El escudo está en las cuatro fases y lo atraviesan los gatos de nivel 2, 3, 4 y 5, en ese orden.
 - Las mejoras de los niveles altos cuestan más Felipesos, y el precio crece con cada nivel. Los niveles bajos se quedan como están.
+- El coste en experiencia de los niveles 3, 4 y 5 se reparte en un punto medio entre el de la 0.3.0 y el que propuso Claude: el 3 y el 4 suben y el 5 baja. En las simulaciones, la primera victoria llega entre las partidas 42 y 46, y la racha más larga sin desbloquear nada es de 24 a 27.
 - **Objetivo:** una curva en la que se note la progresión pero que pida tiempo de juego, que siga fresca tras muchas horas y que motive a superar todas las fases.
 
 ### Mapas al azar
