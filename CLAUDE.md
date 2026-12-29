@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0 está en `main`. La versión en curso es la 0.2.0.
+- **Estado:** la 0.1.0 y la 0.2.0 están en `main`. La versión en curso es la 0.3.0.
 
 ## Líneas rojas
 
@@ -54,8 +54,17 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Economía y progresión (§3.1.1, §4.1)
 
 - **Dinero («Felipesos», nombre provisional):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
-- **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Desbloquea las mejoras que luego se compran con dinero.
-- **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa.
+- **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Se ahorra y se gasta en canjear mejoras, que luego se compran con dinero en cada partida.
+  - Cada canje abre una sola mejora de una rama. Para abrir otra rama hay que volver a reunir su coste, o se puede ahorrar para la siguiente mejora de la misma. Decidido por Tomás el 29/12/2026.
+  - Lo canjeado se conserva para siempre. Las mejoras 1 y 2, comunes, se canjean una sola vez, y siempre hace falta la anterior.
+  - Cada ataque suma 1 punto a su tipo. Decidido por Tomás el 29/12/2026. Una ráfaga cuenta como un ataque y las habilidades activas no suman.
+  - Los puntos de cada ataque crecen con las mejoras del gato que ataca, y cada gato en el mapa, del tipo que sea, reduce lo que ganan todos. Así compensa más mejorar que repetir gatos. Decidido por Tomás el 29/12/2026.
+  - Esa reducción no se muestra ni se explica al jugador. Decidido por Tomás el 29/12/2026.
+  - La curva es provisional: en `balance.json`, el campo `experience` de cada mejora son los puntos por ataque, que suben con el tier y suben más en las ramas que atacan menos. Con 2 gatos cada uno gana el 60 %; con 3, el 58 %; con 10, el 46 %; con 50, el 12 %; nunca menos del 2 %.
+  - Cada rama pide entre 30 y 50 partidas, la primera y las siguientes por igual. Decidido por Tomás el 29/12/2026; sustituye a los totales del GDD (11⁵ a 14⁵). Los totales se ajustan con `dotnet run -c Release --project Tools/CoreTests -- --experience`.
+  - Si la última mejora cuesta x⁵, la del tier n cuesta xⁿ. Este reparto es provisional.
+- **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
+- **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
 
 ### Mapa y medidas (§9)
 
@@ -70,12 +79,12 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 La velocidad de ataque son **segundos entre ataques**, así que menos es más rápido.
 
-| Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia total |
+| Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia de la última mejora |
 |---|---|---|---|---|---|
-| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 11⁵ |
-| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 12⁵ |
-| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 13⁵ |
-| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 14⁵ |
+| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 420.000 (unas 45 partidas por rama) |
+| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 450.000 (unas 41) |
+| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 60.000 (unas 31) |
+| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 200.000 (unas 42) |
 
 El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
 
@@ -85,20 +94,28 @@ Del gato enfermo, el GDD no dice estos valores, que son provisionales: la mancha
 |---|---|---|---|---|
 | 1 | Velocidad 0,35 s | Daño 4 | Velocidad 1,5 s | Velocidad 0,35 s |
 | 2 | Daño 5 | Velocidad 0,65 s | Alcance largo | Daño 7 |
-| 3A | Quemadura: 0,2 × daño por segundo, 3 s | Rifle: ráfagas de 2 | Ralentización de 5 s | Empuja un poco hacia atrás; velocidad «1 por segundo» |
+| 3A | Quemadura: 0,2 × daño por segundo, 3 s | Rifle: ráfagas de 2 | Ralentización de 5 s | Empuja 0,3 casillas hacia atrás, como mucho una vez por segundo a cada enemigo; velocidad 0,30 s |
 | 4A | Velocidad 0,20 s | Velocidad 0,5 s | Ralentiza un 75 %; velocidad 1 s | Daño 9 |
 | 5A | Alcance corto; quemadura de 15 por segundo, 5 s | Ráfagas de 4 | 1 de daño por segundo mientras ralentiza | Golpea a todos en su alcance; el choque entre enemigos hace 1 de daño |
-| 3B | Golpea a 2 enemigos | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Sin definir |
+| 3B | Golpea a 4 enemigos | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Sin definir |
 | 4B | Daño 10 | Daño 8 | Ralentización de 7 s | Sin definir |
 | 5B | Golpea a 5 enemigos | Alcance corto; golpea a todos en su alcance | Ataca a todos en su alcance | Sin definir |
-| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance largo | Sin definir |
+| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance muy largo | Sin definir |
 | 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Sin definir |
 | 5C | Activa «Caza» | Activa «Bombardeo» | Activa «Bilis» | Sin definir |
 
+Tomás cambió el 29/12/2026 tres mejoras del GDD: 3B del básico (decía 2 enemigos, y ya golpea a 3), 3C del enfermo (decía largo, que ya tiene) y 3A del flotador («1 por segundo» se aplica solo al empujón, y además ataca algo más rápido). La distancia del empujón y los 0,30 s son provisionales; el empujón nunca quita más de la mitad de lo que avanza el enemigo.
+
+También son provisionales estas lecturas:
+
+- El rifle, la escopeta y el francotirador son de juguete y disparan corchos, para no pasar de PEGI 7.
+- Las quemaduras no se suman; se renueva el tiempo. Un ataque a varios enemigos deja una sola mancha.
+- La marca de la bomba dura hasta que el enemigo se debilita o escapa.
+
 | Habilidad activa (§4.3.3) | Efecto | Recarga |
 |---|---|---|
-| Caza | Salta sobre el enemigo más cercano: 15 de daño en área muy corta | 15 s |
-| Bombardeo | Bomba en un área muy pequeña elegida: 10 de daño. Los supervivientes reciben un 50 % más de daño de los gatos lanza piedras | 45 s |
+| Caza | Salta sobre el enemigo más cercano: 100 de daño en área muy corta (provisional) | 15 s |
+| Bombardeo | Bomba en un área elegida de 1,5 casillas de radio: 150 de daño (provisional). Los supervivientes reciben un 50 % más de daño de los gatos lanza piedras | 45 s |
 | Bilis | Lanza el ataque a todos los enemigos del mapa | 30 s |
 
 ### Enemigos (§3.3.2, §4.3.4)
@@ -123,6 +140,7 @@ Del gato enfermo, el GDD no dice estos valores, que son provisionales: la mancha
 
 ### Pantallas (§7, §8)
 
+- **Hecho en la 0.3.0:** inicio, carga, menú principal, ajustes (idioma y pantalla completa), mejoras y panel de la tropa. Abrir las mejoras o los ajustes pausa la partida.
 - **Flujo:** inicio (logo) → carga → menú principal → juego → modo libre. Ajustes y mejoras se abren desde el menú, el juego y el modo libre, y al cerrarse devuelven a la pantalla anterior.
 - **HUD:** pausa arriba a la izquierda; fase, oleada, vida y dinero arriba a la derecha.
 
@@ -139,8 +157,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | Versión | Alcance | Estimación |
 |---|---|---|
 | 0.1.0 | Movimiento de enemigos, ataque de tropas, fases de combate, interfaz inicial | 8 semanas |
-| **0.2.0** | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
-| 0.3.0 | Todas las interfaces y mejora individual de tropas | 4 semanas |
+| 0.2.0 | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
+| **0.3.0** | Todas las interfaces y mejora individual de tropas | 4 semanas |
 | 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
@@ -159,6 +177,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - No se usa el paquete Localization de Unity.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Pruebas:** todo cambio en las reglas lleva las suyas. Se pasan con `dotnet run --project Tools/CoreTests`; el README explica cómo simular partidas para ver el equilibrio.
@@ -178,16 +197,15 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
 - Cuánto cuenta un jefe que escapa.
 
-**Antes de la 0.3.0**
+**Durante la 0.3.0** (el juego usa valores provisionales, marcados arriba)
 
-- El gato básico ya golpea hasta a 3 enemigos, así que 3B (2 enemigos) lo empeora. 5B (5) sí lo mejora.
-- El 3A del flotador, «1 por segundo», es más lento que su tier 1 (0,35 s).
-- El 3C del enfermo da alcance largo, que ya tiene desde el tier 2.
-- Ramas B y C del flotador y su habilidad activa.
-- La activa está en la rama C de las tablas, pero §4.1 la sitúa por lo general en la central.
-- Si rifle, escopeta y francotirador encajan con PEGI 7, o se cambian por versiones de juguete.
-- La experiencia se gana por ataques (§2.1) o por eliminaciones (§4.1), y cómo se reparte x⁵ entre los tiers.
-- Precio de las mejoras y valor de venta de las tropas.
+- Ramas B y C del flotador y su habilidad activa. Tomás las verá más adelante; en el juego salen como «Próximamente».
+- La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
+- Si rifle, escopeta y francotirador de juguete encajan.
+- Reparto de la experiencia entre tiers: los cuatro primeros llegan en 3 a 8 partidas, y el quinto, en 30 a 50.
+- Precio de las mejoras y valor de venta.
+- Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
+- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa cada rama en unas 21 partidas, la mitad que quien usa los cuatro tipos.
 
 **Sin fecha**
 

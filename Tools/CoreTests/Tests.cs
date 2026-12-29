@@ -14,7 +14,7 @@ internal static class Tests
             {
                 gridWidth = 20, gridHeight = 12, maxEscaped = maxEscaped, startingMoney = 200, waveReward = 25,
                 phaseReward = 100, phaseDelay = 30, waveDelay = 4, rangeOffset = 0.5f,
-                propRadius = 0.45f
+                propRadius = 0.45f, sellShare = 0.7f, experiencePerAttack = 1, experienceFloor = 1, burstInterval = 0.1f, bumpDistance = 0.4f
             },
             troops = new[]
             {
@@ -317,6 +317,8 @@ internal static class Tests
             True(troop.slow >= 0 && troop.slow < 1 && (troop.slow == 0 || troop.slowTime > 0), "slowness of " + troop.id);
             True(troop.attackInterval > 0, "interval of " + troop.id);
             True(troop.splashRadius <= 0 || troop.splashTargets > 1, "splash of " + troop.id);
+            True(troop.experienceTotal > 1, "experience of " + troop.id);
+            CheckUpgrades(data, troop);
         }
     }
 
@@ -530,6 +532,516 @@ internal static class Tests
         True(seen.All(x => Math.Abs(x - 5) > 0.4f), "it attacked through the prop");
     }
 
+    private static void CheckUpgrades(GameData data, TroopData troop)
+    {
+        foreach (int tier in new[] { 1, 2 })
+            Equal(1, troop.upgrades.Count(u => u.tier == tier && u.branch == ""), $"common upgrades of tier {tier} of {troop.id}");
+        string[] branches = troop.upgrades.Where(u => u.tier > 2).Select(u => u.branch).Distinct().ToArray();
+        True(branches.Length > 0 && branches.All(b => "abc".Contains(b) && b.Length == 1), "branches of " + troop.id);
+        foreach (string branch in branches)
+        {
+            // Buying the whole branch also proves that every stat has a known name.
+            GameData copy = Program.LoadGame();
+            copy.phases[0].water = troop.onWater ? new[] { new Area { x = 0, y = 0, width = 1, height = 1 } } : null;
+            var session = new GameSession(copy, 1) { AllUnlocked = true };
+            session.AddMoney(10000);
+            Troop placed = session.PlaceTroop(copy.Troop(troop.id), new Cell(0, 0));
+            for (int tier = 1; tier <= 5; tier++)
+            {
+                UpgradeData upgrade = placed.Type.upgrades.Single(u => u.tier == tier && (tier < 3 || u.branch == branch));
+                True(session.Upgrade(placed, upgrade), $"could not buy {upgrade.Id} of {troop.id}");
+                True(upgrade.cost > 0 && upgrade.changes.Length > 0, $"{upgrade.Id} of {troop.id}");
+                True(Program.HasSprite(troop.id + "_" + upgrade.Id), $"no picture of {upgrade.Id} of {troop.id}");
+            }
+            True(placed.Data.projectileSpeed <= 0 || Program.HasSprite(placed.Data.projectile), "no picture of what it throws");
+            AbilityData ability = session.AbilityOf(placed);
+            True(ability == null || ability.cooldown > 0, "cooldown");
+            if (troop.id != "float_cat")
+                Equal(branch == "c", ability != null, $"ability in branch {branch} of {troop.id}");
+        }
+    }
+
+    // A troop with a branch of each kind, all of them for free.
+    private static GameData WithUpgrades(GameData data, string id, params StatChange[] thirdTier)
+    {
+        UpgradeData Make(int tier, string branch, params StatChange[] changes) =>
+            new UpgradeData { tier = tier, branch = branch, cost = 10, experience = tier + 1, changes = changes };
+        TroopData type = data.Troop(id);
+        type.experienceTotal = 3 * 3 * 3 * 3 * 3;
+        type.upgrades = new[]
+        {
+            Make(1, "", new StatChange { stat = "attackInterval", value = type.attackInterval / 2 }),
+            Make(2, "", new StatChange { stat = "damage", value = 7 }),
+            Make(3, "a", thirdTier), Make(4, "a"), Make(5, "a"),
+            Make(3, "b"), Make(4, "b"), Make(5, "b")
+        };
+        return data;
+    }
+
+    private static Troop PlaceUpgraded(GameSession session, TroopData type, Cell cell)
+    {
+        session.AllUnlocked = true;
+        session.AddMoney(100);
+        Troop troop = session.PlaceTroop(type, cell);
+        for (int tier = 1; tier <= 3; tier++)
+            True(session.Upgrade(troop, type.upgrades.First(u => u.tier == tier)), "tier " + tier);
+        return troop;
+    }
+
+    private static StatChange Stat(string stat, float value) => new StatChange { stat = stat, value = value };
+
+    public static void UpgradesChangeOnlyTheirTroop()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        var session = new GameSession(data, 1) { AllUnlocked = true };
+        Troop one = session.PlaceTroop(type, new Cell(0, 0)), other = session.PlaceTroop(type, new Cell(1, 0));
+        True(session.Upgrade(one, type.upgrades[0]), "refused");
+        Equal(200 - 100 - 10, session.Money, "money");
+        Equal(0.25f, one.Data.attackInterval, "interval");
+        Equal(0.5f, other.Data.attackInterval, "interval of the other");
+        Equal(0.5f, type.attackInterval, "interval of the type");
+        True(!session.Upgrade(one, type.upgrades[0]), "bought twice");
+        Equal(90, session.Money, "money at the end");
+    }
+
+    public static void UpgradesGoInOrderAndOneBranchClosesTheOthers()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        UpgradeData Find(string id) => type.upgrades.Single(u => u.Id == id);
+        var session = new GameSession(data, 1) { AllUnlocked = true };
+        Troop troop = session.PlaceTroop(type, new Cell(0, 0));
+        Equal(UpgradeState.NeedsPrevious, session.StateOf(troop, Find("2")), "second before the first");
+        True(!session.Upgrade(troop, Find("3a")), "third before the first");
+        foreach (string id in new[] { "1", "2", "3b" })
+            True(session.Upgrade(troop, Find(id)), id);
+        Equal(UpgradeState.Closed, session.StateOf(troop, Find("3a")), "other branch");
+        Equal(UpgradeState.Closed, session.StateOf(troop, Find("4a")), "other branch, further on");
+        Equal(UpgradeState.Bought, session.StateOf(troop, Find("1")), "common one");
+        Equal(UpgradeState.NeedsPrevious, session.StateOf(troop, Find("5b")), "fifth before the fourth");
+        True(session.Upgrade(troop, Find("4b")) && session.Upgrade(troop, Find("5b")), "rest of the branch");
+        Equal(5, troop.Level, "level");
+
+        Troop other = session.PlaceTroop(type, new Cell(1, 0));
+        True(session.StateOf(other, Find("3a")) != UpgradeState.Closed, "another troop can take another branch");
+        session.AddMoney(-session.Money);
+        Equal(UpgradeState.TooExpensive, session.StateOf(other, Find("1")), "without money");
+    }
+
+    public static void ExperienceComesFromAttacksAndIsSpentOnUpgrades()
+    {
+        GameData data = WithUpgrades(Small(health: 100000), "melee");
+        data.enemies[0].speed = 0.1f;
+        TroopData type = data.Troop("melee");
+        var progress = new Progress();
+        var session = new GameSession(data, 1, progress);
+        Troop troop = session.PlaceTroop(type, new Cell(0, 4));
+        int attacks = 0;
+        var reached = new List<int>();
+        session.TroopAttacked += _ => attacks++;
+        session.UnlockReached += (_, tier) => reached.Add(tier);
+        RunUntil(session, () => attacks == 5);
+        Equal(5, progress.ExperienceOf("melee"), "one point for each attack");
+        Equal(0, progress.ExperienceOf("thrower"), "other types");
+        Equal("1", string.Join(",", reached), "3 points for the first tier");
+        Equal(UpgradeState.Locked, session.StateOf(troop, type.upgrades[0]), "with the points, before spending them");
+        True(progress.Unlock(type, type.upgrades[0]), "unlock the first");
+        Equal(2, progress.ExperienceOf("melee"), "what is left");
+        True(!progress.Unlock(type, type.upgrades[0]), "the same one twice");
+        Equal(2, progress.ExperienceOf("melee"), "nothing is spent the second time");
+        Equal(UpgradeState.Available, session.StateOf(troop, type.upgrades[0]), "after unlocking it");
+        Equal(UpgradeState.Available, new GameSession(data, 2, progress).StateOf(troop, type.upgrades[0]), "in the next run");
+        RunUntil(session, () => attacks == 12);
+        Equal("1,2", string.Join(",", reached), "3 x 3 points for the second tier");
+    }
+
+    public static void EachBranchIsUnlockedApart()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        UpgradeData Find(string id) => type.upgrades.First(u => u.Id == id);
+        var progress = new Progress();
+        progress.Add("melee", 3 + 9 + 27 + 81);
+        True(!progress.CanUnlock(type, Find("3a")), "third before the first");
+        True(progress.Unlock(type, Find("1")) && progress.Unlock(type, Find("2")), "the common ones");
+        True(progress.CanUnlock(type, Find("3a")) && progress.CanUnlock(type, Find("3b")), "either branch");
+        True(progress.Unlock(type, Find("3a")), "one of them");
+        Equal(81, progress.ExperienceOf("melee"), "what is left");
+        True(!progress.IsUnlocked(type, Find("3b")), "the other stays locked");
+        True(!progress.CanUnlock(type, Find("4b")), "nor can it be skipped");
+        True(progress.CanUnlock(type, Find("4a")), "the next one of the same branch");
+        True(progress.Unlock(type, Find("3b")), "or the other branch, paying again");
+        Equal(54, progress.ExperienceOf("melee"), "after paying twice for the third tier");
+        True(!progress.CanUnlock(type, Find("4a")), "then the fourth has to wait");
+
+        data.run.startingMoney = 10000;
+        var session = new GameSession(data, 1, progress);
+        Troop troop = session.PlaceTroop(type, new Cell(0, 4));
+        True(session.Upgrade(troop, Find("1")) && session.Upgrade(troop, Find("2")) && session.Upgrade(troop, Find("3b")), "bought in the run");
+        Equal(UpgradeState.Locked, session.StateOf(troop, Find("4b")), "the fourth in the run");
+    }
+
+    public static void ResettingATypeLeavesTheOthers()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        var progress = new Progress();
+        progress.Add("melee", 20);
+        progress.Add("thrower", 7);
+        progress.Unlock(type, type.upgrades[0]);
+        progress.Reset("melee");
+        Equal(0, progress.ExperienceOf("melee"), "experience");
+        True(!progress.IsUnlocked(type, type.upgrades[0]), "its upgrades are locked again");
+        Equal(7, progress.ExperienceOf("thrower"), "the other type");
+        progress.Add("melee", 3);
+        True(progress.Unlock(type, type.upgrades[0]), "and can be unlocked again");
+    }
+
+    public static void ResettingDoesNotTouchTheTroopsOnTheMap()
+    {
+        GameData data = WithUpgrades(Small(health: 100000), "melee");
+        data.enemies[0].speed = 0.1f;
+        data.abilities = new[] { new AbilityData { id = "hunt", aim = "nearest", damage = 15, radius = 1, cooldown = 1 } };
+        TroopData type = data.Troop("melee");
+        UpgradeData Find(string id) => type.upgrades.First(u => u.Id == id);
+        Find("5b").changes = new[] { new StatChange { stat = "ability", text = "hunt" } };
+        var progress = new Progress();
+        progress.Add("melee", 10000);
+        foreach (string id in new[] { "1", "2", "3a", "3b", "4b", "5b" })
+            True(progress.Unlock(type, Find(id)), "unlock " + id);
+        var session = new GameSession(data, 1, progress);
+        session.AddMoney(1000);
+        Troop third = session.PlaceTroop(type, new Cell(0, 4)), fifth = session.PlaceTroop(type, new Cell(0, 6));
+        foreach (string id in new[] { "1", "2", "3a" })
+            True(session.Upgrade(third, Find(id)), "buy " + id);
+        foreach (string id in new[] { "1", "2", "3b", "4b", "5b" })
+            True(session.Upgrade(fifth, Find(id)), "buy " + id);
+        RunUntil(session, () => session.Enemies.Count > 0);
+
+        progress.Reset("melee");
+        // The same as closing the game and opening it again.
+        Progress read = Progress.FromFile(progress.ToFile(), data.troops);
+        Equal(0, read.ExperienceOf("melee"), "saved experience");
+        True(type.upgrades.All(u => !read.IsUnlocked(type, u)), "nothing comes back from the file");
+
+        Equal(3, third.Level, "level on the map");
+        Equal(7f, third.Data.damage, "its values");
+        Equal(UpgradeState.Bought, session.StateOf(third, Find("3a")), "what it has");
+        Equal(UpgradeState.Closed, session.StateOf(third, Find("3b")), "the other branch");
+        Equal(UpgradeState.Locked, session.StateOf(third, Find("4a")), "the next one");
+        True(!session.Upgrade(third, Find("4a")), "cannot be bought");
+        int attacks = 0;
+        session.TroopAttacked += t => attacks += t == third ? 1 : 0;
+        RunUntil(session, () => attacks == 3);
+        True(progress.ExperienceOf("melee") > 0, "it earns experience again");
+        True(session.UseAbility(fifth), "the ability still works");
+
+        progress.Add("melee", 3 + 9 + 27 + 81);
+        foreach (string id in new[] { "1", "2", "3a", "4a" })
+            True(progress.Unlock(type, Find(id)), "unlock again " + id);
+        True(session.Upgrade(third, Find("4a")), "and then the next one can be bought");
+        progress.Reset("melee");
+        True(session.Sell(third) && session.Sell(fifth), "both can be sold");
+        session.Advance(5);
+    }
+
+    public static void ProgressOfVersionOneKeepsEverything()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        var old = new ProgressFile { version = 1, troops = new[]
+        {
+            new TroopProgress { id = "melee", experience = 100 },
+            new TroopProgress { id = "thrower", experience = 40 }
+        } };
+        Progress read = Progress.FromFile(old, data.troops);
+        Equal(100, read.ExperienceOf("melee"), "experience");
+        Equal(40, read.ExperienceOf("thrower"), "a type without upgrades");
+        foreach (UpgradeData upgrade in type.upgrades)
+            Equal(upgrade.tier <= 4, read.IsUnlocked(type, upgrade), "upgrade " + upgrade.Id + ", with 100 points of the 81 for the fourth tier");
+
+        read.Unlock(type, type.upgrades[0]);
+        ProgressFile file = read.ToFile();
+        Equal(Progress.CurrentVersion, file.version, "version");
+        Equal(100, Progress.FromFile(file, data.troops).ExperienceOf("melee"), "not converted twice");
+    }
+
+    public static void EachTroopOnTheMapLowersTheExperience()
+    {
+        RunData run = Small().run;
+        run.experienceWithTwo = 0.6f;
+        run.experienceWithMore = 0.5f;
+        run.experienceFloor = 0.1f;
+        Near(1, run.ExperienceShare(1), 0.001f, "one troop");
+        Near(0.6f, run.ExperienceShare(2), 0.001f, "two troops");
+        Near(0.3f, run.ExperienceShare(3), 0.001f, "three troops");
+        Near(0.1f, run.ExperienceShare(50), 0.001f, "the floor");
+    }
+
+    public static void UpgradedTroopsEarnMore()
+    {
+        GameData data = WithUpgrades(Small(health: 100000), "melee");
+        data.enemies[0].speed = 0.1f;
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, data.Troop("melee"), new Cell(0, 4));
+        int attacks = 0;
+        session.TroopAttacked += _ => attacks++;
+        RunUntil(session, () => attacks == 5);
+        Equal(20, session.Progress.ExperienceOf("melee"), "four points for each attack of the third tier");
+    }
+
+    public static void PartsOfAPointAddUpAndOtherTypesCountAsTroops()
+    {
+        GameData data = Small(health: 100000);
+        data.enemies[0].speed = 0.1f;
+        data.run.experienceWithTwo = 0.3f;
+        data.run.experienceWithMore = 1;
+        data.run.experienceFloor = 0;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("melee"), new Cell(0, 4));
+        // Too far to attack, but on the map.
+        session.PlaceTroop(data.Troop("slower"), new Cell(19, 0));
+        int attacks = 0;
+        session.TroopAttacked += _ => attacks++;
+        RunUntil(session, () => attacks == 7);
+        Equal(2, session.Progress.ExperienceOf("melee"), "whole points of 7 x 0.3");
+        Equal(0, session.Progress.ExperienceOf("slower"), "the other type");
+    }
+
+    public static void ShippedExperienceRewardsUpgradesOverCopies()
+    {
+        GameData data = Program.LoadGame();
+        RunData run = data.run;
+        Near(1, run.ExperienceShare(1), 0.001f, "one troop");
+        Near(0.6f, run.ExperienceShare(2), 0.001f, "two troops");
+        Near(0.58f, run.ExperienceShare(3), 0.005f, "three troops");
+        for (int troops = 1; troops < 200; troops++)
+        {
+            float share = run.ExperienceShare(troops);
+            True(share > 0 && share >= run.ExperienceShare(troops + 1), "with " + troops);
+        }
+        foreach (TroopData type in data.troops)
+            foreach (UpgradeData upgrade in type.upgrades)
+            {
+                float before = upgrade.tier == 1 ? run.experiencePerAttack : type.upgrades
+                    .First(u => u.tier == upgrade.tier - 1 && (u.branch == "" || u.branch == upgrade.branch)).experience;
+                True(upgrade.experience > before, $"{type.id} {upgrade.Id} earns more than the one before");
+            }
+    }
+
+    public static void EachTierNeedsMoreExperienceUpToTheTotal()
+    {
+        foreach (TroopData troop in Program.LoadGame().troops)
+        {
+            Equal(troop.experienceTotal, troop.ExperienceFor(5), "last tier of " + troop.id);
+            for (int tier = 2; tier <= 5; tier++)
+                True(troop.ExperienceFor(tier) > troop.ExperienceFor(tier - 1), $"tier {tier} of {troop.id}");
+        }
+        Equal("11,121,1331,14641,161051", string.Join(",", Enumerable.Range(1, 5)
+            .Select(new TroopData { experienceTotal = 161051 }.ExperienceFor)), "powers of eleven");
+    }
+
+    public static void ProgressSurvivesTheFile()
+    {
+        var progress = new Progress();
+        progress.Add("melee", 120);
+        // A type that this version does not have stays in the file.
+        progress.Add("from_another_version", 7);
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        progress.Unlock(type, type.upgrades[0]);
+        Progress read = Progress.FromFile(progress.ToFile(), data.troops);
+        True(read.IsUnlocked(type, type.upgrades[0]) && !read.IsUnlocked(type, type.upgrades[1]), "only the unlocked upgrade");
+        Equal(117, read.ExperienceOf("melee"), "experience");
+        Equal(7, read.ExperienceOf("from_another_version"), "unknown type");
+        Equal(0, read.ExperienceOf("thrower"), "nothing yet");
+
+        foreach (ProgressFile bad in new[] { null, new ProgressFile(), new ProgressFile { version = 99, troops = new TroopProgress[0] } })
+        {
+            bool refused = false;
+            try { Progress.FromFile(bad, data.troops); }
+            catch (Exception) { refused = true; }
+            True(refused, "a broken or later file must not pass as an empty one");
+        }
+    }
+
+    public static void SellingReturnsPartOfWhatWasSpent()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        var session = new GameSession(data, 1) { AllUnlocked = true };
+        Troop troop = session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
+        session.Upgrade(troop, troop.Type.upgrades[0]);
+        Equal(42, session.SellValue(troop), "70 % of 50 + 10");
+        True(session.Sell(troop), "refused");
+        Equal(200 - 60 + 42, session.Money, "money");
+        Equal(0, session.Troops.Count, "troops");
+        True(!session.Sell(troop), "sold twice");
+        True(session.CanPlace(troop.Type, new Cell(0, 0)), "its cell is still taken");
+    }
+
+    public static void NextPhaseAlsoReturnsTheUpgrades()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        var session = new GameSession(data, 1) { AllUnlocked = true };
+        session.Upgrade(session.PlaceTroop(data.Troop("melee"), new Cell(0, 0)), data.Troop("melee").upgrades[0]);
+        session.SkipPhase();
+        session.StartNextPhase();
+        Equal(200, session.Money, "money");
+    }
+
+    public static void BurnGoesOnAfterTheHitAndDoesNotAddUp()
+    {
+        GameData data = WithUpgrades(Small(health: 1000), "melee", Stat("burnShare", 0.2f), Stat("burn", 1), Stat("burnTime", 3), Stat("attackInterval", 1000));
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, data.Troop("melee"), new Cell(5, 4));
+        PlaceUpgraded(session, data.Troop("melee"), new Cell(5, 6));
+        RunUntil(session, () => session.Enemies.Count == 1 && session.Enemies[0].IsBurning);
+        session.Advance(5);
+        // Two hits of 7 and one burn of 0.2 x 7 + 1 per second, for three seconds.
+        Near(14 + 7.2f, 1000 - session.Enemies[0].Health, 0.1f, "damage");
+    }
+
+    public static void BurstThrowsSeveralShotsPerAttack()
+    {
+        GameData data = WithUpgrades(Small(health: 1000), "thrower", Stat("burst", 4), Stat("attackInterval", 1000));
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, data.Troop("thrower"), new Cell(5, 4));
+        int attacks = 0;
+        session.TroopAttacked += _ => attacks++;
+        RunUntil(session, () => attacks == 1);
+        session.Advance(3);
+        Equal(28f, 1000 - session.Enemies[0].Health, "damage of four shots");
+        Equal(1, attacks, "attacks");
+        Equal(4, session.Progress.ExperienceOf("thrower"), "experience of one attack of the third tier");
+    }
+
+    public static void SplashWithoutLimitReachesEveryoneInTheArea()
+    {
+        GameData data = WithUpgrades(Small(enemies: 6, health: 1000), "melee", Stat("splashTargets", 0), Stat("splashRadius", 2), Stat("attackInterval", 1000));
+        data.phases[0].waves[0].spawnInterval = 0.2f;
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, data.Troop("melee"), new Cell(5, 4));
+        RunUntil(session, () => session.Enemies.Any(e => e.Health < 1000));
+        Equal(6, session.Enemies.Count(e => e.Health < 1000), "hit");
+    }
+
+    public static void SlownessCanHurt()
+    {
+        GameData data = WithUpgrades(Small(health: 1000), "slower", Stat("slowDamage", 1), Stat("damage", 0), Stat("attackInterval", 1000));
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, data.Troop("slower"), new Cell(5, 4));
+        RunUntil(session, () => session.Enemies.Count == 1 && session.Enemies[0].IsSlowed);
+        session.Advance(5);
+        Near(3, 1000 - session.Enemies[0].Health, 0.05f, "one per second, for three seconds");
+    }
+
+    public static void AttackingEveryoneLeavesOnlyOneStain()
+    {
+        GameData data = WithUpgrades(Small(enemies: 5, health: 1000), "slower", new StatChange { stat = "target", text = "all" }, Stat("attackInterval", 1000));
+        TroopData type = data.Troop("slower");
+        type.stainTargets = 10;
+        type.stainRadius = 0.5f;
+        type.stainTime = 100;
+        type.attackInterval = 1000;
+        data.phases[0].waves[0].spawnInterval = 0.1f;
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, type, new Cell(5, 4));
+        // It would attack as soon as the first one comes within range.
+        type.range = 0;
+        session.Troops[0].Data.range = 0;
+        RunUntil(session, () => session.Enemies.Count == 5);
+        session.Troops[0].Data.range = 5;
+        RunUntil(session, () => session.Enemies.All(e => e.IsSlowed));
+        Equal(1, session.Stains.Count, "stains");
+    }
+
+    public static void PushSendsBackAndNeverHoldsForever()
+    {
+        GameData data = WithUpgrades(Small(health: 100000), "melee", Stat("push", 0.3f), Stat("pushInterval", 1), Stat("attackInterval", 0.1f));
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, data.Troop("melee"), new Cell(5, 4));
+        int back = 0;
+        float last = 0, most = 0;
+        RunUntil(session, () =>
+        {
+            if (session.WaveIndex == 1)
+                return true;
+            if (session.Enemies.Count == 0)
+                return false;
+            float now = session.Enemies[0].Distance;
+            if (now < last)
+            {
+                back++;
+                most = Math.Max(most, last - now);
+            }
+            last = now;
+            return false;
+        });
+        True(back >= 2 && back <= 4, "pushes, once per second at most: " + back);
+        Near(0.3f, most, 0.03f, "distance");
+        Equal(1, session.Escaped, "it must go on");
+    }
+
+    public static void PushedEnemyHurtsTheOneBehind()
+    {
+        GameData data = WithUpgrades(Small(enemies: 2, health: 1000), "melee", Stat("push", 0.3f), Stat("pushInterval", 1),
+            Stat("pushImpact", 1), Stat("splashRadius", 0), Stat("attackInterval", 1000));
+        data.phases[0].waves[0].spawnInterval = 0.4f;
+        var session = new GameSession(data, 1);
+        PlaceUpgraded(session, data.Troop("melee"), new Cell(5, 4));
+        RunUntil(session, () => session.Enemies.Any(e => e.Health < 1000));
+        Equal("993,999", string.Join(",", session.Enemies.Select(e => e.Health)), "health");
+    }
+
+    private static GameSession WithAbility(AbilityData ability, string troop, int enemies, float health, out Troop placed)
+    {
+        GameData data = WithUpgrades(Small(enemies: enemies, health: health), troop, new StatChange { stat = "ability", text = ability.id });
+        ability.cooldown = 15;
+        data.abilities = new[] { ability };
+        var session = new GameSession(data, 1);
+        // Far from the road, so that it never attacks on its own.
+        placed = PlaceUpgraded(session, data.Troop(troop), new Cell(0, 0));
+        True(!session.UseAbility(placed), "used before the wave");
+        return session;
+    }
+
+    public static void HuntHurtsAroundTheNearestEnemyAndRecharges()
+    {
+        GameSession session = WithAbility(new AbilityData { id = "hunt", aim = "nearest", damage = 15, radius = 1 }, "melee", 3, 1000, out Troop cat);
+        RunUntil(session, () => session.Enemies.Count == 3);
+        True(session.UseAbility(cat), "refused");
+        // They walk 1.3 cells apart, and the second one is passing in front of the cat.
+        Equal("1000,985,1000", string.Join(",", session.Enemies.Select(e => e.Health)), "health");
+        True(!session.UseAbility(cat), "used twice");
+        session.Advance(5);
+        Near(10, cat.AbilityWait, 0.1f, "wait");
+        RunUntil(session, () => session.CanUseAbility(cat));
+    }
+
+    public static void BombardmentMarksForTheSameTypeOnly()
+    {
+        GameSession session = WithAbility(new AbilityData { id = "bomb", aim = "point", damage = 10, radius = 0.5f, markBonus = 0.5f }, "thrower", 1, 1000, out Troop cat);
+        RunUntil(session, () => session.Enemies.Count == 1);
+        session.Advance(1);
+        Enemy enemy = session.Enemies[0];
+        True(session.UseAbility(cat, new Point(enemy.Position.X + 0.3f, enemy.Position.Y)), "refused");
+        Equal(990f, enemy.Health, "bomb");
+        True(enemy.IsMarked, "mark");
+        Equal(15f, enemy.DamageFrom("thrower", 10), "same type");
+        Equal(10f, enemy.DamageFrom("melee", 10), "another type");
+    }
+
+    public static void BileReachesEveryEnemyOnTheMap()
+    {
+        GameSession session = WithAbility(new AbilityData { id = "bile", aim = "everyone" }, "slower", 4, 1000, out Troop cat);
+        RunUntil(session, () => session.Enemies.Count == 4);
+        session.Advance(3);
+        True(session.UseAbility(cat), "refused");
+        Equal(4, session.Projectiles.Count, "thrown");
+        RunUntil(session, () => session.Enemies.All(e => e.IsSlowed), 3);
+    }
+
     public static void DevelopmentShortcuts()
     {
         GameData data = Small(enemies: 5, waves: 3);
@@ -566,9 +1078,21 @@ internal static class Tests
         True(new HashSet<string>(spanish.Keys).SetEquals(english.Keys), "the languages have different texts");
         var needed = new HashSet<string>(Program.TextKeysInCode()
             .Concat(data.phases.Select(p => p.nameKey))
-            .Concat(data.troops.Select(t => t.nameKey)));
+            .Concat(data.troops.Select(t => t.nameKey))
+            .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))
+            .Concat(data.abilities.SelectMany(a => new[] { a.nameKey, a.textKey })));
         Equal("", string.Join(" ", needed.Except(spanish.Keys)), "texts without translation");
         Equal("", string.Join(" ", spanish.Keys.Except(needed)), "texts that nothing uses");
+        foreach (TroopData troop in data.troops)
+            foreach (UpgradeData upgrade in troop.upgrades)
+            {
+                bool hasAbility = upgrade.changes.Any(c => c.stat == "ability");
+                Equal(hasAbility, upgrade.textKey == "", $"description of {upgrade.Id} of {troop.id}");
+                // It fails if a text asks for more values than the upgrade changes.
+                spanish.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
+                english.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
+            }
+        True(spanish.Get("mejora.velocidad", 0.35f).Contains("0,35") && english.Get("mejora.velocidad", 0.35f).Contains("0.35"), "decimals");
         Equal("missing.key", spanish.Get("missing.key"), "fallback");
     }
 }

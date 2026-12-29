@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using KingOfTheStreet.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -25,16 +26,24 @@ namespace KingOfTheStreet.Game
         private Canvas canvas;
         private Hud hud;
         private Dialog dialog;
+        private Dialog settings;
+        private UpgradesScreen upgrades;
+        private ProgressStore store;
+        private Progress progress;
         private GameObject menu;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private DevTools devTools;
 #endif
         private int speed;
         private TroopData dragged;
+        /// <summary>The troop whose ability waits for the player to choose where it lands.</summary>
+        private Troop aiming;
 
         private void Awake()
         {
             data = JsonUtility.FromJson<GameData>(Resources.Load<TextAsset>("Data/balance").text);
+            store = new ProgressStore();
+            progress = store.Load(data.troops);
 
             var view = new GameObject("Camera").AddComponent<Camera>();
             view.clearFlags = CameraClearFlags.SolidColor;
@@ -43,52 +52,85 @@ namespace KingOfTheStreet.Game
             board = new GameObject("Board").AddComponent<BoardView>();
 
             CreateCanvas();
-            hud = new Hud(canvas.transform, data, OpenPause, ChangeSpeed, PickTroop);
+            hud = new Hud(canvas.transform, data, OpenPause, ChangeSpeed, PickTroop, UseAbility, OpenTroopUpgrades, SellTroop);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            devTools = new DevTools(canvas.transform, data.phases[0].waves.Length, SkipToLastWave, SkipPhase, AddMoney);
+            devTools = new DevTools(canvas.transform, data.phases[0].waves.Length, SkipToLastWave, SkipPhase, AddMoney, UnlockUpgrades);
 #endif
             menu = CreateMenu();
             dialog = new Dialog(canvas.transform);
+            settings = new Dialog(canvas.transform);
+            upgrades = new UpgradesScreen(canvas.transform, data, () => store.Save(progress));
             ShowMenu();
         }
 
+        // The start screens cover the menu, which is already there when they go away.
+        private IEnumerator Start() => StartScreens.Play(canvas.transform, data);
+
+        private void OnApplicationQuit() => store.Save(progress);
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                store.Save(progress);
+        }
+
+        private bool IsPaused => dialog.IsOpen || upgrades.IsOpen || settings.IsOpen;
+
         private void Update()
         {
+            Keyboard keyboard = Keyboard.current;
+            bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+            if (escape && upgrades.IsOpen)
+            {
+                upgrades.Close();
+                escape = false;
+            }
+            else if (escape && settings.IsOpen)
+            {
+                settings.Close();
+                escape = false;
+            }
             if (session == null)
                 return;
 
             Vector2 pointer = Pointer.current != null ? Pointer.current.position.ReadValue() : Vector2.zero;
-            if (!dialog.IsOpen)
+            if (!IsPaused)
             {
-                ReadKeys();
-                if (!dialog.IsOpen)
+                ReadKeys(escape);
+                if (!IsPaused)
                     session.Advance(Time.deltaTime * Speeds[speed].scale);
             }
-            else if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !IsAtMilestone)
+            else if (escape && dialog.IsOpen && !IsAtMilestone)
             {
                 dialog.Close();
             }
 
             RefreshCamera(pointer);
             board.Refresh();
-            hud.Refresh(session, Speeds[speed].code);
-            if (!dialog.IsOpen)
+            hud.Refresh(session, Speeds[speed].code, board.Selected, aiming != null);
+            if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
         }
 
         private bool IsAtMilestone => session.IsOver || session.State == SessionState.PhaseCleared;
 
-        private void ReadKeys()
+        private void ReadKeys(bool escape)
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null)
                 return;
-            if (keyboard.escapeKey.wasPressedThisFrame)
+            if (escape && aiming != null)
+                aiming = null;
+            else if (escape)
                 OpenPause();
             if (keyboard.spaceKey.wasPressedThisFrame)
                 ChangeSpeed();
             if (keyboard.tKey.wasPressedThisFrame)
                 hud.ToggleShop();
+            if (keyboard.dKey.wasPressedThisFrame)
+                SellTroop();
+            if (keyboard.uKey.wasPressedThisFrame)
+                OpenTroopUpgrades();
         }
 
         private void ReadPointer(Vector2 position)
@@ -98,6 +140,12 @@ namespace KingOfTheStreet.Game
                 return;
             var cell = new Cell(Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.y));
             bool overInterface = EventSystem.current.IsPointerOverGameObject();
+
+            if (aiming != null)
+            {
+                ReadAim(pointer, position, overInterface);
+                return;
+            }
 
             if (dragged == null)
             {
@@ -123,6 +171,55 @@ namespace KingOfTheStreet.Game
             dragged = null;
         }
 
+        private void ReadAim(Pointer pointer, Vector2 position, bool overInterface)
+        {
+            if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame || !session.CanUseAbility(aiming))
+            {
+                aiming = null;
+                return;
+            }
+            if (overInterface)
+                return;
+            board.ShowAim(position, session.AbilityOf(aiming).radius);
+            if (!pointer.press.wasPressedThisFrame)
+                return;
+            session.UseAbility(aiming, new Point(position.x, position.y));
+            aiming = null;
+        }
+
+        private void UseAbility()
+        {
+            Troop troop = board.Selected;
+            if (IsPaused || troop == null || !session.CanUseAbility(troop))
+                return;
+            if (session.AbilityOf(troop).aim == AbilityData.AimPoint)
+                aiming = troop;
+            else
+                session.UseAbility(troop);
+        }
+
+        private void OpenTroopUpgrades()
+        {
+            if (IsPaused || board.Selected == null)
+                return;
+            StopActions();
+            upgrades.Open(session, board.Selected);
+        }
+
+        private void SellTroop()
+        {
+            if (IsPaused || board.Selected == null || !session.Sell(board.Selected))
+                return;
+            StopActions();
+            board.Selected = null;
+        }
+
+        private void StopActions()
+        {
+            dragged = null;
+            aiming = null;
+        }
+
         private Troop FindTroop(Cell cell)
         {
             foreach (Troop troop in session.Troops)
@@ -134,7 +231,7 @@ namespace KingOfTheStreet.Game
         private void RefreshCamera(Vector2 pointer)
         {
             float notches = 0f;
-            if (Mouse.current != null && !dialog.IsOpen)
+            if (Mouse.current != null && !IsPaused)
             {
                 // One notch of the wheel can read as 1 or as 120, depending on the platform.
                 float scroll = Mouse.current.scroll.ReadValue().y;
@@ -149,6 +246,7 @@ namespace KingOfTheStreet.Game
             if (!session.CanBuy(troop))
                 return;
             board.Selected = null;
+            aiming = null;
             dragged = troop;
         }
 
@@ -157,12 +255,13 @@ namespace KingOfTheStreet.Game
         private void StartRun()
         {
             dialog.Close();
-            session = new GameSession(data, Environment.TickCount);
+            session = new GameSession(data, Environment.TickCount, progress);
             session.StateChanged += OnStateChanged;
+            session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             // With this number the same run can be repeated while looking for a bug.
             Debug.Log("Run seed: " + session.Seed);
             speed = 0;
-            dragged = null;
+            StopActions();
             menu.SetActive(false);
             hud.Visible = true;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -177,7 +276,8 @@ namespace KingOfTheStreet.Game
             dialog.Close();
             board.Clear();
             session = null;
-            dragged = null;
+            StopActions();
+            store.Save(progress);
             hud.Visible = false;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             devTools.Visible = false;
@@ -187,17 +287,34 @@ namespace KingOfTheStreet.Game
 
         private void OpenPause()
         {
-            dragged = null;
+            StopActions();
             dialog.Open("pausa.titulo", null, null,
-                ("pausa.continuar", dialog.Close), ("menu.principal", ShowMenu));
+                ("pausa.continuar", dialog.Close), ("menu.mejoras", OpenUpgrades), ("menu.ajustes", OpenSettings),
+                ("menu.principal", ShowMenu));
         }
+
+        // Both open over the screen that is there, so closing them returns to it.
+        private void OpenUpgrades() => upgrades.Open(progress);
+
+        private void OpenSettings() => ShowSettings(Screen.fullScreen);
+
+        private void ShowSettings(bool fullScreen) => settings.Open("menu.ajustes", null, null,
+            ("menu.idioma", NextLanguage),
+            (fullScreen ? "ajustes.pantalla_completa" : "ajustes.ventana", () =>
+            {
+                // Unity changes it at the end of the frame.
+                Screen.fullScreen = !fullScreen;
+                ShowSettings(!fullScreen);
+            }),
+            ("menu.volver", settings.Close));
 
         private void OnStateChanged(SessionState state)
         {
+            store.Save(progress);
             if (state == SessionState.Waiting || state == SessionState.Fighting)
                 return;
 
-            dragged = null;
+            StopActions();
             if (state == SessionState.PhaseCleared)
                 dialog.Open("fin.fase_titulo", "fin.fase_detalle", new object[0],
                     ("fin.siguiente_fase", StartNextPhase), ("menu.principal", ShowMenu));
@@ -221,13 +338,13 @@ namespace KingOfTheStreet.Game
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void SkipToLastWave()
         {
-            dragged = null;
+            StopActions();
             session.SkipToLastWave();
         }
 
         private void SkipPhase()
         {
-            dragged = null;
+            StopActions();
             session.SkipPhase();
             // Goes straight on, without the message between phases.
             if (session.State == SessionState.PhaseCleared)
@@ -235,6 +352,8 @@ namespace KingOfTheStreet.Game
         }
 
         private void AddMoney() => session.AddMoney(DevTools.Money);
+
+        private void UnlockUpgrades() => session.AllUnlocked = true;
 #endif
 
         private void CreateCanvas()
@@ -257,16 +376,18 @@ namespace KingOfTheStreet.Game
         {
             var middle = new Vector2(0.5f, 0.5f);
             RectTransform area = UiFactory.Fill("Menu", canvas.transform);
-            area.gameObject.AddComponent<Image>().color = new Color(0.98f, 0.8f, 0.5f);
+            area.gameObject.AddComponent<Image>().color = UiFactory.Sand;
             UiFactory.Localized(UiFactory.Box("Title", area, middle, new Vector2(0f, 330f), new Vector2(1300f, 150f)),
                 110, UiFactory.Ink, "menu.titulo");
             UiFactory.Picture(UiFactory.Box("Cat", area, middle, new Vector2(-560f, -60f), new Vector2(440f, 440f)), "basic_cat");
             UiFactory.Picture(UiFactory.Box("Mouse", area, middle, new Vector2(560f, -100f), new Vector2(360f, 360f)), "mouse");
             UiFactory.TextButton(UiFactory.Box("Play", area, middle, new Vector2(0f, 90f), new Vector2(480f, 110f)),
                 "menu.jugar", StartRun);
-            UiFactory.TextButton(UiFactory.Box("Language", area, middle, new Vector2(0f, -45f), new Vector2(480f, 90f)),
-                "menu.idioma", NextLanguage);
-            UiFactory.TextButton(UiFactory.Box("Quit", area, middle, new Vector2(0f, -165f), new Vector2(480f, 90f)),
+            UiFactory.TextButton(UiFactory.Box("Upgrades", area, middle, new Vector2(0f, -30f), new Vector2(480f, 90f)),
+                "menu.mejoras", OpenUpgrades);
+            UiFactory.TextButton(UiFactory.Box("Settings", area, middle, new Vector2(0f, -135f), new Vector2(480f, 90f)),
+                "menu.ajustes", OpenSettings);
+            UiFactory.TextButton(UiFactory.Box("Quit", area, middle, new Vector2(0f, -240f), new Vector2(480f, 90f)),
                 "menu.salir", Application.Quit);
             return area.gameObject;
         }

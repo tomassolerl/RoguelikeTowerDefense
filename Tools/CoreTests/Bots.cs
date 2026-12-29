@@ -19,9 +19,22 @@ internal static class Bots
         public int SlowingShare = 10;
         /// <summary>It takes one of this many best cells, at random.</summary>
         public int Choices = 1;
+        /// <summary>The highest tier that its experience has unlocked in every type of cat.</summary>
+        public int Tier;
+        /// <summary>The branches it takes, in turns.</summary>
+        public string Branches = "a";
+        /// <summary>If set, it upgrades the cats that slow down before the others, and with this branch.</summary>
+        public string SlowingBranch;
+        /// <summary>With this many cats, plus one every two waves, it starts to upgrade them.</summary>
+        public int UpgradesFrom = 6;
+        /// <summary>If set, it spends its experience on whole branches, in this order.</summary>
+        public string UnlockOrder;
     }
 
     private static readonly string[] AllFour = { "basic_cat", "stone_cat", "float_cat", "sick_cat" };
+
+    private static readonly string[] BasicAndStone = { "basic_cat", "stone_cat" };
+    private static readonly string[] WithSick = { "basic_cat", "stone_cat", "sick_cat" };
 
     private static readonly Player[] Players =
     {
@@ -35,6 +48,21 @@ internal static class Bots
         new Player { Name = "Basic, stone and float, best cells", Buys = new[] { "basic_cat", "stone_cat", "float_cat" } },
         new Player { Name = "All four, best cells", Buys = AllFour },
         new Player { Name = "All four, careless cells", Buys = AllFour, Choices = 60 },
+        new Player { Name = "Upgrades up to 2", Buys = AllFour, Choices = 60, Tier = 2, Branches = "abc" },
+        new Player { Name = "Upgrades up to 3", Buys = AllFour, Choices = 60, Tier = 3, Branches = "abc" },
+        new Player { Name = "Upgrades up to 4", Buys = AllFour, Choices = 60, Tier = 4, Branches = "abc" },
+        new Player { Name = "Upgrades up to 5", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc" },
+        new Player { Name = "Upgrades of basic, branch a", Buys = new[] { "basic_cat" }, Choices = 60, Tier = 5, Branches = "a" },
+        new Player { Name = "Upgrades of basic, branch b", Buys = new[] { "basic_cat" }, Choices = 60, Tier = 5, Branches = "b" },
+        new Player { Name = "Upgrades of basic, branch c", Buys = new[] { "basic_cat" }, Choices = 60, Tier = 5, Branches = "c" },
+        new Player { Name = "Upgrades of stone, branch a", Buys = new[] { "stone_cat" }, Choices = 60, Tier = 5, Branches = "a" },
+        new Player { Name = "Upgrades of stone, branch b", Buys = new[] { "stone_cat" }, Choices = 60, Tier = 5, Branches = "b" },
+        new Player { Name = "Upgrades of stone, branch c", Buys = new[] { "stone_cat" }, Choices = 60, Tier = 5, Branches = "c" },
+        new Player { Name = "Upgrades of basic and stone", Buys = BasicAndStone, Choices = 60, Tier = 5, Branches = "a" },
+        new Player { Name = "Upgrades of basic, stone and sick, branch a", Buys = WithSick, Choices = 60, Tier = 5, Branches = "a", SlowingBranch = "a" },
+        new Player { Name = "Upgrades of basic, stone and sick, branch b", Buys = WithSick, Choices = 60, Tier = 5, Branches = "a", SlowingBranch = "b" },
+        new Player { Name = "Upgrades of basic, stone and sick, branch c", Buys = WithSick, Choices = 60, Tier = 5, Branches = "a", SlowingBranch = "c" },
+        new Player { Name = "Upgrades of basic, stone and float", Buys = new[] { "basic_cat", "stone_cat", "float_cat" }, Choices = 60, Tier = 5, Branches = "a" },
     };
 
     /// <param name="filter">Only the ways of playing whose name contains it.</param>
@@ -42,20 +70,96 @@ internal static class Bots
     {
         foreach (Player player in Players.Where(p => p.Name.Contains(filter)))
         {
-            var results = new (bool won, int phase, int wave, int[] escaped, int troops, float minutes)[Runs];
-            Parallel.For(0, Runs, seed => results[seed] = Play(load(), player, seed));
+            var results = new (bool won, int phase, int wave, int[] escaped, int troops, float minutes, string attacks)[Runs];
+            Parallel.For(0, Runs, seed => results[seed] = Play(load(), player, seed, null));
             Console.WriteLine($"{player.Name}: wins {results.Count(r => r.won)} of {Runs}");
             var lost = results.Where(r => !r.won).Select(r => $"{r.phase + 1}-{r.wave + 1}").OrderBy(r => r.Length).ThenBy(r => r);
             Console.WriteLine("  lost in: " + string.Join(" ", lost));
             Console.WriteLine("  mean escaped by phase: " + string.Join(" / ",
                 Enumerable.Range(0, 4).Select(p => results.Average(r => r.escaped[p]).ToString("0"))) +
                 $", most troops {results.Max(r => r.troops)}, {results.Average(r => r.minutes):0} min");
+            Console.WriteLine("  attacks in the first run: " + results[0].attacks);
         }
     }
 
-    private static (bool, int, int, int[], int, float) Play(GameData data, Player player, int seed)
+    /// <summary>
+    /// How many runs each way of playing needs to unlock a whole branch, and all of them. The ones that upgrade play
+    /// one run after another from zero, each starting with another branch. The ones that only repeat cats earn the
+    /// same in every run, so a few are enough.
+    /// </summary>
+    public static void ReportExperience(Func<GameData> load)
     {
-        var session = new GameSession(data, seed);
+        var basic = new[] { "basic_cat" };
+        ReportUnlocks(load, "All four, with upgrades", AllFour);
+        ReportUnlocks(load, "Only basic cats, with upgrades", basic);
+        ReportRepeating(load, "All four, only repeating", AllFour);
+        ReportRepeating(load, "Only basic cats, only repeating", basic);
+    }
+
+    private static void ReportUnlocks(Func<GameData> load, string name, string[] buys)
+    {
+        const int limit = 200;
+        string[] orders = { "abc", "bca", "cab" };
+        TroopData[] types = load().troops.Where(t => buys.Contains(t.id)).ToArray();
+        var fourth = new int[orders.Length, types.Length];
+        var first = new int[orders.Length, types.Length];
+        var all = new int[orders.Length, types.Length];
+        Parallel.For(0, orders.Length, p =>
+        {
+            var player = new Player { Buys = buys, Choices = 60, Tier = UpgradeData.MaxTier, Branches = orders[p], UnlockOrder = orders[p], SlowingBranch = "a" };
+            var progress = new Progress();
+            for (int run = 1; run <= limit && Enumerable.Range(0, types.Length).Any(t => all[p, t] == 0); run++)
+            {
+                GameData data = load();
+                Play(data, player, p * 1000 + run, progress);
+                Unlock(data, progress, player);
+                for (int t = 0; t < types.Length; t++)
+                {
+                    if (fourth[p, t] == 0 && types[t].upgrades.Any(u => u.tier == 4 && progress.IsUnlocked(types[t], u)))
+                        fourth[p, t] = run;
+                    if (first[p, t] == 0 && types[t].upgrades.Any(u => u.tier == 5 && progress.IsUnlocked(types[t], u)))
+                        first[p, t] = run;
+                    if (all[p, t] == 0 && types[t].upgrades.All(u => progress.IsUnlocked(types[t], u)))
+                        all[p, t] = run;
+                }
+            }
+        });
+        Console.WriteLine(name + ", runs until the fourth tier, the first whole branch and all of them:");
+        for (int t = 0; t < types.Length; t++)
+            Console.WriteLine($"  {types[t].id}: {Row(fourth, t)}, {Row(first, t)}, {Row(all, t)}");
+    }
+
+    private static string Row(int[,] runs, int column) =>
+        string.Join("/", Enumerable.Range(0, runs.GetLength(0)).Select(p => runs[p, column]));
+
+    private static void ReportRepeating(Func<GameData> load, string name, string[] buys)
+    {
+        const int runs = 9;
+        TroopData[] types = load().troops.Where(t => buys.Contains(t.id)).ToArray();
+        var earned = new Progress[runs];
+        Parallel.For(0, runs, run =>
+            Play(load(), new Player { Buys = buys, Choices = 60 }, run, earned[run] = new Progress()));
+        Console.WriteLine(name + ", runs until the first whole branch: " + string.Join("  ", types.Select(type =>
+            type.id + " " + Math.Ceiling(Enumerable.Range(1, UpgradeData.MaxTier).Sum(tier => (double)type.ExperienceFor(tier)) * runs /
+                earned.Sum(p => p.ExperienceOf(type.id))))));
+    }
+
+    /// <param name="progress">Null to start with what the player says.</param>
+    private static (bool, int, int, int[], int, float, string) Play(GameData data, Player player, int seed, Progress progress)
+    {
+        if (progress == null)
+        {
+            progress = new Progress();
+            foreach (TroopData type in data.troops)
+                foreach (UpgradeData upgrade in type.upgrades.Where(u => u.tier <= player.Tier).OrderBy(u => u.tier))
+                {
+                    progress.Add(type.id, type.ExperienceFor(upgrade.tier));
+                    progress.Unlock(type, upgrade);
+                }
+        }
+        var session = new GameSession(data, seed, progress);
+        var attacks = data.troops.ToDictionary(t => t.id, _ => 0);
+        session.TroopAttacked += t => attacks[t.Type.id]++;
         var random = new Random(seed);
         var escaped = new int[data.phases.Length];
         session.EnemyEscaped += _ => escaped[session.PhaseIndex]++;
@@ -65,15 +169,69 @@ internal static class Bots
         {
             if (session.State == SessionState.PhaseCleared)
                 session.StartNextPhase();
-            Buy(data, session, player, random, ref turn);
+            if (player.UnlockOrder != null)
+                Unlock(data, progress, player);
+            while (Upgrade(session, player) && Buy(data, session, player, random, ref turn))
+            {
+            }
+            foreach (Troop troop in session.Troops.Where(session.CanUseAbility))
+                session.UseAbility(troop, session.Enemies.OrderBy(e => -e.Distance).Select(e => e.Position).FirstOrDefault());
             troops = Math.Max(troops, session.Troops.Count);
             session.Advance(0.5f);
             time += 0.5f;
         }
-        return (session.State == SessionState.Won, session.PhaseIndex, session.WaveIndex, escaped, troops, time / 60);
+        return (session.State == SessionState.Won, session.PhaseIndex, session.WaveIndex, escaped, troops, time / 60,
+            string.Join(", ", attacks.Select(a => a.Key + " " + a.Value)));
     }
 
-    private static void Buy(GameData data, GameSession session, Player player, Random random, ref int turn)
+    /// <summary>Returns false while it saves for the next upgrade. It finishes a cat before the next one.</summary>
+    private static bool Upgrade(GameSession session, Player player)
+    {
+        while (player.Tier > 0)
+        {
+            // One cat more every two waves, so that it neither fills the map nor keeps to the first ones.
+            if (session.Troops.Count < player.UpgradesFrom + (session.PhaseIndex * 10 + session.WaveIndex) / 2)
+                return true;
+            var next = session.Troops.Select((troop, i) => (troop, upgrade: Next(session, troop, player, i)))
+                .OrderByDescending(n => player.SlowingBranch != null && n.troop.Type.slow > 0)
+                .FirstOrDefault(n => n.upgrade != null);
+            if (next.upgrade == null)
+                return true;
+            if (!session.Upgrade(next.troop, next.upgrade))
+                return false;
+        }
+        return true;
+    }
+
+    private static void Unlock(GameData data, Progress progress, Player player)
+    {
+        foreach (TroopData type in data.troops)
+            while (NextToUnlock(type, progress, player.UnlockOrder) is UpgradeData next && progress.Unlock(type, next))
+            {
+            }
+    }
+
+    private static UpgradeData NextToUnlock(TroopData type, Progress progress, string order) => type.upgrades
+        .Where(u => !progress.IsUnlocked(type, u))
+        .OrderBy(u => u.branch == "" ? -1 : order.IndexOf(u.branch, StringComparison.Ordinal)).ThenBy(u => u.tier)
+        .FirstOrDefault();
+
+    private static UpgradeData Next(GameSession session, Troop troop, Player player, int index)
+    {
+        if (troop.Level >= player.Tier)
+            return null;
+        string branch = troop.Type.slow > 0 && player.SlowingBranch != null
+            ? player.SlowingBranch
+            : player.Branches[index % player.Branches.Length].ToString();
+        UpgradeData[] options = troop.Type.upgrades.Where(u => u.tier == troop.Level + 1 &&
+            (troop.Branch == "" || u.branch == troop.Branch) && session.Progress.IsUnlocked(troop.Type, u)).ToArray();
+        // The branch that goes furthest and, among equals, its turn.
+        return options.OrderByDescending(u => troop.Type.upgrades.Count(o => o.branch == u.branch && session.Progress.IsUnlocked(troop.Type, o)))
+            .ThenByDescending(u => u.branch == branch).FirstOrDefault();
+    }
+
+    /// <summary>Buys one troop. Returns false when it cannot.</summary>
+    private static bool Buy(GameData data, GameSession session, Player player, Random random, ref int turn)
     {
         int skipped = 0;
         while (session.Troops.Count < player.MaxTroops && skipped < player.Buys.Length)
@@ -86,7 +244,7 @@ internal static class Bots
                 continue;
             }
             if (!session.CanAfford(type))
-                return;
+                return false;
             var best = (from x in Enumerable.Range(0, data.run.gridWidth)
                         from y in Enumerable.Range(0, data.run.gridHeight)
                         let cell = new Cell(x, y)
@@ -103,8 +261,9 @@ internal static class Bots
                 skipped++;
                 continue;
             }
-            skipped = 0;
             session.PlaceTroop(type, best[random.Next(best.Count)]);
+            return true;
         }
+        return false;
     }
 }

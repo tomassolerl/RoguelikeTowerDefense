@@ -148,6 +148,238 @@
     {
       "key": "desarrollo.dinero",
       "value": "+{0} Felipesos"
+    },
+    {
+      "key": "mejora.velocidad",
+      "value": "Ataca cada {0} s"
+    },
+    {
+      "key": "mejora.dano",
+      "value": "Hace {0} de daño"
+    },
+    {
+      "key": "mejora.quemadura",
+      "value": "Quema durante {1} s: un {0:0 %} de su daño cada segundo"
+    },
+    {
+      "key": "mejora.quemadura_fuerte",
+      "value": "Alcance de {0} casillas. La quemadura hace {1} de daño por segundo durante {2} s"
+    },
+    {
+      "key": "mejora.objetivos",
+      "value": "Golpea hasta a {0} enemigos por ataque"
+    },
+    {
+      "key": "mejora.alcance",
+      "value": "Alcance de {0} casillas"
+    },
+    {
+      "key": "mejora.rifle",
+      "value": "Rifle de juguete: dispara ráfagas de {0} corchos"
+    },
+    {
+      "key": "mejora.rafaga",
+      "value": "Dispara ráfagas de {0} corchos"
+    },
+    {
+      "key": "mejora.escopeta",
+      "value": "Escopeta de juguete: alcance de {0} casillas y golpe a todos los que rodean al objetivo"
+    },
+    {
+      "key": "mejora.todos_corto",
+      "value": "Alcance de {0} casillas. Golpea a todos los que estén a su alcance"
+    },
+    {
+      "key": "mejora.francotirador",
+      "value": "Francotirador de juguete: alcanza todo el mapa"
+    },
+    {
+      "key": "mejora.lentitud_tiempo",
+      "value": "La ralentización dura {0} s"
+    },
+    {
+      "key": "mejora.lentitud_velocidad",
+      "value": "Ralentiza un {0:0 %} y ataca cada {1} s"
+    },
+    {
+      "key": "mejora.lentitud_dano",
+      "value": "Los ralentizados reciben {0} de daño por segundo"
+    },
+    {
+      "key": "mejora.todos",
+      "value": "Ataca a la vez a todos los que estén a su alcance"
+    },
+    {
+      "key": "mejora.lentitud",
+      "value": "Ralentiza un {0:0 %}"
+    },
+    {
+      "key": "mejora.empujon",
+      "value": "Empuja a los enemigos un poco hacia atrás y ataca cada {2} s"
+    },
+    {
+      "key": "mejora.empujon_todos",
+      "value": "Golpea a todos los que estén a su alcance. Al empujar, el choque hace {1} de daño al de detrás"
+    },
+    {
+      "key": "habilidad.caza",
+      "value": "Caza"
+    },
+    {
+      "key": "habilidad.caza_detalle",
+      "value": "Salta sobre el enemigo más cercano y hace {0} de daño a su alrededor. Recarga: {1} s"
+    },
+    {
+      "key": "habilidad.bombardeo",
+      "value": "Bombardeo"
+    },
+    {
+      "key": "habilidad.bombardeo_detalle",
+      "value": "{0} de daño donde elijas. Los marcados reciben un {2:0 %} más de los lanza piedras. Recarga: {1} s"
+    },
+    {
+      "key": "habilidad.bilis",
+      "value": "Bilis"
+    },
+    {
+      "key": "habilidad.bilis_detalle",
+      "value": "Lanza su ataque a todos los enemigos del mapa. Recarga: {1} s"
+    },
+    {
+      "key": "habilidad.usar",
+      "value": "Usar {0}"
+    },
+    {
+      "key": "habilidad.espera",
+      "value": "{0}: {1} s"
+    },
+    {
+      "key": "habilidad.elegir",
+      "value": "Elige dónde cae. Clic derecho: cancelar"
+    },
+    {
+      "key": "menu.mejoras",
+      "value": "Mejoras"
+    },
+    {
+      "key": "menu.ajustes",
+      "value": "Ajustes"
+    },
+    {
+      "key": "menu.volver",
+      "value": "Volver"
+    },
+    {
+      "key": "ajustes.pantalla_completa",
+      "value": "Pantalla: completa"
+    },
+    {
+      "key": "ajustes.ventana",
+      "value": "Pantalla: ventana"
+    },
+    {
+      "key": "inicio.desarrolladora",
+      "value": "TSoler Developer"
+    },
+    {
+      "key": "carga.cargando",
+      "value": "Cargando..."
+    },
+    {
+      "key": "tropa.nivel",
+      "value": "Nivel {0} de {1}"
+    },
+    {
+      "key": "tropa.nivel_rama",
+      "value": "Nivel {0} de {1}, rama {2}"
+    },
+    {
+      "key": "tropa.dano",
+      "value": "Daño: {0}"
+    },
+    {
+      "key": "tropa.velocidad",
+      "value": "Ataca cada {0} s"
+    },
+    {
+      "key": "tropa.alcance",
+      "value": "Alcance: {0}"
+    },
+    {
+      "key": "tropa.alcance_total",
+      "value": "Alcance: todo el mapa"
+    },
+    {
+      "key": "tropa.ralentiza",
+      "value": "Ralentiza: {0:0 %}, {1} s"
+    },
+    {
+      "key": "tropa.experiencia",
+      "value": "Experiencia: {0:N0}"
+    },
+    {
+      "key": "tropa.vender",
+      "value": "Vender por {0}"
+    },
+    {
+      "key": "mejora.nombre",
+      "value": "Mejora {0}"
+    },
+    {
+      "key": "mejora.comprar",
+      "value": "Comprar por {0}"
+    },
+    {
+      "key": "mejora.precio",
+      "value": "Cuesta {0}"
+    },
+    {
+      "key": "mejora.comprada",
+      "value": "Comprada"
+    },
+    {
+      "key": "mejora.cerrada",
+      "value": "Rama cerrada"
+    },
+    {
+      "key": "mejora.desbloqueada",
+      "value": "Desbloqueada"
+    },
+    {
+      "key": "mejora.experiencia",
+      "value": "Experiencia: {0:N0} / {1:N0}"
+    },
+    {
+      "key": "mejora.proximamente",
+      "value": "Próximamente"
+    },
+    {
+      "key": "mejora.nueva",
+      "value": "{0}: ya puedes canjear una mejora de nivel {1}"
+    },
+    {
+      "key": "mejora.canjear",
+      "value": "Canjear {0:N0} de exp."
+    },
+    {
+      "key": "mejora.confirmar",
+      "value": "¿Gastar {0:N0}? Pulsa otra vez"
+    },
+    {
+      "key": "mejora.falta_anterior",
+      "value": "Canjea antes la anterior"
+    },
+    {
+      "key": "desarrollo.mejoras",
+      "value": "Desbloquear mejoras"
+    },
+    {
+      "key": "desarrollo.reiniciar_experiencia",
+      "value": "Reiniciar experiencia"
+    },
+    {
+      "key": "desarrollo.experiencia",
+      "value": "+{0:N0} de exp."
     }
   ]
 }

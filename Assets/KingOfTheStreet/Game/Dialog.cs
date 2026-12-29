@@ -21,10 +21,8 @@ namespace KingOfTheStreet.Game
         public void Open(string titleCode, string detailCode, object[] detailArgs, params (string code, Action action)[] buttons)
         {
             Close();
-            RectTransform shade = UiFactory.Fill("Dialog", canvas);
+            RectTransform shade = UiFactory.Shade("Dialog", canvas);
             root = shade.gameObject;
-            // It also keeps clicks from reaching the game behind it.
-            shade.gameObject.AddComponent<UnityEngine.UI.Image>().color = new Color(0f, 0f, 0f, 0.55f);
 
             float height = 250f + buttons.Length * 95f;
             RectTransform panel = UiFactory.Box("Panel", shade, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, height));

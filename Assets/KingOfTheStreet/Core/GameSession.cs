@@ -14,6 +14,19 @@ namespace KingOfTheStreet.Core
         Lost
     }
 
+    public enum UpgradeState
+    {
+        Bought,
+        /// <summary>The troop took another branch.</summary>
+        Closed,
+        /// <summary>The player has not unlocked it for its type.</summary>
+        Locked,
+        /// <summary>The troop lacks the upgrade before it.</summary>
+        NeedsPrevious,
+        TooExpensive,
+        Available
+    }
+
     /// <summary>One run of the game: all of its rules and none of its presentation.</summary>
     public sealed class GameSession
     {
@@ -26,13 +39,17 @@ namespace KingOfTheStreet.Core
         private readonly List<Troop> troops = new List<Troop>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
         private readonly List<Stain> stains = new List<Stain>();
+        /// <summary>What each type of troop has earned and does not add up to a whole point yet.</summary>
+        private readonly Dictionary<string, float> partialExperience = new Dictionary<string, float>();
         private readonly Queue<Spawn> spawnQueue = new Queue<Spawn>();
         private float pendingTime;
         private float spawnTimer;
 
-        public GameSession(GameData data, int seed)
+        /// <param name="progress">The experience of the player, which grows during the run.</param>
+        public GameSession(GameData data, int seed, Progress progress = null)
         {
             this.data = data;
+            Progress = progress ?? new Progress();
             Seed = seed;
             random = new Random(seed);
             Money = data.run.startingMoney;
@@ -41,6 +58,9 @@ namespace KingOfTheStreet.Core
         }
 
         public int Seed { get; }
+        public Progress Progress { get; }
+        /// <summary>Only for development: makes every upgrade available in this run, whatever the experience.</summary>
+        public bool AllUnlocked { get; set; }
         public SessionState State { get; private set; } = SessionState.Waiting;
         public int Money { get; private set; }
         public int Escaped { get; private set; }
@@ -67,9 +87,16 @@ namespace KingOfTheStreet.Core
         public event Action<Troop> TroopAttacked;
         /// <summary>A hit with splash: where, and its radius in cells.</summary>
         public event Action<Point, float> Splashed;
+        /// <summary>A troop used its ability, and where. For the ones that reach everyone, on the troop itself.</summary>
+        public event Action<Troop, Point> AbilityUsed;
+        /// <summary>A type of troop has just earned enough experience to unlock an upgrade of a tier.</summary>
+        public event Action<TroopData, int> UnlockReached;
         public event Action<SessionState> StateChanged;
 
         public float RangeOf(TroopData troop) => troop.range + data.run.rangeOffset;
+
+        /// <summary>Whether its range is wider than the map, whatever the cell.</summary>
+        public bool ReachesWholeMap(TroopData troop) => troop.range > data.run.gridWidth + data.run.gridHeight / 2f;
 
         /// <summary>Whether the shop offers it now: there is money for it and ground where it fits.</summary>
         public bool CanBuy(TroopData troop) => CanAfford(troop) && Map.Suits(troop);
@@ -98,14 +125,88 @@ namespace KingOfTheStreet.Core
             return troop;
         }
 
-        /// <summary>Moves on to the next map. Troops leave the board and their price is returned.</summary>
+        public UpgradeState StateOf(Troop troop, UpgradeData upgrade)
+        {
+            foreach (UpgradeData bought in troop.Upgrades)
+                if (bought == upgrade)
+                    return UpgradeState.Bought;
+            if (troop.Branch != "" && upgrade.branch != troop.Branch)
+                return UpgradeState.Closed;
+            if (!AllUnlocked && !Progress.IsUnlocked(troop.Type, upgrade))
+                return UpgradeState.Locked;
+            if (upgrade.tier != troop.Level + 1)
+                return UpgradeState.NeedsPrevious;
+            return Money < upgrade.cost ? UpgradeState.TooExpensive : UpgradeState.Available;
+        }
+
+        /// <summary>Buys an upgrade for one troop. Returns false, and charges nothing, when it is not available.</summary>
+        public bool Upgrade(Troop troop, UpgradeData upgrade)
+        {
+            if (!IsPlaying || !troops.Contains(troop) || StateOf(troop, upgrade) != UpgradeState.Available)
+                return false;
+            Money -= upgrade.cost;
+            troop.Add(upgrade);
+            return true;
+        }
+
+        public int SellValue(Troop troop) => (int)Math.Round(troop.Spent * data.run.sellShare);
+
+        public bool Sell(Troop troop)
+        {
+            if (!IsPlaying || !troops.Remove(troop))
+                return false;
+            Money += SellValue(troop);
+            return true;
+        }
+
+        /// <summary>Null when the troop has none.</summary>
+        public AbilityData AbilityOf(Troop troop) => data.AbilityOf(troop.Data);
+
+        public bool CanUseAbility(Troop troop) =>
+            State == SessionState.Fighting && AbilityOf(troop) != null && troop.AbilityWait <= 0f && troops.Contains(troop);
+
+        /// <param name="point">Where it lands, if the player chooses it. The other abilities ignore it.</param>
+        public bool UseAbility(Troop troop, Point point = default)
+        {
+            if (!CanUseAbility(troop))
+                return false;
+
+            AbilityData ability = AbilityOf(troop);
+            List<Enemy> targets = enemies.FindAll(e => e.IsActive && CanReach(troop.Data, e));
+            if (ability.aim != AbilityData.AimPoint && targets.Count == 0)
+                return false;
+
+            troop.AbilityWait = ability.cooldown;
+            if (ability.aim == AbilityData.AimEveryone)
+            {
+                AbilityUsed?.Invoke(troop, troop.Position);
+                Launch(troop, targets);
+                return true;
+            }
+
+            if (ability.aim == AbilityData.AimNearest)
+                point = Best(targets, e => -troop.Position.DistanceTo(e.Position)).Position;
+            AbilityUsed?.Invoke(troop, point);
+            Splashed?.Invoke(point, ability.radius);
+            foreach (Enemy enemy in targets)
+            {
+                if (point.DistanceTo(enemy.Position) > ability.radius)
+                    continue;
+                Damage(enemy, enemy.DamageFrom(troop.Type.id, ability.damage));
+                if (ability.markBonus > 0f)
+                    enemy.Mark(troop.Type.id, ability.markBonus);
+            }
+            return true;
+        }
+
+        /// <summary>Moves on to the next map. Troops leave the board, and what was spent on them is returned.</summary>
         public void StartNextPhase()
         {
             if (State != SessionState.PhaseCleared)
                 throw new InvalidOperationException("The phase is not cleared.");
 
             foreach (Troop troop in troops)
-                Money += troop.Data.cost;
+                Money += troop.Spent;
             troops.Clear();
             projectiles.Clear();
             stains.Clear();
@@ -156,6 +257,8 @@ namespace KingOfTheStreet.Core
 
         private void RunStep()
         {
+            foreach (Troop troop in troops)
+                troop.AbilityWait = Math.Max(0f, troop.AbilityWait - Step);
             if (State == SessionState.Waiting)
             {
                 WaitTime -= Step;
@@ -202,8 +305,12 @@ namespace KingOfTheStreet.Core
             foreach (Enemy enemy in enemies)
             {
                 enemy.Distance += enemy.CurrentSpeed * Step;
-                enemy.PassTime(Step);
                 enemy.Position = Route.PositionAt(enemy.Distance);
+                float damage = enemy.PassTime(Step);
+                if (damage > 0f)
+                    Damage(enemy, damage);
+                if (!enemy.IsActive)
+                    continue;
                 if (enemy.Distance < Route.Length)
                     continue;
 
@@ -243,11 +350,11 @@ namespace KingOfTheStreet.Core
 
                 Point from = projectile.Position, to = projectile.Target.Position;
                 float distance = from.DistanceTo(to);
-                float travel = projectile.Source.Data.projectileSpeed * Step;
+                float travel = projectile.Source.projectileSpeed * Step;
                 if (distance <= travel)
                 {
                     projectiles.RemoveAt(i);
-                    Hit(projectile.Target, projectile.Source.Data);
+                    Hit(projectile.Target, projectile.Source, projectile.LeavesStain);
                     continue;
                 }
                 float t = travel / distance;
@@ -259,6 +366,7 @@ namespace KingOfTheStreet.Core
         {
             foreach (Troop troop in troops)
             {
+                FinishBurst(troop);
                 troop.Cooldown = Math.Max(0f, troop.Cooldown - Step);
                 // The tolerance absorbs rounding, which would otherwise delay every attack by one step.
                 if (troop.Cooldown > Step / 10f)
@@ -269,15 +377,70 @@ namespace KingOfTheStreet.Core
                     continue;
 
                 troop.Cooldown = troop.Data.attackInterval;
+                troop.ShotsLeft = troop.Data.burst - 1;
+                troop.ShotWait = data.run.burstInterval;
                 TroopAttacked?.Invoke(troop);
-                foreach (Enemy target in targets)
-                {
-                    if (troop.Data.projectileSpeed > 0f)
-                        projectiles.Add(new Projectile(troop, target));
-                    else
-                        Hit(target, troop.Data);
-                }
+                Launch(troop, targets);
+                EarnExperience(troop);
             }
+        }
+
+        // Each shot aims again, because the one before may have weakened the target.
+        private void FinishBurst(Troop troop)
+        {
+            if (troop.ShotsLeft <= 0)
+                return;
+            troop.ShotWait -= Step;
+            if (troop.ShotWait > Step / 10f)
+                return;
+            troop.ShotsLeft--;
+            troop.ShotWait = data.run.burstInterval;
+            Launch(troop, FindTargets(troop));
+        }
+
+        /// <summary>One attack leaves one stain at most, on the most advanced of its targets.</summary>
+        private void Launch(Troop troop, List<Enemy> targets)
+        {
+            if (targets.Count == 0)
+                return;
+            Enemy first = Best(targets, e => e.Distance);
+            foreach (Enemy target in targets)
+            {
+                if (troop.Data.projectileSpeed > 0f)
+                    projectiles.Add(new Projectile(troop, target, target == first));
+                else
+                    Hit(target, troop.Data, target == first);
+            }
+        }
+
+        private void EarnExperience(Troop troop)
+        {
+            TroopData type = troop.Type;
+            partialExperience.TryGetValue(type.id, out float points);
+            points += PointsPerAttack(troop) * data.run.ExperienceShare(troops.Count);
+            int whole = (int)points;
+            partialExperience[type.id] = points - whole;
+            if (whole == 0)
+                return;
+
+            int before = TierWithinReach(type);
+            Progress.Add(type.id, whole);
+            int after = TierWithinReach(type);
+            if (after > before)
+                UnlockReached?.Invoke(type, after);
+        }
+
+        private float PointsPerAttack(Troop troop) =>
+            troop.Level == 0 ? data.run.experiencePerAttack : troop.Upgrades[troop.Level - 1].experience;
+
+        /// <summary>The highest tier with an upgrade that can be unlocked now. Zero means none.</summary>
+        private int TierWithinReach(TroopData type)
+        {
+            int tier = 0;
+            foreach (UpgradeData upgrade in type.upgrades ?? new UpgradeData[0])
+                if (upgrade.tier > tier && Progress.CanUnlock(type, upgrade))
+                    tier = upgrade.tier;
+            return tier;
         }
 
         private List<Enemy> FindTargets(Troop troop)
@@ -286,23 +449,29 @@ namespace KingOfTheStreet.Core
                 e => e.IsActive && CanReach(troop.Data, e) && Covers(troop.Data, troop.Position, e.Position));
             if (troop.Data.target == TroopData.TargetAll || targets.Count <= 1)
                 return targets;
+            return new List<Enemy>
+            {
+                troop.Data.target == TroopData.TargetNearest
+                    ? Best(targets, e => -troop.Position.DistanceTo(e.Position))
+                    : Best(targets, e => e.Distance)
+            };
+        }
 
-            bool nearest = troop.Data.target == TroopData.TargetNearest;
-            Enemy best = targets[0];
-            foreach (Enemy enemy in targets)
-                if (nearest
-                    ? troop.Position.DistanceTo(enemy.Position) < troop.Position.DistanceTo(best.Position)
-                    : enemy.Distance > best.Distance)
+        private static Enemy Best(List<Enemy> candidates, Func<Enemy, float> score)
+        {
+            Enemy best = candidates[0];
+            foreach (Enemy enemy in candidates)
+                if (score(enemy) > score(best))
                     best = enemy;
-            return new List<Enemy> { best };
+            return best;
         }
 
         private static bool CanReach(TroopData troop, Enemy enemy) => troop.reachesHigh || !enemy.FliesHigh;
 
         /// <summary>Affects the target and, if the troop has splash, the enemies nearest to it.</summary>
-        private void Hit(Enemy target, TroopData troop)
+        private void Hit(Enemy target, TroopData troop, bool leavesStain)
         {
-            if (troop.stainTargets > 0)
+            if (leavesStain && troop.stainTargets > 0)
                 stains.Add(new Stain(troop, target));
             if (troop.splashRadius <= 0f)
             {
@@ -316,20 +485,45 @@ namespace KingOfTheStreet.Core
             others.Sort((a, b) => center.DistanceTo(a.Position).CompareTo(center.DistanceTo(b.Position)));
             Splashed?.Invoke(center, troop.splashRadius);
             Affect(target, troop);
-            for (int i = 0; i < others.Count && i < troop.splashTargets - 1; i++)
+            int most = troop.splashTargets > 0 ? Math.Min(others.Count, troop.splashTargets - 1) : others.Count;
+            for (int i = 0; i < most; i++)
                 Affect(others[i], troop);
         }
 
         private void Affect(Enemy enemy, TroopData troop)
         {
             if (troop.slow > 0f)
-                enemy.Slow(troop.slow, troop.slowTime);
+                enemy.Slow(troop.slow, troop.slowTime, troop.slowDamage);
+            float burn = troop.burn + troop.burnShare * troop.damage;
+            if (burn > 0f)
+                enemy.Burn(burn, troop.burnTime);
             if (troop.damage > 0f)
-                Damage(enemy, troop.damage);
+                Damage(enemy, enemy.DamageFrom(troop.id, troop.damage));
+            if (troop.push > 0f && enemy.IsActive && enemy.PushWait <= 0f)
+                Push(enemy, troop);
+        }
+
+        private void Push(Enemy enemy, TroopData troop)
+        {
+            enemy.PushWait = troop.pushInterval;
+            float from = enemy.Distance;
+            // At most half of what it walks between pushes, so that nobody stays on the road forever.
+            float back = Math.Min(troop.push, enemy.CurrentSpeed * troop.pushInterval / 2f);
+            enemy.Distance = Math.Max(0f, from - back);
+            enemy.Position = Route.PositionAt(enemy.Distance);
+            if (troop.pushImpact <= 0f)
+                return;
+
+            List<Enemy> behind = enemies.FindAll(e => e != enemy && e.IsActive && CanReach(troop, e) &&
+                e.Distance <= from && e.Distance >= enemy.Distance - data.run.bumpDistance);
+            if (behind.Count > 0)
+                Damage(Best(behind, e => e.Distance), troop.pushImpact);
         }
 
         private void Damage(Enemy enemy, float amount)
         {
+            if (!enemy.IsActive)
+                return;
             enemy.Health = Math.Max(0f, enemy.Health - amount);
             if (enemy.Health > 0f)
                 return;

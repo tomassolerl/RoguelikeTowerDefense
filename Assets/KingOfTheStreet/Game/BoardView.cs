@@ -25,20 +25,26 @@ namespace KingOfTheStreet.Game
         private const float AttackTime = 0.18f;
         private const float WeakenedTime = 0.9f;
         private const float SplashTime = 0.2f;
+        private const float LeapTime = 0.45f;
+        private const float BombTime = 0.35f;
         private const float PropScale = 1.15f;
         /// <summary>The hidden part of the road is worked out in squares of this many cells.</summary>
         private const float HiddenSquare = 0.25f;
 
         private static readonly Color Allowed = new Color(1f, 1f, 1f, 0.6f);
         private static readonly Color Forbidden = new Color(1f, 0.25f, 0.2f, 0.6f);
+        private static readonly Color Aim = new Color(1f, 0.45f, 0.2f, 0.9f);
         private static readonly Color Hidden = new Color(0.9f, 0.1f, 0.1f, 0.45f);
         private static readonly Color Slowed = new Color(0.65f, 1f, 0.5f);
+        private static readonly Color Burning = new Color(1f, 0.6f, 0.35f);
 
         private sealed class EnemyView
         {
             public SpriteRenderer Body;
             public SpriteRenderer BarBack;
             public SpriteRenderer Bar;
+            /// <summary>Shows that a type of troop hurts it more. Null until then.</summary>
+            public SpriteRenderer Mark;
             public float Scale;
         }
 
@@ -46,6 +52,9 @@ namespace KingOfTheStreet.Game
         {
             public SpriteRenderer Body;
             public float AttackLeft;
+            public int Level;
+            public float LeapLeft;
+            public Vector2 LeapTo;
         }
 
         private readonly Dictionary<Enemy, EnemyView> enemies = new Dictionary<Enemy, EnemyView>();
@@ -71,6 +80,7 @@ namespace KingOfTheStreet.Game
             session.TroopAttacked += OnTroopAttacked;
             session.EnemyWeakened += OnEnemyWeakened;
             session.Splashed += OnSplashed;
+            session.AbilityUsed += OnAbilityUsed;
             BuildMap(data.run);
         }
 
@@ -84,6 +94,7 @@ namespace KingOfTheStreet.Game
                 session.TroopAttacked -= OnTroopAttacked;
                 session.EnemyWeakened -= OnEnemyWeakened;
                 session.Splashed -= OnSplashed;
+                session.AbilityUsed -= OnAbilityUsed;
             }
             StopAllCoroutines();
             foreach (Transform child in transform)
@@ -128,8 +139,20 @@ namespace KingOfTheStreet.Game
             PlaceRange(position, troop, color);
         }
 
+        /// <summary>Shows where an ability would land. Call it after <see cref="Refresh"/>.</summary>
+        public void ShowAim(Vector2 position, float radius)
+        {
+            HideHidden();
+            range.enabled = true;
+            range.transform.localPosition = position;
+            range.transform.localScale = Vector3.one * (radius * 2f);
+            range.color = Aim;
+        }
+
         private void PlaceRange(Vector2 position, TroopData troop, Color color)
         {
+            // A circle around the whole map would only tint it.
+            range.enabled &= !session.ReachesWholeMap(troop);
             range.transform.localPosition = position;
             range.transform.localScale = Vector3.one * (session.RangeOf(troop) * 2f);
             range.color = color;
@@ -220,13 +243,16 @@ namespace KingOfTheStreet.Game
 
                 Transform body = view.Body.transform;
                 Vector2 position = ToVector(enemy.Position);
-                float step = position.x - body.localPosition.x;
-                if (Mathf.Abs(step) > 0.0001f)
-                    view.Body.flipX = step < 0f;
+                // It faces where it goes, also when a hit pushes it back.
+                float ahead = session.Route.PositionAt(enemy.Distance + 0.1f).X - enemy.Position.X;
+                if (Mathf.Abs(ahead) > 0.01f)
+                    view.Body.flipX = ahead < 0f;
                 body.localPosition = position;
                 body.localScale = new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f) * view.Scale;
                 view.Body.sortingOrder = enemy.FliesHigh ? HighFlyerOrder : OrderAt(position.y);
-                view.Body.color = enemy.IsSlowed ? Slowed : Color.white;
+                view.Body.color = (enemy.IsSlowed ? Slowed : Color.white) * (enemy.IsBurning ? Burning : Color.white);
+                if (enemy.IsMarked && view.Mark == null)
+                    view.Mark = Art.Create("mark", body, ProjectileOrder - 3);
 
                 float health = enemy.Health / enemy.MaxHealth;
                 bool hurt = health < 1f;
@@ -242,10 +268,9 @@ namespace KingOfTheStreet.Game
         {
             bool isBoss = System.Array.IndexOf(session.Phase.bosses, enemy.Data.id) >= 0;
             VariantData variant = enemy.Variant;
-            string picture = variant == null ? enemy.Data.id : enemy.Data.id + "_" + variant.id;
             var view = new EnemyView
             {
-                Body = Art.Create(picture, transform, UnitOrder),
+                Body = Art.Create(Art.PictureOf(enemy.Data, variant), transform, UnitOrder),
                 Scale = isBoss ? BossScale : EnemyScale * (variant?.size ?? 1f)
             };
             view.Body.transform.localPosition = ToVector(enemy.Position);
@@ -266,11 +291,20 @@ namespace KingOfTheStreet.Game
                 seen.Add(troop);
                 if (!troops.TryGetValue(troop, out TroopView view))
                 {
-                    Vector2 position = ToVector(troop.Position);
-                    view = new TroopView { Body = Art.Create(troop.Data.id, transform, OrderAt(position.y)) };
-                    view.Body.transform.localPosition = position;
+                    view = new TroopView { Body = Art.Create(Art.PictureOf(troop), transform, UnitOrder), Level = troop.Level };
                     troops.Add(troop, view);
                 }
+                if (view.Level != troop.Level)
+                {
+                    view.Level = troop.Level;
+                    view.Body.sprite = Art.Get(Art.PictureOf(troop));
+                }
+                // It leaps to where its ability lands, and back.
+                Vector2 home = ToVector(troop.Position);
+                view.LeapLeft = Mathf.Max(0f, view.LeapLeft - Time.deltaTime);
+                float away = Mathf.Sin(view.LeapLeft / LeapTime * Mathf.PI);
+                view.Body.transform.localPosition = Vector2.Lerp(home, view.LeapTo, away);
+                view.Body.sortingOrder = view.LeapLeft > 0f ? HighFlyerOrder : OrderAt(home.y);
                 view.AttackLeft = Mathf.Max(0f, view.AttackLeft - Time.deltaTime);
                 float swing = Mathf.Sin(view.AttackLeft / AttackTime * Mathf.PI);
                 view.Body.transform.localScale = Vector3.one * (1f + 0.18f * swing);
@@ -286,7 +320,7 @@ namespace KingOfTheStreet.Game
                 seen.Add(projectile);
                 if (!projectiles.TryGetValue(projectile, out SpriteRenderer view))
                 {
-                    view = Art.Create(projectile.Source.Data.projectile, transform, ProjectileOrder);
+                    view = Art.Create(projectile.Source.projectile, transform, ProjectileOrder);
                     view.transform.localScale = Vector3.one * 0.3f;
                     projectiles.Add(projectile, view);
                 }
@@ -334,6 +368,31 @@ namespace KingOfTheStreet.Game
                 view.AttackLeft = AttackTime;
         }
 
+        private void OnAbilityUsed(Troop troop, Point point)
+        {
+            AbilityData ability = session.AbilityOf(troop);
+            if (ability.aim == AbilityData.AimPoint)
+                StartCoroutine(DropBomb(ToVector(point)));
+            else if (ability.aim == AbilityData.AimNearest && troops.TryGetValue(troop, out TroopView view))
+            {
+                view.LeapLeft = LeapTime;
+                view.LeapTo = ToVector(point);
+            }
+        }
+
+        private IEnumerator DropBomb(Vector2 position)
+        {
+            SpriteRenderer bomb = Art.Create("bomb", transform, EffectOrder);
+            for (float t = 0f; t < BombTime; t += Time.deltaTime)
+            {
+                float progress = t / BombTime;
+                bomb.transform.localPosition = position + Vector2.up * Mathf.Max(0f, 1.5f * (1f - 2f * progress));
+                bomb.color = new Color(1f, 1f, 1f, Mathf.Clamp01(2f - 2f * progress));
+                yield return null;
+            }
+            Destroy(bomb.gameObject);
+        }
+
         private void OnSplashed(Point center, float radius) => StartCoroutine(FadeSplash(center, radius));
 
         // Shows how far a hit reaches.
@@ -359,6 +418,8 @@ namespace KingOfTheStreet.Game
             enemies.Remove(enemy);
             Destroy(view.Bar.gameObject);
             Destroy(view.BarBack.gameObject);
+            if (view.Mark != null)
+                Destroy(view.Mark.gameObject);
             StartCoroutine(FadeWeakened(view));
         }
 

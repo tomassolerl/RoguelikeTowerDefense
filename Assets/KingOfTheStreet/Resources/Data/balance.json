@@ -9,7 +9,14 @@
     "phaseDelay": 30,
     "waveDelay": 4,
     "rangeOffset": 0.5,
-    "propRadius": 0.45
+    "propRadius": 0.45,
+    "sellShare": 0.7,
+    "experiencePerAttack": 1,
+    "experienceWithTwo": 0.6,
+    "experienceWithMore": 0.967,
+    "experienceFloor": 0.02,
+    "burstInterval": 0.1,
+    "bumpDistance": 0.4
   },
   "troops": [
     {
@@ -23,7 +30,21 @@
       "splashRadius": 1,
       "splashTargets": 3,
       "projectileSpeed": 0,
-      "reachesHigh": false
+      "reachesHigh": false,
+      "experienceTotal": 420000,
+      "upgrades": [
+        { "tier": 1, "branch": "", "cost": 45, "experience": 2, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.35 }] },
+        { "tier": 2, "branch": "", "cost": 100, "experience": 3, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 5 }] },
+        { "tier": 3, "branch": "a", "cost": 50, "experience": 4, "textKey": "mejora.quemadura", "changes": [{ "stat": "burnShare", "value": 0.2 }, { "stat": "burnTime", "value": 3 }] },
+        { "tier": 4, "branch": "a", "cost": 180, "experience": 5, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.2 }] },
+        { "tier": 5, "branch": "a", "cost": 850, "experience": 8, "textKey": "mejora.quemadura_fuerte", "changes": [{ "stat": "range", "value": 2 }, { "stat": "burn", "value": 15 }, { "stat": "burnTime", "value": 5 }, { "stat": "burnShare", "value": 0 }] },
+        { "tier": 3, "branch": "b", "cost": 40, "experience": 5, "textKey": "mejora.objetivos", "changes": [{ "stat": "splashTargets", "value": 4 }] },
+        { "tier": 4, "branch": "b", "cost": 200, "experience": 9, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 10 }] },
+        { "tier": 5, "branch": "b", "cost": 100, "experience": 13, "textKey": "mejora.objetivos", "changes": [{ "stat": "splashTargets", "value": 5 }] },
+        { "tier": 3, "branch": "c", "cost": 50, "experience": 4, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 2 }] },
+        { "tier": 4, "branch": "c", "cost": 130, "experience": 6, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 8 }] },
+        { "tier": 5, "branch": "c", "cost": 90, "experience": 13, "textKey": "", "changes": [{ "stat": "ability", "text": "hunt" }] }
+      ]
     },
     {
       "id": "stone_cat",
@@ -37,7 +58,21 @@
       "splashTargets": 1,
       "projectileSpeed": 12,
       "projectile": "stone",
-      "reachesHigh": true
+      "reachesHigh": true,
+      "experienceTotal": 450000,
+      "upgrades": [
+        { "tier": 1, "branch": "", "cost": 40, "experience": 2, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 4 }] },
+        { "tier": 2, "branch": "", "cost": 45, "experience": 3, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.65 }] },
+        { "tier": 3, "branch": "a", "cost": 130, "experience": 4, "textKey": "mejora.rifle", "changes": [{ "stat": "burst", "value": 2 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "a", "cost": 100, "experience": 6, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.5 }] },
+        { "tier": 5, "branch": "a", "cost": 330, "experience": 13, "textKey": "mejora.rafaga", "changes": [{ "stat": "burst", "value": 4 }] },
+        { "tier": 3, "branch": "b", "cost": 90, "experience": 5, "textKey": "mejora.escopeta", "changes": [{ "stat": "range", "value": 3 }, { "stat": "splashRadius", "value": 1 }, { "stat": "splashTargets", "value": 0 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "b", "cost": 180, "experience": 10, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 8 }] },
+        { "tier": 5, "branch": "b", "cost": 90, "experience": 14, "textKey": "mejora.todos_corto", "changes": [{ "stat": "range", "value": 2 }, { "stat": "target", "text": "all" }, { "stat": "splashRadius", "value": 0 }] },
+        { "tier": 3, "branch": "c", "cost": 45, "experience": 3.5, "textKey": "mejora.francotirador", "changes": [{ "stat": "range", "value": 30 }, { "stat": "projectileSpeed", "value": 40 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "c", "cost": 50, "experience": 4, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 5 }] },
+        { "tier": 5, "branch": "c", "cost": 60, "experience": 7.5, "textKey": "", "changes": [{ "stat": "ability", "text": "bombardment" }] }
+      ]
     },
     {
       "id": "sick_cat",
@@ -54,7 +89,21 @@
       "slowTime": 3,
       "stainTargets": 4,
       "stainRadius": 0.5,
-      "stainTime": 6
+      "stainTime": 6,
+      "experienceTotal": 60000,
+      "upgrades": [
+        { "tier": 1, "branch": "", "cost": 25, "experience": 2, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 1.5 }] },
+        { "tier": 2, "branch": "", "cost": 40, "experience": 3, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 4 }] },
+        { "tier": 3, "branch": "a", "cost": 50, "experience": 4, "textKey": "mejora.lentitud_tiempo", "changes": [{ "stat": "slowTime", "value": 5 }] },
+        { "tier": 4, "branch": "a", "cost": 90, "experience": 5, "textKey": "mejora.lentitud_velocidad", "changes": [{ "stat": "slow", "value": 0.75 }, { "stat": "attackInterval", "value": 1 }] },
+        { "tier": 5, "branch": "a", "cost": 100, "experience": 6, "textKey": "mejora.lentitud_dano", "changes": [{ "stat": "slowDamage", "value": 1 }] },
+        { "tier": 3, "branch": "b", "cost": 40, "experience": 4, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 1 }] },
+        { "tier": 4, "branch": "b", "cost": 60, "experience": 6, "textKey": "mejora.lentitud_tiempo", "changes": [{ "stat": "slowTime", "value": 7 }] },
+        { "tier": 5, "branch": "b", "cost": 180, "experience": 7, "textKey": "mejora.todos", "changes": [{ "stat": "target", "text": "all" }] },
+        { "tier": 3, "branch": "c", "cost": 30, "experience": 5, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 5 }] },
+        { "tier": 4, "branch": "c", "cost": 90, "experience": 8, "textKey": "mejora.lentitud", "changes": [{ "stat": "slow", "value": 0.8 }] },
+        { "tier": 5, "branch": "c", "cost": 120, "experience": 9, "textKey": "", "changes": [{ "stat": "ability", "text": "bile" }] }
+      ]
     },
     {
       "id": "float_cat",
@@ -66,7 +115,43 @@
       "target": "nearest",
       "projectileSpeed": 0,
       "onWater": true,
-      "reachesHigh": false
+      "reachesHigh": false,
+      "experienceTotal": 200000,
+      "upgrades": [
+        { "tier": 1, "branch": "", "cost": 25, "experience": 2, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.35 }] },
+        { "tier": 2, "branch": "", "cost": 35, "experience": 3, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 7 }] },
+        { "tier": 3, "branch": "a", "cost": 30, "experience": 4, "textKey": "mejora.empujon", "changes": [{ "stat": "push", "value": 0.3 }, { "stat": "pushInterval", "value": 1 }, { "stat": "attackInterval", "value": 0.3 }] },
+        { "tier": 4, "branch": "a", "cost": 40, "experience": 5, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 9 }] },
+        { "tier": 5, "branch": "a", "cost": 380, "experience": 9, "textKey": "mejora.empujon_todos", "changes": [{ "stat": "target", "text": "all" }, { "stat": "pushImpact", "value": 1 }] }
+      ]
+    }
+  ],
+  "abilities": [
+    {
+      "id": "hunt",
+      "nameKey": "habilidad.caza",
+      "textKey": "habilidad.caza_detalle",
+      "aim": "nearest",
+      "cooldown": 15,
+      "damage": 100,
+      "radius": 1
+    },
+    {
+      "id": "bombardment",
+      "nameKey": "habilidad.bombardeo",
+      "textKey": "habilidad.bombardeo_detalle",
+      "aim": "point",
+      "cooldown": 45,
+      "damage": 150,
+      "radius": 1.5,
+      "markBonus": 0.5
+    },
+    {
+      "id": "bile",
+      "nameKey": "habilidad.bilis",
+      "textKey": "habilidad.bilis_detalle",
+      "aim": "everyone",
+      "cooldown": 30
     }
   ],
   "enemies": [
