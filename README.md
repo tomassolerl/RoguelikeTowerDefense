@@ -573,8 +573,20 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 ### Lo que viene
 
-- **Más adelante:** los enemigos comunes nuevos, que definirá Tomás.
-- **Sin versión asignada:** tutorial, animaciones y sonido.
+Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminada.
+
+| Versión | Qué traerá |
+|---|---|
+| 0.7.5 | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases |
+| 0.8.0 | Música y efectos de sonido |
+| 0.8.5 | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. También el inicio, el candado que se rompe y el gato dormido |
+| 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
+| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA |
+| 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
+
+**La historia,** idea original de Tomás: el jugador es un gato que se escapa de una casa, va por la calle y el parque, y llega al campo. Las escenas de la 0.8.5 contarán ese viaje en cada cambio de fase. Tomás definirá los detalles antes de esa versión.
+
+**Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
 
 Los diseños de los seis gatos nuevos están en [Design/Gatos](Design/Gatos), y sus reglas, en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md):
 
