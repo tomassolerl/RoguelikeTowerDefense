@@ -272,7 +272,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 
 - Cada fase tendrá 4 jefes, 16 en total, con un efecto propio cada uno. Están los 4 de la Casa. Los de las otras fases los definirá Tomás, y hasta entonces sale en ellas el robot aspirador.
 - También habrá al menos 6 enemigos comunes nuevos, con las mismas variantes que los ratones y los pájaros. Los definirá Tomás.
-- Los diseños están en `Design/Jefes`. `Fuentes/bosses.js` tiene los dibujos en SVG, y `Fuentes/variants.js`, la sartén y la cinta de sus variantes, que dibujó Claude; no son código del juego. El dibujo normal del robot aspirador no cambia.
+- Los diseños están en `Design/Jefes`. `Fuentes/bosses.js` tiene los dibujos en SVG, y `Fuentes/variants.js`, la sartén y la cinta de sus variantes, que dibujó Claude y Tomás aceptó el 30/12/2026; `variantes.png` las muestra. No son código del juego. El dibujo normal del robot aspirador no cambia.
 
 | Jefe | Vida de base | Velocidad | Efecto |
 |---|---|---|---|
@@ -281,7 +281,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 | Fregona | 49 | 0,8 | A cada gato pegado al camino por el que pasa, un 25 % de probabilidad de moverlo a otra casilla pegada al camino |
 | Coche teledirigido | 48 | 0,8 | Duerme hasta a la mitad de los gatos en juego mientras recorre el camino |
 
-- **Vida:** Tomás propuso 52 para los tres nuevos, como valor provisional. Con esa vida, en las simulaciones más ajustadas (5 gatos de nivel 2, colocados sin fijarse) se superaba la fase el 97 % de las veces con el robot, el 68 % con el caniche, el 88 % con la fregona y el 82 % con el coche. Claude la bajó a 46, 49 y 48, y pasa a ser el 97, 85, 93 y 88 %. Pendiente de que Tomás la confirme.
+- **Vida:** Tomás propuso 52 para los tres nuevos, como valor provisional. Con esa vida, en las simulaciones más ajustadas (5 gatos de nivel 2, colocados sin fijarse) se superaba la fase el 97 % de las veces con el robot, el 68 % con el caniche, el 88 % con la fregona y el 82 % con el coche. Claude la bajó a 46, 49 y 48, y pasa a ser el 97, 85, 93 y 88 %. Tomás aceptó esas cifras el 30/12/2026.
 - Quien juega con más gatos supera la fase entre el 98 y el 100 % de las veces con cualquiera de los cuatro. Si nunca mueve a los gatos dormidos, el coche es claramente el más difícil: 60 %, frente al 79 a 83 % de los demás.
 - **Caniche:** un acelerón en cada mitad del camino y ninguno en las 5 últimas casillas. Los momentos salen de la seed. Lo que lo ralentiza frena también el acelerón. Deja copias suyas que se desvanecen.
 - **Fregona:** hace una sola tirada por gato, la primera vez que pasa a su lado. «Pegado» es por un lado, no en diagonal. El gato va a la casilla libre más cercana donde quepa; si no hay ninguna, se queda. Los de agua solo se mueven por el agua, y los que tienen base se mueven con ella, con su circuito. No reinicia la habilidad activa, y un gato dormido sigue dormido.
