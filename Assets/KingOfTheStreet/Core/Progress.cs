@@ -99,14 +99,14 @@ namespace KingOfTheStreet.Core
 
         /// <summary>Whether the upgrade is still locked, the one before it is not, and there is experience for it.</summary>
         public bool CanUnlock(TroopData type, UpgradeData upgrade) =>
-            ExperienceOf(type.id) >= type.ExperienceFor(upgrade.tier) && !IsUnlocked(type, upgrade) && FollowsUnlocked(type, upgrade);
+            ExperienceOf(type.id) >= type.ExperienceFor(upgrade) && !IsUnlocked(type, upgrade) && FollowsUnlocked(type, upgrade);
 
         /// <summary>Spends experience on one upgrade of one branch. Returns false, and spends nothing, when it cannot.</summary>
         public bool Unlock(TroopData type, UpgradeData upgrade)
         {
             if (!CanUnlock(type, upgrade))
                 return false;
-            experience[type.id] -= type.ExperienceFor(upgrade.tier);
+            experience[type.id] -= type.ExperienceFor(upgrade);
             Keep(type.id, upgrade.Id);
             return true;
         }

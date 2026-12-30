@@ -502,6 +502,18 @@
       "value": "Partida nueva"
     },
     {
+      "key": "menu.coleccion",
+      "value": "Colección"
+    },
+    {
+      "key": "coleccion.bloqueado",
+      "value": "Por desbloquear"
+    },
+    {
+      "key": "coleccion.mejoras",
+      "value": "{0} de {1} mejoras"
+    },
+    {
       "key": "desarrollo.mapa",
       "value": "Dificultad {0} (de {1} a {2})\nCamino: {3} casillas\nTapado: {4} %\nVueltas: {5} %"
     }

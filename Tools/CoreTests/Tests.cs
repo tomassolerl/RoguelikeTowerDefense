@@ -1187,7 +1187,36 @@ internal static class Tests
     {
         foreach (TroopData troop in Program.LoadGame().troops)
             for (int tier = 2; tier <= 5; tier++)
-                True(troop.ExperienceFor(tier) > troop.ExperienceFor(tier - 1), $"tier {tier} of {troop.id}");
+                foreach (UpgradeData upgrade in troop.upgrades.Where(u => u.tier == tier))
+                    True(troop.ExperienceFor(upgrade) > troop.upgrades.Where(u => u.tier == tier - 1).Max(troop.ExperienceFor), $"{upgrade.Id} of {troop.id}");
+    }
+
+    public static void ABranchCanCostMoreOrLess()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        type.branchCosts = new[] { new BranchCost { branch = "b", share = 0.5f } };
+        UpgradeData Find(string id) => type.upgrades.First(u => u.Id == id);
+        var progress = new Progress();
+        progress.Add("melee", 3 + 9 + 27 + 13);
+        True(progress.Unlock(type, Find("1")) && progress.Unlock(type, Find("2")), "the common ones cost the same");
+        Equal(27 + 13, progress.ExperienceOf("melee"), "after them");
+        True(progress.Unlock(type, Find("3a")), "a branch at the usual cost");
+        Equal(13, progress.ExperienceOf("melee"), "after it");
+        True(!progress.CanUnlock(type, Find("3b")), "the other one costs 14");
+        progress.Add("melee", 1);
+        True(progress.Unlock(type, Find("3b")), "the cheaper one");
+        Equal(0, progress.ExperienceOf("melee"), "nothing is left");
+    }
+
+    public static void ShippedBranchCostsNameRealBranches()
+    {
+        foreach (TroopData type in Program.LoadGame().troops)
+            foreach (BranchCost cost in type.branchCosts ?? new BranchCost[0])
+            {
+                True(cost.branch != "" && type.upgrades.Any(u => u.branch == cost.branch), $"branch {cost.branch} of {type.id}");
+                True(cost.share > 0, $"cost of branch {cost.branch} of {type.id}");
+            }
     }
 
     public static void ProgressSurvivesTheFile()

@@ -198,6 +198,7 @@ internal static class Bots
         const int limit = 200;
         string[] orders = { "abc", "bca", "cab" };
         TroopData[] types = load().troops.Where(t => buys.Contains(t.id)).ToArray();
+        var third = new int[orders.Length, types.Length];
         var fourth = new int[orders.Length, types.Length];
         var first = new int[orders.Length, types.Length];
         var all = new int[orders.Length, types.Length];
@@ -212,6 +213,8 @@ internal static class Bots
                 Unlock(data, progress, player);
                 for (int t = 0; t < types.Length; t++)
                 {
+                    if (third[p, t] == 0 && types[t].upgrades.Any(u => u.tier == 3 && progress.IsUnlocked(types[t], u)))
+                        third[p, t] = run;
                     if (fourth[p, t] == 0 && types[t].upgrades.Any(u => u.tier == 4 && progress.IsUnlocked(types[t], u)))
                         fourth[p, t] = run;
                     if (first[p, t] == 0 && types[t].upgrades.Any(u => u.tier == 5 && progress.IsUnlocked(types[t], u)))
@@ -221,9 +224,9 @@ internal static class Bots
                 }
             }
         });
-        Console.WriteLine(name + ", runs until the fourth tier, the first whole branch and all of them:");
+        Console.WriteLine(name + ", runs until the third tier, the fourth, the first whole branch and all of them:");
         for (int t = 0; t < types.Length; t++)
-            Console.WriteLine($"  {types[t].id}: {Row(fourth, t)}, {Row(first, t)}, {Row(all, t)}");
+            Console.WriteLine($"  {types[t].id}: {Row(third, t)}, {Row(fourth, t)}, {Row(first, t)}, {Row(all, t)}");
     }
 
     /// <summary>Plays one run after another from an empty save, to see how far each one gets and when upgrades arrive.</summary>
@@ -295,7 +298,7 @@ internal static class Bots
             foreach (TroopData type in data.troops)
                 foreach (UpgradeData upgrade in type.upgrades.Where(u => u.tier <= player.Tier).OrderBy(u => u.tier))
                 {
-                    progress.Add(type.id, type.ExperienceFor(upgrade.tier));
+                    progress.Add(type.id, type.ExperienceFor(upgrade));
                     progress.Unlock(type, upgrade);
                 }
         }

@@ -34,6 +34,7 @@
       "projectileSpeed": 0,
       "reachesHigh": false,
       "experienceCosts": [13, 178, 7100, 45400, 260000],
+      "branchCosts": [{ "branch": "b", "share": 0.85 }, { "branch": "c", "share": 1.1 }],
       "upgrades": [
         { "tier": 1, "branch": "", "cost": 45, "experience": 2, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.35 }] },
         { "tier": 2, "branch": "", "cost": 100, "experience": 3, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 5 }] },
@@ -61,7 +62,8 @@
       "projectileSpeed": 12,
       "projectile": "stone",
       "reachesHigh": true,
-      "experienceCosts": [14, 183, 7700, 48600, 279000],
+      "experienceCosts": [14, 183, 6545, 48600, 279000],
+      "branchCosts": [{ "branch": "b", "share": 1.15 }, { "branch": "c", "share": 0.8 }],
       "upgrades": [
         { "tier": 1, "branch": "", "cost": 40, "experience": 2, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 4 }] },
         { "tier": 2, "branch": "", "cost": 45, "experience": 3, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.65 }] },
@@ -92,7 +94,8 @@
       "stainTargets": 4,
       "stainRadius": 0.5,
       "stainTime": 6,
-      "experienceCosts": [9, 82, 1000, 6500, 48000],
+      "experienceCosts": [9, 82, 1150, 6500, 48000],
+      "branchCosts": [{ "branch": "a", "share": 1.15 }, { "branch": "c", "share": 0.85 }],
       "upgrades": [
         { "tier": 1, "branch": "", "cost": 25, "experience": 2, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 1.5 }] },
         { "tier": 2, "branch": "", "cost": 40, "experience": 3, "textKey": "mejora.alcance", "changes": [{ "stat": "range", "value": 4 }] },

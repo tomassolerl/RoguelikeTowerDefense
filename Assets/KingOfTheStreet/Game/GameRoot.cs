@@ -31,6 +31,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private GameObject menu;
         [SerializeField] private Dialog dialog;
         [SerializeField] private Dialog settings;
+        [SerializeField] private CollectionScreen collection;
         [SerializeField] private UpgradesScreen upgrades;
         [SerializeField] private StartScreens startScreens;
 
@@ -67,11 +68,18 @@ namespace KingOfTheStreet.Game
             boardCamera.Init(data.run.gridWidth, data.run.gridHeight);
             hud.Init(data, catalog, PickTroop);
             devTools.Init(data.phases[0].waves.Length);
-            upgrades.Init(data, catalog, () => store.Save(progress));
+            collection.Init(data, catalog, progress, type => upgrades.Open(progress, type));
+            upgrades.Init(data, catalog, () =>
+            {
+                store.Save(progress);
+                // It may be behind.
+                collection.Refresh();
+            });
 
             // Whatever the scene was saved with, the game starts in the menu.
             settings.Close();
             upgrades.Close();
+            collection.Close();
             ShowMenu();
             StartCoroutine(startScreens.Play());
         }
@@ -84,7 +92,7 @@ namespace KingOfTheStreet.Game
                 store.Save(progress);
         }
 
-        private bool IsPaused => dialog.IsOpen || upgrades.IsOpen || settings.IsOpen;
+        private bool IsPaused => dialog.IsOpen || collection.IsOpen || upgrades.IsOpen || settings.IsOpen;
 
         private void Update()
         {
@@ -93,6 +101,11 @@ namespace KingOfTheStreet.Game
             if (escape && upgrades.IsOpen)
             {
                 upgrades.Close();
+                escape = false;
+            }
+            else if (escape && collection.IsOpen)
+            {
+                collection.Close();
                 escape = false;
             }
             else if (escape && settings.IsOpen)
@@ -437,12 +450,12 @@ namespace KingOfTheStreet.Game
         {
             StopActions();
             dialog.Open("pausa.titulo", session.IsPractice ? "seed.practica" : null, null,
-                ("pausa.continuar", dialog.Close), ("menu.mejoras", OpenUpgrades), ("menu.ajustes", OpenSettings), ("menu.principal", ShowMenu));
+                ("pausa.continuar", dialog.Close), ("menu.coleccion", OpenCollection), ("menu.ajustes", OpenSettings), ("menu.principal", ShowMenu));
             dialog.ShowSeed(SeedText);
         }
 
         // Both open over the screen that is there, so closing them returns to it.
-        public void OpenUpgrades() => upgrades.Open(progress);
+        public void OpenCollection() => collection.Open();
 
         public void OpenSettings() => ShowSettings(Screen.fullScreen);
 
