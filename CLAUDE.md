@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4 y la 0.7.5 están terminadas y en `main`. La siguiente es la 0.8.0, cuando Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4 y la 0.7.5 están terminadas y en `main`. La 0.8.0 está en curso: programada, a falta de que Tomás la pruebe de oído. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -525,13 +525,22 @@ Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad va
 
 ### Sonido (§2.8)
 
-Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Llegan en la 0.8.0.
+Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/2026. El encargo es `Design/Sonido/PROMPT.md`.
 
 - Una música por fase, 5 en total con la del modo infinito, todas de la familia de «Patio de vecinos». Decidido por Tomás el 30/12/2026.
 - Cada música tiene tres capas que suenan a la vez: calma, oleada y jefe.
 - Los 23 efectos los eligió Tomás el 30/12/2026, entre los que propuso Claude.
-- Las pistas están en `Resources/Audio`, pero el juego todavía no las usa: el sonido entra en la 0.8.0. `Design/Sonido` tiene la lista y el código que las genera.
-- **Hasta que Tomás diga que se pasa a la 0.8.0, no se tiene en cuenta `Design/Sonido/PROMPT.md`:** ni se sigue, ni se prepara código para el sonido, ni se le pregunta por lo que deja abierto. Cerrar la versión anterior no basta. Decidido por Tomás el 30/12/2026.
+- Las pistas están en `Resources/Audio`. `Design/Sonido` tiene la lista, el código que las genera y el encargo.
+- **Música:** calma entre oleadas; calma y oleada durante la oleada; las tres con un jefe en el mapa, un 6 % más rápidas y agudas. La velocidad de la partida no la cambia. Las capas entran y salen en 0,5 segundos, y una fase da paso a la siguiente en 1.
+- **Provisional:** en pausa, también con la velocidad en «parado», la música suena al 50 %.
+- **Provisional, propuesto por Claude y avisado a Tomás el 30/12/2026:**
+  - En el menú principal suena la calma de la Calle.
+  - Al atacar, el Surfista suena como el flotador; el Cometa, como el básico, y el OVNI, como el Puntero Láser. El Músico no suena.
+  - Ratones con gabardina, hámster y topillo suenan como el ratón al debilitarse; palomas, pato, gallina y pollito, como el pájaro. Un jefe no suena al debilitarse, porque ya suena el fin de la oleada o de la fase. Los efectos de los jefes, como un aullido, tampoco suenan.
+  - Soltar un gato sobre la tienda o el resto de la interfaz cancela sin sonar; sobre el mapa, donde no se puede, suena `denied`.
+- **Para que no canse:** los efectos que se repiten varían de tono al azar, entre 0,93 y 1,07. El mismo no se repite antes de 0,06 segundos, y suenan como mucho 4 iguales y 16 en total; los de los momentos de la partida suenan siempre. Valores provisionales. Ese azar no es el de la partida.
+- **Ajustes:** dos volúmenes, «Música» y «Efectos», de 0 a 100. Empiezan en 60 y 70 y se guardan con el idioma, no en `progress.json`.
+- **Técnica:** `GameSound` y `MusicPlayer`, en el objeto `Sound` de la escena, reproducen todo; ahí se elige qué suena, a qué volumen y con qué gato o enemigo. `SoundRules` no usa Unity y tiene pruebas. `Core` no sabe nada del sonido. Todo botón nuevo lleva `ButtonSound`; los que salen de `Text button` ya lo tienen. Un gato o un enemigo nuevo sin sonido no suena, y una prueba lo avisa.
 - Todo recurso de sonido debe ser gratuito y permitir el uso comercial. La licencia de cada uno está en «Licencias», en `README.md`. El juego se distribuirá al menos en Itch.io, sin buscar beneficio. Decidido por Tomás el 30/12/2026.
 
 ## Hoja de ruta (§2.9)
@@ -552,7 +561,7 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Lle
 | **0.7.3** | Los 4 jefes del Parque. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.4** | Los 4 jefes del Campo. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.5** | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.8.0** | Pendiente. Música y efectos de sonido. Tomás ya los tiene localizados y dará su propio encargo. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.0** | En curso. Música y efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Decidido por Tomás el 30/12/2026 | Sin definir |

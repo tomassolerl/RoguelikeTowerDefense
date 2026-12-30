@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.7.5, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 30/12/2026:** la última versión terminada es la 0.7.5, que ya está en `main`. La 0.8.0 está programada, a falta de que Tomás la pruebe. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.7.3](#073-jefes-del-parque) | Los 4 jefes del Parque | [32](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/32) | 179 | En `main`, 30/12/2026 |
 | [0.7.4](#074-jefes-del-campo) | Los 4 jefes del Campo | [33](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/33) | 193 | En `main`, 30/12/2026 |
 | [0.7.5](#075-enemigos-comunes-nuevos) | 6 enemigos comunes nuevos, aparición por fases y «Por descubrir» en las estadísticas | [36](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/36) | 213 | En `main`, 30/12/2026 |
+| [0.8.0](#080-música-y-sonido) | Música por capas, 23 efectos y dos volúmenes | [37](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/37) | 219 | En pruebas |
 
 ### Qué tiene el juego hoy
 
@@ -37,6 +38,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Estadísticas:** partidas, fases superadas, gatos colocados, mejoras compradas, y enemigos y jefes debilitados a lo largo de todas las partidas. Lo que falta por descubrir sale con silueta y candado.
 - **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed permite repetirlos.
 - **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
+- **Sonido:** una música por fase, que crece con la oleada y con el jefe, y efectos para los gatos, los enemigos y los botones. Cada uno tiene su volumen en Ajustes.
 - **Idiomas:** español de España e inglés, con cambio sin reiniciar.
 
 ### Qué ha cambiado respecto al GDD
@@ -59,9 +61,9 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
-- **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras) y [oleadas](#ajustar-las-oleadas)
+- **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
 
 ## Historia de las versiones
@@ -606,13 +608,26 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 **Comprobado:** 213 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la probó y la dio por buena el 30/12/2026. En el modo infinito, la partida simulada más larga llegó a la oleada 20, y hubo hasta 220 enemigos a la vez.
 
+### 0.8.0: música y sonido
+
+[PR 37](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/37), en pruebas.
+
+**Añadido**
+
+- **Música:** cada fase y el modo infinito tienen la suya, en tres capas que suenan a la vez. Entre oleadas se oye la calma; con la oleada entran la percusión y el bajo, y con el jefe, los tambores, con todo un 6 % más rápido. En el menú suena la calma de la Calle, y en pausa la música baja a la mitad.
+- **Efectos:** 23, para los ataques, los enemigos debilitados, las presas que escapan, los momentos de la partida y los botones. Los que se repiten cambian un poco de tono cada vez y tienen un límite, para que muchos gatos a la vez no cansen.
+- **Ajustes:** un volumen para la música y otro para los efectos, de 0 a 100. Se oyen al moverlos, también en pausa, y se conservan al cerrar el juego.
+
+Las pistas las eligió Tomás y las generó Claude: ver [Sonidos](#sonidos).
+
+**Comprobado:** 219 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Se ha calculado la mezcla de 15 gatos a velocidad rápida: los efectos quedan unos 5 dB por encima de la música y nada satura con los volúmenes iniciales. Nadie lo ha oído todavía dentro del juego.
+
 ### Lo que viene
 
 Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminada.
 
 | Versión | Qué traerá |
 |---|---|
-| 0.8.0 | Música y efectos de sonido. Las pistas ya están en `Resources/Audio` |
 | 0.8.5 | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. También el inicio, el candado que se rompe y el gato dormido |
 | 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
 | 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA |
@@ -676,7 +691,7 @@ Todo está en `Assets/KingOfTheStreet`:
 - `Resources/Data/scenery.json`: cómo se decora el mapa de cada fase. No cambia las reglas.
 - `Resources/Texts`: un archivo por idioma. El código pide cada texto con `Texts.Get("menu.jugar")`.
 - `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery` y los de la interfaz, en `Interface`. Sus originales en SVG están en `Design/Graficos/Fuentes`.
-- `Resources/Audio`: la música de cada fase, en tres capas, y los efectos. Se generan con el código de `Design/Sonido`. El juego todavía no los usa.
+- `Resources/Audio`: la música de cada fase, en tres capas, y los efectos. Se generan con el código de `Design/Sonido`.
 - `Fonts`: las tipografías, con su licencia. Son los únicos recursos de terceros.
 
 ## Editar la escena y los prefabs
@@ -804,6 +819,15 @@ En `balance.json`, dentro de cada tropa:
 - `upgrades`: cada mejora tiene su `tier`, su `branch` (`a`, `b`, `c` o vacío en los tiers 1 y 2), su precio (`cost`) y los valores que cambia (`changes`). `textKey` es el código de su descripción, que recibe esos valores en orden. Su dibujo se asigna en el prefab del gato, en `Upgrades`, con el tier y la rama como `id` (`3a`).
 
 Una rama sin mejoras saldría en el juego como «Próximamente». Las habilidades activas están en `abilities`, y `run.sellShare` es la parte del gasto que devuelve una venta.
+
+## Ajustar el sonido
+
+En el objeto `Sound` de la escena `Main`:
+
+- **`Game Sound`:** en `Sounds`, el archivo y el volumen de cada efecto, si varía de tono y si suena siempre. En `Attacks` y `Weakened`, qué efecto tiene cada gato al atacar y cada enemigo al debilitarse, por su `id`. Debajo, los límites para que no sature. El que no aparece no suena.
+- **`Music Player`:** la música del menú, la duración de los fundidos, la velocidad con el jefe y cuánto baja en pausa. El nombre de cada archivo es el `id` de la fase, seguido de `_calm`, `_wave` o `_boss`.
+
+Un botón nuevo suena si lleva el componente `Button Sound`. Los que salen de `Text button` ya lo tienen. Los dos volúmenes de Ajustes son `Volumes`, dentro del prefab `Dialog`.
 
 ## Progreso guardado
 

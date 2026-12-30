@@ -1,6 +1,6 @@
 # Encargo: integrar la música y los efectos
 
-**Aparcado hasta la 0.8.0.** No lo sigas hasta que Tomás diga que se pasa a esa versión.
+**Seguido en la 0.8.0.** Lo que quedó en el juego está en «Sonido», en `CLAUDE.md`.
 
 Añade al juego la música y los efectos que Tomás eligió el 30/12/2026. Las pistas ya están en `Assets/KingOfTheStreet/Resources/Audio`, con sus `.meta`. Lee antes `CLAUDE.md` y `Design/Sonido/README.md`, que dice qué es cada archivo y con qué volumen suena. Para oír el resultado que se busca, abre `Design/Sonido/index.html` y juega la «Oleada de prueba».
 
