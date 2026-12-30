@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 31/12/2026:** la última versión terminada es la 0.8.0, que ya está en `main`. La 0.8.1 está programada, a falta de que Tomás la pruebe. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 31/12/2026:** la última versión terminada es la 0.8.1, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.7.4](#074-jefes-del-campo) | Los 4 jefes del Campo | [33](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/33) | 193 | En `main`, 30/12/2026 |
 | [0.7.5](#075-enemigos-comunes-nuevos) | 6 enemigos comunes nuevos, aparición por fases y «Por descubrir» en las estadísticas | [36](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/36) | 213 | En `main`, 30/12/2026 |
 | [0.8.0](#080-música-y-sonido) | Música por capas, 23 efectos y dos volúmenes | [37](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/37) | 219 | En `main`, 31/12/2026 |
-| [0.8.1](#081-más-sonidos) | 55 sonidos: habilidades, jefes, enemigos, interfaz y ambiente | [38](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/38) | 231 | En pruebas |
+| [0.8.1](#081-más-sonidos) | 55 sonidos: habilidades, jefes, enemigos, interfaz y ambiente | [38](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/38) | 231 | En `main`, 31/12/2026 |
 
 ### Qué tiene el juego hoy
 
@@ -643,7 +643,7 @@ Las pistas las eligió Tomás y las generó Claude: ver [Sonidos](#sonidos).
 
 ### 0.8.1: más sonidos
 
-[PR 38](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/38), en pruebas.
+[PR 38](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/38), 31/12/2026.
 
 **Añadido**
 
@@ -670,7 +670,7 @@ Los 55 los eligió Tomás y los generó Claude: ver [Sonidos](#sonidos).
 | Espantapájaros | Susurra al alcanzar al primer gato y cada 8 segundos |
 | Repetición | Palomas, cada 1,5 segundos como mínimo; pato, cada 2 |
 
-**Comprobado:** 231 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Se ha calculado la mezcla de 4 oleadas de jefe, con 15 gatos a velocidad rápida y los volúmenes iniciales: los efectos quedan entre 1 dB por debajo y 3,4 dB por encima de la música, y nada satura. Falta que Tomás la pruebe de oído.
+**Comprobado:** 231 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Se ha calculado la mezcla de 4 oleadas de jefe, con 15 gatos a velocidad rápida y los volúmenes iniciales: los efectos quedan entre 1 dB por debajo y 3,4 dB por encima de la música, y nada satura. Tomás probó la versión y la dio por buena el 31/12/2026.
 
 ### Lo que viene
 
