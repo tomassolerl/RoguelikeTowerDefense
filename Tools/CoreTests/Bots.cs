@@ -55,8 +55,8 @@ internal static class Bots
         public bool GoesOn;
         /// <summary>If set, it goes straight to the endless mode with this money, as with the buttons of development.</summary>
         public int StartsWith;
-        /// <summary>It leaves when it clears the first phase.</summary>
-        public bool OnlyFirstPhase;
+        /// <summary>If set, it leaves when it clears this phase, counting from 1.</summary>
+        public int LastPhase;
     }
 
     private sealed class Result
@@ -228,39 +228,50 @@ internal static class Bots
         }
     }
 
-    /// <summary>How hard each boss of the first phase is: the same runs, with each of them in turn.</summary>
+    /// <summary>How hard each boss of a phase is: the same runs, with each of them in turn.</summary>
     /// <param name="runs">Of each way of playing.</param>
-    public static void ReportBosses(Func<GameData> load, int runs)
+    /// <param name="phase">Counting from 1.</param>
+    public static void ReportBosses(Func<GameData> load, int runs, int phase)
     {
+        // The ones that sometimes win tell more than the ones that always or never do. Each phase asks for one more upgrade.
+        int tier = phase + 1, few = 3 + 2 * phase;
         foreach (Player player in new[]
         {
-            // The ones that sometimes win tell more than the ones that always or never do.
-            new Player { Name = "Upgrades up to 2, good cells, 4 cats", Choices = 5, Tier = 2, MaxTroops = 4 },
-            new Player { Name = "Upgrades up to 2, careless cells, 5 cats", Choices = 60, Tier = 2, MaxTroops = 5 },
-            new Player { Name = "Upgrades up to 2, careless cells, 7 cats", Choices = 60, Tier = 2, MaxTroops = 7 },
-            new Player { Name = "The same, moves cats after 15 s", Choices = 60, Tier = 2, MaxTroops = 7, Reaction = 15 },
-            new Player { Name = "The same, never moves cats", Choices = 60, Tier = 2, MaxTroops = 7, Reaction = float.MaxValue },
-            new Player { Name = "Upgrades up to 2, careless cells", Choices = 60, Tier = 2 },
-            new Player { Name = "Upgrades up to 2, good cells", Choices = 5, Tier = 2 }
+            new Player { Name = $"good cells, {few - 1} cats", Choices = 5, MaxTroops = few - 1 },
+            new Player { Name = $"careless cells, {few} cats", Choices = 60, MaxTroops = few },
+            new Player { Name = $"careless cells, {few + 2} cats", Choices = 60, MaxTroops = few + 2 },
+            new Player { Name = $"careless cells, {few + 2} cats, moves them after 15 s", Choices = 60, MaxTroops = few + 2, Reaction = 15 },
+            new Player { Name = $"careless cells, {few + 2} cats, never moves them", Choices = 60, MaxTroops = few + 2, Reaction = float.MaxValue },
+            new Player { Name = "careless cells", Choices = 60 },
+            new Player { Name = "good cells", Choices = 5 }
         })
         {
             player.Buys = AllFour;
+            player.Tier = tier;
             player.Branches = "abc";
-            player.OnlyFirstPhase = true;
-            Console.WriteLine(player.Name + ":");
-            foreach (string boss in load().phases[0].bosses)
+            player.LastPhase = phase;
+            Console.WriteLine($"Upgrades up to {tier}, {player.Name}:");
+            // The robot vacuum too, which was the only boss until each phase had its own.
+            foreach (string boss in load().phases[phase - 1].bosses.Prepend("robot_vacuum").Distinct())
             {
                 var results = new Result[runs];
                 Parallel.For(0, runs, seed =>
                 {
                     GameData data = load();
-                    data.phases[0].bosses = new[] { boss };
+                    data.phases[phase - 1].bosses = new[] { boss };
                     results[seed] = Play(data, player, seed, null);
                 });
-                Result[] there = results.Where(r => r.BossReached > 0f).ToArray();
-                Console.WriteLine($"  {boss,-13} clears the phase {100f * results.Count(r => r.Won) / runs:0} %, " +
-                    $"boss escapes {100f * results.Count(r => r.BossEscaped) / runs:0} %, " +
-                    $"it gets to {100f * there.Average(r => r.BossReached):0} % of the road, {there.Average(r => r.Lulled):0.0} cats asleep, {there.Average(r => r.Shoved):0.0} moved");
+                // The runs that end before are the same with all of them.
+                Result[] there = results.Where(r => r.Phase == phase - 1 && r.Wave == load().phases[phase - 1].waves.Length - 1 && r.BossReached > 0f).ToArray();
+                if (there.Length == 0)
+                {
+                    Console.WriteLine("  nobody gets to the boss");
+                    break;
+                }
+                Console.WriteLine($"  {boss,-13} beaten in {100f * there.Count(r => r.Won) / there.Length:0} % of {there.Length} runs, " +
+                    $"boss escapes {100f * there.Count(r => r.BossEscaped) / there.Length:0} %, " +
+                    $"it gets to {100f * there.Average(r => r.BossReached):0} % of the road, {there.Average(r => r.Escaped[phase - 1]):0} escaped, " +
+                    $"{there.Average(r => r.Lulled):0.0} cats asleep, {there.Average(r => r.Shoved):0.0} moved");
             }
         }
     }
@@ -475,7 +486,11 @@ internal static class Bots
         int turn = 0;
         var distracted = new Dictionary<Troop, float>();
         Enemy boss = null;
-        session.BossAppeared += b => boss = b;
+        session.BossAppeared += b =>
+        {
+            boss = b;
+            result.Lulled = result.Shoved = 0;
+        };
         session.TroopDistracted += _ => result.Lulled += boss != null && boss.IsActive ? 1 : 0;
         session.TroopShoved += (_, __) => result.Shoved++;
         while (!session.IsOver || player.GoesOn && session.State == SessionState.Won)
@@ -498,7 +513,7 @@ internal static class Bots
             }
             if (player.MovesProps && session.CanMoveProps && session.State == SessionState.Fighting)
                 MoveProp(data, session);
-            if (session.State == SessionState.PhaseCleared && player.OnlyFirstPhase)
+            if (session.State == SessionState.PhaseCleared && session.PhaseIndex + 1 == player.LastPhase)
                 break;
             if (session.State == SessionState.PhaseCleared)
                 session.StartNextPhase();
@@ -524,7 +539,7 @@ internal static class Bots
             result.MostEnemies = Math.Max(result.MostEnemies, session.Enemies.Count);
         }
         result.BossReached = boss == null ? 0f : boss.Distance / session.Route.Goal;
-        result.Won = session.State == SessionState.Won || player.OnlyFirstPhase && session.State == SessionState.PhaseCleared;
+        result.Won = session.State == SessionState.Won || player.LastPhase > 0 && session.State == SessionState.PhaseCleared;
         result.BossEscaped = session.BossEscaped;
         result.Phase = session.PhaseIndex;
         result.Wave = session.WaveIndex;

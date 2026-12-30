@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.7.1, que ya está en `main`. La siguiente es la 0.7.2, que está en [lo que viene](#lo-que-viene).
+**Situación a 30/12/2026:** la última versión terminada es la 0.7.2, que ya está en `main`. La siguiente está por definir: los planes están en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -21,13 +21,14 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador) | Gatos Cometa, Surfista y OVNI, y ramas B y C del flotador | [20](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/20), [21](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/21), [23](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/23), [24](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/24) y [26](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/26) | 134 | En `main`, 30/12/2026 |
 | [0.7.0](#070-estadísticas) | Pantalla de estadísticas | [27](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/27) | 139 | En `main`, 30/12/2026 |
 | [0.7.1](#071-jefes-de-la-casa) | Los 4 jefes de la Casa | [29](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/29) | 152 | En `main`, 30/12/2026 |
+| [0.7.2](#072-jefes-de-la-calle) | Los 4 jefes de la Calle | [31](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/31) | 165 | En `main`, 30/12/2026 |
 
 ### Qué tiene el juego hoy
 
 - **Partida:** Casa, Calle, Parque y Campo. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
 - **Gatos:** básico, lanza piedras, enfermo y flotador desde el principio. Bolos, Músico, Puntero Láser, Cometa, Surfista y OVNI se encuentran jugando. Cada uno admite hasta 5 mejoras y tiene 3 ramas.
 - **Enemigos:** ratón y pájaro. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
-- **Jefes:** en la Casa sale uno al azar entre el robot aspirador, el caniche, la fregona y el coche teledirigido, cada uno con su efecto. En las demás fases, de momento, sale el robot aspirador.
+- **Jefes:** en la Casa sale uno al azar entre el robot aspirador, el caniche, la fregona y el coche teledirigido, cada uno con su efecto. En la Calle, entre el camión de la basura, el repartidor, el coche con música y el peatón con paraguas. En el Parque y el Campo, de momento, sale el robot aspirador.
 - **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre. La colección reúne los gatos y sus ramas.
 - **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
 - **Estadísticas:** partidas, fases superadas, gatos colocados, mejoras compradas, y enemigos y jefes debilitados a lo largo de todas las partidas.
@@ -54,7 +55,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras) y [oleadas](#ajustar-las-oleadas)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -490,9 +491,34 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 **Comprobado:** 152 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la dio por buena el 30/12/2026. En las simulaciones, ninguna partida del modo infinito llegó a la oleada 20, así que las variantes de los jefes no se han medido.
 
+### 0.7.2: jefes de la Calle
+
+[PR 31](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/31), 30/12/2026.
+
+**Añadido.** Cuatro jefes para la Calle, en lugar del robot aspirador. En su última oleada sale uno, según la seed:
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Camión de la basura | 60 | 0,65 | Cada 10 casillas suelta una bolsa con 2 o 3 ratones |
+| Repartidor | 42 | 1 | Cada 6 casillas deja junto al camino un paquete, que tapa la visión 8 segundos |
+| Coche con música | 45 | 0,8 | Los gatos a 2 casillas o menos atacan un 40 % más lento |
+| Peatón con paraguas | 56 | 0,85 | Abre 3 veces el paraguas: rebotan la mitad de los ataques y va un 30 % más lento |
+
+![Los cuatro jefes de la Calle y sus variantes con más vida y con más velocidad](Design/Jefes/variantes-calle.png)
+
+- **Gatos que responden mejor:** el Músico anula el coche en los gatos a los que ayuda, y el Puntero Láser atraviesa siempre el paraguas, igual que las habilidades activas.
+- **Modo infinito:** los cuatro entran en el sorteo, con sus variantes.
+- **Progreso guardado:** no cambia de formato. Las seeds empiezan por `8-`; las anteriores ya no sirven.
+
+**Cambios durante el desarrollo**
+
+- Con las primeras cifras, unos jefes eran mucho más difíciles que otros: con 6 gatos de nivel 3 bien colocados se superaba la Calle entre el 13 y el 70 % de las veces, según el jefe. Con las actuales, entre el 34 y el 47 %.
+- Tras probarlo, Tomás pidió que el peatón fuera algo más rápido y que se notara más cuándo va lento. Su velocidad pasa de 0,8 a 0,85 y el freno del paraguas, del 15 al 30 %.
+
+**Comprobado:** 165 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la probó en el editor y la dio por buena el 30/12/2026, antes del último ajuste del peatón. Ninguna partida simulada del modo infinito llegó a la oleada 20, así que las variantes de los jefes no se han medido.
+
 ### Lo que viene
 
-- **0.7.2:** los 4 jefes de la Calle.
 - **Más adelante:** los jefes del Parque y del Campo y los enemigos comunes nuevos, que definirá Tomás.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
 
@@ -645,6 +671,10 @@ Cada oleada se genera al empezar, con la semilla de la partida. Todo se configur
   - `dashes`, `dashSpeed`, `dashTime` y `dashFree`: cuántos acelerones da un jefe, por cuánto multiplican su velocidad, sus segundos y las últimas casillas del camino en las que no da ninguno.
   - `shoveChance`: probabilidad de que mueva a cada gato pegado al camino.
   - `sleepShare` y `sleepCats`: parte de los gatos que duerme como mucho, y cuántos a la vez.
+  - `bagEvery`, `bagEnemy`, `minBag`, `maxBag` y `bagGap`: cada cuántas casillas suelta una bolsa, qué enemigo sale de ella, cuántos y con qué segundos entre ellos.
+  - `parcelEvery`, `parcelTime` y `maxParcels`: cada cuántas casillas deja un paquete, sus segundos y cuántos puede haber a la vez.
+  - `noiseRange` y `noise`: a qué distancia frena a los gatos, en casillas, y cuánto: con 0,4 atacan un 40 % más lento.
+  - `umbrellas`, `umbrellaTime`, `umbrellaFree`, `umbrellaSlow` y `umbrellaBounce`: cuántas veces abre el paraguas, sus segundos, las últimas casillas en las que no lo abre, cuánto frena al jefe y la probabilidad de que rebote un ataque.
 - `variants`: tipos especiales de enemigo, con su nombre (`nameKey`), que recibe el del enemigo, y multiplicadores de vida (`health`), velocidad (`speed`) y tamaño (`size`). Su dibujo se asigna en el prefab del enemigo, en `Variants`. Con `enemy`, solo la tiene ese enemigo; con `fliesHigh`, vuela alto.
 - `patterns`: formas de salir de un grupo, con su tamaño, el tiempo entre enemigos (`gap`) y la pausa posterior (`pause`).
 - `enemies` de cada fase: qué enemigos comunes salen y con qué frecuencia.
@@ -675,10 +705,11 @@ dotnet run -c Release --project Tools/CoreTests -- --balance "All four"
 dotnet run -c Release --project Tools/CoreTests -- --experience
 dotnet run -c Release --project Tools/CoreTests -- --maps
 dotnet run -c Release --project Tools/CoreTests -- --bosses
+dotnet run -c Release --project Tools/CoreTests -- --bosses --phase 2 --runs 100
 dotnet run -c Release --project Tools/CoreTests -- --career
 dotnet run -c Release --project Tools/CoreTests -- --endless
 dotnet run -c Release --project Tools/CoreTests -- --new-cats
 dotnet run -c Release --project Tools/CoreTests -- --experience --with-new-cats
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El octavo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos cuentan con que el jugador ya ha encontrado los gatos nuevos: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo hace lo mismo con otra fase y otro número de partidas. El octavo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El noveno dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos cuentan con que el jugador ya ha encontrado los gatos nuevos: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.

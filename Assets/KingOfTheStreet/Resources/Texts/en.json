@@ -878,6 +878,22 @@
       "value": "Remote-control car"
     },
     {
+      "key": "enemigo.camion_basura",
+      "value": "Garbage truck"
+    },
+    {
+      "key": "enemigo.repartidor",
+      "value": "Courier"
+    },
+    {
+      "key": "enemigo.coche_musica",
+      "value": "Loud music car"
+    },
+    {
+      "key": "enemigo.peaton",
+      "value": "Pedestrian with an umbrella"
+    },
+    {
       "key": "jefe.robot_aspirador",
       "value": "It is the slowest and the toughest."
     },
@@ -892,6 +908,22 @@
     {
       "key": "jefe.coche_teledirigido",
       "value": "Along the road, it can put up to half of your cats to sleep."
+    },
+    {
+      "key": "jefe.camion_basura",
+      "value": "It is slow and tough. It drops bags, and mice come out of them."
+    },
+    {
+      "key": "jefe.repartidor",
+      "value": "It is fast. It leaves parcels that block the view of your cats for a few seconds."
+    },
+    {
+      "key": "jefe.coche_musica",
+      "value": "The cats near it attack more slowly as it goes by. The musician cat prevents it."
+    },
+    {
+      "key": "jefe.peaton",
+      "value": "From time to time it opens its umbrella: it goes a bit slower, but half of the attacks bounce off. The laser pointer and abilities always hit."
     },
     {
       "key": "jefe.titulo",

@@ -20,6 +20,9 @@ namespace KingOfTheStreet.Game
         [Tooltip("Seconds that it takes to slide to another cell when a boss moves it.")]
         [SerializeField] private float slideTime = 0.35f;
 
+        [Tooltip("Its colour while the noise of a boss makes it attack more slowly.")]
+        [SerializeField] private Color deafened = new Color(0.95f, 0.62f, 0.85f);
+
         [Header("Only for the cats that move")]
         [Tooltip("What stays where the cat was placed. The player selects the cat there.")]
         [SerializeField] private SpriteRenderer stand;
@@ -123,8 +126,10 @@ namespace KingOfTheStreet.Game
             slideFrom = point;
         }
 
-        public void Refresh(Troop troop)
+        /// <param name="isDeafened">Whether the noise of a boss makes it attack more slowly.</param>
+        public void Refresh(Troop troop, bool isDeafened)
         {
+            body.color = isDeafened ? deafened : Color.white;
             if (level != troop.Level)
             {
                 level = troop.Level;

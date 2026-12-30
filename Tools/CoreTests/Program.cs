@@ -39,7 +39,8 @@ internal static class Program
 
         if (args.Contains("--bosses"))
         {
-            Bots.ReportBosses(LoadGame, int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "400"));
+            Bots.ReportBosses(LoadGame, int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "400"),
+                int.Parse(args.SkipWhile(a => a != "--phase").Skip(1).FirstOrDefault() ?? "1"));
             return 0;
         }
 

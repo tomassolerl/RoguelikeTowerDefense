@@ -12,6 +12,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private SpriteRenderer body;
         [Tooltip("One for each variant that it can have.")]
         [SerializeField] private Picture[] variants;
+        [Tooltip("Only for the one with an umbrella: how it looks while it is closed, as plain and as each variant. The other pictures have it open.")]
+        [SerializeField] private Picture[] closed;
         [SerializeField] private SpriteRenderer barBack;
         [SerializeField] private SpriteRenderer bar;
         [Tooltip("Shows that a type of cat hurts it more.")]
@@ -27,6 +29,9 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float liftHeight = 0.8f;
         [Tooltip("Degrees that it leans to each side while it dances.")]
         [SerializeField] private float danceLean = 16f;
+        [Tooltip("Seconds that it shakes when an attack bounces off it, and how much it grows.")]
+        [SerializeField] private float joltTime = 0.18f;
+        [SerializeField] private float joltGrowth = 0.1f;
 
         /// <summary>For the marks that it leaves behind when it runs.</summary>
         public SpriteRenderer Body => body;
@@ -34,6 +39,10 @@ namespace KingOfTheStreet.Game
         private Vector3 size;
         private Vector3 fullBar;
         private Vector3 barPlace;
+        private Sprite openPicture;
+        /// <summary>Null for the ones without an umbrella.</summary>
+        private Sprite closedPicture;
+        private float joltLeft;
 
         public string Id => id;
 
@@ -50,21 +59,31 @@ namespace KingOfTheStreet.Game
                 size *= enemy.Variant.size;
                 body.sprite = PictureOf(enemy.Variant);
             }
+            openPicture = body.sprite;
+            if (closed != null && closed.Length > 0)
+                closedPicture = Picture.Find(closed, enemy.Variant == null ? "plain" : enemy.Variant.id, body);
             mark.gameObject.SetActive(false);
             dizzy.gameObject.SetActive(false);
         }
+
+        /// <summary>An attack has just bounced off it.</summary>
+        public void Jolt() => joltLeft = joltTime;
 
         /// <param name="ahead">Where it goes: to the left if it is negative.</param>
         /// <param name="landing">Where it comes down, if it is in the air.</param>
         public void Refresh(Enemy enemy, float ahead, Vector2 landing)
         {
+            if (closedPicture != null)
+                body.sprite = enemy.HasUmbrella ? openPicture : closedPicture;
+            joltLeft = Mathf.Max(0f, joltLeft - Time.deltaTime);
             if (Mathf.Abs(ahead) > 0.01f)
                 body.flipX = ahead < 0f;
             float lifted = enemy.LiftProgress;
             transform.localPosition = Vector2.Lerp(BoardView.ToVector(enemy.Position), landing, Mathf.SmoothStep(0f, 1f, lifted)) +
                 Vector2.up * (liftHeight * Mathf.Sin(lifted * Mathf.PI));
             transform.localRotation = Quaternion.Euler(0f, 0f, enemy.IsStopped ? danceLean * Mathf.Sin(Time.time * 9f) : 0f);
-            transform.localScale = Vector3.Scale(size, new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f));
+            transform.localScale = Vector3.Scale(size, new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f)) *
+                (1f + joltGrowth * Mathf.Sin(joltLeft / joltTime * Mathf.PI));
             body.sortingOrder = enemy.FliesHigh || enemy.IsLifted ? BoardView.HighFlyerOrder : BoardView.OrderAt(enemy.Position.Y);
             body.color = (enemy.IsSlowed ? slowed : Color.white) * (enemy.IsBurning ? burning : Color.white) * (enemy.IsWet ? wet : Color.white);
             if (enemy.IsMarked)
