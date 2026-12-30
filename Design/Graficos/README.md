@@ -76,6 +76,7 @@ Los sprites de `Interface` tienen los bordes puestos: úsalos en modo Sliced con
 | `button_blue` | Velocidad y copiar la seed |
 | `button_kraft` | El resto |
 | `button_grey` | Desactivado |
+| `button_yellow` | Solo botones de desarrollo, que no salen en la versión final |
 | `selection` | Marco amarillo de lo elegido, 6 unidades por fuera |
 | `bar_frame`, `bar_fill` | Barra de progreso. El relleno es blanco: tíñelo de `#E8A21C` |
 | `dot` | Oleadas, 10 en fila. Verde `#2E7D46` superada, amarillo `#F7C53F` en curso, `#FFF3D6` pendiente y rojo `#C93A2E` el jefe, que es más grande |
