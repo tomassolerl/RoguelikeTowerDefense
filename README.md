@@ -9,7 +9,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 | Entrada | Acción |
 |---|---|
 | Arrastrar con el clic izquierdo | Colocar un gato desde la tienda |
-| Arrastrar un gato distraído | Moverlo a otra casilla, para que vuelva a atacar |
+| Arrastrar un gato dormido | Moverlo a otra casilla, para que se despierte y vuelva a atacar |
 | Arrastrar un obstáculo | Moverlo, en las oleadas 3 y 7 de cada fase. Late mientras se puede |
 | Clic derecho | Cancelar el arrastre |
 | Clic en un gato | Abrir su panel: valores, mejoras, venta y habilidad activa. También se ve su alcance. En rojo, el camino que le tapa la decoración |
@@ -22,7 +22,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Botones de desarrollo
 
-Abajo a la derecha hay siete botones para probar el juego: distraer a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
+Abajo a la derecha hay siete botones para probar el juego: dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
 
 Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 
@@ -51,7 +51,7 @@ Todo está en `Assets/KingOfTheStreet`:
 Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el juego parado.
 
 - **Pantallas:** están dentro de `Canvas`. Casi todas se guardan desactivadas: marca la casilla que hay junto a su nombre para verlas y editarlas, y desmarca `Menu` si las tapa. No importa cómo las dejes, porque el juego siempre empieza por el logo y el menú.
-- **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab. El ovillo y el pensamiento del gato distraído son `Yarn` y `Thought`, dentro de `Cat`; los dos se guardan desactivados.
+- **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab. El ovillo y las tres zetas del gato dormido son `Yarn` y `Sleep`, dentro de `Cat`; los dos se guardan desactivados.
 - **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las pestañas de las mejoras, una por tropa de `balance.json`. Las tarjetas del árbol de mejoras sí están en la escena.
   - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura.
   - Los dibujos de `Sprites/Interface` van en modo **Sliced** con `Pixels Per Unit Multiplier` 1. La sombra está dentro del dibujo, así que el recuadro mide unas unidades más que lo que se ve.

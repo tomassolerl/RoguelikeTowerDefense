@@ -48,6 +48,10 @@ namespace KingOfTheStreet.Game
         private int movedProp = -1;
         /// <summary>Whether what is being dragged has left its cell. Until then, it may be only a click.</summary>
         private bool leftItsCell;
+        /// <summary>Whether this run has already explained what a distracted troop is. It does it only once.</summary>
+        private bool explainedDistraction;
+        /// <summary>Whether the run is stopped until the player moves the first distracted troop.</summary>
+        private bool waitsForMove;
 
         private void Awake()
         {
@@ -117,6 +121,8 @@ namespace KingOfTheStreet.Game
             devTools.Refresh(session);
             if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
+            if (waitsForMove && !IsAnyDistracted())
+                SetSpeed("velocidad.lento");
         }
 
         private bool IsAtMilestone => session.IsOver || session.State == SessionState.PhaseCleared;
@@ -318,7 +324,36 @@ namespace KingOfTheStreet.Game
             dragged = troop;
         }
 
-        public void ChangeSpeed() => speed = (speed + 1) % Speeds.Length;
+        public void ChangeSpeed()
+        {
+            speed = (speed + 1) % Speeds.Length;
+            waitsForMove = false;
+        }
+
+        private void SetSpeed(string code)
+        {
+            speed = Array.FindIndex(Speeds, s => s.code == code);
+            waitsForMove = false;
+        }
+
+        private void OnTroopDistracted(Troop troop)
+        {
+            if (explainedDistraction)
+                return;
+            explainedDistraction = true;
+            StopActions();
+            SetSpeed("velocidad.parado");
+            waitsForMove = true;
+            dialog.Open("dormido.titulo", "dormido.detalle", null, ("dormido.entendido", dialog.Close));
+        }
+
+        private bool IsAnyDistracted()
+        {
+            foreach (Troop troop in session.Troops)
+                if (troop.IsDistracted)
+                    return true;
+            return false;
+        }
 
         public void StartRun() => StartRun(RunSeed.New(), false);
 
@@ -327,9 +362,11 @@ namespace KingOfTheStreet.Game
             dialog.Close();
             session = new GameSession(data, seed, progress, isPractice);
             session.StateChanged += OnStateChanged;
+            session.TroopDistracted += OnTroopDistracted;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
-            speed = 0;
+            SetSpeed("velocidad.lento");
+            explainedDistraction = false;
             StopActions();
             menu.SetActive(false);
             hud.Visible = true;

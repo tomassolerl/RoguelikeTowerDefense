@@ -103,11 +103,23 @@
     },
     {
       "key": "hud.gato_distraido",
-      "value": "A cat got distracted: drag it to another cell"
+      "value": "A cat fell asleep: drag it to another cell"
     },
     {
       "key": "hud.mover_obstaculo",
       "value": "You can move one obstacle: drag it"
+    },
+    {
+      "key": "dormido.titulo",
+      "value": "A cat fell asleep!"
+    },
+    {
+      "key": "dormido.detalle",
+      "value": "While it sleeps, it neither attacks nor uses its ability.\nDrag it to another free cell to wake it up."
+    },
+    {
+      "key": "dormido.entendido",
+      "value": "Got it"
     },
     {
       "key": "velocidad.parado",
@@ -183,7 +195,7 @@
     },
     {
       "key": "desarrollo.distraer",
-      "value": "Distract a cat"
+      "value": "Put a cat to sleep"
     },
     {
       "key": "desarrollo.otro_mapa",

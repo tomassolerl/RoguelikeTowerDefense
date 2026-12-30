@@ -114,7 +114,7 @@ MonoBehaviour:
   attackGrowth: 0.18
   leapTime: 0.45
   yarn: {fileID: 4085002118173878438}
-  thought: {fileID: 4937155208883550144}
+  sleep: {fileID: 4937155208883550144}
   rollDistance: 0.3
   rollTime: 1.6
   lean: 8
@@ -221,7 +221,7 @@ GameObject:
   - component: {fileID: 7528558138454049052}
   - component: {fileID: 4937155208883550144}
   m_Layer: 0
-  m_Name: Thought
+  m_Name: Sleep
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -236,8 +236,8 @@ Transform:
   m_GameObject: {fileID: 8168452441967927256}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.38, y: 0.62, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
+  m_LocalPosition: {x: 0.32, y: 0.68, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9207984393014246124}

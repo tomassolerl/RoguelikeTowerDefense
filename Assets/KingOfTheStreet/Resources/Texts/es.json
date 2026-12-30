@@ -103,11 +103,23 @@
     },
     {
       "key": "hud.gato_distraido",
-      "value": "Un gato se ha distraído: arrástralo a otra casilla"
+      "value": "Un gato se ha dormido: arrástralo a otra casilla"
     },
     {
       "key": "hud.mover_obstaculo",
       "value": "Puedes mover un obstáculo: arrástralo"
+    },
+    {
+      "key": "dormido.titulo",
+      "value": "¡Un gato se ha dormido!"
+    },
+    {
+      "key": "dormido.detalle",
+      "value": "Mientras duerme no ataca ni usa su habilidad.\nArrástralo a otra casilla libre para despertarlo."
+    },
+    {
+      "key": "dormido.entendido",
+      "value": "Entendido"
     },
     {
       "key": "velocidad.parado",
@@ -183,7 +195,7 @@
     },
     {
       "key": "desarrollo.distraer",
-      "value": "Distraer un gato"
+      "value": "Dormir a un gato"
     },
     {
       "key": "desarrollo.otro_mapa",

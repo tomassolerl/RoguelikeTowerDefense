@@ -19,8 +19,8 @@ namespace KingOfTheStreet.Game
         [Header("While it is distracted")]
         [Tooltip("The ball that it plays with. It rolls from side to side.")]
         [SerializeField] private SpriteRenderer yarn;
-        [Tooltip("Over its head, so that the player sees it from afar.")]
-        [SerializeField] private SpriteRenderer thought;
+        [Tooltip("The three Z over its head, so that the player sees it from afar. They stand in for an animation.")]
+        [SerializeField] private SpriteRenderer sleep;
         [Tooltip("Cells that the ball rolls to each side.")]
         [SerializeField] private float rollDistance = 0.3f;
         [Tooltip("Seconds that the ball takes to come and go.")]
@@ -30,7 +30,7 @@ namespace KingOfTheStreet.Game
 
         private Vector3 size;
         private Vector3 yarnPlace;
-        private Vector3 thoughtPlace;
+        private Vector3 sleepPlace;
         private int level;
         private float attackLeft;
         private float leapLeft;
@@ -48,7 +48,7 @@ namespace KingOfTheStreet.Game
         {
             size = transform.localScale;
             yarnPlace = yarn.transform.localPosition;
-            thoughtPlace = thought.transform.localPosition;
+            sleepPlace = sleep.transform.localPosition;
         }
 
         public void Attack() => attackLeft = attackTime;
@@ -81,7 +81,7 @@ namespace KingOfTheStreet.Game
         private void Play(bool isDistracted)
         {
             yarn.gameObject.SetActive(isDistracted);
-            thought.gameObject.SetActive(isDistracted);
+            sleep.gameObject.SetActive(isDistracted);
             float side = isDistracted ? Mathf.Sin(Time.time / rollTime * 2f * Mathf.PI) : 0f;
             transform.localRotation = Quaternion.Euler(0f, 0f, -lean * side);
             if (!isDistracted)
@@ -89,7 +89,7 @@ namespace KingOfTheStreet.Game
             yarn.sortingOrder = body.sortingOrder + 1;
             yarn.transform.localPosition = yarnPlace + Vector3.right * (rollDistance * side);
             yarn.transform.localRotation = Quaternion.Euler(0f, 0f, -150f * side);
-            thought.transform.localPosition = thoughtPlace + Vector3.up * (0.05f * Mathf.Abs(side));
+            sleep.transform.localPosition = sleepPlace + Vector3.up * (0.05f * Mathf.Abs(side));
         }
     }
 }

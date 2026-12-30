@@ -82,6 +82,8 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Gatos que se distraen (0.4.1, decidido por Tomás el 29 y el 30/12/2026)
 
 - De vez en cuando, al azar, un gato se distrae y deja de atacar hasta que el jugador lo arrastra a otra casilla libre donde quepa, la que sea. También se puede mover en mitad de una oleada. Los demás gatos no se pueden mover.
+- El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído. Decidido por Tomás el 30/12/2026.
+- El primero de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola en lento. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
 - Pasa en 1 a 6 oleadas por fase, y más en cada fase. A la vez pueden estar distraídos 1 gato en la Casa y la Calle, 2 en el Parque y 3 en el Campo. En el modo libre, cada vez más según el tiempo o la puntuación.
 - Provisional: Casa de 1 a 2 oleadas, Calle de 2 a 3, Parque de 3 a 5 y Campo de 4 a 6. Nunca en la primera oleada de la fase, y siempre cuando ha salido entre el 10 y el 70 % de los enemigos.
 - Provisional: moverlo es gratis y no reinicia su habilidad activa, que mientras tanto no se puede usar. Al terminar la oleada sigue distraído. Un gato sin otra casilla donde quepa no se distrae.
