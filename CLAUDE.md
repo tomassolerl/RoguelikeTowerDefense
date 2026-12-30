@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1 y la 0.5.0 están terminadas y en `main`. El contenido de la 0.6.0 y la 0.6.5 ya está decidido, en «Gatos nuevos», pero la 0.6.0 no se empieza hasta que Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1 y la 0.5.0 están terminadas y en `main`. La 0.6.0 está en curso desde el 30/12/2026: su contenido y el de la 0.6.5 están en «Gatos nuevos». Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -150,7 +150,7 @@ Todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claud
 
 | Gato | Versión | Zona | Se coloca en | Qué hace | Aspecto |
 |---|---|---|---|---|---|
-| Bolos | 0.6.0 | 2 | Suelo | Lanza una bola que rueda por el camino, en contra de los enemigos, y golpea a todos hasta frenarse | Negro y blanco, camisa de bolera, cinta amarilla y bola roja |
+| Bolos | 0.6.0 | 2 | Suelo, pegado al camino | Lanza una bola que rueda por el camino, en contra de los enemigos, y golpea a todos hasta frenarse | Negro y blanco, camisa de bolera, cinta amarilla y bola roja |
 | Músico | 0.6.0 | 3 | Suelo | No ataca: los gatos dentro de su alcance atacan más rápido | Tricolor, con cascos morados y guitarra |
 | Puntero Láser | 0.6.0 | 3 | Suelo | Ataca a un solo enemigo y su daño sube mientras no cambie de objetivo. Es el especialista en jefes | Amarillo, con bata blanca, gafas rojas y puntero |
 | Surfista | 0.6.5 | 3 | Agua | Recorre el agua sobre su tabla y golpea a quien pasa por la orilla | Marrón, con gafas de sol y collar de flores. Base: balsa con sombrilla |
@@ -158,7 +158,11 @@ Todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claud
 | OVNI | 0.6.5 | 4 | Casilla libre; es volador | El volador caro y potente: levanta con su rayo a varios enemigos, les hace daño y los suelta más atrás | Lila, con antenas, dentro de un platillo. Base: plataforma con antena parabólica |
 
 - **Diseños:** están en `Design/Gatos`. `los-seis.png` los muestra juntos y hay una imagen de cada uno en su zona. `Fuentes/cats.js` tiene los dibujos en SVG, para exportar los sprites; no es código del juego. Solo está dibujado el aspecto inicial: faltan los de cada mejora.
-- Los gatos y los enemigos actuales no cambian.
+- Los dibujos de los gatos y los enemigos actuales no cambian.
+- **Bolos** solo se puede colocar en una casilla pegada al camino. Provisional: pegada por un lado, no en diagonal. En su imagen está más lejos, pero manda esta regla.
+- **Pájaros altos:** de los gatos actuales, solo los alcanza el lanza piedras; de los nuevos, el Puntero Láser, el Cometa y el OVNI. También el flotador con su 3B. Bolos y Surfista, no. Al aplicarlo, en la 0.6.0, el enfermo y su mancha dejan de afectarles.
+- **Ideas de partida para las ramas**, sin cifras. Músico: A, más ritmo; B, más alcance para los demás; C, «Despertador», para que los gatos cercanos no se duerman. Puntero Láser: A, el daño sube más rápido; B, dos punteros; C, activa «Punto rojo», que hace retroceder a un enemigo. Las de Bolos las propone Claude al empezar la 0.6.0, y las de Cometa, Surfista y OVNI, al empezar la 0.6.5.
+- El efecto de varios Músicos sobre un mismo gato no se suma.
 - Al empezar la 0.6.0, Claude prepara cifras y mejoras provisionales, las comprueba con simulaciones y se las enseña a Tomás antes de darlas por buenas.
 
 **Gatos que se mueven (Cometa, Surfista y OVNI)**
@@ -167,13 +171,17 @@ Todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claud
 - El gato recorre un circuito cerrado y ataca a los enemigos que entran en su alcance, que se mueve con él.
 - Los voladores solo se colocan en una casilla libre: un obstáculo lo impide. Vuelan por encima de cualquier obstáculo, y los obstáculos no les tapan la visión.
 - Los voladores son bastante más caros que los gatos actuales.
-- El Surfista se coloca en el agua, así que en las zonas 1 y 2 no se usa.
+- El Surfista se coloca en el agua, así que en las zonas 1 y 2 no se usa. Usa solo el agua unida a su base: en un lago pequeño da vueltas más cortas, y en un río va y vuelve.
+- En los voladores, el jugador elige el centro de la ruta dentro del alcance de la base, y el gato se mueve alrededor de ese punto.
+- Provisional: si la ruta se sale del mapa, se desplaza hacia dentro.
+- También se duermen. El gato vuelve a su base, duerme allí con el ovillo y las zetas, y se despierta al arrastrar la base a otra casilla.
+- El OVNI solo hace daño a los jefes, sin levantarlos.
 
 **Desbloqueo**
 
 - Cada vez que el jugador entra en la zona 2, 3 o 4 hay una sola tirada, con 1 posibilidad entre 50. Si sale, se desbloquea al azar uno de los gatos que falten en esa zona.
 - Si no ha salido en las 30 primeras entradas, en la 31 sale seguro. La cuenta es de cada zona y vuelve a empezar tras cada desbloqueo. Conseguir los tres de la zona 3 puede pedir hasta 93 entradas, y es lo que quiere Tomás.
-- Mientras un gato no exista en el juego, no entra en la tirada.
+- Mientras un gato no exista en el juego, no entra en la tirada. Entrar en una zona sin gatos por desbloquear no suma para la 31.
 - La tirada usa su propio azar: no puede cambiar los mapas ni las oleadas de una seed.
 - Los desbloqueos y las cuentas se guardan entre partidas, con la migración del progreso anterior.
 - En una partida con una seed introducida por el jugador no se puede desbloquear ningún gato. Las partidas normales, aunque también tengan su seed, sí cuentan.
@@ -201,7 +209,9 @@ Todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claud
 
 **Experiencia del Músico**
 
-- Como no ataca, gana una parte de los golpes que dan los gatos a los que afecta: el 80 % con 1 o 2 gatos, el 50 % con 3 a 5 y el 15 % con 6 o más.
+- Como no ataca, gana una parte de los puntos que ganan los gatos a los que afecta, ya con sus mejoras y con la reducción por número de gatos.
+- El reparto no tiene saltos al cambiar el número de gatos afectados, y es acorde con lo que ganan los demás tipos. Sustituye a los porcentajes de 80, 50 y 15 %, con los que 5 gatos iguales daban 2,5 veces lo que gana uno, y 6, solo 0,9.
+- Provisional: gana la media de los puntos de los gatos afectados. Con 1 gato, el 100 % de lo suyo; con 2, el 50 % de cada uno; con 5, el 20 %; con 10, el 10 %.
 - Es un extra: los demás gatos no pierden experiencia.
 
 **Ramas B y C del flotador (0.6.5).** Tomás aprobó la idea; las cifras son orientativas. Hasta entonces, en el juego salen como «Próximamente».
@@ -263,7 +273,7 @@ También son provisionales estas lecturas:
 ### Enemigos (§3.3.2, §4.3.4)
 
 - **Ratón:** enemigo base. Sus variantes tienen más velocidad, más vida o ambas.
-- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). Provisional: el lanza piedras, el enfermo y su mancha sí les afectan.
+- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). El lanza piedras sí los alcanza. Hasta la 0.5.0, también el enfermo y su mancha; en la 0.6.0 dejan de hacerlo, como explica «Gatos nuevos».
 - **Robot aspirador:** jefe con mucha más vida que el resto y más lento.
 - Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase. Por decisión de Tomás del 29/12/2026, los de más vida son más lentos y los más rápidos tienen menos vida; crece solo lo que ganan.
 - El sprite de un enemigo cambia cada 5 puntos de vida. El de una tropa, con cada mejora.
@@ -363,17 +373,11 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
 - Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos tarda ahora más de 70 partidas en completar la primera rama, porque el jefe se le escapa antes; quien usa los cuatro tipos, entre 39 y 49.
 
-**De la 0.6.0 y la 0.6.5** (preguntado a Tomás el 30/12/2026; no se inventa)
+**De la 0.6.0 y la 0.6.5**
 
-- Precio, daño, velocidad, alcance y coste en experiencia de los 6 gatos, y tamaño y velocidad de los circuitos.
-- Las 5 mejoras de cada gato nuevo. Hay ideas sueltas, sin aprobar. Músico: A, más ritmo; B, más alcance para los demás; C, «Despertador», para que los gatos cercanos no se duerman. Puntero Láser: A, el daño sube más rápido; B, dos punteros; C, activa «Punto rojo», que hace retroceder a un enemigo. De Bolos, Cometa, Surfista y OVNI no hay ninguna.
-- Si el efecto de varios Músicos se suma. Propuesta: no.
-- Qué cuenta para el Músico: los golpes, a 1 punto cada uno, o los puntos que gana cada gato, que crecen con sus mejoras. Y si le afecta la reducción por número de gatos.
-- Qué gatos nuevos alcanzan a los pájaros altos.
-- Qué hace el OVNI con los jefes. Propuesta: solo daño, sin levantarlos.
-- Si los gatos que se mueven se distraen o se duermen, y cómo se ve.
-- Por dónde va el Surfista en lagos pequeños y ríos, y qué pasa si el circuito de un volador se sale del mapa.
-- Si cuentan para la 31 las entradas en una zona sin gatos que desbloquear, como la zona 4 durante la 0.6.0.
+- Precio, daño, velocidad, alcance y coste en experiencia de los 6 gatos, y tamaño y velocidad de los circuitos. Los propone Claude, con simulaciones, al empezar cada versión.
+- Las 5 mejoras de cada gato nuevo, con sus cifras, y las ramas de Bolos, Cometa, Surfista y OVNI.
+- Alcance de la base de los voladores, y si el centro de la ruta se puede cambiar después de colocarlos.
 
 **Sin fecha**
 
