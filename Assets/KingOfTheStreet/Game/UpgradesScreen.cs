@@ -62,20 +62,22 @@ namespace KingOfTheStreet.Game
         private GameSession session;
         private Troop troop;
         private Action save;
+        private GameSound sound;
         /// <summary>Unlocking spends what may have taken many runs, so it asks for a second click.</summary>
         private UpgradeData confirming;
 
         public bool IsOpen => gameObject.activeSelf;
 
-        public void Init(GameData newData, Catalog newCatalog, Action newSave)
+        public void Init(GameData newData, Catalog newCatalog, Action newSave, GameSound newSound)
         {
+            sound = newSound;
             save = newSave;
             data = newData;
             catalog = newCatalog;
             foreach (UpgradeCard card in cards)
                 card.Button.onClick.AddListener(() => Click(UpgradeOf(card)));
 
-            devButtons.SetActive(Debug.isDebugBuild);
+            ShowDevButtons(true);
             foreach (ExperienceButton item in experienceButtons)
             {
                 item.button.Set("desarrollo.experiencia", () => ChangeProgress(() => progress.Add(type.id, item.points)));
@@ -107,6 +109,9 @@ namespace KingOfTheStreet.Game
 
         public void Close() => gameObject.SetActive(false);
 
+        /// <summary>They never show in the final game, whatever it says here.</summary>
+        public void ShowDevButtons(bool visible) => devButtons.SetActive(visible && Debug.isDebugBuild);
+
         /// <summary>Only for development.</summary>
         public void ResetExperience() => ChangeProgress(() => progress.Reset(type.id));
 
@@ -120,14 +125,20 @@ namespace KingOfTheStreet.Game
         private void Click(UpgradeData upgrade)
         {
             if (StateOf(upgrade) == UpgradeState.Available)
-                session.Upgrade(troop, upgrade);
+            {
+                if (session.Upgrade(troop, upgrade))
+                    sound.Play(Effect.Upgrade);
+            }
             else if (confirming != upgrade)
             {
                 Refresh(upgrade);
                 return;
             }
             else if (progress.Unlock(type, upgrade))
+            {
                 save();
+                sound.Play(Effect.Upgrade);
+            }
             Refresh();
         }
 

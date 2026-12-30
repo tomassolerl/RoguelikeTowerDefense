@@ -22,10 +22,31 @@ namespace KingOfTheStreet.Game
         private int shownWave = -1;
         private PhaseMap measuredMap;
 
+        private bool isInRun;
+        private bool isHidden;
+
+        /// <summary>Whether there is a run to test.</summary>
         public bool Visible
         {
-            set => gameObject.SetActive(value && Debug.isDebugBuild);
+            set
+            {
+                isInRun = value;
+                Show();
+            }
         }
+
+        /// <summary>Whether the player has hidden them, to see the game as it will be.</summary>
+        public bool Hidden
+        {
+            get => isHidden;
+            set
+            {
+                isHidden = value;
+                Show();
+            }
+        }
+
+        private void Show() => gameObject.SetActive(isInRun && !isHidden && Debug.isDebugBuild);
 
         public void Init()
         {

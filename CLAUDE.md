@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4 y la 0.7.5 están terminadas y en `main`. La siguiente es la 0.8.0, cuando Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5 y la 0.8.0 están terminadas y en `main`. La siguiente es la 0.8.1, con más sonidos. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -525,13 +525,22 @@ Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad va
 
 ### Sonido (§2.8)
 
-Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Llegan en la 0.8.0.
+Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/2026. El encargo es `Design/Sonido/PROMPT.md`.
 
 - Una música por fase, 5 en total con la del modo infinito, todas de la familia de «Patio de vecinos». Decidido por Tomás el 30/12/2026.
 - Cada música tiene tres capas que suenan a la vez: calma, oleada y jefe.
 - Los 23 efectos los eligió Tomás el 30/12/2026, entre los que propuso Claude.
-- Las pistas están en `Resources/Audio`, pero el juego todavía no las usa: el sonido entra en la 0.8.0. `Design/Sonido` tiene la lista y el código que las genera.
-- **Hasta que Tomás diga que se pasa a la 0.8.0, no se tiene en cuenta `Design/Sonido/PROMPT.md`:** ni se sigue, ni se prepara código para el sonido, ni se le pregunta por lo que deja abierto. Cerrar la versión anterior no basta. Decidido por Tomás el 30/12/2026.
+- Las pistas están en `Resources/Audio`. `Design/Sonido` tiene la lista, el código que las genera y el encargo.
+- **Música:** calma entre oleadas; calma y oleada durante la oleada; las tres con un jefe en el mapa, un 6 % más rápidas y agudas. La velocidad de la partida no la cambia. Las capas entran y salen en 0,5 segundos, y una fase da paso a la siguiente en 1.
+- **Provisional:** en pausa, también con la velocidad en «parado», la música suena al 50 %.
+- **Provisional, propuesto por Claude y avisado a Tomás el 30/12/2026:**
+  - En el menú principal suena la calma de la Calle.
+  - Al atacar, el Surfista suena como el flotador; el Cometa, como el básico, y el OVNI, como el Puntero Láser. El Músico no suena.
+  - Ratones con gabardina, hámster y topillo suenan como el ratón al debilitarse; palomas, pato, gallina y pollito, como el pájaro. Un jefe no suena al debilitarse, porque ya suena el fin de la oleada o de la fase. Los efectos de los jefes, como un aullido, tampoco suenan.
+  - Soltar un gato sobre la tienda o el resto de la interfaz cancela sin sonar; sobre el mapa, donde no se puede, suena `denied`.
+- **Para que no canse:** los efectos que se repiten varían de tono al azar, entre 0,93 y 1,07. El mismo no se repite antes de 0,06 segundos, y suenan como mucho 4 iguales y 16 en total; los de los momentos de la partida suenan siempre. Valores provisionales. Ese azar no es el de la partida.
+- **Ajustes:** dos volúmenes, «Música» y «Efectos», de 0 a 100. Empiezan en 60 y 70 y se guardan con el idioma, no en `progress.json`.
+- **Técnica:** `GameSound` y `MusicPlayer`, en el objeto `Sound` de la escena, reproducen todo; ahí se elige qué suena, a qué volumen y con qué gato o enemigo. `SoundRules` no usa Unity y tiene pruebas. `Core` no sabe nada del sonido. Todo botón nuevo lleva `ButtonSound`; los que salen de `Text button` ya lo tienen. Un gato o un enemigo nuevo sin sonido no suena, y una prueba lo avisa.
 - Todo recurso de sonido debe ser gratuito y permitir el uso comercial. La licencia de cada uno está en «Licencias», en `README.md`. El juego se distribuirá al menos en Itch.io, sin buscar beneficio. Decidido por Tomás el 30/12/2026.
 
 ## Hoja de ruta (§2.9)
@@ -552,10 +561,11 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Lle
 | **0.7.3** | Los 4 jefes del Parque. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.4** | Los 4 jefes del Campo. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.5** | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.8.0** | Pendiente. Música y efectos de sonido. Tomás ya los tiene localizados y dará su propio encargo. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.0** | Música y los 23 primeros efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.1** | Pendiente. 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio ya pedidos están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
@@ -579,7 +589,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
   - No se usa el paquete Localization de Unity.
 - **Escena:** `Main.unity` tiene la cámara, el tablero y el Canvas con todas las pantallas; los gatos, los enemigos, las casillas y las tarjetas son prefabs. Pedido por Tomás el 29/12/2026, para editarlo todo en el Inspector. Los tamaños, colores, posiciones y dibujos van en la escena y en los prefabs, no en el código. Por código solo se crea lo que depende de los datos o de la partida: piezas del mapa, unidades, tarjetas de la tienda, pestañas y botones de los diálogos. `Catalog` relaciona cada `id` de `balance.json` con su prefab.
-- **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. Ese amarillo no se usa en nada más.
+- **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. La tecla C los oculta y los vuelve a mostrar, y tampoco existe en la versión final; pedido por Tomás el 30/12/2026. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
 - **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La actual es la 7, que añade los enemigos comunes ya vistos.
@@ -620,6 +630,13 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 **Antes de la 0.8.5**
 
 - Los detalles de la historia y de las escenas entre fases. Los definirá Tomás.
+
+**Para la revisión del equilibrio de la 1.0**
+
+Pedido por Tomás el 31/12/2026, tras probar el juego. No se cambia nada antes de esa versión; faltan las cifras.
+
+- El lanza piedras gana experiencia muy despacio en comparación con los demás gatos.
+- Los patos van demasiado rápido, porque no se les puede ralentizar: tienen que ir algo más lentos.
 
 **Sin fecha**
 

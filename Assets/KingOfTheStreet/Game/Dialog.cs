@@ -24,6 +24,10 @@ namespace KingOfTheStreet.Game
         [SerializeField] private LocalizedText seedText;
         [SerializeField] private TextButton copyButton;
 
+        [Header("Settings")]
+        [Tooltip("Only shows in the settings.")]
+        [SerializeField] private GameObject volumes;
+
         private string seed;
 
         public bool IsOpen => gameObject.activeSelf;
@@ -53,6 +57,7 @@ namespace KingOfTheStreet.Game
         {
             input.gameObject.SetActive(false);
             seedBox.SetActive(false);
+            volumes.SetActive(false);
             title.Set(titleCode);
             SetDetail(detailCode, detailArgs ?? new object[0]);
             foreach (Transform old in buttons)
@@ -68,6 +73,9 @@ namespace KingOfTheStreet.Game
             }
             gameObject.SetActive(true);
         }
+
+        /// <summary>Whether the keys that the player presses go to the box of the dialog.</summary>
+        public bool IsWriting => IsOpen && input.isFocused;
 
         public string Answer
         {
@@ -90,6 +98,9 @@ namespace KingOfTheStreet.Game
             copyButton.SetText("seed.copiar");
             seedBox.SetActive(true);
         }
+
+        /// <summary>Adds the volumes of the sound to the dialog that is open.</summary>
+        public void ShowVolumes() => volumes.SetActive(true);
 
         public void CopySeed()
         {

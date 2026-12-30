@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6499453186837438861}
   - component: {fileID: 2082856548061927920}
   - component: {fileID: 8556627863013825895}
+  - component: {fileID: 921267336321031984}
   - component: {fileID: 8697731707866928728}
   - component: {fileID: 339683750236025630}
   m_Layer: 5
@@ -124,6 +125,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &921267336321031984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4830689811811701261}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d626ed65f7d131455d329ce87bb168d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.ButtonSound
 --- !u!114 &8697731707866928728
 MonoBehaviour:
   m_ObjectHideFlags: 0

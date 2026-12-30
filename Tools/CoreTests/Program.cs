@@ -119,6 +119,13 @@ internal static class Program
     public static string GuidOf(string sprite) =>
         Regex.Match(File.ReadAllText(Path.Combine(Assets, "Resources", "Sprites", sprite + ".png.meta")), @"guid: (\w+)").Groups[1].Value;
 
+    /// <summary>What the scene calls a sound. Empty if there is no such file.</summary>
+    public static string GuidOfAudio(string sound)
+    {
+        string path = Path.Combine(Assets, "Resources", "Audio", sound + ".wav");
+        return File.Exists(path) ? Regex.Match(File.ReadAllText(path + ".meta"), @"guid: (\w+)").Groups[1].Value : "";
+    }
+
     /// <summary>The ids of the drawings that the Catalog of the scene has.</summary>
     public static HashSet<string> DrawingsInCatalog()
     {

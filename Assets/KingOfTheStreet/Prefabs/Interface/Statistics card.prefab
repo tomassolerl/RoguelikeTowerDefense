@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2082534405505718361}
   - component: {fileID: 4996426153120122215}
   - component: {fileID: 7403056822462153749}
+  - component: {fileID: 377401894102935803}
   - component: {fileID: 2110098509788255443}
   m_Layer: 5
   m_Name: Statistics card
@@ -126,6 +127,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &377401894102935803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8424871502085031805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d626ed65f7d131455d329ce87bb168d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.ButtonSound
 --- !u!114 &2110098509788255443
 MonoBehaviour:
   m_ObjectHideFlags: 0

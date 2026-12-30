@@ -181,6 +181,7 @@ MonoBehaviour:
   upgrades: {fileID: 526552262}
   statistics: {fileID: 4547994759973729143}
   startScreens: {fileID: 1826544290}
+  sound: {fileID: 91683497197757817}
 --- !u!114 &100003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2635,6 +2636,7 @@ GameObject:
   - component: {fileID: 8273431883865555}
   - component: {fileID: 756356416974536464}
   - component: {fileID: 591246428491247664}
+  - component: {fileID: 1010173687812272439}
   m_Layer: 5
   m_Name: Pause
   m_TagString: Untagged
@@ -2757,6 +2759,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1010173687812272439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 877018385874030383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d626ed65f7d131455d329ce87bb168d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.ButtonSound
 --- !u!1 &628463780362529193
 GameObject:
   m_ObjectHideFlags: 0
@@ -2845,6 +2859,7 @@ GameObject:
   - component: {fileID: 1143723405504613183}
   - component: {fileID: 716469021752812566}
   - component: {fileID: 97146347263420900}
+  - component: {fileID: 994062008386454347}
   - component: {fileID: 810363121806944162}
   m_Layer: 5
   m_Name: Speed
@@ -2969,6 +2984,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &994062008386454347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 943485096773559370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d626ed65f7d131455d329ce87bb168d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.ButtonSound
 --- !u!114 &810363121806944162
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5515,6 +5542,7 @@ GameObject:
   - component: {fileID: 344691686865103470}
   - component: {fileID: 808053329046400848}
   - component: {fileID: 962642360627465469}
+  - component: {fileID: 803722221366925661}
   m_Layer: 5
   m_Name: Shop tab
   m_TagString: Untagged
@@ -5637,6 +5665,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &803722221366925661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 721142984190740925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d626ed65f7d131455d329ce87bb168d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.ButtonSound
 --- !u!1 &429857672350144249
 GameObject:
   m_ObjectHideFlags: 0
@@ -9123,6 +9163,7 @@ GameObject:
   - component: {fileID: 660764883368889175}
   - component: {fileID: 1041582207981588476}
   - component: {fileID: 850337848161497711}
+  - component: {fileID: 922057800919147360}
   - component: {fileID: 903764195582769931}
   - component: {fileID: 764776563342650378}
   m_Layer: 5
@@ -9248,6 +9289,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &922057800919147360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35401572702813569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d626ed65f7d131455d329ce87bb168d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.ButtonSound
 --- !u!114 &903764195582769931
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23869,6 +23922,235 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d0cf2e7c334071848a939c32cf7e92b9, type: 3}
+--- !u!1 &538542883126619881
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 593232863705254553}
+  - component: {fileID: 91683497197757817}
+  - component: {fileID: 704172865510103030}
+  m_Layer: 0
+  m_Name: Sound
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &593232863705254553
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538542883126619881}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &91683497197757817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538542883126619881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ee2f38d6dd024ef568fc635f7332669, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.GameSound
+  music: {fileID: 704172865510103030}
+  sourcePrefab: {fileID: 520839292843429799, guid: 2b9db6a3d23cb378ac84d2263d1b053e, type: 3}
+  sounds:
+  - effect: 1
+    clip: {fileID: 8300000, guid: e86f77f3499448159995a61544b41fee, type: 3}
+    volume: 0.5
+    varies: 0
+    always: 0
+  - effect: 2
+    clip: {fileID: 8300000, guid: 16172d2ea3ed44f997de16caa4b0ca33, type: 3}
+    volume: 0.8
+    varies: 1
+    always: 0
+  - effect: 3
+    clip: {fileID: 8300000, guid: d62fed964d434bd9a636065cc5f94952, type: 3}
+    volume: 0.8
+    varies: 0
+    always: 0
+  - effect: 4
+    clip: {fileID: 8300000, guid: 542cd5d6ae344ae68a81b4087d0a32c7, type: 3}
+    volume: 0.7
+    varies: 0
+    always: 0
+  - effect: 5
+    clip: {fileID: 8300000, guid: 45df9436f02c482cbb94dff0deea43d1, type: 3}
+    volume: 0.6
+    varies: 0
+    always: 0
+  - effect: 6
+    clip: {fileID: 8300000, guid: e960579c7ae54c8384805194e1d173cd, type: 3}
+    volume: 0.7
+    varies: 1
+    always: 0
+  - effect: 7
+    clip: {fileID: 8300000, guid: 2798ccd278e243b5b2d587b879136a43, type: 3}
+    volume: 0.45
+    varies: 1
+    always: 0
+  - effect: 8
+    clip: {fileID: 8300000, guid: 4ab24c90fed94874bb1d84d008c1870d, type: 3}
+    volume: 0.5
+    varies: 1
+    always: 0
+  - effect: 9
+    clip: {fileID: 8300000, guid: b5d814e3d6f047ed821101111579973d, type: 3}
+    volume: 0.55
+    varies: 1
+    always: 0
+  - effect: 10
+    clip: {fileID: 8300000, guid: fa1d3a21dfb1485b9379eb682e17a058, type: 3}
+    volume: 0.5
+    varies: 1
+    always: 0
+  - effect: 11
+    clip: {fileID: 8300000, guid: 33b394b3ed7c48c3a1332daef90849bb, type: 3}
+    volume: 0.7
+    varies: 1
+    always: 0
+  - effect: 12
+    clip: {fileID: 8300000, guid: 9084d48cd1dd438687a59837cff8cf97, type: 3}
+    volume: 0.35
+    varies: 1
+    always: 0
+  - effect: 13
+    clip: {fileID: 8300000, guid: a2dc8be31ee3467abcc7106f025ba77c, type: 3}
+    volume: 0.6
+    varies: 1
+    always: 0
+  - effect: 14
+    clip: {fileID: 8300000, guid: 84258959a09b4593a848381919016c32, type: 3}
+    volume: 0.6
+    varies: 1
+    always: 0
+  - effect: 15
+    clip: {fileID: 8300000, guid: 1b32fd2eb43044daa9ad54ccfe10c00a, type: 3}
+    volume: 0.75
+    varies: 1
+    always: 0
+  - effect: 16
+    clip: {fileID: 8300000, guid: 4f67cf24b0494a77b20a70d187c9b1bd, type: 3}
+    volume: 0.8
+    varies: 0
+    always: 1
+  - effect: 17
+    clip: {fileID: 8300000, guid: 6419fda5da574dedbddc66cad6f7aea8, type: 3}
+    volume: 0.8
+    varies: 0
+    always: 1
+  - effect: 18
+    clip: {fileID: 8300000, guid: e37bf2260bef4c9880c5b484937c3c28, type: 3}
+    volume: 0.9
+    varies: 0
+    always: 1
+  - effect: 19
+    clip: {fileID: 8300000, guid: 014cb31652e84af299e69382022ca1d6, type: 3}
+    volume: 0.85
+    varies: 1
+    always: 0
+  - effect: 20
+    clip: {fileID: 8300000, guid: 2d92c090796f466ca25b66338d91426c, type: 3}
+    volume: 0.65
+    varies: 1
+    always: 0
+  - effect: 21
+    clip: {fileID: 8300000, guid: 3221cc2037aa4e119653e155d7e261f8, type: 3}
+    volume: 0.9
+    varies: 0
+    always: 1
+  - effect: 22
+    clip: {fileID: 8300000, guid: 082123722c3d4206ae948ad644027e75, type: 3}
+    volume: 0.9
+    varies: 0
+    always: 1
+  - effect: 23
+    clip: {fileID: 8300000, guid: 8607bbed3a8249229c99f89ba377b948, type: 3}
+    volume: 0.8
+    varies: 0
+    always: 1
+  attacks:
+  - id: basic_cat
+    effect: 7
+  - id: stone_cat
+    effect: 8
+  - id: sick_cat
+    effect: 9
+  - id: float_cat
+    effect: 10
+  - id: bowling_cat
+    effect: 11
+  - id: laser_cat
+    effect: 12
+  - id: surf_cat
+    effect: 10
+  - id: kite_cat
+    effect: 7
+  - id: ufo_cat
+    effect: 12
+  weakened:
+  - id: mouse
+    effect: 13
+  - id: trench_coat
+    effect: 13
+  - id: coat_mouse
+    effect: 13
+  - id: hamster
+    effect: 13
+  - id: vole
+    effect: 13
+  - id: bird
+    effect: 14
+  - id: pigeon
+    effect: 14
+  - id: duck
+    effect: 14
+  - id: hen
+    effect: 14
+  - id: chick
+    effect: 14
+  meowDelay: 0.15
+  lowestPitch: 0.93
+  highestPitch: 1.07
+  gap: 0.06
+  maxEqual: 4
+  maxTotal: 16
+  sampleGap: 0.15
+--- !u!114 &704172865510103030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538542883126619881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbc05190e3d5a3440c5960a7f4eead95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.MusicPlayer
+  sourcePrefab: {fileID: 520839292843429799, guid: 2b9db6a3d23cb378ac84d2263d1b053e, type: 3}
+  folder: Audio/Music/
+  menuMusic: street
+  layerFade: 0.5
+  tuneFade: 1
+  bossPitch: 1.06
+  pausedShare: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -23878,3 +24160,4 @@ SceneRoots:
   - {fileID: 453437682}
   - {fileID: 465264616}
   - {fileID: 121492652}
+  - {fileID: 593232863705254553}

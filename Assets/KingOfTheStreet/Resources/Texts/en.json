@@ -386,6 +386,14 @@
       "value": "Back"
     },
     {
+      "key": "ajustes.musica",
+      "value": "Music"
+    },
+    {
+      "key": "ajustes.efectos",
+      "value": "Sound effects"
+    },
+    {
       "key": "ajustes.pantalla_completa",
       "value": "Display: full screen"
     },

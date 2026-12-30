@@ -41,6 +41,9 @@ namespace KingOfTheStreet.Game
         [SerializeField] private StatisticsScreen statistics;
         [SerializeField] private StartScreens startScreens;
 
+        [Header("Sound")]
+        [SerializeField] private GameSound sound;
+
         private GameData data;
         private GameSession session;
         private ProgressStore store;
@@ -84,7 +87,7 @@ namespace KingOfTheStreet.Game
                 store.Save(progress);
                 // It may be behind.
                 collection.Refresh();
-            });
+            }, sound);
 
             // Whatever the scene was saved with, the game starts in the menu.
             settings.Close();
@@ -110,6 +113,8 @@ namespace KingOfTheStreet.Game
         {
             Keyboard keyboard = Keyboard.current;
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+            if (Debug.isDebugBuild && keyboard != null && keyboard.cKey.wasPressedThisFrame && !dialog.IsWriting)
+                ToggleDevButtons();
             if (escape && newCatNotice.IsOpen)
             {
                 newCatNotice.TryClose();
@@ -168,6 +173,16 @@ namespace KingOfTheStreet.Game
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
             if ((waitsForTroop || waitsForProp) && !(waitsForTroop && IsAnyDistracted()) && !(waitsForProp && session.CanMoveProps))
                 SetSpeed(speedBefore);
+        }
+
+        // Once the frame has done everything else, whatever screen is open.
+        private void LateUpdate() => sound.Refresh(session, session != null && (IsPaused || speed == StoppedSpeed));
+
+        /// <summary>Only for development: hides the yellow buttons of every screen, or shows them again.</summary>
+        private void ToggleDevButtons()
+        {
+            devTools.Hidden = !devTools.Hidden;
+            upgrades.ShowDevButtons(!devTools.Hidden);
         }
 
         private bool IsAtMilestone => session.IsOver || session.State == SessionState.PhaseCleared;
@@ -236,8 +251,10 @@ namespace KingOfTheStreet.Game
                 board.ShowPreview(dragged, allowed ? new Vector2(cell.x, cell.y) : position, allowed);
                 return;
             }
-            if (allowed)
-                session.PlaceTroop(dragged, cell);
+            if (allowed && session.PlaceTroop(dragged, cell) != null)
+                sound.PlayPlacedCat();
+            else if (!overInterface)
+                sound.Play(Effect.Denied);
             dragged = null;
         }
 
@@ -316,6 +333,8 @@ namespace KingOfTheStreet.Game
                 session.MoveTroop(troop, cell);
             else if (fits)
                 session.MoveProp(movedProp, cell);
+            else if (leftItsCell && !overInterface)
+                sound.Play(Effect.Denied);
             StopActions();
             board.Selected = troop;
         }
@@ -359,6 +378,7 @@ namespace KingOfTheStreet.Game
         {
             if (IsPaused || board.Selected == null || !session.Sell(board.Selected))
                 return;
+            sound.Play(Effect.Sell);
             StopActions();
             board.Selected = null;
         }
@@ -404,7 +424,10 @@ namespace KingOfTheStreet.Game
         private void PickTroop(TroopData troop)
         {
             if (!session.CanBuy(troop))
+            {
+                sound.Play(Effect.Denied);
                 return;
+            }
             board.Selected = null;
             aiming = null;
             dragged = troop;
@@ -470,6 +493,7 @@ namespace KingOfTheStreet.Game
         {
             dialog.Close();
             session = new GameSession(data, seed, progress, isPractice);
+            sound.Listen(session);
             session.StateChanged += OnStateChanged;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             session.CatFound += AnnounceCat;
@@ -536,15 +560,19 @@ namespace KingOfTheStreet.Game
 
         public void OpenSettings() => ShowSettings(Screen.fullScreen);
 
-        private void ShowSettings(bool fullScreen) => settings.OpenPlain("menu.ajustes",
-            ("menu.idioma", NextLanguage),
-            (fullScreen ? "ajustes.pantalla_completa" : "ajustes.ventana", () =>
-            {
-                // Unity changes it at the end of the frame.
-                Screen.fullScreen = !fullScreen;
-                ShowSettings(!fullScreen);
-            }),
-            ("menu.volver", settings.Close));
+        private void ShowSettings(bool fullScreen)
+        {
+            settings.OpenPlain("menu.ajustes",
+                ("menu.idioma", NextLanguage),
+                (fullScreen ? "ajustes.pantalla_completa" : "ajustes.ventana", () =>
+                {
+                    // Unity changes it at the end of the frame.
+                    Screen.fullScreen = !fullScreen;
+                    ShowSettings(!fullScreen);
+                }),
+                ("menu.volver", settings.Close));
+            settings.ShowVolumes();
+        }
 
         private void OnStateChanged(SessionState state)
         {
