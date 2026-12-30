@@ -650,7 +650,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("10 19da7c0eec4ad177", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("11 77bc8ace76a0708b", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -1992,7 +1992,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("10 ac2771dfa65dddc9", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
+        Equal("11 68785438b09e5486", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()
@@ -2037,6 +2037,7 @@ internal static class Tests
             .Concat(data.troops.Select(t => t.nameKey))
             .Concat(data.enemies.Select(e => e.nameKey))
             .Concat(data.Bosses().Select(b => b.detailKey))
+            .Concat(data.CommonEnemies().Select(e => e.detailKey).Where(k => !string.IsNullOrEmpty(k)))
             .Concat(data.variants.Select(v => v.nameKey))
             .Concat(data.troops.Where(t => !string.IsNullOrEmpty(t.unlockPhase)).Select(t => t.detailKey))
             .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))
@@ -3593,7 +3594,7 @@ internal static class Tests
         Equal("9 True True 4 2 7 11 5", $"{read.ExperienceOf("basic_cat")} {read.IsUnlocked(basic, basic.upgrades[0])} {read.Has(data.Troop("kite_cat"))} " +
             $"{read.EntriesTo("park")} {read.Wins} {read.Record} {read.Statistics.Runs} {read.Statistics.WeakenedOf(data.Enemy("robot_vacuum"))}", "what it had");
         True(read.MeetBoss("robot_vacuum"), "nobody knows yet which bosses it had seen");
-        Equal(6, read.ToFile().version, "version");
+        Equal(Progress.CurrentVersion, read.ToFile().version, "version");
     }
 
     // ---- New cats: how they work
@@ -4344,7 +4345,7 @@ internal static class Tests
                 Equal(seen.GetValueOrDefault(enemy.id + "/" + variant?.id), statistics.WeakenedOf(enemy, variant), enemy.id + "/" + variant?.id);
         foreach (EnemyData enemy in data.CommonEnemies())
             Equal(seen.Where(s => s.Key.StartsWith(enemy.id + "/")).Sum(s => s.Value), statistics.WeakenedOf(enemy), "all of " + enemy.id);
-        True(new[] { "mouse/", "mouse/tough", "mouse/fast", "bird/", "bird/high" }.All(seen.ContainsKey), "too few kinds: " + string.Join(" ", seen.Keys));
+        True(new[] { "mouse/", "trench_coat/", "coat_mouse/", "pigeon/", "hamster/", "hamster/tough", "duck/", "duck/high" }.All(seen.ContainsKey), "too few kinds: " + string.Join(" ", seen.Keys));
         Equal("mouse bird trench_coat coat_mouse pigeon hamster duck vole hen chick", string.Join(" ", data.CommonEnemies().Select(e => e.id)), "common enemies");
         Equal("robot_vacuum poodle mop toy_car garbage_truck courier loud_car pedestrian crow kid bulldog dog_catcher wolf scarecrow tractor bear", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
         Equal("tough fast; tough fast high; tough fast; ; tough fast high; tough fast; tough fast high; tough fast; tough fast high; ", string.Join("; ", data.CommonEnemies().Select(e => string.Join(" ", data.VariantsOf(e).Select(v => v.id)))), "variants");
@@ -4394,5 +4395,453 @@ internal static class Tests
         Equal("3 runs; 3 3 3 3; night 14; 0 0 0 0 0 0 0 0 0 0", Describe(Progress.FromFile(read.ToFile(), data).Statistics, data), "not converted twice");
         read.ResetAll();
         Equal("0 runs; 0 0 0 0;  0; 0 0 0 0 0 0 0 0 0 0", Describe(read.Statistics, data), "after the reset for development");
+    }
+
+    // ---- The common enemies of 0.7.5
+
+    /// <summary>One wave without a boss, in which only this enemy comes.</summary>
+    private static GameData WithCommon(EnemyData enemy, int points = 1, params TroopData[] troops)
+    {
+        GameData data = WithoutBoss(With(Small(enemies: points, waves: 1, phases: 1), troops));
+        enemy.id = "new";
+        enemy.reward = 10;
+        enemy.escapeCount = Math.Max(1, enemy.escapeCount);
+        data.enemies = data.enemies.Append(enemy).ToArray();
+        data.phases[0].enemies = new[] { new EnemyWeight { enemy = "new", weight = 1 } };
+        return data;
+    }
+
+    private static EnemyData Coat(float health = 5) => new EnemyData { health = health, speed = 1, inside = 3, insideEnemy = "mouse", insideGap = 0.5f, points = 3, escapeCount = 3 };
+    private static EnemyData Hamster() => new EnemyData { health = 1000, speed = 1, rollSpeed = 2.2f, rollTime = 4 };
+    private static EnemyData Duck() => new EnemyData { health = 1000, speed = 1, slippery = true };
+    private static EnemyData Vole(float health = 1000) => new EnemyData { health = health, speed = 1, burrowLength = 3, burrowFree = 5 };
+    private static EnemyData Hen(float health = 1000) => new EnemyData { health = health, speed = 1, eggEnemy = "mouse", eggTime = 3, eggFrom = 0.25f, eggTo = 0.6f };
+
+    private static Enemy WaitForOne(GameSession session)
+    {
+        RunUntil(session, () => session.Enemies.Count > 0);
+        return session.Enemies[0];
+    }
+
+    /// <summary>In every wave, and not only on average.</summary>
+    public static void EachPhaseHasItsShareInEveryWave()
+    {
+        GameData data = Program.LoadGame();
+        string OriginOf(Spawn spawn) => data.phases.First(p => p.enemies.Any(e => e.enemy == spawn.Enemy.id)).id;
+        void Check(PhaseData phase, string expected, IEnumerable<Spawn> wave, string what)
+        {
+            List<Spawn> all = Appearances(wave.Where(s => !s.IsBoss));
+            string[] shares = expected.Split(' ');
+            for (int i = 0; i < data.phases.Length; i++)
+            {
+                Spawn[] own = all.Where(s => OriginOf(s) == data.phases[i].id).ToArray();
+                float share = i < shares.Length ? int.Parse(shares[i]) / 100f : 0f;
+                // The last points of a wave may not be enough for the enemy that was next.
+                True(Math.Abs(own.Length - share * all.Count) <= (share == 0f ? 0f : 2f), $"{what}: {own.Length} of {all.Count} from {data.phases[i].id}");
+                int first = own.Count(s => s.Enemy.id == data.phases[i].enemies[0].enemy);
+                True(Math.Abs(first * 2 - own.Length) <= 3, $"{what}: {first} of {own.Length} are {data.phases[i].enemies[0].enemy}");
+            }
+        }
+        string[] mixes = { "100", "30 70", "15 15 70", "10 10 10 70" };
+        for (int p = 0; p < 4; p++)
+            for (int wave = 0; wave < 10; wave++)
+                for (int seed = 0; seed < 20; seed++)
+                    Check(data.phases[p], mixes[p], WaveGenerator.Create(data, data.phases[p], wave, new SeededRandom(seed, wave), new SeededRandom(seed)), $"{data.phases[p].id} {wave + 1}, seed {seed}");
+        foreach (int wave in new[] { 0, 9, 24 })
+            for (int seed = 0; seed < 10; seed++)
+                Check(data.endless.phase, "25 25 25 25", WaveGenerator.CreateEndless(data, wave, new SeededRandom(seed, wave), new SeededRandom(seed)), $"endless {wave + 1}, seed {seed}");
+    }
+
+    public static void OnlyTheEnemiesOfThePhaseAreVariants()
+    {
+        GameData data = Program.LoadGame();
+        int pigeons = 0, flyers = 0, streets = 0;
+        for (int p = 0; p < 4; p++)
+            for (int wave = 0; wave < 10; wave++)
+                for (int seed = 0; seed < 40; seed++)
+                {
+                    PhaseData phase = data.phases[p];
+                    List<Spawn> common = Appearances(WaveGenerator.Create(data, phase, wave, new SeededRandom(seed, wave), new SeededRandom(seed)).Where(s => !s.IsBoss));
+                    foreach (Spawn spawn in common.Where(s => s.Variant != null))
+                    {
+                        True(phase.enemies.Any(e => e.enemy == spawn.Enemy.id), spawn.Enemy.id + " " + spawn.Variant.id + " in " + phase.id);
+                        True(p > 0 || !spawn.Variant.fliesHigh, "someone flies high in the house");
+                    }
+                    if (p != 1)
+                        continue;
+                    streets++;
+                    pigeons += common.Count(s => s.Enemy.id == "pigeon");
+                    flyers += common.Count(s => s.Variant != null && s.Variant.fliesHigh);
+                }
+        True(flyers > 0 && flyers < pigeons / 20 && flyers < streets / 4, $"{flyers} high flocks out of {pigeons}, in {streets} waves of the street");
+
+        var seen = new HashSet<string>();
+        for (int wave = 0; wave < 20; wave++)
+            for (int seed = 0; seed < 10; seed++)
+                seen.UnionWith(WaveGenerator.CreateEndless(data, wave, new SeededRandom(seed, wave), new SeededRandom(seed)).Where(s => !s.IsBoss && s.Variant != null).Select(s => s.Enemy.id + "/" + s.Variant.id));
+        Equal("bird/fast bird/high bird/tough duck/fast duck/high duck/tough hamster/fast hamster/tough hen/fast hen/high hen/tough mouse/fast mouse/tough " +
+            "pigeon/fast pigeon/high pigeon/tough trench_coat/fast trench_coat/tough vole/fast vole/tough", string.Join(" ", seen.OrderBy(s => s, StringComparer.Ordinal)), "variants of the endless mode");
+    }
+
+    public static void ACoatLetsOutThreeMice()
+    {
+        GameData data = WithCommon(Coat(), 3);
+        data.enemies[0].health = 1000;
+        var session = new GameSession(data, 1);
+        int money = 0;
+        Enemy coat = WaitForOne(session);
+        Equal(1, session.Enemies.Count, "one coat for three points");
+        session.PlaceTroop(data.Troop("melee"), new Cell(10, 6));
+        session.EnemyWeakened += e => money += e.Data.reward;
+        RunUntil(session, () => !coat.IsActive);
+        float at = coat.Distance;
+        Equal(10, money, "reward of the coat");
+        session.Advance(GameSession.Step);
+        Equal("mouse mouse mouse", string.Join(" ", session.Enemies.Select(e => e.Data.id)), "what comes out");
+        True(session.Enemies.All(e => e.Variant == null && Math.Abs(e.Distance - at) < 0.6f), "where they come out");
+        float[] places = session.Enemies.Select(e => e.Distance).OrderBy(d => d).ToArray();
+        Near(0.5f, places[1] - places[0], 0.01f, "apart");
+        Near(0.5f, places[2] - places[1], 0.01f, "apart");
+        Equal(SessionState.Fighting, session.State, "the wave ended with mice left");
+        RunUntil(session, () => session.State != SessionState.Fighting);
+        Equal(3, session.Escaped, "the three escape one by one");
+    }
+
+    public static void AWholeCoatCountsAsThreeAndGivesNothing()
+    {
+        GameData data = WithCommon(Coat(1000), 3);
+        var session = new GameSession(data, 1);
+        RunUntil(session, () => session.State != SessionState.Fighting && session.Escaped > 0);
+        Equal(3, session.Escaped, "escaped");
+        data = Program.LoadGame();
+        Equal(data.Enemy("mouse").health / 2, data.Enemy("coat_mouse").health, "health of the mice of the coat");
+        Equal(data.Enemy("mouse").speed, data.Enemy("coat_mouse").speed, "their speed");
+        Equal(data.Enemy("mouse").reward * 3, data.Enemy("trench_coat").reward + 3 * data.Enemy("coat_mouse").reward, "three points give the money of three");
+    }
+
+    public static void PigeonsComeInAFlock()
+    {
+        GameData data = WithCommon(new EnemyData { health = 1000, speed = 1, points = 2, flock = 4, flockGap = 0.2f }, 4);
+        data.phases[0].waves[0].variantChance = 1;
+        data.phases[0].waves[0].points = 6;
+        data.variants[0].points = 2;
+        List<Spawn> wave = WaveGenerator.Create(data, data.phases[0], 0, new Random(3), new Random(3));
+        Equal(0, wave.Count % 4, "whole flocks");
+        for (int i = 0; i < wave.Count; i++)
+        {
+            Equal(wave[i / 4 * 4].Variant, wave[i].Variant, "variant of the flock");
+            True(i % 4 == 0 || Math.Abs(wave[i].Delay - 0.2f) < 0.001f, "close together");
+        }
+        var session = new GameSession(data, 1);
+        RunUntil(session, () => session.State != SessionState.Fighting && session.Escaped > 0);
+        Equal(wave.Count % 4, session.Escaped % 4, "each one counts");
+        True(session.Escaped >= 8, "escaped: " + session.Escaped);
+    }
+
+    public static void TheHamsterRollsFasterUntilItIsHit()
+    {
+        GameData data = WithCommon(Hamster());
+        var session = new GameSession(data, 1);
+        Enemy hamster = WaitForOne(session);
+        float SpeedNow()
+        {
+            float from = hamster.Distance;
+            session.Advance(GameSession.Step);
+            return (hamster.Distance - from) / GameSession.Step;
+        }
+        Near(1f, SpeedNow(), 0.05f, "when it comes in");
+        session.Advance(2);
+        Near(1.6f, SpeedNow(), 0.05f, "half way");
+        session.Advance(3);
+        Near(2.2f, SpeedNow(), 0.02f, "the most");
+        hamster.Burn(1, 1, 0);
+        session.Advance(0.5f);
+        Near(2.2f, SpeedNow(), 0.02f, "a burn does not stop it");
+        session.PlaceTroop(data.Troop("thrower"), new Cell((int)hamster.Position.X, 6));
+        float health = hamster.Health;
+        RunUntil(session, () => hamster.Health < health - 1);
+        Near(1f, SpeedNow(), 0.05f, "after a hit");
+    }
+
+    public static void NothingSlowsOrWetsTheDuck()
+    {
+        GameData data = WithCommon(Duck(), 1, Ufo());
+        data.Troop("slower").stainRadius = 0.5f;
+        data.Troop("slower").stainTime = 6;
+        data.Troop("slower").stainTargets = 4;
+        (data.Troop("melee").wet, data.Troop("melee").wetTime) = (0.5f, 3);
+        var session = new GameSession(data, 1);
+        int shrugs = 0;
+        Enemy duck = WaitForOne(session);
+        session.EnemyShruggedOff += e => shrugs++;
+        session.PlaceTroop(data.Troop("slower"), new Cell(6, 6));
+        session.PlaceTroop(data.Troop("melee"), new Cell(9, 6));
+        float from = duck.Distance;
+        for (float t = 0; t < 14; t += GameSession.Step)
+        {
+            session.Advance(GameSession.Step);
+            True(!duck.IsSlowed && !duck.IsWet, "slowed or wet");
+        }
+        Near(14f, duck.Distance - from, 0.1f, "cells in 14 seconds");
+        True(shrugs > 0, "no drops");
+        True(duck.Health < 1000 && duck.Health % 3 == 1, "it takes the plain damage: " + duck.Health);
+        // The rest does work on it.
+        Troop ufo = session.PlaceTroop(data.Troop("ufo"), new Cell(17, 7));
+        True(ufo != null, "no place for the UFO");
+        RunUntil(session, () => duck.IsLifted);
+        duck.Hurry(0.3f, 1);
+        True(duck.IsHurried, "a howl hurries it");
+    }
+
+    public static void TheDuckLeavesTheStainForTheOthers()
+    {
+        GameData data = WithCommon(Duck());
+        TroopData slower = data.Troop("slower");
+        (slower.stainRadius, slower.stainTime, slower.stainTargets) = (30, 100, 4);
+        var session = new GameSession(data, 1);
+        WaitForOne(session);
+        session.PlaceTroop(slower, new Cell(3, 6));
+        RunUntil(session, () => session.Stains.Count > 0);
+        session.Advance(2);
+        Equal(4, session.Stains[0].TargetsLeft, "targets that it has left");
+    }
+
+    public static void TheVoleGoesOnceUnderTheGround()
+    {
+        var places = new HashSet<float>();
+        for (int seed = 0; seed < 40; seed++)
+        {
+            var session = new GameSession(WithCommon(Vole()), seed);
+            float from = -1, to = -1;
+            int times = 0;
+            session.EnemyBurrowed += e => (from, times) = (e.Distance, times + 1);
+            session.EnemySurfaced += e => to = e.Distance;
+            Enemy vole = WaitForOne(session);
+            RunUntil(session, () => !vole.IsActive);
+            Equal(1, times, "times");
+            Near(3f, to - from, 0.05f, "cells under the ground");
+            True(from >= 1f && to <= session.Route.Goal - 5 + 0.05f, $"from {from} to {to}, with the food at {session.Route.Goal}");
+            places.Add(from);
+            var again = new GameSession(WithCommon(Vole()), seed);
+            float same = -1;
+            again.EnemyBurrowed += e => same = e.Distance;
+            RunUntil(again, () => same >= 0);
+            Equal(from, same, "the same seed gives another place");
+        }
+        True(places.Count > 30, "always in the same place");
+    }
+
+    public static void NothingHitsTheVoleUnderTheGround()
+    {
+        GameData data = WithCommon(Vole(), 1, Laser(), Ufo(), Bowling());
+        data.Troop("laser").range = 30;
+        var session = new GameSession(data, 1);
+        Enemy vole = WaitForOne(session);
+        Troop laser = session.PlaceTroop(data.Troop("laser"), new Cell(2, 3));
+        foreach (string id in new[] { "melee", "thrower", "bowling" })
+            for (int x = 1; x < 20; x += 3)
+                session.PlaceTroop(data.Troop(id), new Cell(x + (id == "melee" ? 0 : id == "thrower" ? 1 : 2), 6));
+        session.PlaceTroop(data.Troop("ufo"), new Cell(10, 8));
+        RunUntil(session, () => vole.IsUnderground);
+        float health = vole.Health;
+        True(health < 1000, "nobody attacked it before");
+        while (true)
+        {
+            session.Advance(GameSession.Step);
+            if (!vole.IsUnderground)
+                break;
+            Equal(health, vole.Health, "health under the ground");
+            True(!vole.IsLifted && !laser.PointedAt.Contains(vole), "the UFO or the laser has it");
+        }
+        // It can be attacked again.
+        RunUntil(session, () => vole.Health < health);
+    }
+
+    public static void TheLaserStartsAgainAfterTheVoleComesOut()
+    {
+        GameData data = WithCommon(Vole(), 1, Laser());
+        data.Troop("laser").range = 30;
+        var session = new GameSession(data, 1);
+        Enemy vole = WaitForOne(session);
+        session.PlaceTroop(data.Troop("laser"), new Cell(10, 6));
+        float before = vole.Health, last = 0;
+        RunUntil(session, () =>
+        {
+            if (vole.Health < before)
+                (last, before) = (before - vole.Health, vole.Health);
+            return vole.IsUnderground;
+        });
+        RunUntil(session, () => !vole.IsUnderground);
+        RunUntil(session, () => vole.Health < before);
+        True(last > 1.2f, "the first time it did not go up: " + last);
+        Near(1f, before - vole.Health, 0.05f, "first hit after it comes out");
+    }
+
+    public static void OnlyAnAbilityThatWasAlreadyGoingReachesTheVole()
+    {
+        GameSession Make(out Troop cat, out Enemy vole)
+        {
+            GameData data = WithCommon(Vole());
+            data.troops[1].upgrades = WithUpgrades(Small(), "thrower", new StatChange { stat = "ability", text = "bomb" }).Troop("thrower").upgrades;
+            data.abilities = new[] { new AbilityData { id = "bomb", aim = "everyone", cooldown = 15 } };
+            var session = new GameSession(data, 1);
+            cat = PlaceUpgraded(session, data.Troop("thrower"), new Cell(0, 0));
+            vole = WaitForOne(session);
+            return session;
+        }
+        GameSession session = Make(out Troop cat, out Enemy vole);
+        RunUntil(session, () => vole.IsUnderground);
+        float health = vole.Health;
+        session.UseAbility(cat);
+        RunUntil(session, () => !vole.IsUnderground);
+        Equal(health, vole.Health, "health after an ability used while it was under the ground");
+
+        // Used just before it goes in, what is in the air still lands.
+        float at = vole.Distance - 3;
+        session = Make(out cat, out vole);
+        RunUntil(session, () => vole.Distance > at - 0.15f);
+        health = vole.Health;
+        True(session.UseAbility(cat), "refused");
+        RunUntil(session, () => vole.IsUnderground);
+        RunUntil(session, () => !vole.IsUnderground);
+        True(vole.Health < health, "it did not land");
+    }
+
+    public static void TheHenLaysOneEggAndAChickComesOut()
+    {
+        for (int seed = 0; seed < 20; seed++)
+        {
+            GameData data = WithCommon(Hen());
+            data.enemies[0].speed = 0.1f;
+            var session = new GameSession(data, seed);
+            Enemy hen = WaitForOne(session);
+            RunUntil(session, () => session.Eggs.Count > 0);
+            float share = hen.Distance / session.Route.Goal;
+            True(share > 0.24f && share < 0.61f, "it lays at " + share);
+            Point place = session.Eggs[0].Position;
+            True(!session.Eggs[0].Falls, "it falls");
+            float seconds = 0;
+            RunUntil(session, () => { seconds += GameSession.Step; return session.Eggs.Count == 0; });
+            Near(3f, seconds, 0.1f, "seconds until it opens");
+            Enemy chick = session.Enemies.Single(e => e != hen);
+            True(chick.Data.id == "mouse" && chick.Variant == null && chick.Position.DistanceTo(place) < 0.1f, "what comes out");
+            RunUntil(session, () => !hen.IsActive);
+            Equal(1, session.Enemies.Count(e => e.IsActive), "one egg");
+        }
+    }
+
+    public static void TheWaveWaitsForTheEgg()
+    {
+        GameData data = WithCommon(Hen());
+        data.enemies[0].speed = 3;
+        data.enemies[2].eggTime = 60;
+        var session = new GameSession(data, 1);
+        Enemy hen = WaitForOne(session);
+        RunUntil(session, () => !hen.IsActive);
+        session.Advance(5);
+        Equal(SessionState.Fighting, session.State, "it ended with an egg left");
+        Equal(1, session.Eggs.Count, "eggs");
+        RunUntil(session, () => session.State != SessionState.Fighting);
+        Equal(2, session.Escaped, "the hen and the chick");
+    }
+
+    public static void AWeakenedHenLaysNoEgg()
+    {
+        GameData data = WithCommon(Hen(1));
+        var session = new GameSession(data, 1);
+        WaitForOne(session);
+        int eggs = 0;
+        session.PlaceTroop(data.Troop("thrower"), new Cell(1, 6));
+        RunUntil(session, () => { eggs += session.Eggs.Count; return session.State != SessionState.Fighting; });
+        Equal(0, eggs + session.Escaped, "eggs and escaped");
+    }
+
+    public static void TheEggOfAHighHenFallsToTheRoad()
+    {
+        GameData data = WithCommon(Hen());
+        data.variants = new[] { new VariantData { id = "high", health = 1, speed = 1, size = 1, points = 1, fliesHigh = true } };
+        data.phases[0].highShare = 1;
+        data.phases[0].waves[0].variantChance = 1;
+        var session = new GameSession(data, 1);
+        Enemy hen = WaitForOne(session);
+        True(hen.FliesHigh, "it does not fly");
+        RunUntil(session, () => session.Eggs.Count > 0);
+        True(session.Eggs[0].Falls, "it does not fall");
+        RunUntil(session, () => session.Eggs.Count == 0);
+        True(!session.Enemies.Single(e => e != hen).FliesHigh, "the chick flies");
+    }
+
+    /// <summary>Pushes, the UFO, a howl and a truck.</summary>
+    public static void TheNewEnemiesGetOnWithTheRest()
+    {
+        // The UFO: a hamster starts its roll again, and a coat in the air lets the mice out where it would land.
+        GameData data = WithCommon(Hamster(), 1, Ufo());
+        var session = new GameSession(data, 1);
+        Enemy hamster = WaitForOne(session);
+        session.Advance(5);
+        Equal(1f, hamster.Roll, "roll");
+        session.PlaceTroop(data.Troop("ufo"), new Cell(10, 7));
+        RunUntil(session, () => hamster.IsLifted);
+        RunUntil(session, () => !hamster.IsLifted);
+        True(hamster.Roll < 0.1f, "roll after the UFO: " + hamster.Roll);
+
+        // A howl also hurries whoever is under the ground, and it still covers three cells.
+        session = new GameSession(WithCommon(Vole()), 1);
+        Enemy vole = WaitForOne(session);
+        RunUntil(session, () => vole.IsUnderground);
+        float from = vole.Distance;
+        vole.Hurry(0.3f, 1);
+        session.Advance(1);
+        Near(1.3f, vole.Distance - from, 0.05f, "a cell and a bit");
+        RunUntil(session, () => !vole.IsUnderground);
+        Near(3f, vole.Distance - from, 0.05f, "cells under the ground");
+
+        // A truck still leaves plain mice, and a push moves a duck back.
+        data = Program.LoadGame();
+        Equal("mouse", data.Enemy("garbage_truck").bagEnemy, "what a truck carries");
+        data = WithCommon(Duck());
+        TroopData melee = data.Troop("melee");
+        (melee.push, melee.pushInterval, melee.range) = (0.3f, 1, 30);
+        session = new GameSession(data, 1);
+        Enemy duck = WaitForOne(session);
+        session.PlaceTroop(melee, new Cell(10, 6));
+        bool back = false;
+        float last = duck.Distance;
+        RunUntil(session, () => { back |= duck.Distance < last; last = duck.Distance; return back; }, 20);
+    }
+
+    public static void EachEnemyIsAnnouncedOnceAndItIsSaved()
+    {
+        GameData data = Program.LoadGame();
+        var progress = new Progress();
+        Equal("True False True", $"{progress.MeetEnemy("mouse")} {progress.MeetEnemy("mouse")} {progress.MeetEnemy("bird")}", "first time");
+        ProgressFile file = progress.ToFile();
+        Progress read = Progress.FromFile(file, data);
+        Equal("False True", $"{read.MeetEnemy("bird")} {read.MeetEnemy("duck")}", "after saving");
+        read.ResetAll();
+        True(read.MeetEnemy("mouse"), "after the reset for development");
+        // All have a notice but the ones that come out of another.
+        Equal("coat_mouse chick", string.Join(" ", data.CommonEnemies().Where(e => string.IsNullOrEmpty(e.detailKey)).Select(e => e.id)), "without a notice");
+        // In the first wave of a new player, in the house, both come.
+        var session = new GameSession(data, 1);
+        var seen = new HashSet<string>();
+        session.EnemyAppeared += e => seen.Add(e.Data.id);
+        RunUntil(session, () => session.State == SessionState.Fighting);
+        RunUntil(session, () => session.State != SessionState.Fighting);
+        Equal("bird mouse", string.Join(" ", seen.OrderBy(s => s)), "first wave");
+    }
+
+    public static void ProgressOfVersion6KnowsWhomItWeakened()
+    {
+        GameData data = Program.LoadGame();
+        var older = new ProgressFile
+        {
+            version = 6, wins = 1, record = 3, bosses = new[] { "mop" },
+            troops = new[] { new TroopProgress { id = "basic_cat", experience = 9, upgrades = new[] { "1" } } },
+            statistics = new StatisticsFile { runs = 4, weakened = new[] { new Tally { id = "mouse", count = 5 } } }
+        };
+        Progress read = Progress.FromFile(older, data);
+        Equal("9 1 3 4 False", $"{read.ExperienceOf("basic_cat")} {read.Wins} {read.Record} {read.Statistics.Runs} {read.MeetBoss("mop")}", "what it had");
+        Equal("False True True", $"{read.MeetEnemy("mouse")} {read.MeetEnemy("bird")} {read.MeetEnemy("duck")}", "enemies to announce");
     }
 }

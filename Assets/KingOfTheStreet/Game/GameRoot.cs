@@ -627,7 +627,7 @@ namespace KingOfTheStreet.Game
         /// <summary>The same for the common ones, but the run goes on. The ones that come out of another have no notice.</summary>
         private void AnnounceEnemy(Enemy enemy)
         {
-            if (enemy.Data.isBoss || string.IsNullOrEmpty(enemy.Data.detailKey) || !progress.MeetEnemy(enemy.Data.id))
+            if (enemy.IsBoss || string.IsNullOrEmpty(enemy.Data.detailKey) || !progress.MeetEnemy(enemy.Data.id))
                 return;
             store.Save(progress);
             enemyNotice.Add(enemy.Data, catalog.EnemyOf(enemy.Data.id).PictureOf(enemy.Variant));
