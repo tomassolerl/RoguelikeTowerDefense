@@ -66,6 +66,8 @@ namespace KingOfTheStreet.Core
         public int Money { get; private set; }
         public int Escaped { get; private set; }
         public int MaxEscaped => data.run.maxEscaped;
+        /// <summary>Whether a boss reached the food, which loses the run at once.</summary>
+        public bool BossEscaped { get; private set; }
         public int PhaseIndex { get; private set; }
         public int PhaseCount => data.phases.Length;
         public PhaseData Phase => data.phases[PhaseIndex];
@@ -342,8 +344,9 @@ namespace KingOfTheStreet.Core
 
                 enemy.IsActive = false;
                 Escaped = Math.Min(Escaped + enemy.Data.escapeCount, MaxEscaped);
+                BossEscaped |= enemy.IsBoss;
                 EnemyEscaped?.Invoke(enemy);
-                if (Escaped >= MaxEscaped)
+                if (BossEscaped || Escaped >= MaxEscaped)
                 {
                     SetState(SessionState.Lost);
                     return;
@@ -549,7 +552,7 @@ namespace KingOfTheStreet.Core
         }
 
         /// <param name="level">Upgrades of the troop that does it.</param>
-        private void Damage(Enemy enemy, float amount, int level) => LoseHealth(enemy, enemy.ThroughShield(amount, level));
+        private void Damage(Enemy enemy, float amount, int level) => LoseHealth(enemy, enemy.Boosted(amount, level));
 
         private void LoseHealth(Enemy enemy, float amount)
         {

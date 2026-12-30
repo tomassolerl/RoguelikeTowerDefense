@@ -45,6 +45,7 @@ internal static class Bots
     private sealed class Result
     {
         public bool Won;
+        public bool BossEscaped;
         public int Phase;
         public int Wave;
         public int[] Escaped;
@@ -147,6 +148,8 @@ internal static class Bots
             Console.WriteLine($"{player.Name}: wins {results.Count(r => r.Won)} of {Runs}");
             var lost = results.Where(r => !r.Won).Select(r => $"{r.Phase + 1}-{r.Wave + 1}").OrderBy(r => r.Length).ThenBy(r => r);
             Console.WriteLine("  lost in: " + string.Join(" ", lost));
+            Console.WriteLine("  lost because the boss escaped, by phase: " + string.Join(" / ",
+                Enumerable.Range(0, 4).Select(p => results.Count(r => r.BossEscaped && r.Phase == p))));
             Console.WriteLine("  mean escaped by phase: " + string.Join(" / ",
                 Enumerable.Range(0, 4).Select(p => results.Average(r => r.Escaped[p]).ToString("0"))) +
                 $", most troops {results.Max(r => r.Troops)}, {results.Average(r => r.Minutes):0} min");
@@ -328,6 +331,7 @@ internal static class Bots
             result.Minutes += 0.5f / 60;
         }
         result.Won = session.State == SessionState.Won;
+        result.BossEscaped = session.BossEscaped;
         result.Phase = session.PhaseIndex;
         result.Wave = session.WaveIndex;
         result.Attacks = string.Join(", ", attacks.Select(a => a.Key + " " + a.Value));
@@ -365,7 +369,7 @@ internal static class Bots
                 continue;
             }
             bool isLast = session.PhaseIndex == 3;
-            int needed = isLast && !player.Rushes ? UpgradeData.MaxTier - 1 : session.Phase.shieldLevel;
+            int needed = isLast && !player.Rushes ? UpgradeData.MaxTier - 1 : session.Phase.boostLevel;
             var next = options.FirstOrDefault(n => n.troop.Level < needed);
             if (next.upgrade == null && session.Troops.Count >= (isLast ? 8 : 5 + session.PhaseIndex + session.WaveIndex / 2))
                 next = options.FirstOrDefault();

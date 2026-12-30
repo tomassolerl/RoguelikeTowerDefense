@@ -8,6 +8,8 @@ namespace KingOfTheStreet.Core
         public EnemyData Data { get; }
         /// <summary>Null for a plain enemy.</summary>
         public VariantData Variant { get; }
+        /// <summary>The run is lost if it escapes.</summary>
+        public bool IsBoss { get; }
         public float MaxHealth { get; }
         /// <summary>Cells per second, while nothing slows it down.</summary>
         public float Speed { get; }
@@ -25,7 +27,8 @@ namespace KingOfTheStreet.Core
         /// <summary>Whether a type of troop hurts it more than usual.</summary>
         public bool IsMarked => markBonus > 0f;
 
-        private readonly int shieldLevel;
+        private readonly float boost;
+        private readonly int boostLevel;
         private float slow;
         private float slowLeft;
         private float slowDamage;
@@ -36,16 +39,15 @@ namespace KingOfTheStreet.Core
         private string markedFor;
         private float markBonus;
         internal float PushWait;
-        /// <summary>What it still absorbs of the damage of the troops with few upgrades. The player does not see it.</summary>
-        internal float Shield { get; private set; }
 
         internal Enemy(Spawn spawn, Point position)
         {
             Data = spawn.Enemy;
             Variant = spawn.Variant;
+            IsBoss = spawn.IsBoss;
             Health = MaxHealth = spawn.Health;
-            Shield = spawn.Shield;
-            shieldLevel = spawn.ShieldLevel;
+            boost = spawn.Boost;
+            boostLevel = spawn.BoostLevel;
             Speed = spawn.Speed;
             Position = position;
         }
@@ -76,21 +78,14 @@ namespace KingOfTheStreet.Core
         internal float DamageFrom(string troopId, float amount) =>
             IsMarked && markedFor == troopId ? amount * (1f + markBonus) : amount;
 
-        /// <summary>Returns the damage that reaches its health. The shield absorbs the rest, unless the troop has enough upgrades.</summary>
-        internal float ThroughShield(float amount, int level)
-        {
-            if (level >= shieldLevel)
-                return amount;
-            float absorbed = Math.Min(Shield, amount);
-            Shield -= absorbed;
-            return amount - absorbed;
-        }
+        /// <summary>The troops with enough upgrades hit harder. The damage of the others is never reduced.</summary>
+        internal float Boosted(float amount, int level) => level >= boostLevel ? amount * boost : amount;
 
         /// <summary>Returns the damage that the slowness and the burn do to its health meanwhile.</summary>
         internal float PassTime(float seconds)
         {
-            float damage = (IsSlowed ? ThroughShield(slowDamage * seconds, slowLevel) : 0f) +
-                (IsBurning ? ThroughShield(burn * seconds, burnLevel) : 0f);
+            float damage = (IsSlowed ? Boosted(slowDamage * seconds, slowLevel) : 0f) +
+                (IsBurning ? Boosted(burn * seconds, burnLevel) : 0f);
             slowLeft = Math.Max(0f, slowLeft - seconds);
             burnLeft = Math.Max(0f, burnLeft - seconds);
             PushWait = Math.Max(0f, PushWait - seconds);

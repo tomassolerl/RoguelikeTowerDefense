@@ -169,7 +169,7 @@ namespace KingOfTheStreet.Core
         public int[] experienceCosts;
         public UpgradeData[] upgrades;
 
-        /// <summary>How many upgrades it has. The shield of the enemies depends on it.</summary>
+        /// <summary>How many upgrades it has. See <see cref="PhaseData.boostLevel"/>.</summary>
         [NonSerialized] internal int Level;
 
         public int ExperienceFor(int tier) => experienceCosts[tier - 1];
@@ -335,10 +335,10 @@ namespace KingOfTheStreet.Core
         public PropData[] props;
         /// <summary>The common enemies that can come, and how often.</summary>
         public EnemyWeight[] enemies;
-        /// <summary>The troops with this many upgrades ignore the shield of the enemies. The player is not told about it.</summary>
-        public int shieldLevel;
+        /// <summary>The troops with this many upgrades hit harder: see <see cref="WaveData.boost"/>. The player is not told about it.</summary>
+        public int boostLevel;
         public WaveData[] waves;
-        /// <summary>One of these, chosen at random, closes the last wave.</summary>
+        /// <summary>One of these, chosen at random, closes the last wave. The run is lost if it escapes.</summary>
         public string[] bosses;
     }
 
@@ -352,10 +352,10 @@ namespace KingOfTheStreet.Core
         /// <summary>Multiplies the health of every enemy, the boss included.</summary>
         public float health;
         /// <summary>
-        /// Damage that the shield of every enemy absorbs before its health goes down, as a multiple of that health.
-        /// See <see cref="PhaseData.shieldLevel"/>.
+        /// Multiplies the damage of the troops with enough upgrades. The others do their usual damage. See
+        /// <see cref="PhaseData.boostLevel"/>.
         /// </summary>
-        public float shield;
+        public float boost;
         /// <summary>From 0 to 1: how likely an enemy is to be a variant.</summary>
         public float variantChance;
         /// <summary>Multiplies what the variants gain: with 1.5, one with double health has 2.5 times as much.</summary>

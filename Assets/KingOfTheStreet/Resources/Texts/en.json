@@ -134,6 +134,10 @@
       "value": "Too much prey has escaped"
     },
     {
+      "key": "fin.derrota_jefe",
+      "value": "The boss has reached the food"
+    },
+    {
       "key": "fin.derrota_detalle",
       "value": "You reached phase {0}, wave {1}.\nSeed: {2}"
     },

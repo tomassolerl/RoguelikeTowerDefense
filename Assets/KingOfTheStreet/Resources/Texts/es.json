@@ -134,6 +134,10 @@
       "value": "Se han escapado demasiadas presas"
     },
     {
+      "key": "fin.derrota_jefe",
+      "value": "El jefe ha llegado a la comida"
+    },
+    {
       "key": "fin.derrota_detalle",
       "value": "Has llegado a la fase {0}, oleada {1}.\nSeed: {2}"
     },

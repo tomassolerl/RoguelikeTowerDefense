@@ -341,7 +341,7 @@ namespace KingOfTheStreet.Game
             else if (state == SessionState.Won)
                 OpenEnd("fin.victoria_titulo", "fin.victoria_detalle", session.PhaseCount, SeedText);
             else
-                OpenEnd("fin.derrota_titulo", "fin.derrota_detalle", session.PhaseIndex + 1, session.WaveIndex + 1, SeedText);
+                OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", "fin.derrota_detalle", session.PhaseIndex + 1, session.WaveIndex + 1, SeedText);
         }
 
         private void OpenEnd(string titleCode, string detailCode, params object[] detailArgs)

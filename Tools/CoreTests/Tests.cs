@@ -44,12 +44,20 @@ internal static class Tests
                 {
                     points = enemies,
                     spawnInterval = 1,
+                    boost = 1,
                     health = 1,
                     variantPower = 1,
                     reward = 25
                 }).ToArray()
             }).ToArray()
         };
+
+    private static GameData WithoutBoss(GameData data)
+    {
+        foreach (PhaseData phase in data.phases)
+            phase.bosses = new string[0];
+        return data;
+    }
 
     private static void RunUntil(GameSession session, Func<bool> done, float limit = 600)
     {
@@ -229,13 +237,26 @@ internal static class Tests
         var session = new GameSession(data, 1);
         var escaped = new List<string>();
         session.EnemyEscaped += e => escaped.Add(e.Data.id);
-        RunUntil(session, () => session.State == SessionState.PhaseCleared);
+        RunUntil(session, () => session.IsOver);
         Equal("mouse,mouse,boss", string.Join(",", escaped), "order");
+    }
+
+    public static void RunIsLostWhenTheBossEscapes()
+    {
+        var session = new GameSession(Small(), 1);
+        RunUntil(session, () => session.IsOver);
+        Equal(SessionState.Lost, session.State, "state");
+        True(session.BossEscaped, "it was the boss");
+        Equal(3, session.Escaped, "escaped, far from the limit");
+
+        session = new GameSession(Small(enemies: 10, maxEscaped: 5), 1);
+        RunUntil(session, () => session.IsOver);
+        True(!session.BossEscaped, "it was not the boss");
     }
 
     public static void NextPhaseReturnsTroopsAndKeepsTheRest()
     {
-        GameData data = Small();
+        GameData data = WithoutBoss(Small());
         var session = new GameSession(data, 1);
         session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
         RunUntil(session, () => session.State == SessionState.PhaseCleared);
@@ -251,7 +272,7 @@ internal static class Tests
 
     public static void LastPhaseWinsTheRun()
     {
-        var session = new GameSession(Small(phases: 1), 1);
+        var session = new GameSession(WithoutBoss(Small(phases: 1)), 1);
         RunUntil(session, () => session.IsOver);
         Equal(SessionState.Won, session.State, "state");
     }
@@ -297,11 +318,11 @@ internal static class Tests
         Equal("park,countryside", string.Join(",", data.phases.Where(p => p.scenery.minLakes > 0).Select(p => p.id)), "phases with water");
         WaveData[] waves = data.phases.SelectMany(p => p.waves).ToArray();
         for (int i = 1; i < waves.Length; i++)
-            True(waves[i].points >= waves[i - 1].points && waves[i].health >= waves[i - 1].health &&
+            True(waves[i].points >= waves[i - 1].points && waves[i].health / waves[i].boost >= waves[i - 1].health / waves[i - 1].boost - 0.01f &&
                  waves[i].variantChance >= waves[i - 1].variantChance &&
                  waves[i].variantPower >= waves[i - 1].variantPower, "wave " + (i + 1) + " is easier than the one before");
-        Equal("2,3,4,5", string.Join(",", data.phases.Select(p => p.shieldLevel)), "upgrades that ignore the shield in each phase");
-        True(data.phases.All(p => p.waves[p.waves.Length - 1].shield > 0), "a phase without shield");
+        Equal("2,3,4,5", string.Join(",", data.phases.Select(p => p.boostLevel)), "upgrades that hit harder in each phase");
+        True(data.phases.All(p => p.waves.All(w => w.boost >= 1) && p.waves[p.waves.Length - 1].boost > 1), "a phase that does not reward the upgrades");
         foreach (PatternData pattern in data.patterns)
             True(pattern.minSize > 0 && pattern.maxSize >= pattern.minSize && pattern.gap > 0 && pattern.pause > 0,
                 "pattern " + pattern.id);
@@ -441,7 +462,7 @@ internal static class Tests
             {
                 if (session.WaveIndex == 9)
                     seen.AddRange(session.Enemies.Where(e => !seen.Contains(e)));
-                return session.State == SessionState.PhaseCleared;
+                return session.IsOver;
             }, 1500);
             return string.Join(" ", seen.Select(e => $"{e.Data.id}/{e.Variant?.id}/{e.MaxHealth}/{e.Speed}"));
         }
@@ -460,7 +481,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("4 1e70c20b8d637861", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("5 1e4771a46f20fb53", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -568,7 +589,7 @@ internal static class Tests
         var session = new GameSession(data, 1);
         var seen = new Dictionary<string, Enemy>();
         session.EnemyEscaped += e => seen[e.Variant?.id ?? e.Data.id] = e;
-        RunUntil(session, () => session.State == SessionState.PhaseCleared);
+        RunUntil(session, () => session.IsOver);
         Equal(120f, seen["tough"].MaxHealth, "tough health");
         Near(0.65f, seen["tough"].Speed, 0.001f, "tough speed");
         Equal(30f, seen["fast"].MaxHealth, "fast health");
@@ -1102,19 +1123,18 @@ internal static class Tests
         Near(14 + 7.2f, 1000 - session.Enemies[0].Health, 0.1f, "damage");
     }
 
-    public static void ShieldAbsorbsTheHitsOfTroopsWithFewUpgrades()
+    public static void EveryHitTakesHealthAndEnoughUpgradesTakeMore()
     {
-        // The first two hits of 3 go to the shield, and the third one gets through in part.
-        Equal(98f, HealthAfterHits(shieldLevel: 1, upgrades: 0, hits: 3), "health behind the shield");
-        Equal(100f - 3 * 7, HealthAfterHits(shieldLevel: 3, upgrades: 3, hits: 3), "health with enough upgrades");
-        Equal(100f - 3 * 7 + 7, HealthAfterHits(shieldLevel: 4, upgrades: 3, hits: 3), "health one upgrade short");
+        Equal(100f - 3 * 3, HealthAfterHits(boostLevel: 1, upgrades: 0, hits: 3), "health without upgrades");
+        Equal(100f - 3 * 7 * 2, HealthAfterHits(boostLevel: 3, upgrades: 3, hits: 3), "health with enough upgrades");
+        Equal(100f - 3 * 7, HealthAfterHits(boostLevel: 4, upgrades: 3, hits: 3), "health one upgrade short");
     }
 
-    private static float HealthAfterHits(int shieldLevel, int upgrades, int hits)
+    private static float HealthAfterHits(int boostLevel, int upgrades, int hits)
     {
         GameData data = WithUpgrades(Small(health: 100), "melee", Stat("splashTargets", 1));
-        data.phases[0].shieldLevel = shieldLevel;
-        data.phases[0].waves[0].shield = 0.07f;
+        data.phases[0].boostLevel = boostLevel;
+        data.phases[0].waves[0].boost = 2;
         var session = new GameSession(data, 1) { AllUnlocked = true };
         int attacks = 0;
         session.TroopAttacked += _ => attacks++;
@@ -1126,18 +1146,18 @@ internal static class Tests
         return session.Enemies[0].Health;
     }
 
-    public static void ShieldAlsoAbsorbsBurns()
+    public static void BurnsAlsoTakeMoreWithEnoughUpgrades()
     {
         foreach (int level in new[] { 3, 4 })
         {
             GameData data = WithUpgrades(Small(health: 1000), "melee", Stat("damage", 0), Stat("burn", 10), Stat("burnTime", 3), Stat("attackInterval", 1000));
-            data.phases[0].shieldLevel = level;
-            data.phases[0].waves[0].shield = 1;
+            data.phases[0].boostLevel = level;
+            data.phases[0].waves[0].boost = 2;
             var session = new GameSession(data, 1);
             PlaceUpgraded(session, data.Troop("melee"), new Cell(5, 4));
             RunUntil(session, () => session.Enemies.Count == 1 && session.Enemies[0].IsBurning);
             session.Advance(4);
-            Near(level == 3 ? 970 : 1000, session.Enemies[0].Health, 0.5f, "health after the burn, shield level " + level);
+            Near(level == 3 ? 940 : 970, session.Enemies[0].Health, 0.5f, "health after the burn, boost level " + level);
         }
     }
 

@@ -16,7 +16,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 1. **Nada que supere PEGI 7.** Sin sangre, crueldad ni violencia realista. Los enemigos y los jefes no mueren: se debilitan, al estilo de Pokémon. Donde este archivo dice «eliminar», significa debilitar. [GDD §2.6; lo de debilitar, Tomás]
 2. **La ambientación no cambia:** las tropas son gatos, los enemigos comunes son ratones y pájaros, y el estilo es cartoon. [GDD §2.4]
-3. **Las reglas básicas de la partida no se tocan:** 4 fases de 10 oleadas, jefe en la última oleada de cada fase, derrota con 100 presas escapadas y modo libre al terminar la fase 4. [GDD §2.1]
+3. **Las reglas básicas de la partida no se tocan:** 4 fases de 10 oleadas, jefe en la última oleada de cada fase, derrota con 100 presas escapadas o si el jefe llega a la meta, y modo libre al terminar la fase 4. [GDD §2.1; lo del jefe, Tomás]
 4. **La cámara no rota.** Ángulo fijo, mapa completo visible y solo zoom. [GDD §2.5]
 5. **Todo se puede hacer solo con el ratón.** Las teclas son atajos, para no cerrar la puerta a la versión táctil. [GDD §2.2 y §5]
 6. **No se inventa diseño.** Lo que figure en «Pendiente de decidir» se pregunta. Si hace falta un valor para avanzar, se marca como provisional y se avisa. [Aceptada]
@@ -46,7 +46,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 | 4 | Campo | Decoración y elementos naturales | Lobo, cazador |
 | Libre | Campo de noche | Mapa nuevo, oleadas infinitas | Sin definir |
 
-- Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada.
+- Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
 - La dificultad de una fase arranca donde terminó la anterior.
 - Hay una animación al inicio y otra en cada cambio de fase.
 - Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». El modo libre queda para la 0.5.0 y los desniveles de §2.1, fuera de momento. Decidido por Tomás el 29/12/2026.
@@ -54,14 +54,16 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Dificultad (decidida por Tomás el 29/12/2026)
 
 - **Fase 1:** pide al menos mejoras de nivel 2. **Fase 2:** una formación amplia de nivel 3. **Fase 3:** lo mismo con nivel 4. **Fase 4:** al menos 3 o 4 gatos al nivel máximo, y aun así debe ser difícil.
-- Llenar el mapa de gatos de nivel 2 o 3 no puede bastar para superar la fase 4. Para evitarlo, los enemigos llevan un escudo que el jugador no ve: aguanta mucho daño, pero los gatos con el nivel que pide la fase lo atraviesan y dañan la vida.
-- El escudo está en las cuatro fases y lo atraviesan los gatos de nivel 2, 3, 4 y 5, en ese orden.
+- Llenar el mapa de gatos de nivel 2 o 3 no puede bastar para superar la fase 4.
+- **Todo ataque impacta y quita vida.** No hay escudos que absorban golpes ni probabilidad de fallo, salvo que un jefe final la aplique durante un rato, mientras esté en pantalla. Decidido por Tomás el 30/12/2026.
+- Para premiar las mejoras sin escudo, los enemigos tienen más vida y los gatos con el nivel que pide la fase (2, 3, 4 y 5, en ese orden) hacen más daño. El daño de los demás no se reduce. Es una propuesta de Claude, y el juego no se lo explica al jugador. Con más vida y sin ese daño extra, en las simulaciones ganaban los mapas llenos de gatos de nivel 4 y perdía siempre quien ahorra para el 5.
 - Las mejoras de los niveles altos cuestan más Felipesos, y el precio crece con cada nivel. Los niveles bajos se quedan como están.
 - El coste en experiencia de los niveles 3 y 4 sube y el del 5 baja, a medio camino entre la 0.3.0 y lo que propuso Claude. El 5 baja más que el punto medio exacto, para que la primera victoria no se retrase; Tomás lo aceptó el 29/12/2026.
-- Valores provisionales del escudo, en veces la vida del enemigo, de la primera oleada a la última: Casa de 1,25 a 5; Calle de 2 a 4; Parque de 3 a 6; Campo, ninguno hasta la oleada 5 y de 0,3 a 30 entre la 6 y la 10.
+- Valores provisionales de ese daño, en veces el normal, de la primera oleada a la última: Casa de 2,25 a 6; Calle de 3 a 5; Parque de 4 a 7; Campo, el normal hasta la oleada 5 y de 1,5 a 15 entre la 6 y la 10.
+- El jefe tiene de base 65 de vida; antes, 240. Al perder si se escapa, con más vida no se podía ganar. Provisional.
 - **Economía de la fase 4:** hasta la oleada 5, tener un gato al máximo debe ser muy raro. Quien planifica bien llega a unos 4 en las últimas oleadas; con una mala gestión del dinero no se gana o es muy difícil. Decidido por Tomás el 29/12/2026.
 - Para lograrlo, con valores provisionales: la mejora 5 cuesta entre 2700 y 3960, superar las oleadas 5 a 9 del Campo da entre 1900 y 2400 Felipesos, y en las últimas salen muchos más enemigos, hasta 96 en la 10.
-- En las simulaciones, quien planifica bien tiene 3 gatos al máximo en la oleada 8 y entre 4 y 5 al final, y gana el 26 % de las veces si coloca sin fijarse y el 77 % si coloca bien. Quien nunca ahorra gana el 2 % y el 23 %, y quien compra el primer gato al máximo nada más entrar en el Campo, el 2 % y el 8 %. Sin gatos al máximo no se gana. La primera victoria llega entre las partidas 34 y 54, con una media de 44.
+- En las simulaciones, quien planifica bien tiene 3 gatos al máximo en la oleada 8 y entre 4 y 5 al final, y gana el 29 % de las veces si coloca sin fijarse y el 74 % si coloca bien. Quien nunca ahorra gana el 13 % y el 30 %, y quien compra el primer gato al máximo nada más entrar en el Campo, el 3 % y el 9 %. Sin gatos al máximo no se gana. La primera victoria llega entre las partidas 39 y 49, con una media de 44.
 - **Objetivo:** una curva en la que se note la progresión pero que pida tiempo de juego, que siga fresca tras muchas horas y que motive a superar todas las fases.
 
 ### Mapas al azar
@@ -82,7 +84,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - Cuando haya varios jefes por fase, el jefe también dependerá de la seed.
-- La seed lleva su versión delante, como `4-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `5-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -114,9 +116,9 @@ La velocidad de ataque son **segundos entre ataques**, así que menos es más r�
 | Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia de la última mejora |
 |---|---|---|---|---|---|
 | Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 260.000 (primera rama en 38 a 49 partidas) |
-| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 279.000 (35 a 39) |
-| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 48.000 (30 a 45) |
-| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 130.000 (37 a 46) |
+| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 279.000 (35 a 40) |
+| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 48.000 (29 a 46) |
+| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 130.000 (37 a 45) |
 
 El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
 
@@ -229,7 +231,6 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Contador de presas escapadas de 0 a 100 (§2.1) o vida que baja desde 100 (§7).
 - Desde dónde se mide el alcance. Desde el centro del gato, un alcance de 1 apenas toca el camino de la casilla vecina.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
-- Cuánto cuenta un jefe que escapa.
 
 **De la 0.3.0** (el juego usa valores provisionales, marcados arriba)
 
@@ -239,7 +240,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Reparto de la experiencia entre tiers: el cuarto llega en 10 a 20 partidas, y el quinto, en 30 a 49.
 - Valor de venta. Los precios de los tiers 3, 4 y 5 son provisionales: básico 180, 420 y 3600 (3960 en 5A); lanza piedras 150, 350 y 3000; enfermo y flotador 140, 320 y 2700.
 - Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
-- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa la primera rama en 43 a 66 partidas, más que quien usa los cuatro tipos.
+- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos tarda ahora más de 70 partidas en completar la primera rama, porque el jefe se le escapa antes; quien usa los cuatro tipos, entre 39 y 49.
 
 **Sin fecha**
 

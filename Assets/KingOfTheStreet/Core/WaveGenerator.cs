@@ -10,22 +10,25 @@ namespace KingOfTheStreet.Core
         /// <summary>Null for a plain enemy.</summary>
         public VariantData Variant { get; }
         public float Health { get; }
-        /// <summary>Damage that the shield absorbs.</summary>
-        public float Shield { get; }
-        /// <summary>Upgrades that a troop needs to ignore the shield.</summary>
-        public int ShieldLevel { get; }
+        /// <summary>The run is lost if it escapes.</summary>
+        public bool IsBoss { get; }
+        /// <summary>Multiplies the damage it takes from a troop with enough upgrades.</summary>
+        public float Boost { get; }
+        /// <summary>Upgrades that a troop needs for that.</summary>
+        public int BoostLevel { get; }
         /// <summary>Cells per second.</summary>
         public float Speed { get; }
         /// <summary>Seconds since the previous one.</summary>
         public float Delay { get; }
 
-        internal Spawn(EnemyData enemy, VariantData variant, WaveData wave, int shieldLevel, float delay)
+        internal Spawn(EnemyData enemy, VariantData variant, WaveData wave, int boostLevel, float delay, bool isBoss = false)
         {
             Enemy = enemy;
+            IsBoss = isBoss;
             Variant = variant;
             Health = Math.Max(1f, (float)Math.Round(enemy.health * wave.health * Grow(variant?.health ?? 1f, wave)));
-            Shield = Health * wave.shield;
-            ShieldLevel = shieldLevel;
+            Boost = wave.boost;
+            BoostLevel = boostLevel;
             Speed = enemy.speed * Grow(variant?.speed ?? 1f, wave);
             Delay = delay;
         }
@@ -65,16 +68,16 @@ namespace KingOfTheStreet.Core
                     if (variant != null && variant.points > points)
                         variant = null;
                     points -= variant?.points ?? 1;
-                    spawns.Add(new Spawn(enemy, variant, wave, phase.shieldLevel, delay));
+                    spawns.Add(new Spawn(enemy, variant, wave, phase.boostLevel, delay));
                     delay = pattern.gap * wave.spawnInterval;
                 }
                 delay = pattern.pause * wave.spawnInterval;
             }
 
-            if (waveIndex == phase.waves.Length - 1)
+            if (waveIndex == phase.waves.Length - 1 && phase.bosses.Length > 0)
             {
                 EnemyData boss = data.Enemy(phase.bosses[random.Next(phase.bosses.Length)]);
-                spawns.Add(new Spawn(boss, null, wave, phase.shieldLevel, delay));
+                spawns.Add(new Spawn(boss, null, wave, phase.boostLevel, delay, true));
             }
             return spawns;
         }
