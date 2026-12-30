@@ -54,6 +54,8 @@ Las coordenadas son las de `PhaseMap`: casillas enteras en el centro de cada cas
 10. **Adornos.** `surroundings`, con posición y escala. Si alguno pisa el camino o el agua que salen de la cuadrícula, no se dibuja.
 11. **Atardecer.** Solo en el Campo: `sunset` a pantalla completa, sin bloquear clics.
 
+**Campo de noche**, el mapa del modo infinito. Añadido en la 0.5.0. Son las piezas del Campo pasadas a azul, con el sufijo `_night`, y `moonlight` en lugar de `sunset`. Los gatos y los enemigos no se oscurecen, para que se vean bien. Las luciérnagas son `firefly`, y la ventana del granero está encendida. En `scenery.json` es `night`.
+
 Obstáculos, gatos y enemigos van por encima, como ahora. Los obstáculos se ven en su tamaño con la escala 1,15 que ya tienen sus prefabs.
 
 `tree_autumn` es solo otro dibujo del árbol del Campo. No lo añadas a `scenery.props` de `balance.json`: cambiaría los mapas y obligaría a subir `run.generation`.

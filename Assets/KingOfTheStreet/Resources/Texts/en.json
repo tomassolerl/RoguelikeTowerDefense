@@ -30,6 +30,10 @@
       "value": "Quit"
     },
     {
+      "key": "menu.record",
+      "value": "Record: wave {0}"
+    },
+    {
       "key": "hud.fase",
       "value": "Phase {0}: {1}"
     },
@@ -187,7 +191,7 @@
     },
     {
       "key": "fin.victoria_detalle",
-      "value": "You cleared all {0} phases. If you go on, you get back what your cats cost, but the escaped prey still counts and you earn no experience."
+      "value": "You cleared all {0} phases. If you go on, you get back what your cats cost, but you earn no experience and each escaped prey adds 5 to the ones you already have."
     },
     {
       "key": "fin.seguir",
@@ -207,7 +211,15 @@
     },
     {
       "key": "fin.infinito_detalle",
-      "value": "You reached wave {0} of the endless mode."
+      "value": "You reached wave {0} of the endless mode. Your record is wave {1}."
+    },
+    {
+      "key": "fin.infinito_record",
+      "value": "New record! You reached wave {0} of the endless mode."
+    },
+    {
+      "key": "fin.infinito_practica",
+      "value": "You reached wave {0} of the endless mode. Practice runs do not count for the record."
     },
     {
       "key": "desarrollo.ultima_oleada",
@@ -224,6 +236,10 @@
     {
       "key": "desarrollo.distraer",
       "value": "Put a cat to sleep"
+    },
+    {
+      "key": "desarrollo.borrar_record",
+      "value": "Reset record"
     },
     {
       "key": "desarrollo.otro_mapa",

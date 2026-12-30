@@ -13,6 +13,10 @@ namespace KingOfTheStreet.Core
     {
         public int version;
         public TroopProgress[] troops;
+        /// <summary>Runs in which the last phase was cleared. Since version 3.</summary>
+        public int wins;
+        /// <summary>Wave of the endless mode in which the best run was lost. Zero for none. Since version 3.</summary>
+        public int record;
     }
 
     [Serializable]
@@ -31,7 +35,7 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
@@ -46,7 +50,8 @@ namespace KingOfTheStreet.Core
             if (file.version > CurrentVersion)
                 throw new NotSupportedException("The progress file comes from a later version of the game.");
 
-            var progress = new Progress();
+            // Older files do not say them, so they are zero.
+            var progress = new Progress { Wins = Math.Max(0, file.wins), Record = Math.Max(0, file.record) };
             foreach (TroopProgress troop in file.troops)
             {
                 progress.Add(troop.id, troop.experience);
@@ -78,8 +83,28 @@ namespace KingOfTheStreet.Core
                     experience = pair.Value,
                     upgrades = unlocked.TryGetValue(pair.Key, out List<string> upgrades) ? upgrades.ToArray() : new string[0]
                 });
-            return new ProgressFile { version = CurrentVersion, troops = troops.ToArray() };
+            return new ProgressFile { version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record };
         }
+
+        /// <summary>Runs in which the last phase was cleared.</summary>
+        public int Wins { get; private set; }
+        /// <summary>Wave of the endless mode in which the best run was lost, counting from 1. Zero for none.</summary>
+        public int Record { get; private set; }
+
+        public void AddWin() => Wins++;
+
+        /// <summary>Returns whether it is a new record.</summary>
+        /// <param name="wave">The one in which the run was lost, counting from 1.</param>
+        public bool LoseEndless(int wave)
+        {
+            if (wave <= Record)
+                return false;
+            Record = wave;
+            return true;
+        }
+
+        /// <summary>Only for development.</summary>
+        public void ResetRecord() => Record = 0;
 
         /// <summary>What the type has left to spend.</summary>
         public int ExperienceOf(string troopId) => experience.TryGetValue(troopId, out int points) ? points : 0;

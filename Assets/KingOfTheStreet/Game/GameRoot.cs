@@ -29,6 +29,9 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Hud hud;
         [SerializeField] private DevTools devTools;
         [SerializeField] private GameObject menu;
+        [Tooltip("Holds the record of the endless mode. It hides until there is one.")]
+        [SerializeField] private GameObject recordBox;
+        [SerializeField] private LocalizedText record;
         [SerializeField] private Dialog dialog;
         [SerializeField] private Dialog settings;
         [SerializeField] private CollectionScreen collection;
@@ -446,6 +449,8 @@ namespace KingOfTheStreet.Game
             hud.Visible = false;
             devTools.Visible = false;
             menu.SetActive(true);
+            recordBox.SetActive(progress.Record > 0);
+            record.Set("menu.record", progress.Record);
         }
 
         public void OpenPause()
@@ -484,10 +489,13 @@ namespace KingOfTheStreet.Game
             else if (state == SessionState.Won)
                 OpenVictory();
             else if (session.IsEndless)
-                OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", "fin.infinito_detalle", session.WaveIndex + 1);
+                OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", EndlessDetail(), session.WaveIndex + 1, progress.Record);
             else
                 OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", "fin.derrota_detalle", session.PhaseIndex + 1, session.WaveIndex + 1);
         }
+
+        private string EndlessDetail() =>
+            session.IsPractice ? "fin.infinito_practica" : session.IsNewRecord ? "fin.infinito_record" : "fin.infinito_detalle";
 
         private void OpenVictory()
         {
@@ -568,6 +576,12 @@ namespace KingOfTheStreet.Game
         public void DistractCat() => session.DistractOne();
 
         public void AddMoney() => session.AddMoney(DevTools.Money);
+
+        public void ResetRecord()
+        {
+            progress.ResetRecord();
+            store.Save(progress);
+        }
 
         public void UnlockUpgrades() => session.AllUnlocked = true;
 

@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0 y la 0.4.1 están terminadas y en `main`. En curso, la 0.5.0: costes por rama, colección y modo libre. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1 y la 0.5.0 están terminadas y en `main`. Tomás dirá qué lleva la 0.6.0; hasta entonces no se empieza. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -49,7 +49,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
 - La dificultad de una fase arranca donde terminó la anterior.
 - Hay una animación al inicio y otra en cada cambio de fase.
-- Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». El modo libre queda para la 0.5.0 y los desniveles de §2.1, fuera de momento. Decidido por Tomás el 29/12/2026.
+- Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». Los desniveles de §2.1 quedan fuera, de momento. Decidido por Tomás el 29/12/2026.
 
 ### Dificultad (decidida por Tomás el 29/12/2026)
 
@@ -124,17 +124,20 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Modo libre (0.5.0, decidido por Tomás el 30/12/2026)
 
 - Al ganar la fase 4 la victoria queda guardada y el jugador elige entre terminar o seguir, en el Campo de noche. Si sigue, recupera lo gastado en gatos, y empieza en pausa para que se prepare a su ritmo.
-- Las presas escapadas no vuelven a 0.
+- Las presas escapadas no vuelven a 0. Cada enemigo que llega a la comida suma 5, en vez de 1, y el límite sigue en 100.
 - No hay tope de enemigos: cada oleada trae más, y poco a poco con más vida.
+- Cada 5 oleadas, la cantidad de enemigos da un salto claro, que se mantiene en las siguientes. Con 10 u 11 gatos al máximo se debe notar la presión antes de la oleada 16 y hacer falta colocar más. Decidido por Tomás el 30/12/2026.
 - Jefe cada 10 oleadas hasta la 50 y, desde ahí, cada 5. Sale al azar entre todos los de todas las fases, con la vida adaptada a la oleada.
 - Pueden llegar a estar dormidos a la vez el 75 % de los gatos, pero no se duermen de golpe: a ratos caen 2 juntos, unos segundos después 1, y luego pasan un minuto o dos sin que caiga ninguno.
 - El récord es la oleada en la que se pierde.
 - No se gana experiencia, igual que al jugar con una seed.
-- En el juego se llama «Modo infinito». Faltan el mapa de noche, que de momento es el del Campo, y guardar el récord y la victoria.
-- Valores provisionales, en `endless`, en `balance.json`: 40 enemigos en la oleada 1 y 5 más en cada una; la vida sube un 5,5 % por oleada, y empieza en la mitad que en la última del Campo; los jefes tienen el doble de vida que les daría la oleada, y cada una paga 500 Felipesos.
+- En el juego se llama «Modo infinito». Su mapa es el Campo de noche: las reglas del mapa del Campo, con dibujos propios.
+- El récord se ve en el menú principal, cuando hay uno, y al perder. También se guarda cuántas partidas se han ganado, que todavía no se muestra.
+- Provisional: las partidas con seed no cuentan para el récord ni como victorias, y salir al menú sin perder tampoco cuenta para el récord.
+- Valores provisionales, en `endless`, en `balance.json`: 40 enemigos en la oleada 1 y 5 más en cada una; cada 5 oleadas, el total se multiplica por 1,5 y el tiempo entre enemigos, por 0,6; la vida sube un 13 % por oleada, y empieza en algo más de un tercio de la última del Campo; los jefes tienen el doble de vida que les daría la oleada, y cada una paga 2000 Felipesos, para poder colocar más gatos.
 - Provisional: los gatos se duermen en rachas de 2 o 3 momentos, con 3 a 8 segundos entre ellos y 1 o 2 gatos en cada uno. Después descansan de 60 a 120 segundos. Cada 10 oleadas, las rachas tienen un momento más. Solo cuenta el tiempo de oleada.
 - Provisional: los obstáculos se mueven solo en las oleadas 3 y 7, como en una fase.
-- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 42, a los 47 minutos a velocidad lenta, y uno de cada diez pasa de la 53. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 22; colocando sin fijarse, antes de la 14.
+- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 19, a los 15 minutos a velocidad lenta, y uno de cada diez pasa de la 23. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 16; colocando sin fijarse, antes de la 10. Con el equipo con el que lo probó Tomás, 11 gatos al máximo comprados con el botón de dinero y ninguno más, los primeros escapan hacia la 16 y se pierde hacia la 17. Ninguna partida pasó de la 28, así que no se llega a los jefes cada 5 oleadas; Tomás lo dejó así de momento el 30/12/2026, para revisarlo más adelante.
 
 ### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
 
@@ -236,6 +239,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
 | **0.4.1** | Gatos que se distraen y obstáculos que se mueven. Añadida por Tomás el 30/12/2026 | Sin definir |
 | **0.5.0** | Coste de cada rama según su fuerza, colección de gatos y modo libre. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.6.0** | Por decidir | Sin definir |
+| **0.7.0** | Enemigos y jefes nuevos, y pestaña de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 
@@ -261,7 +266,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
-- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión actual es la 3, que añade las victorias y el récord.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.
