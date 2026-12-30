@@ -165,7 +165,8 @@ namespace KingOfTheStreet.Core
             return best;
         }
 
-        private float RangeBonusOf(Troop troop)
+        /// <summary>In cells: what others add to its range.</summary>
+        public float RangeBonusOf(Troop troop)
         {
             float best = 0f;
             foreach (Troop other in troops)

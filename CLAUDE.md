@@ -142,11 +142,11 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
 
 - Sustituye al botón «Mejoras» del menú principal y del de pausa. Muestra una tarjeta por gato, y cada una abre sus ramas. En una partida también se abren desde el propio gato.
-- Seis huecos con una silueta y un candado anuncian los gatos que faltan, aunque todavía no existen. Los huecos son `Cat Places`, en `Catalog`, y son los mismos que los de la tienda.
+- Seis huecos con una silueta y un candado anuncian los gatos que faltan, aunque alguno todavía no exista. Los huecos son `Cat Places`, en `Catalog`, y son los mismos que los de la tienda.
 
 ### Gatos nuevos (0.6.0 y 0.6.5, decididos por Tomás el 30/12/2026)
 
-Todavía no están en el juego. `Core` ya sabe cómo funcionan los tres de la 0.6.0, pero sus cifras y mejoras son una propuesta de Claude que espera el visto bueno de Tomás: están en `Tools/CoreTests/new-cats.json`, y pasan a `balance.json` cuando las apruebe. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
+Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que propuso Claude y Tomás aprobó el 30/12/2026. Los de la 0.6.5 todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
 
 | Gato | Versión | Zona | Se coloca en | Qué hace | Aspecto |
 |---|---|---|---|---|---|
@@ -157,13 +157,33 @@ Todavía no están en el juego. `Core` ya sabe cómo funcionan los tres de la 0.
 | Cometa | 0.6.5 | 2 | Casilla libre; es volador | El volador sencillo: circuito pequeño y rápido, y araña a los enemigos al pasar | Siamés con bufanda roja, colgado de una cometa. Base: carrete de madera, unido a él por un hilo |
 | OVNI | 0.6.5 | 4 | Casilla libre; es volador | El volador caro y potente: levanta con su rayo a varios enemigos, les hace daño y los suelta más atrás | Lila, con antenas, dentro de un platillo. Base: plataforma con antena parabólica |
 
-- **Diseños:** están en `Design/Gatos`. `los-seis.png` los muestra juntos y hay una imagen de cada uno en su zona. `Fuentes/cats.js` tiene los dibujos en SVG, para exportar los sprites; no es código del juego. Solo está dibujado el aspecto inicial: faltan los de cada mejora.
+- **Diseños:** están en `Design/Gatos`. `los-seis.png` los muestra juntos y hay una imagen de cada uno en su zona. `Fuentes/cats.js` tiene los dibujos en SVG, para exportar los sprites; no es código del juego. `Fuentes/upgrades.js` tiene el aspecto de cada mejora de los tres de la 0.6.0, dibujado por Claude; `mejoras-0.6.0.png` los muestra. De los otros tres solo está el inicial.
 - Los dibujos de los gatos y los enemigos actuales no cambian.
 - **Bolos** solo se puede colocar en una casilla pegada al camino. Provisional: pegada por un lado, no en diagonal. En su imagen está más lejos, pero manda esta regla.
 - **Pájaros altos:** de los gatos actuales, solo los alcanza el lanza piedras; de los nuevos, el Puntero Láser, el Cometa y el OVNI. También el flotador con su 3B. Bolos y Surfista, no. Por eso, desde la 0.6.0 el enfermo, su mancha y «Bilis» ya no les afectan.
-- **Ideas de partida para las ramas**, sin cifras. Músico: A, más ritmo; B, más alcance para los demás; C, «Despertador», para que los gatos cercanos no se duerman. Puntero Láser: A, el daño sube más rápido; B, dos punteros; C, activa «Punto rojo», que hace retroceder a un enemigo. Las de Bolos las propone Claude al empezar la 0.6.0, y las de Cometa, Surfista y OVNI, al empezar la 0.6.5.
+- Las ramas de Cometa, Surfista y OVNI las propone Claude al empezar la 0.6.5.
 - El efecto de varios Músicos sobre un mismo gato no se suma.
-- Al empezar la 0.6.0, Claude prepara cifras y mejoras provisionales, las comprueba con simulaciones y se las enseña a Tomás antes de darlas por buenas.
+- Al empezar cada versión, Claude prepara cifras y mejoras, las comprueba con simulaciones y se las enseña a Tomás antes de darlas por buenas.
+
+**Bolos, Puntero Láser y Músico (aprobados por Tomás el 30/12/2026).** Todas las mejoras y sus precios están en `balance.json`.
+
+| | Bolos | Puntero Láser | Músico |
+|---|---|---|---|
+| Precio | 130 | 140 | 120 |
+| Al colocarlo | 3,5 de daño a cada enemigo que toca la bola, cada 2,5 s; rueda 5 casillas | 2,5 de daño cada 0,5 s; sube un 25 % por segundo, hasta 2,5 veces; alcance medio | Los demás atacan un 15 % más rápido; alcance corto |
+| 1 | Velocidad 2 s | Daño 4 | 20 % |
+| 2 | Daño 4,5 | Alcance largo | Alcance medio |
+| 3A | Ralentiza un 30 %, 1 s | 50 % por segundo, hasta 4 veces | 25 % |
+| 4A | Daño 5,5 | Daño 7 | 35 % |
+| 5A | Ralentiza un 50 %, 2 s; daño 7 | 100 % por segundo, hasta 9 veces | 60 % |
+| 3B | 2 bolas | 2 enemigos a la vez | Los demás ganan 0,5 casillas de alcance |
+| 4B | Velocidad 1,8 s | Daño 6 | Alcance largo |
+| 5B | 3 bolas | 3 enemigos a la vez | Los demás ganan 1,5 casillas y un 35 % de ritmo |
+| 3C | Rueda 6 casillas | Hasta 4 veces | Los gatos a su alcance no se duermen |
+| 4C | Daño 6 | Daño 8 | 25 % |
+| 5C | Activa «Pleno»: una bola recorre todo el camino, con 60 de daño, cada 35 s | Daño 14 y activa «Punto rojo»: el más adelantado retrocede 10 casillas, o 5 si es jefe, cada 25 s | Activa «Concierto»: despierta a todos, que atacan un 60 % más rápido 10 s, cada 45 s |
+
+- Pendiente de revisar jugando: con más tipos de gato en una partida, los actuales tardan más en ganar experiencia. En las simulaciones, al añadir Bolos, el básico pasa de unas 43 partidas por rama a unas 72. De momento los costes se quedan como están.
 
 **Gatos que se mueven (Cometa, Surfista y OVNI)**
 
@@ -376,8 +396,9 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **De la 0.6.0 y la 0.6.5**
 
-- Precio, daño, velocidad, alcance y coste en experiencia de los 6 gatos, y tamaño y velocidad de los circuitos. Los propone Claude, con simulaciones, al empezar cada versión.
-- Las 5 mejoras de cada gato nuevo, con sus cifras, y las ramas de Bolos, Cometa, Surfista y OVNI.
+- Precio, daño, velocidad, alcance y coste en experiencia de Cometa, Surfista y OVNI, y tamaño y velocidad de los circuitos. Los propone Claude, con simulaciones, al empezar la 0.6.5.
+- Las 5 mejoras de esos tres gatos, con sus cifras y sus ramas.
+- Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos».
 - Alcance de la base de los voladores, y si el centro de la ruta se puede cambiar después de colocarlos.
 
 **Sin fecha**

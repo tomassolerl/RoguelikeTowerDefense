@@ -319,7 +319,7 @@ namespace KingOfTheStreet.Core
 
         public string id;
         public string nameKey;
-        /// <summary>Receives the damage, the seconds of the cooldown and the bonus of the mark.</summary>
+        /// <summary>Receives the damage, the seconds of the cooldown, the bonus of the mark, the cells that an enemy and a boss go back, the haste and its seconds.</summary>
         public string textKey;
         public string aim;
         public float cooldown;

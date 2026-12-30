@@ -72,12 +72,19 @@ namespace KingOfTheStreet.Game
         private void Describe(GameSession session, Troop troop)
         {
             TroopData values = troop.Data;
-            ShowDetail(damage, values.damage > 0f ? Texts.Get("tropa.dano", values.damage) : "");
+            ShowDetail(damage, values.damage <= 0f ? "" : values.ramp > 0f
+                ? Texts.Get("tropa.dano_sube", values.damage, Round(values.damage * (1f + values.rampMax)))
+                : Texts.Get("tropa.dano", values.damage));
             ShowDetail(slow, values.slow > 0f ? Texts.Get("tropa.ralentiza", values.slow, values.slowTime) : "");
-            ShowDetail(attackSpeed, Texts.Get("tropa.velocidad", values.attackInterval));
-            ShowDetail(range, session.ReachesWholeMap(values) ? Texts.Get("tropa.alcance_total") : Texts.Get("tropa.alcance", values.range));
+            ShowDetail(attackSpeed, values.IsSupport
+                ? Texts.Get("tropa.ritmo", values.haste)
+                : Texts.Get("tropa.velocidad", Round(values.attackInterval / (1f + session.HasteOf(troop)))));
+            ShowDetail(range, session.ReachesWholeMap(values) ? Texts.Get("tropa.alcance_total") :
+                Texts.Get(values.rolls ? "tropa.recorrido" : "tropa.alcance", Round(values.range + session.RangeBonusOf(troop))));
             ShowDetail(experience, Texts.Get("tropa.experiencia", session.Progress.ExperienceOf(troop.Type.id)));
         }
+
+        private static double Round(float value) => System.Math.Round(value, 2);
 
         // The label is inside its row, next to the icon.
         private static void ShowDetail(Text label, string text)

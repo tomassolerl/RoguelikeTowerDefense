@@ -110,6 +110,7 @@ MonoBehaviour:
   id: 
   body: {fileID: 6696079732139865939}
   upgrades: []
+  muzzles: []
   attackTime: 0.18
   attackGrowth: 0.18
   leapTime: 0.45

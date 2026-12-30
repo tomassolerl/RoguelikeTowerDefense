@@ -58,6 +58,12 @@ namespace KingOfTheStreet.Game
         [SerializeField] private SpriteRenderer stain;
         [SerializeField] private SpriteRenderer splash;
         [SerializeField] private SpriteRenderer bomb;
+        [Tooltip("A laser beam. It stretches sideways, from the cat to the enemy.")]
+        [SerializeField] private SpriteRenderer laserBeam;
+        [Tooltip("The dot of the laser, on the enemy.")]
+        [SerializeField] private SpriteRenderer laserDot;
+        [Tooltip("What rises from the cats that play music.")]
+        [SerializeField] private SpriteRenderer note;
 
         [Header("Colours of the range")]
         [SerializeField] private Color allowed = Color.white;
@@ -76,11 +82,20 @@ namespace KingOfTheStreet.Game
         [Header("Seconds")]
         [SerializeField] private float splashTime = 0.2f;
         [SerializeField] private float bombTime = 0.35f;
+        [Tooltip("That a note takes to rise and fade out.")]
+        [SerializeField] private float noteTime = 1.1f;
+        [Tooltip("Between one note of a cat and the next.")]
+        [SerializeField] private float noteEvery = 1.4f;
 
         private readonly Dictionary<Enemy, EnemyView> enemies = new Dictionary<Enemy, EnemyView>();
         private readonly Dictionary<Troop, TroopView> troops = new Dictionary<Troop, TroopView>();
         private readonly Dictionary<Projectile, SpriteRenderer> projectiles = new Dictionary<Projectile, SpriteRenderer>();
         private readonly Dictionary<Stain, SpriteRenderer> stains = new Dictionary<Stain, SpriteRenderer>();
+        private readonly Dictionary<Ball, SpriteRenderer> balls = new Dictionary<Ball, SpriteRenderer>();
+        /// <summary>They are used again and again. The ones left over are hidden.</summary>
+        private readonly List<(SpriteRenderer beam, SpriteRenderer dot)> beams = new List<(SpriteRenderer, SpriteRenderer)>();
+        private readonly List<SpriteRenderer> rolled = new List<SpriteRenderer>();
+        private float noteWait;
         /// <summary>In the order of the map, with the size of each one.</summary>
         private readonly List<(SpriteRenderer view, Vector3 size)> props = new List<(SpriteRenderer, Vector3)>();
         private readonly List<SpriteRenderer> propPlaces = new List<SpriteRenderer>();
@@ -91,6 +106,7 @@ namespace KingOfTheStreet.Game
         private GameSession session;
         private TroopData rangeTroop;
         private Vector2 rangePosition;
+        private float rangeBonus;
 
         public Troop Selected { get; set; }
 
@@ -130,6 +146,9 @@ namespace KingOfTheStreet.Game
             troops.Clear();
             projectiles.Clear();
             stains.Clear();
+            balls.Clear();
+            beams.Clear();
+            rolled.Clear();
             props.Clear();
             propPlaces.Clear();
             hidden.Clear();
@@ -151,14 +170,17 @@ namespace KingOfTheStreet.Game
                 return;
             RefreshEnemies();
             RefreshTroops();
+            RefreshBeams();
             RefreshProjectiles();
+            RefreshBalls();
             RefreshStains();
             RefreshProps();
+            PlayMusic();
 
             bool showRange = Selected != null;
             range.enabled = showRange;
             if (showRange)
-                PlaceRange(ToVector(Selected.Position), Selected.Data, allowed);
+                PlaceRange(ToVector(Selected.Position), Selected.Data, session.RangeBonusOf(Selected), true);
             else
                 HideHidden();
             preview.enabled = false;
@@ -179,7 +201,7 @@ namespace KingOfTheStreet.Game
             preview.color = fits ? Color.white : forbidden;
             preview.transform.localPosition = position;
             range.enabled = true;
-            PlaceRange(position, troop, fits ? allowed : forbidden);
+            PlaceRange(position, troop, 0f, fits);
         }
 
         /// <summary>Shows a prop where the player drags it. Call it after <see cref="Refresh"/>.</summary>
@@ -218,24 +240,53 @@ namespace KingOfTheStreet.Game
             range.color = aim;
         }
 
-        private void PlaceRange(Vector2 position, TroopData troop, Color color)
+        /// <param name="bonus">What others add to its range.</param>
+        private void PlaceRange(Vector2 position, TroopData troop, float bonus, bool fits)
         {
             // A circle around the whole map would only tint it.
-            range.enabled &= !session.ReachesWholeMap(troop);
+            range.enabled &= !troop.rolls && !session.ReachesWholeMap(troop);
             range.transform.localPosition = position;
-            range.transform.localScale = Vector3.one * (session.RangeOf(troop) * 2f);
-            range.color = color;
-            ShowHidden(position, troop);
+            range.transform.localScale = Vector3.one * ((session.RangeOf(troop) + bonus) * 2f);
+            range.color = fits ? allowed : forbidden;
+            // Props do not stop a ball or the music.
+            if (troop.rolls || troop.IsSupport)
+                HideHidden();
+            else
+                ShowHidden(position, troop, bonus);
+            if (troop.rolls && fits)
+                ShowRoll(troop, new Cell(Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.y)), bonus);
+        }
+
+        /// <summary>Paints the road that the ball of a troop would cover from there.</summary>
+        private void ShowRoll(TroopData troop, Cell cell, float bonus)
+        {
+            (float from, float to) = session.RollOf(troop, cell, bonus);
+            int used = 0;
+            // The road of the cells outside the grid is not on the screen.
+            for (float distance = to; distance >= Mathf.Max(1f, from); distance--)
+            {
+                if (used == rolled.Count)
+                {
+                    SpriteRenderer square = Instantiate(hiddenRoad, map);
+                    square.transform.localScale = Vector3.one * 0.94f;
+                    square.color = propPlace;
+                    rolled.Add(square);
+                }
+                rolled[used].enabled = true;
+                rolled[used].transform.localPosition = ToVector(session.Route.PositionAt(distance));
+                used++;
+            }
         }
 
         // Paints red the road that is within range but behind a prop.
-        private void ShowHidden(Vector2 position, TroopData troop)
+        private void ShowHidden(Vector2 position, TroopData troop, float bonus)
         {
-            if (rangeTroop == troop && rangePosition == position)
+            if (rangeTroop == troop && rangePosition == position && rangeBonus == bonus)
                 return;
             HideHidden();
             rangeTroop = troop;
             rangePosition = position;
+            rangeBonus = bonus;
 
             var from = new Point(position.x, position.y);
             // At least a tenth of a cell, so that a tiny prefab cannot freeze the game.
@@ -246,7 +297,7 @@ namespace KingOfTheStreet.Game
                     for (float y = (square - 1f) / 2f; y < 0.5f; y += square)
                     {
                         var to = new Point(cell.x + x, cell.y + y);
-                        if (from.DistanceTo(to) > session.RangeOf(troop) || session.Map.CanSee(from, to))
+                        if (from.DistanceTo(to) > session.RangeOf(troop) + bonus || session.Map.CanSee(from, to))
                             continue;
                         if (used == hidden.Count)
                             hidden.Add(Instantiate(hiddenRoad, map));
@@ -260,6 +311,8 @@ namespace KingOfTheStreet.Game
         {
             rangeTroop = null;
             foreach (SpriteRenderer square in hidden)
+                square.enabled = false;
+            foreach (SpriteRenderer square in rolled)
                 square.enabled = false;
         }
 
@@ -425,6 +478,109 @@ namespace KingOfTheStreet.Game
             RemoveUnseen(projectiles);
         }
 
+        private void RefreshBalls()
+        {
+            seen.Clear();
+            foreach (Ball ball in session.Balls)
+            {
+                seen.Add(ball);
+                Vector2 position = ToVector(ball.Position);
+                if (!balls.TryGetValue(ball, out SpriteRenderer view))
+                {
+                    balls.Add(ball, view = Instantiate(catalog.ProjectileOf(ball.Source.projectile), units));
+                    view.transform.localPosition = position;
+                    if (ball.IsAbility)
+                        view.transform.localScale *= 1.6f;
+                }
+                // It turns as much as it rolls.
+                Vector2 step = position - (Vector2)view.transform.localPosition;
+                float turn = Mathf.Abs(step.x) > Mathf.Abs(step.y) ? -step.x : step.y;
+                view.transform.Rotate(0f, 0f, turn / (view.transform.localScale.x * 0.5f) * Mathf.Rad2Deg);
+                view.transform.localPosition = position;
+                view.sortingOrder = OrderAt(position.y);
+            }
+            RemoveUnseen(balls);
+        }
+
+        private void RefreshBeams()
+        {
+            int used = 0;
+            foreach (Troop troop in session.Troops)
+            {
+                int beam = 0;
+                foreach (Enemy enemy in troop.PointedAt)
+                {
+                    Vector2 from = troops[troop].MuzzleOf(beam++);
+                    if (!enemy.IsActive)
+                        continue;
+                    if (used == beams.Count)
+                        beams.Add((Instantiate(laserBeam, units), Instantiate(laserDot, units)));
+                    PlaceBeam(beams[used++], from, ToVector(enemy.Position), troop.RampOn(enemy));
+                }
+            }
+            for (int i = 0; i < beams.Count; i++)
+                beams[i].beam.enabled = beams[i].dot.enabled = i < used;
+        }
+
+        /// <param name="ramp">From 0 to 1. The more damage it does, the wider it is.</param>
+        private void PlaceBeam((SpriteRenderer beam, SpriteRenderer dot) view, Vector2 from, Vector2 to, float ramp)
+        {
+            Vector2 way = to - from;
+            float growth = Mathf.Lerp(0.55f, 1.3f, ramp);
+            view.beam.transform.localPosition = (from + to) / 2f;
+            view.beam.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
+            view.beam.transform.localScale = new Vector3(way.magnitude, laserBeam.transform.localScale.y * growth, 1f);
+            view.dot.transform.localPosition = to;
+            view.dot.transform.localScale = laserDot.transform.localScale * growth;
+        }
+
+        // The cats that play for others do not attack, so this is what shows that they are at work.
+        private void PlayMusic()
+        {
+            noteWait -= Time.deltaTime;
+            if (noteWait > 0f || session.State != SessionState.Fighting)
+                return;
+            noteWait = noteEvery;
+            foreach (Troop troop in session.Troops)
+                if (troop.Data.IsSupport && !troop.IsDistracted)
+                    Play(troop);
+        }
+
+        private void Play(Troop troop)
+        {
+            troops[troop].Attack();
+            StartCoroutine(RaiseNote(ToVector(troop.Position)));
+        }
+
+        private IEnumerator RaiseNote(Vector2 position)
+        {
+            SpriteRenderer view = Instantiate(note, units);
+            float side = UnityEngine.Random.Range(-0.35f, 0.35f);
+            for (float t = 0f; t < noteTime; t += Time.deltaTime)
+            {
+                float progress = t / noteTime;
+                view.transform.localPosition = position + new Vector2(side + 0.08f * Mathf.Sin(progress * 9f), 0.35f + 0.7f * progress);
+                SetAlpha(view, note.color.a * Mathf.Clamp01(2f - 2f * progress));
+                yield return null;
+            }
+            Destroy(view.gameObject);
+        }
+
+        /// <summary>The dot that sends an enemy back, where it was.</summary>
+        private IEnumerator FlashDot(Vector2 position)
+        {
+            SpriteRenderer view = Instantiate(laserDot, units);
+            view.transform.localPosition = position;
+            for (float t = 0f; t < bombTime; t += Time.deltaTime)
+            {
+                float progress = t / bombTime;
+                view.transform.localScale = laserDot.transform.localScale * Mathf.Lerp(1f, 5f, progress);
+                SetAlpha(view, laserDot.color.a * (1f - progress));
+                yield return null;
+            }
+            Destroy(view.gameObject);
+        }
+
         private void RefreshStains()
         {
             seen.Clear();
@@ -470,6 +626,11 @@ namespace KingOfTheStreet.Game
                 StartCoroutine(DropBomb(ToVector(point)));
             else if (ability.aim == AbilityData.AimNearest && troops.TryGetValue(troop, out TroopView view))
                 view.LeapTo(ToVector(point));
+            else if (ability.aim == AbilityData.AimFirst)
+                StartCoroutine(FlashDot(ToVector(point)));
+            else if (ability.aim == AbilityData.AimTroops)
+                foreach (Troop other in session.Troops)
+                    Play(other);
         }
 
         private IEnumerator DropBomb(Vector2 position)

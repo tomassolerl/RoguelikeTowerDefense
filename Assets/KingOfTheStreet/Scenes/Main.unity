@@ -196,6 +196,9 @@ MonoBehaviour:
   - {fileID: 3318079643324680224, guid: 725589cf43e1db3449ef23b493fa0b3e, type: 3}
   - {fileID: 5819923950926663516, guid: d07a35d6a1d234f44a33373454dcb969, type: 3}
   - {fileID: 6286428376693821687, guid: 19487283e0b3b6d4f9e3a693d42d8104, type: 3}
+  - {fileID: 5141672741373150169, guid: 1bad02e86243fd61e3d938ba15edd8bc, type: 3}
+  - {fileID: 5731785518781157719, guid: 3e5b39ee6da99a4688797a4b69f4212f, type: 3}
+  - {fileID: 5238229734281340604, guid: 74bdc46693e8bdb0fb8d69e4313330b1, type: 3}
   cardColors:
   - id: basic_cat
     color: {r: 0.560784, g: 0.780392, b: 0.909804, a: 1}
@@ -205,6 +208,12 @@ MonoBehaviour:
     color: {r: 0.788235, g: 0.65098, b: 0.862745, a: 1}
   - id: float_cat
     color: {r: 0.423529, g: 0.768628, b: 0.909804, a: 1}
+  - id: bowling_cat
+    color: {r: 0.498039, g: 0.815686, b: 0.760784, a: 1}
+  - id: music_cat
+    color: {r: 0.960784, g: 0.721569, b: 0.784314, a: 1}
+  - id: laser_cat
+    color: {r: 0.94902, g: 0.647059, b: 0.607843, a: 1}
   catPlaces: 10
   enemies:
   - {fileID: 7465262579315601476, guid: 1a2e5231ccc223e4785fa860ede90b1e, type: 3}
@@ -226,6 +235,8 @@ MonoBehaviour:
     prefab: {fileID: 3515431555858514735, guid: 77276c77ebd2b7a4ab9db6a89276bcf8, type: 3}
   - id: cork
     prefab: {fileID: 4885380289884115081, guid: c8070558a8878c7459ca4063c2bf7183, type: 3}
+  - id: bowling_ball
+    prefab: {fileID: 1099955218576067465, guid: 0b2c509a6f2049a24eca7b32b82bfa7c, type: 3}
   grounds:
   - phase: house
     floor: {fileID: 21300000, guid: 7b43be2d0096f440153ba0eac1c84cf3, type: 3}
@@ -622,6 +633,9 @@ MonoBehaviour:
   stain: {fileID: 3583074334340540545, guid: ffe31f1e4a631e042a2f1c751dcc43d8, type: 3}
   splash: {fileID: 1050862916177582569, guid: b83e37bb0ac939645bd2ea20c66e3de8, type: 3}
   bomb: {fileID: 69658293737796096, guid: 763adfd47a5713642924ec9ffeb94345, type: 3}
+  laserBeam: {fileID: 716337616343177748, guid: d4ed854e270ceefb8520d3c44d290b50, type: 3}
+  laserDot: {fileID: 290370143786614040, guid: c467715688ebbcff3d280cdff3dff2a5, type: 3}
+  note: {fileID: 233086058647917475, guid: 983e42ed30801a539f86f82d053cdd15, type: 3}
   allowed: {r: 1, g: 1, b: 1, a: 0.6}
   forbidden: {r: 1, g: 0.25, b: 0.2, a: 0.6}
   aim: {r: 1, g: 0.45, b: 0.2, a: 0.9}
@@ -631,6 +645,8 @@ MonoBehaviour:
   propPlace: {r: 0.35, g: 0.85, b: 0.45, a: 0.55}
   splashTime: 0.2
   bombTime: 0.35
+  noteTime: 1.1
+  noteEvery: 1.4
 --- !u!4 &453437682
 Transform:
   m_ObjectHideFlags: 0

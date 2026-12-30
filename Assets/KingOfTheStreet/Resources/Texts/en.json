@@ -568,6 +568,110 @@
     {
       "key": "desarrollo.perder_gatos",
       "value": "Lose the cats"
+    },
+    {
+      "key": "tropa.gato_bolos",
+      "value": "Bowling cat"
+    },
+    {
+      "key": "tropa.gato_musico",
+      "value": "Musician cat"
+    },
+    {
+      "key": "tropa.gato_puntero_laser",
+      "value": "Laser pointer cat"
+    },
+    {
+      "key": "tropa.gato_bolos_detalle",
+      "value": "Throws a ball that rolls along the road and hits everyone it meets. It goes next to the road."
+    },
+    {
+      "key": "tropa.gato_musico_detalle",
+      "value": "It does not attack: its guitar makes nearby cats attack faster."
+    },
+    {
+      "key": "tropa.gato_puntero_laser_detalle",
+      "value": "Its damage grows while it keeps the same target. It is the boss specialist."
+    },
+    {
+      "key": "tropa.dano_sube",
+      "value": "Damage: {0} to {1}"
+    },
+    {
+      "key": "tropa.recorrido",
+      "value": "Roll: {0}"
+    },
+    {
+      "key": "tropa.ritmo",
+      "value": "Others: +{0:0%}"
+    },
+    {
+      "key": "mejora.mareo",
+      "value": "The ball slows by {0:0%} for {1} s"
+    },
+    {
+      "key": "mejora.mareo_fuerte",
+      "value": "The ball slows by {0:0%} for {1} s and deals {2} damage"
+    },
+    {
+      "key": "mejora.bolas",
+      "value": "Throws {0} balls in a row"
+    },
+    {
+      "key": "mejora.recorrido",
+      "value": "The ball rolls {0} cells"
+    },
+    {
+      "key": "mejora.subida",
+      "value": "Its damage grows by {0:0%} each second, up to {1:0%} more"
+    },
+    {
+      "key": "mejora.subida_maxima",
+      "value": "Its damage can grow up to {0:0%} more"
+    },
+    {
+      "key": "mejora.punteros",
+      "value": "Points at {0} enemies at once"
+    },
+    {
+      "key": "mejora.ritmo",
+      "value": "Cats within its range attack {0:0%} faster"
+    },
+    {
+      "key": "mejora.alcance_otros",
+      "value": "Cats within its range reach {0} cells further"
+    },
+    {
+      "key": "mejora.alcance_ritmo",
+      "value": "Cats within its range reach {0} cells further and attack {1:0%} faster"
+    },
+    {
+      "key": "mejora.despierta",
+      "value": "Cats within its range do not fall asleep"
+    },
+    {
+      "key": "habilidad.pleno",
+      "value": "Strike"
+    },
+    {
+      "key": "habilidad.punto_rojo",
+      "value": "Red dot"
+    },
+    {
+      "key": "habilidad.concierto",
+      "value": "Concert"
+    },
+    {
+      "key": "habilidad.pleno_detalle",
+      "value": "A ball rolls along the whole road and deals {0} damage to each enemy. Cooldown: {1} s"
+    },
+    {
+      "key": "habilidad.punto_rojo_detalle",
+      "value": "The enemy furthest ahead goes back {3} cells, or {4} if it is a boss. Cooldown: {1} s"
+    },
+    {
+      "key": "habilidad.concierto_detalle",
+      "value": "Wakes up every cat, and they attack {5:0%} faster for {6} s. Cooldown: {1} s"
     }
   ]
 }

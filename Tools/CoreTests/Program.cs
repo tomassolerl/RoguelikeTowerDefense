@@ -74,14 +74,12 @@ internal static class Program
     /// <summary>The same file that the game ships.</summary>
     public static GameData LoadGame() => Load<GameData>("Resources/Data/balance.json");
 
-    /// <summary>With the cats that are still a proposal, which the game does not have.</summary>
+    /// <summary>The same, for a player who has already found every cat.</summary>
     public static GameData LoadWithNewCats()
     {
         GameData data = LoadGame();
-        var more = JsonSerializer.Deserialize<GameData>(
-            File.ReadAllText(Path.Combine(Root, "Tools", "CoreTests", "new-cats.json")), new JsonSerializerOptions { IncludeFields = true });
-        data.troops = data.troops.Concat(more.troops).ToArray();
-        data.abilities = data.abilities.Concat(more.abilities).ToArray();
+        foreach (TroopData troop in data.troops)
+            troop.unlockPhase = "";
         return data;
     }
 
