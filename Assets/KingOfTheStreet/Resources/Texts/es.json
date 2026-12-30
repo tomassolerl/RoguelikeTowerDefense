@@ -122,6 +122,10 @@
       "value": "Un gato se ha dormido: arrástralo a otra casilla"
     },
     {
+      "key": "hud.gato_en_la_red",
+      "value": "¡Un gato está en la red! Volverá a su casilla en unos segundos."
+    },
+    {
       "key": "dormido.titulo",
       "value": "¡Un gato se ha dormido!"
     },
@@ -428,6 +432,10 @@
     {
       "key": "tropa.vender",
       "value": "Vender por {0}"
+    },
+    {
+      "key": "tropa.en_la_red",
+      "value": "En la red"
     },
     {
       "key": "mejora.nombre",
@@ -894,6 +902,22 @@
       "value": "Peatón con paraguas"
     },
     {
+      "key": "enemigo.cuervo",
+      "value": "Cuervo"
+    },
+    {
+      "key": "enemigo.nino",
+      "value": "Niño"
+    },
+    {
+      "key": "enemigo.bulldog",
+      "value": "Bulldog"
+    },
+    {
+      "key": "enemigo.perrera",
+      "value": "Señor de la perrera"
+    },
+    {
       "key": "jefe.robot_aspirador",
       "value": "Es el más lento y el que más aguanta."
     },
@@ -924,6 +948,22 @@
     {
       "key": "jefe.peaton",
       "value": "A ratos abre el paraguas: va algo más lento, pero la mitad de los ataques rebotan. El Puntero Láser y las habilidades siempre le dan."
+    },
+    {
+      "key": "jefe.cuervo",
+      "value": "A ratos alza el vuelo. Mientras vuela, solo le dan los gatos que alcanzan a los pájaros altos."
+    },
+    {
+      "key": "jefe.nino",
+      "value": "Le encantan los gatos. Corre a saludar a los que están junto al camino, y ellos se apartan."
+    },
+    {
+      "key": "jefe.bulldog",
+      "value": "Empieza lento y resistente. Cuanta menos vida le queda, más corre."
+    },
+    {
+      "key": "jefe.perrera",
+      "value": "Se lleva en la red a un gato que esté junto al camino. A los pocos segundos, el gato se escapa y vuelve a su casilla."
     },
     {
       "key": "jefe.titulo",

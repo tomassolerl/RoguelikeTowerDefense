@@ -240,6 +240,14 @@ MonoBehaviour:
     color: {r: 0.952941, g: 0.725490, b: 0.862745, a: 1}
   - id: pedestrian
     color: {r: 0.964706, g: 0.866667, b: 0.603922, a: 1}
+  - id: crow
+    color: {r: 0.749020, g: 0.850980, b: 0.784314, a: 1}
+  - id: kid
+    color: {r: 0.976471, g: 0.843137, b: 0.658824, a: 1}
+  - id: bulldog
+    color: {r: 0.913725, g: 0.776471, b: 0.643137, a: 1}
+  - id: dog_catcher
+    color: {r: 0.709804, g: 0.827451, b: 0.933333, a: 1}
   catPlaces: 10
   enemies:
   - {fileID: 7465262579315601476, guid: 1a2e5231ccc223e4785fa860ede90b1e, type: 3}
@@ -252,6 +260,10 @@ MonoBehaviour:
   - {fileID: 5962365447919018870, guid: 0a33b8dbe29526d00d4cd6c950ddde7d, type: 3}
   - {fileID: 6443079133853675540, guid: 13d029aceda5e937f8662f474dbf3692, type: 3}
   - {fileID: 6819790717631187569, guid: 981bc65663fdb44929b75fa3688f6fee, type: 3}
+  - {fileID: 224409555868283660, guid: 988a1ef17d24b003d0a35ccb66b3c99b, type: 3}
+  - {fileID: 6208153931063924456, guid: ee6a0a3569f1b2e182d1ceeb2f1f8f77, type: 3}
+  - {fileID: 284177194680881708, guid: be31bf927666b27db13e9df2ec651316, type: 3}
+  - {fileID: 6590864380350349039, guid: 1ce439741fb11c7727abc2c11adf3a83, type: 3}
   props:
   - id: container
     prefab: {fileID: 5285854366321587585, guid: 03c0fbfb53971da4e89ef5651b3dbedc, type: 3}

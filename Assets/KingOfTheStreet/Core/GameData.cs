@@ -469,6 +469,30 @@ namespace KingOfTheStreet.Core
         public float umbrellaSlow;
         /// <summary>From 0 to 1: how likely each usual attack is to bounce off it while it is open. Abilities and lasers never do.</summary>
         public float umbrellaBounce;
+
+        /// <summary>Times that it flies high, one in each equal part of the road, at a point that comes from the seed. Meanwhile, only the troops with <see cref="TroopData.reachesHigh"/> hit it.</summary>
+        public int flights;
+        /// <summary>Seconds that it flies each time.</summary>
+        public float flightTime;
+        /// <summary>In cells: the last stretch of the road, in which it never flies.</summary>
+        public float flightFree;
+
+        /// <summary>Most cats beside the road that it runs to greet, at <see cref="dashSpeed"/>. Each one steps aside to a cell away from the road.</summary>
+        public int greetings;
+        /// <summary>In cells of road: how far from the cat it starts to run.</summary>
+        public float greetFrom;
+        /// <summary>In cells: the last stretch of the road, in which it greets nobody.</summary>
+        public float greetFree;
+        /// <summary>The troops that it does not greet, besides the ones on the water.</summary>
+        public string[] greetSkips;
+
+        /// <summary>Cells per second with hardly any health left. It gets there little by little from <see cref="speed"/>. Zero if it never changes.</summary>
+        public float rageSpeed;
+
+        /// <summary>Most cats beside the road that it takes away for a while, one in each equal part of the road. Never the ones on the water or in the air.</summary>
+        public int catches;
+        /// <summary>Seconds that it takes each one.</summary>
+        public float catchTime;
     }
 
     /// <summary>

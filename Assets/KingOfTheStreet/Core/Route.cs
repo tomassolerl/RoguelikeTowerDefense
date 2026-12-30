@@ -97,11 +97,25 @@ namespace KingOfTheStreet.Core
         public float? Beside(Cell cell)
         {
             float? best = null;
-            foreach (Cell next in new[] { new Cell(cell.x - 1, cell.y), new Cell(cell.x + 1, cell.y), new Cell(cell.x, cell.y - 1), new Cell(cell.x, cell.y + 1) })
+            foreach (Cell next in SidesOf(cell))
                 if (Contains(next))
                     best = Math.Max(best ?? 0f, DistanceOf(next));
             return best;
         }
+
+        /// <summary>The points of the road that touch a side of the cell, from the first to the last.</summary>
+        internal List<float> AllBeside(Cell cell)
+        {
+            var places = new List<float>();
+            foreach (Cell next in SidesOf(cell))
+                if (Contains(next))
+                    places.Add(DistanceOf(next));
+            places.Sort();
+            return places;
+        }
+
+        internal static Cell[] SidesOf(Cell cell) =>
+            new[] { new Cell(cell.x - 1, cell.y), new Cell(cell.x + 1, cell.y), new Cell(cell.x, cell.y - 1), new Cell(cell.x, cell.y + 1) };
 
         private float SegmentLength(int i) =>
             Math.Abs(corners[i].x - corners[i - 1].x) + Math.Abs(corners[i].y - corners[i - 1].y);

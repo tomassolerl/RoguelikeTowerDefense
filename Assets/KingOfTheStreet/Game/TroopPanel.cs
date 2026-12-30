@@ -35,8 +35,13 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Text sellLabel;
 
         private Catalog catalog;
+        private Button sell;
 
-        public void Init(Catalog newCatalog) => catalog = newCatalog;
+        public void Init(Catalog newCatalog)
+        {
+            catalog = newCatalog;
+            sell = sellLabel.GetComponentInParent<Button>(true);
+        }
 
         /// <param name="troop">Null hides the panel.</param>
         public void Refresh(GameSession session, Troop troop)
@@ -54,7 +59,9 @@ namespace KingOfTheStreet.Game
                 ? Texts.Get("tropa.nivel", troop.Level, UpgradeData.MaxTier)
                 : Texts.Get("tropa.nivel_rama", troop.Level, UpgradeData.MaxTier, troop.Branch.ToUpperInvariant());
             Describe(session, troop);
-            sellLabel.text = Texts.Get("tropa.vender", session.SellValue(troop));
+            // A boss carries it, and nobody can sell it until it is back.
+            sell.interactable = !troop.IsCaught;
+            sellLabel.text = troop.IsCaught ? Texts.Get("tropa.en_la_red") : Texts.Get("tropa.vender", session.SellValue(troop));
 
             AbilityData active = session.AbilityOf(troop);
             ability.gameObject.SetActive(active != null);

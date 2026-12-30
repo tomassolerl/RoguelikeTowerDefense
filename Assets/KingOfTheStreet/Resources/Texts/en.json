@@ -122,6 +122,10 @@
       "value": "A cat fell asleep: drag it to another cell"
     },
     {
+      "key": "hud.gato_en_la_red",
+      "value": "A cat is in the net! It will be back in its cell in a few seconds."
+    },
+    {
       "key": "dormido.titulo",
       "value": "A cat fell asleep!"
     },
@@ -428,6 +432,10 @@
     {
       "key": "tropa.vender",
       "value": "Sell for {0}"
+    },
+    {
+      "key": "tropa.en_la_red",
+      "value": "In the net"
     },
     {
       "key": "mejora.nombre",
@@ -894,6 +902,22 @@
       "value": "Pedestrian with an umbrella"
     },
     {
+      "key": "enemigo.cuervo",
+      "value": "Crow"
+    },
+    {
+      "key": "enemigo.nino",
+      "value": "Child"
+    },
+    {
+      "key": "enemigo.bulldog",
+      "value": "Bulldog"
+    },
+    {
+      "key": "enemigo.perrera",
+      "value": "Dog catcher"
+    },
+    {
       "key": "jefe.robot_aspirador",
       "value": "It is the slowest and the toughest."
     },
@@ -924,6 +948,22 @@
     {
       "key": "jefe.peaton",
       "value": "From time to time it opens its umbrella: it goes a bit slower, but half of the attacks bounce off. The laser pointer and abilities always hit."
+    },
+    {
+      "key": "jefe.cuervo",
+      "value": "From time to time it takes off. While it flies, only the cats that reach high-flying birds can hit it."
+    },
+    {
+      "key": "jefe.nino",
+      "value": "This child loves cats and runs to greet the ones beside the road, so they step aside."
+    },
+    {
+      "key": "jefe.bulldog",
+      "value": "It starts slow and tough. The less health it has left, the faster it runs."
+    },
+    {
+      "key": "jefe.perrera",
+      "value": "He takes a cat beside the road away in his net. After a few seconds, the cat escapes and goes back to its cell."
     },
     {
       "key": "jefe.titulo",

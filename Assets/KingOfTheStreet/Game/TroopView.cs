@@ -23,6 +23,9 @@ namespace KingOfTheStreet.Game
         [Tooltip("Its colour while the noise of a boss makes it attack more slowly.")]
         [SerializeField] private Color deafened = new Color(0.95f, 0.62f, 0.85f);
 
+        [Tooltip("How much of it shows in its cell while a boss carries it.")]
+        [SerializeField, Range(0f, 1f)] private float awayAlpha = 0.3f;
+
         [Header("Only for the cats that move")]
         [Tooltip("What stays where the cat was placed. The player selects the cat there.")]
         [SerializeField] private SpriteRenderer stand;
@@ -129,7 +132,9 @@ namespace KingOfTheStreet.Game
         /// <param name="isDeafened">Whether the noise of a boss makes it attack more slowly.</param>
         public void Refresh(Troop troop, bool isDeafened)
         {
-            body.color = isDeafened ? deafened : Color.white;
+            Color color = isDeafened ? deafened : Color.white;
+            color.a = troop.IsCaught ? awayAlpha : 1f;
+            body.color = color;
             if (level != troop.Level)
             {
                 level = troop.Level;
