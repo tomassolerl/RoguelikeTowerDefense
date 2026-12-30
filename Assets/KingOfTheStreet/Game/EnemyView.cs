@@ -34,6 +34,9 @@ namespace KingOfTheStreet.Game
 
         public string Id => id;
 
+        /// <param name="variant">Null for the plain enemy.</param>
+        public Sprite PictureOf(VariantData variant) => variant == null ? body.sprite : Picture.Find(variants, variant.id, body);
+
         public void Init(Enemy enemy)
         {
             size = transform.localScale;
@@ -42,7 +45,7 @@ namespace KingOfTheStreet.Game
             if (enemy.Variant != null)
             {
                 size *= enemy.Variant.size;
-                body.sprite = Picture.Find(variants, enemy.Variant.id, body);
+                body.sprite = PictureOf(enemy.Variant);
             }
             mark.gameObject.SetActive(false);
             dizzy.gameObject.SetActive(false);

@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0 y la 0.6.5 están terminadas y en `main`. La siguiente es la 0.7.0, que todavía no ha empezado. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0 y la 0.6.5 están terminadas y en `main`. La 0.7.0 está en marcha: primero las estadísticas y después los enemigos y los jefes, que diseña Tomás. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -268,6 +268,19 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión, de 1 casilla de ancho y 12 de daño, que atraviesa a todos los que estén en línea.
 - **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, hace 60 de daño, moja a todos y los empuja 4 casillas, o 1 al jefe, cada 40 s. No alcanza a los pájaros altos.
 
+### Estadísticas (0.7.0, decididas por Tomás el 30/12/2026)
+
+- Un botón del menú principal, debajo de «Colección», abre una pantalla con cuatro apartados. Los datos los pidió Tomás; el diseño y las reglas de cuenta los propuso Claude, y Tomás los aceptó.
+  - **General:** partidas jugadas, veces que se ha superado cada fase y ronda más alta.
+  - **Gatos:** veces que se ha colocado cada uno. Al pulsarlo, veces que se ha comprado cada mejora con Felipesos. Los que faltan salen con silueta y candado.
+  - **Enemigos:** total de debilitados y cuántos de cada subtipo, sin contar los jefes.
+  - **Jefes:** veces que se ha debilitado a cada uno.
+- Una partida cuenta como jugada al empezar su primera oleada. Un gato vendido sigue contando como colocado, y sus mejoras, como compradas.
+- La ronda más alta es la última que se ha empezado a jugar, y las del modo infinito van por delante de las de las fases. Provisional: cuenta aunque se salga al menú, así que puede ser mayor que el récord, que solo cuenta al perder.
+- El modo infinito suma en todo. Una partida con una seed introducida no suma nada.
+- De lo jugado antes de la 0.7.0 solo se conoce lo guardado: cada victoria cuenta como una partida y como las 4 fases superadas, y el récord, como ronda más alta. Lo demás empieza en 0.
+- Los enemigos, los jefes y las variantes nuevos aparecen solos, a partir de `balance.json`. Necesitan su nombre, en `nameKey`.
+
 ### Mapa y medidas (§9)
 
 - Cuadrícula de 20 × 12.
@@ -391,7 +404,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
-- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La actual es la 4, que añade los gatos desbloqueados y las entradas en cada zona.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La actual es la 5, que añade las estadísticas.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.

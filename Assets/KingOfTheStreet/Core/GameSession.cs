@@ -51,6 +51,8 @@ namespace KingOfTheStreet.Core
         private float spawnTimer;
         private List<Distraction> distractions;
         private int waveSize;
+        /// <summary>Whether the statistics have this run.</summary>
+        private bool isCounted;
         /// <summary>Null outside the endless mode.</summary>
         private Naps naps;
         /// <summary>The last wave of this phase in which the player moved a prop, or chose not to. Negative if there is none.</summary>
@@ -58,7 +60,7 @@ namespace KingOfTheStreet.Core
 
         /// <param name="seed">The same one gives the same maps and the same enemies, whatever the player does.</param>
         /// <param name="progress">The experience of the player, which grows during the run.</param>
-        /// <param name="isPractice">Whether the player chose the seed. Then the cats earn no experience, and no new one is found.</param>
+        /// <param name="isPractice">Whether the player chose the seed. Then the cats earn no experience, no new one is found, and the statistics do not count it.</param>
         /// <param name="luck">Decides when a new cat is found. Null for one that is different in every run.</param>
         public GameSession(GameData data, int seed, Progress progress = null, bool isPractice = false, Random luck = null)
         {
@@ -300,6 +302,8 @@ namespace KingOfTheStreet.Core
                 return null;
 
             Money -= type.cost;
+            if (!IsPractice)
+                Progress.Statistics.AddPlaced(type);
             var troop = new Troop(type, cell);
             troops.Add(troop);
             Reroute(troop);
@@ -386,6 +390,8 @@ namespace KingOfTheStreet.Core
             if (!IsPlaying || !troops.Contains(troop) || StateOf(troop, upgrade) != UpgradeState.Available)
                 return false;
             Money -= upgrade.cost;
+            if (!IsPractice)
+                Progress.Statistics.AddBought(troop.Type, upgrade);
             float circuit = troop.Data.circuit;
             troop.Add(upgrade);
             if (troop.Data.circuit != circuit)
@@ -642,6 +648,16 @@ namespace KingOfTheStreet.Core
                 CompleteWave();
         }
 
+        private void CountWave()
+        {
+            if (IsPractice)
+                return;
+            if (!isCounted)
+                Progress.Statistics.AddRun();
+            isCounted = true;
+            Progress.Statistics.Reach(data, Phase, WaveIndex + 1);
+        }
+
         private void StartWave()
         {
             // Each wave has its own random numbers, so that skipping one does not change the next.
@@ -652,6 +668,7 @@ namespace KingOfTheStreet.Core
             foreach (Spawn spawn in spawns)
                 spawnQueue.Enqueue(spawn);
             waveSize = spawnQueue.Count;
+            CountWave();
             spawnTimer = 0f;
             WaitTime = 0f;
             SetState(SessionState.Fighting);
@@ -1058,6 +1075,8 @@ namespace KingOfTheStreet.Core
                 return;
             enemy.IsActive = false;
             Money += enemy.Data.reward;
+            if (!IsPractice)
+                Progress.Statistics.AddWeakened(enemy);
             EnemyWeakened?.Invoke(enemy);
         }
 
@@ -1078,8 +1097,12 @@ namespace KingOfTheStreet.Core
             EndPhase();
         }
 
-        private void EndPhase() =>
+        private void EndPhase()
+        {
+            if (!IsPractice)
+                Progress.Statistics.AddCleared(Phase);
             SetState(PhaseIndex < PhaseCount - 1 ? SessionState.PhaseCleared : SessionState.Won);
+        }
 
         private void ClearEnemies()
         {

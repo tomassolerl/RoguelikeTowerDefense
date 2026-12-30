@@ -23,6 +23,23 @@ namespace KingOfTheStreet.Core
         public EnemyData Enemy(string id) =>
             Array.Find(enemies, e => e.id == id) ?? throw new ArgumentException("Unknown enemy: " + id);
 
+        /// <summary>The place of a phase in a run. The endless mode comes last. Negative for an unknown one.</summary>
+        public int OrderOf(string phase) =>
+            endless?.phase != null && endless.phase.id == phase ? phases.Length : Array.FindIndex(phases, p => p.id == phase);
+
+        /// <summary>The enemies that come in the waves of any phase, bosses aside.</summary>
+        public EnemyData[] CommonEnemies()
+        {
+            bool Comes(PhaseData phase, EnemyData enemy) => Array.Exists(phase.enemies, e => e.enemy == enemy.id);
+            return Array.FindAll(enemies, e => Array.Exists(phases, p => Comes(p, e)) || endless?.phase != null && Comes(endless.phase, e));
+        }
+
+        /// <summary>The bosses of all phases.</summary>
+        public EnemyData[] Bosses() => Array.FindAll(enemies, e => Array.Exists(phases, p => Array.IndexOf(p.bosses, e.id) >= 0));
+
+        /// <summary>The special kinds of a common enemy.</summary>
+        public VariantData[] VariantsOf(EnemyData enemy) => Array.FindAll(variants, v => string.IsNullOrEmpty(v.enemy) || v.enemy == enemy.id);
+
         /// <summary>Null when the troop has no active ability.</summary>
         public AbilityData AbilityOf(TroopData troop) => string.IsNullOrEmpty(troop.ability)
             ? null
@@ -390,6 +407,8 @@ namespace KingOfTheStreet.Core
     public sealed class EnemyData
     {
         public string id;
+        /// <summary>Code of its name in Resources/Texts.</summary>
+        public string nameKey;
         public float health;
         /// <summary>Cells per second.</summary>
         public float speed;
@@ -404,6 +423,8 @@ namespace KingOfTheStreet.Core
     public sealed class VariantData
     {
         public string id;
+        /// <summary>Code of its name in Resources/Texts. It receives that of the enemy.</summary>
+        public string nameKey;
         /// <summary>The only enemy that has it. Empty means that all of them do.</summary>
         public string enemy;
         /// <summary>Troops need <see cref="TroopData.reachesHigh"/> to hit it.</summary>

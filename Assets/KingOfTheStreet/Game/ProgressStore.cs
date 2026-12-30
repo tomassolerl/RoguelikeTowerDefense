@@ -15,7 +15,7 @@ namespace KingOfTheStreet.Game
 
         private string Backup => path + ".bak";
 
-        public Progress Load(TroopData[] types)
+        public Progress Load(GameData data)
         {
             // The backup is what was saved the time before.
             foreach (string file in new[] { path, Backup })
@@ -23,7 +23,7 @@ namespace KingOfTheStreet.Game
                 try
                 {
                     if (File.Exists(file))
-                        return Progress.FromFile(JsonUtility.FromJson<ProgressFile>(File.ReadAllText(file)), types);
+                        return Progress.FromFile(JsonUtility.FromJson<ProgressFile>(File.ReadAllText(file)), data);
                 }
                 catch (Exception e) when (e is FormatException || e is ArgumentException)
                 {
