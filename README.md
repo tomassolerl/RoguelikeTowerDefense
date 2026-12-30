@@ -62,7 +62,7 @@ Las imágenes se montaron fuera de Unity con los dibujos del juego: no son captu
 - `CLAUDE.md` recoge el GDD y 16 líneas rojas, que son las normas que no se cruzan sin permiso de Tomás.
 - Tomás eligió Unity 6.7 LTS y un juego en 2D.
 - Tomás decidió que los enemigos no mueren: se debilitan, al estilo de Pokémon.
-- Los textos se piden por un código, como `menu.jugar`, y hay un archivo por idioma. Fue idea de Tomás, y sustituye al paquete de traducción de Unity.
+- Los textos se piden por un código, como `menu.jugar`, y hay un archivo por idioma. Fue idea de Tomás, en lugar de usar el paquete de traducción de Unity.
 
 ### 0.1.0: base jugable
 
