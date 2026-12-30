@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-256 -256 512 512"><g transform="translate(-256 -256)">
+<rect x="0" y="0" width="512" height="512" fill="#E0B64E" rx="0" />
+<path d="M0 8q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 40q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 72q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 104q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 136q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 168q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 200q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 232q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 264q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 296q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 328q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 360q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 392q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 424q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 456q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<path d="M0 488q128 -9 256 0t256 0v13H0z" fill="#D8AC44" fill-opacity=".75"/>
+<ellipse cx="140" cy="100" rx="80" ry="24" fill="#EBC665" fill-opacity=".65"/>
+<ellipse cx="370" cy="240" rx="90" ry="26" fill="#EBC665" fill-opacity=".65"/>
+<ellipse cx="130" cy="400" rx="64" ry="20" fill="#EBC665" fill-opacity=".65"/>
+</g>
+</svg>

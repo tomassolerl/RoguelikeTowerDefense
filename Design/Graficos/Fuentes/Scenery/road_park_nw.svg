@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-40 -40 80 80"><clipPath id="cparknw0"><rect x="-32.5" y="-32.5" width="72.5" height="72.5"/></clipPath><g clip-path="url(#cparknw0)">
+<path d="M0 -42V-32Q0 0 -32 0H-42" fill="none" stroke="#5A9A40" stroke-width="64" />
+<path d="M0 -42V-32Q0 0 -32 0H-42" fill="none" stroke="#B98F55" stroke-width="59" />
+<g transform="translate(0 -2)">
+<path d="M0 -42V-32Q0 0 -32 0H-42" fill="none" stroke="#EBCB8E" stroke-width="54" />
+</g>
+<path d="M0 -42V-32Q0 0 -32 0H-42" fill="none" stroke="#F2D8A2" stroke-width="34" stroke-opacity=".8"/>
+<ellipse cx="7.6" cy="-26.2" rx="4.8" ry="2.7" fill="#C99F60" />
+<ellipse cx="10.8" cy="-13.7" rx="4.1" ry="2" fill="#C99F60" />
+<ellipse cx="-19.9" cy="-18.2" rx="3.2" ry="3.2" fill="#C99F60" />
+<ellipse cx="-14.6" cy="8.1" rx="2.9" ry="3" fill="#D2AC6C" />
+<ellipse cx="-25.4" cy="16.2" rx="2.8" ry="2.4" fill="#D2AC6C" />
+</g>
+</svg>

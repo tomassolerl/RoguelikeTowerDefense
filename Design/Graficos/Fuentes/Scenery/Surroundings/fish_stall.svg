@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="-180 -220 360 360"><ellipse cx="0" cy="64" rx="112" ry="15" fill="#3A2A26" fill-opacity=".28"/>
+<rect x="-96" y="-20" width="192" height="84" fill="#4C7FB5" rx="6" stroke="#2B1D1B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="-84" y="-6" width="168" height="30" fill="#F7DFA0" rx="3" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="-64" cy="8" rx="13" ry="9" fill="#8FB9DD" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="-32" cy="8" rx="13" ry="9" fill="#B7C9D9" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="0" cy="8" rx="13" ry="9" fill="#B7C9D9" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="32" cy="8" rx="13" ry="9" fill="#8FB9DD" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="64" cy="8" rx="13" ry="9" fill="#EE9A7A" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-114 -74h38v44a19 19 0 0 1 -38 0z" fill="#4C7FB5" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-76 -74h38v44a19 19 0 0 1 -38 0z" fill="#FFF6E4" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-38 -74h38v44a19 19 0 0 1 -38 0z" fill="#4C7FB5" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -74h38v44a19 19 0 0 1 -38 0z" fill="#FFF6E4" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M38 -74h38v44a19 19 0 0 1 -38 0z" fill="#4C7FB5" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M76 -74h38v44a19 19 0 0 1 -38 0z" fill="#FFF6E4" stroke="#2B1D1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-104 -30v90M104 -30v90" fill="none" stroke="#2B1D1B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
