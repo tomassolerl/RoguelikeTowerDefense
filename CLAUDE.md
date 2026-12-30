@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1 y la 0.7.2 están terminadas y en `main`. La 0.7.3 está en curso. Los jefes del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2 y la 0.7.3 están terminadas y en `main`. Los jefes del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -320,7 +320,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 | Bulldog | 64 | 0,65 a 1,1 | Cuanta menos vida le queda, más corre |
 | Señor de la perrera | 55 | 0,8 | Se lleva en la red hasta a 3 gatos pegados al camino, de uno en uno, 8 segundos cada uno |
 
-- **Cifras, pendientes de que Tomás las acepte:** en su encargo tenían 46, 52, 60 y 52 de vida. Claude la subió para igualarlos y para que se note que son más difíciles que los de la Calle. En las simulaciones solo cuenta el jefe: no se pierde por presas escapadas ni por los jefes anteriores. Van en este orden: cuervo, niño, bulldog y perrera.
+- **Cifras, aceptadas por Tomás el 30/12/2026:** en su encargo tenían 46, 52, 60 y 52 de vida. Claude la subió para igualarlos y para que se note que son más difíciles que los de la Calle. En las simulaciones solo cuenta el jefe: no se pierde por presas escapadas ni por los jefes anteriores. Van en este orden: cuervo, niño, bulldog y perrera.
 
   | Gatos | Calle, media | Parque, encargo | Parque, ahora |
   |---|---|---|---|
@@ -331,7 +331,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
   | 9 sin fijarse, ninguno alcanza a los pájaros altos | — | 69, 75, 65 y 68 % | 61, 66, 64 y 65 % |
   | 9 pegados al camino: solo lanza piedras y enfermo | 81 % | 96, 89, 97 y 87 % | 96, 86, 96 y 86 % |
 
-- Son más difíciles que los de la Calle, salvo con 9 gatos: con los que pide cada fase, 9 de nivel 4 rinden más en el Parque que 9 de nivel 3 en la Calle. El robot aspirador se superaba entre el 98 y el 100 % de las veces en las cuatro primeras filas.
+- Son más difíciles que los de la Calle, salvo el niño con 6 gatos bien colocados, que queda algo más fácil que la media, y los cuatro con 9 gatos: con los que pide cada fase, 9 de nivel 4 rinden más en el Parque que 9 de nivel 3 en la Calle. El robot aspirador se superaba entre el 98 y el 100 % de las veces en las cuatro primeras filas.
 - **Cuervo:** alza el vuelo una vez en cada tercio del camino, nunca en las 5 últimas casillas. Lo que ya tenía encima, como una quemadura, sigue. Las habilidades activas le dan solo si su gato alcanza a los pájaros altos. Lo que ya iba por el aire cuando despega tampoco le da, salvo que venga de uno de esos gatos. Su sombra se queda en el camino.
 - **Niño:** la carrerilla empieza a 2 casillas del gato, a 2,5 veces su velocidad. No afecta al Gato básico, al Gato Bolos ni a los de agua; a los voladores les mueve la base, con su circuito. El gato va a una casilla de al lado que no esté pegada al camino, y en diagonal solo si no hay otra. Sin casilla libre no hay carrerilla. Nunca aparta dos veces al mismo ni corre hacia un gato de las 5 últimas casillas. El gato se queda en su sitio nuevo, no se reinicia su habilidad activa y, si dormía, sigue dormido.
 - **Tono del niño, por PEGI 7:** es el único jefe contento. Corre a saludar, no a hacer daño, y él tampoco se hace daño: al quedarse sin vida bosteza y se va a casa. No se le dibujan llamas, marcas, estrellas ni ondas de golpe.
@@ -340,7 +340,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - Lo que ralentiza frena también la carrerilla del niño y la aceleración del bulldog.
 - **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes: la mitad de quienes colocan bien pierde hacia la oleada 10. Ninguna partida pasó de la 16, así que sus variantes no se han podido medir.
 - En partidas completas simuladas, llega al Campo el 91 % colocando bien y el 71 % sin fijarse; con el robot aspirador, el 98 y el 83 %. Las victorias pasan del 65 al 60 % y del 28 al 27 %.
-- Los diseños son de Tomás. La sartén y la cinta de las variantes y el bostezo del niño los dibujó Claude en `Fuentes/park-variants.js`; `variantes-parque.png` los muestra. Pendientes de que Tomás los acepte.
+- Los diseños son de Tomás. La sartén y la cinta de las variantes y el bostezo del niño los dibujó Claude en `Fuentes/park-variants.js`; `variantes-parque.png` los muestra. Tomás los aceptó el 30/12/2026.
 
 ### Estadísticas (0.7.0, decididas por Tomás el 30/12/2026)
 
