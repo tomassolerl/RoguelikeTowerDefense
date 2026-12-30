@@ -146,7 +146,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 ### Gatos nuevos (0.6.0 y 0.6.5, decididos por Tomás el 30/12/2026)
 
-Todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
+Todavía no están en el juego. `Core` ya sabe cómo funcionan los tres de la 0.6.0, pero sus cifras y mejoras son una propuesta de Claude que espera el visto bueno de Tomás: están en `Tools/CoreTests/new-cats.json`, y pasan a `balance.json` cuando las apruebe. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
 
 | Gato | Versión | Zona | Se coloca en | Qué hace | Aspecto |
 |---|---|---|---|---|---|
@@ -160,7 +160,7 @@ Todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claud
 - **Diseños:** están en `Design/Gatos`. `los-seis.png` los muestra juntos y hay una imagen de cada uno en su zona. `Fuentes/cats.js` tiene los dibujos en SVG, para exportar los sprites; no es código del juego. Solo está dibujado el aspecto inicial: faltan los de cada mejora.
 - Los dibujos de los gatos y los enemigos actuales no cambian.
 - **Bolos** solo se puede colocar en una casilla pegada al camino. Provisional: pegada por un lado, no en diagonal. En su imagen está más lejos, pero manda esta regla.
-- **Pájaros altos:** de los gatos actuales, solo los alcanza el lanza piedras; de los nuevos, el Puntero Láser, el Cometa y el OVNI. También el flotador con su 3B. Bolos y Surfista, no. Al aplicarlo, en la 0.6.0, el enfermo y su mancha dejan de afectarles.
+- **Pájaros altos:** de los gatos actuales, solo los alcanza el lanza piedras; de los nuevos, el Puntero Láser, el Cometa y el OVNI. También el flotador con su 3B. Bolos y Surfista, no. Por eso, desde la 0.6.0 el enfermo, su mancha y «Bilis» ya no les afectan.
 - **Ideas de partida para las ramas**, sin cifras. Músico: A, más ritmo; B, más alcance para los demás; C, «Despertador», para que los gatos cercanos no se duerman. Puntero Láser: A, el daño sube más rápido; B, dos punteros; C, activa «Punto rojo», que hace retroceder a un enemigo. Las de Bolos las propone Claude al empezar la 0.6.0, y las de Cometa, Surfista y OVNI, al empezar la 0.6.5.
 - El efecto de varios Músicos sobre un mismo gato no se suma.
 - Al empezar la 0.6.0, Claude prepara cifras y mejoras provisionales, las comprueba con simulaciones y se las enseña a Tomás antes de darlas por buenas.
@@ -184,6 +184,7 @@ Todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claud
 - Mientras un gato no exista en el juego, no entra en la tirada. Entrar en una zona sin gatos por desbloquear no suma para la 31.
 - La tirada usa su propio azar: no puede cambiar los mapas ni las oleadas de una seed.
 - Los desbloqueos y las cuentas se guardan entre partidas, con la migración del progreso anterior.
+- Las reglas ya están en `Core`, con `unlockChance` y `unlockEntries` en `balance.json`. La zona de cada gato es `unlockPhase`, en su tropa.
 - En una partida con una seed introducida por el jugador no se puede desbloquear ningún gato. Las partidas normales, aunque también tengan su seed, sí cuentan.
 - Provisional: con una seed introducida no se hace la tirada, y entrar en una zona tampoco suma para llegar a la 31.
 - Provisional: con una seed introducida se pueden usar los gatos ya desbloqueados, igual que las mejoras ya canjeadas. Los que falten siguen con su candado.
@@ -273,7 +274,7 @@ También son provisionales estas lecturas:
 ### Enemigos (§3.3.2, §4.3.4)
 
 - **Ratón:** enemigo base. Sus variantes tienen más velocidad, más vida o ambas.
-- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). El lanza piedras sí los alcanza. Hasta la 0.5.0, también el enfermo y su mancha; en la 0.6.0 dejan de hacerlo, como explica «Gatos nuevos».
+- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). El lanza piedras sí los alcanza. Hasta la 0.5.0, también el enfermo y su mancha.
 - **Robot aspirador:** jefe con mucha más vida que el resto y más lento.
 - Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase. Por decisión de Tomás del 29/12/2026, los de más vida son más lentos y los más rápidos tienen menos vida; crece solo lo que ganan.
 - El sprite de un enemigo cambia cada 5 puntos de vida. El de una tropa, con cada mejora.
@@ -342,7 +343,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
-- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión actual es la 3, que añade las victorias y el récord.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La actual es la 4, que añade los gatos desbloqueados y las entradas en cada zona.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.

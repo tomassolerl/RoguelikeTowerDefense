@@ -56,6 +56,10 @@ namespace KingOfTheStreet.Core
         public float experienceFloor;
         /// <summary>Seconds between the shots of a burst.</summary>
         public float burstInterval;
+        /// <summary>From 0 to 1: chance of finding a new cat when the player enters a phase that has some left.</summary>
+        public float unlockChance;
+        /// <summary>The entry that finds one for certain, if none of the ones before did.</summary>
+        public int unlockEntries;
         /// <summary>In cells: how close a pushed enemy has to come to another one to bump into it.</summary>
         public float bumpDistance;
         /// <summary>The waves of each phase, counting from 1, in which the player may move one prop.</summary>
@@ -118,10 +122,14 @@ namespace KingOfTheStreet.Core
         public const string TargetAll = "all";
         public const string TargetFirst = "first";
         public const string TargetNearest = "nearest";
+        /// <summary>The one with most health left. It keeps it for as long as it can reach it.</summary>
+        public const string TargetStrongest = "strongest";
 
         public string id;
         /// <summary>Code of its name in Resources/Texts.</summary>
         public string nameKey;
+        /// <summary>The phase where the player finds it. Empty for the ones that they have from the start.</summary>
+        public string unlockPhase;
         public int cost;
         public float damage;
         /// <summary>Seconds between attacks.</summary>
@@ -167,6 +175,23 @@ namespace KingOfTheStreet.Core
         public float pushInterval;
         /// <summary>Damage to the enemy that a pushed one bumps into.</summary>
         public float pushImpact;
+        /// <summary>
+        /// It throws a ball that rolls along the road, against the enemies, and hits all of them once. Then
+        /// <see cref="range"/> is how far it rolls, and it only fits beside the road.
+        /// </summary>
+        public bool rolls;
+        /// <summary>With 0.2, the troops within its range attack 20 % faster. If several reach a troop, the best one counts.</summary>
+        public float haste;
+        /// <summary>In cells: what it adds to the range of the troops within its own.</summary>
+        public float rangeBonus;
+        /// <summary>The troops within its range, itself included, do not get distracted.</summary>
+        public bool keepsAwake;
+        /// <summary>With 0.5, each second on the same enemy adds 50 % of <see cref="damage"/> to each attack.</summary>
+        public float ramp;
+        /// <summary>The most that <see cref="ramp"/> adds.</summary>
+        public float rampMax;
+        /// <summary>Enemies that it attacks at the same time, with a ramp for each. Zero and one are the same.</summary>
+        public int beams;
         /// <summary>Id of its active ability. Empty means none.</summary>
         public string ability;
         /// <summary>Points of experience that its type spends to unlock one upgrade of each tier, in one branch.</summary>
@@ -177,6 +202,9 @@ namespace KingOfTheStreet.Core
 
         /// <summary>How many upgrades it has. See <see cref="PhaseData.boostLevel"/>.</summary>
         [NonSerialized] internal int Level;
+
+        /// <summary>It never attacks: it makes the others attack faster.</summary>
+        public bool IsSupport => haste > 0f;
 
         /// <summary>Before what its branch changes.</summary>
         public int ExperienceFor(int tier) => experienceCosts[tier - 1];
@@ -213,6 +241,12 @@ namespace KingOfTheStreet.Core
                 case nameof(push): push = change.value; break;
                 case nameof(pushInterval): pushInterval = change.value; break;
                 case nameof(pushImpact): pushImpact = change.value; break;
+                case nameof(haste): haste = change.value; break;
+                case nameof(rangeBonus): rangeBonus = change.value; break;
+                case nameof(keepsAwake): keepsAwake = change.value > 0f; break;
+                case nameof(ramp): ramp = change.value; break;
+                case nameof(rampMax): rampMax = change.value; break;
+                case nameof(beams): beams = (int)change.value; break;
                 case nameof(ability): ability = change.text; break;
                 default: throw new ArgumentException("Unknown stat: " + change.stat);
             }
@@ -274,6 +308,12 @@ namespace KingOfTheStreet.Core
         public const string AimPoint = "point";
         /// <summary>The usual attack of the troop, at every enemy on the map.</summary>
         public const string AimEveryone = "everyone";
+        /// <summary>A ball that rolls along the whole road, from the food to the start.</summary>
+        public const string AimRoad = "road";
+        /// <summary>The enemy furthest ahead, wherever it is, goes back.</summary>
+        public const string AimFirst = "first";
+        /// <summary>All the troops: they wake up, and attack faster for a while.</summary>
+        public const string AimTroops = "troops";
 
         public string id;
         public string nameKey;
@@ -286,6 +326,14 @@ namespace KingOfTheStreet.Core
         public float radius;
         /// <summary>From 0 to 1: extra damage that the enemies left receive afterwards from this type of troop.</summary>
         public float markBonus;
+        /// <summary>In cells: how far it sends an enemy back.</summary>
+        public float back;
+        /// <summary>The same, for a boss.</summary>
+        public float bossBack;
+        /// <summary>As <see cref="TroopData.haste"/>, for all the troops.</summary>
+        public float haste;
+        /// <summary>Seconds that <see cref="haste"/> lasts.</summary>
+        public float duration;
     }
 
     [Serializable]

@@ -519,6 +519,8 @@ dotnet run -c Release --project Tools/CoreTests -- --experience
 dotnet run -c Release --project Tools/CoreTests -- --maps
 dotnet run -c Release --project Tools/CoreTests -- --career
 dotnet run -c Release --project Tools/CoreTests -- --endless
+dotnet run -c Release --project Tools/CoreTests -- --new-cats
+dotnet run -c Release --project Tools/CoreTests -- --experience --with-new-cats
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El séptimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El séptimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos usan los gatos de `Tools/CoreTests/new-cats.json`, que son una propuesta y no están en el juego: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.

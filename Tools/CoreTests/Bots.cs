@@ -17,6 +17,8 @@ internal static class Bots
         public int MaxTroops = int.MaxValue;
         /// <summary>One cat that slows down for each of this many cats: more would only slow down the same enemies.</summary>
         public int SlowingShare = 5;
+        /// <summary>The same for the ones that make others attack faster.</summary>
+        public int HelpingShare = 5;
         /// <summary>It takes one of this many best cells, at random.</summary>
         public int Choices = 1;
         /// <summary>The highest tier that its experience has unlocked in every type of cat.</summary>
@@ -25,6 +27,8 @@ internal static class Bots
         public string Branches = "a";
         /// <summary>If set, the cats that slow down take this branch.</summary>
         public string SlowingBranch;
+        /// <summary>If set, the cats that are not among the first four take this branch.</summary>
+        public string NewCatBranch;
         /// <summary>The most cats that it takes to the last tier, among those that do damage. The others stay in <see cref="Rest"/>.</summary>
         public int MaxedCats = int.MaxValue;
         public int Rest = UpgradeData.MaxTier - 1;
@@ -188,6 +192,30 @@ internal static class Bots
         }
     }
 
+    /// <summary>What each new cat changes when it joins the usual four, all of them with every upgrade.</summary>
+    /// <param name="filter">Only the teams whose name contains it.</param>
+    public static void ReportNewCats(Func<GameData> load, string filter, int runs)
+    {
+        var teams = new List<(string name, string[] buys, string branch)> { ("nobody", new string[0], null) };
+        foreach (string cat in new[] { "bowling_cat", "laser_cat", "music_cat" })
+            foreach (string branch in new[] { "a", "b", "c" })
+                teams.Add((cat + " " + branch, new[] { cat }, branch));
+        teams.Add(("everyone", new[] { "bowling_cat", "laser_cat", "music_cat" }, null));
+        foreach (var team in teams.Where(t => t.name.Contains(filter)))
+        {
+            string line = $"{team.name,-15}";
+            foreach (int choices in new[] { 5, 60 })
+            {
+                var player = new Player { Buys = AllFour.Concat(team.buys).ToArray(), Choices = choices, Tier = UpgradeData.MaxTier, Branches = "abc", NewCatBranch = team.branch };
+                var results = new Result[runs];
+                Parallel.For(0, runs, seed => results[seed] = Play(load(), player, seed, null));
+                line += $"  {(choices == 5 ? "good" : "careless")} cells: wins {100f * results.Count(r => r.Won) / runs:0} %, reaches phase 4 {100f * results.Count(r => r.Phase == 3) / runs:0} %," +
+                    $" boss escapes {100f * results.Count(r => r.BossEscaped) / runs:0} %";
+            }
+            Console.WriteLine(line);
+        }
+    }
+
     /// <summary>How far the runs that win get in the endless mode, and how long it lasts.</summary>
     /// <param name="runs">Of each way of playing, counting the ones that never get there.</param>
     public static void ReportEndless(Func<GameData> load, int runs)
@@ -237,6 +265,8 @@ internal static class Bots
     {
         var basic = new[] { "basic_cat" };
         ReportUnlocks(load, "All four, with upgrades", AllFour);
+            foreach (TroopData cat in load().troops.Skip(AllFour.Length))
+                ReportUnlocks(load, "All four and " + cat.id + ", with upgrades", AllFour.Append(cat.id).ToArray());
         ReportUnlocks(load, "Only basic cats, with upgrades", basic);
         ReportRepeating(load, "All four, only repeating", AllFour);
         ReportRepeating(load, "Only basic cats, only repeating", basic);
@@ -504,6 +534,7 @@ internal static class Bots
             return null;
         string branch = troop.Type.slow > 0 && player.SlowingBranch != null
             ? player.SlowingBranch
+            : player.NewCatBranch != null && !AllFour.Contains(troop.Type.id) ? player.NewCatBranch
             : player.Branches[index % player.Branches.Length].ToString();
         UpgradeData[] options = troop.Type.upgrades.Where(u => u.tier == troop.Level + 1 &&
             (troop.Branch == "" || u.branch == troop.Branch) && session.Progress.IsUnlocked(troop.Type, u)).ToArray();
@@ -518,11 +549,22 @@ internal static class Bots
          from y in Enumerable.Range(0, data.run.gridHeight)
          let cell = new Cell(x, y)
          where session.CanPlace(type, cell)
-         let covered = session.Route.Cells.Count(c =>
-             session.Covers(type, new Point(x, y), new Point(c.x, c.y)))
+         let covered = Worth(session, type, cell)
          where covered > 0
          orderby covered descending
          select cell).Take(count).ToList();
+
+    /// <summary>Cells of road that it reaches from there or, if it helps others, how many of them.</summary>
+    private static float Worth(GameSession session, TroopData type, Cell cell)
+    {
+        var from = new Point(cell.x, cell.y);
+        if (type.IsSupport)
+            return session.Troops.Count(t => !t.Type.IsSupport && from.DistanceTo(t.Position) <= session.RangeOf(type));
+        if (!type.rolls)
+            return session.Route.Cells.Count(c => session.Covers(type, from, new Point(c.x, c.y)));
+        var roll = session.RollOf(type, cell);
+        return roll.to - roll.from;
+    }
 
     /// <summary>Moves the prop to the cell around it that lets its cats see most road, unless none improves it.</summary>
     private static void MoveProp(GameData data, GameSession session)
@@ -555,6 +597,11 @@ internal static class Bots
             session.SkipPropMove();
     }
 
+    /// <summary>A few cats that slow down or that help others are enough, and they come after some that attack.</summary>
+    private static bool IsEnough(GameSession session, TroopData type, Player player) =>
+        type.slow > 0 && session.Troops.Count(t => t.Type.slow > 0) >= session.Troops.Count / player.SlowingShare ||
+        type.IsSupport && session.Troops.Count(t => t.Type.IsSupport) >= session.Troops.Count / player.HelpingShare;
+
     /// <summary>Buys one troop. Returns false when it cannot.</summary>
     private static bool Buy(GameData data, GameSession session, Player player, Random random, ref int turn)
     {
@@ -562,7 +609,7 @@ internal static class Bots
         while (session.Troops.Count < player.MaxTroops && skipped < player.Buys.Length)
         {
             TroopData type = data.Troop(player.Buys[turn % player.Buys.Length]);
-            if (type.slow > 0 && session.Troops.Count(t => t.Data.slow > 0) >= session.Troops.Count / player.SlowingShare)
+            if (IsEnough(session, type, player))
             {
                 turn++;
                 skipped++;

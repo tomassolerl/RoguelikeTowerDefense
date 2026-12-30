@@ -17,6 +17,18 @@ namespace KingOfTheStreet.Core
         public int wins;
         /// <summary>Wave of the endless mode in which the best run was lost. Zero for none. Since version 3.</summary>
         public int record;
+        /// <summary>The troops found, by id, besides the ones that everybody has. Since version 4.</summary>
+        public string[] cats;
+        /// <summary>Since version 4.</summary>
+        public PhaseEntries[] entries;
+    }
+
+    /// <summary>How many times the player has entered a phase since they last found a cat there.</summary>
+    [Serializable]
+    public sealed class PhaseEntries
+    {
+        public string phase;
+        public int count;
     }
 
     [Serializable]
@@ -35,11 +47,14 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
         private readonly Dictionary<string, List<string>> unlocked = new Dictionary<string, List<string>>();
+
+        private readonly List<string> cats = new List<string>();
+        private readonly Dictionary<string, int> entries = new Dictionary<string, int>();
 
         /// <summary>Throws an exception when the file is broken or comes from a later version of the game.</summary>
         /// <param name="types">The troops of the game, needed to convert older files.</param>
@@ -59,6 +74,10 @@ namespace KingOfTheStreet.Core
                     foreach (string upgrade in troop.upgrades)
                         progress.Keep(troop.id, upgrade);
             }
+            foreach (string cat in file.cats ?? new string[0])
+                progress.AddCat(cat);
+            foreach (PhaseEntries phase in file.entries ?? new PhaseEntries[0])
+                progress.entries[phase.phase] = Math.Max(0, phase.count);
             if (file.version == 1)
                 progress.KeepReachedTiers(types);
             return progress;
@@ -83,7 +102,41 @@ namespace KingOfTheStreet.Core
                     experience = pair.Value,
                     upgrades = unlocked.TryGetValue(pair.Key, out List<string> upgrades) ? upgrades.ToArray() : new string[0]
                 });
-            return new ProgressFile { version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record };
+            var phases = new List<PhaseEntries>();
+            foreach (KeyValuePair<string, int> pair in entries)
+                phases.Add(new PhaseEntries { phase = pair.Key, count = pair.Value });
+            return new ProgressFile
+            {
+                version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record, cats = cats.ToArray(), entries = phases.ToArray()
+            };
+        }
+
+        /// <summary>Whether the player can buy it: they have found it, or everybody has it.</summary>
+        public bool Has(TroopData type) => string.IsNullOrEmpty(type.unlockPhase) || cats.Contains(type.id);
+
+        /// <summary>Entries to a phase since the last cat found there, without counting the ones that had none left to find.</summary>
+        public int EntriesTo(string phase) => entries.TryGetValue(phase, out int count) ? count : 0;
+
+        /// <summary>Call it once each time that the player enters a phase. Returns the cat that they find, or null.</summary>
+        /// <param name="random">Not the one of the seed, because this must not change the maps or the waves.</param>
+        public TroopData EnterPhase(string phase, GameData data, Random random)
+        {
+            TroopData[] left = Array.FindAll(data.troops, t => t.unlockPhase == phase && !Has(t));
+            if (string.IsNullOrEmpty(phase) || left.Length == 0)
+                return null;
+            entries[phase] = EntriesTo(phase) + 1;
+            if (EntriesTo(phase) < data.run.unlockEntries && random.NextDouble() >= data.run.unlockChance)
+                return null;
+            entries[phase] = 0;
+            TroopData found = left[random.Next(left.Length)];
+            AddCat(found.id);
+            return found;
+        }
+
+        private void AddCat(string id)
+        {
+            if (!cats.Contains(id))
+                cats.Add(id);
         }
 
         /// <summary>Runs in which the last phase was cleared.</summary>

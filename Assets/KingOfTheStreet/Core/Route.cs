@@ -73,6 +73,32 @@ namespace KingOfTheStreet.Core
             throw new InvalidOperationException();
         }
 
+        /// <summary>Cells from the start of the road to one of its cells.</summary>
+        public float DistanceOf(Cell cell)
+        {
+            float before = 0f;
+            for (int i = 1; i < corners.Length; i++)
+            {
+                Cell from = corners[i - 1], to = corners[i];
+                int along = Math.Abs(cell.x - from.x) + Math.Abs(cell.y - from.y);
+                int left = Math.Abs(cell.x - to.x) + Math.Abs(cell.y - to.y);
+                if (along + left == (int)SegmentLength(i))
+                    return before + along;
+                before += SegmentLength(i);
+            }
+            throw new ArgumentException("The road does not go through " + cell);
+        }
+
+        /// <summary>The furthest point of the road that touches a side of the cell. Null if none does.</summary>
+        public float? Beside(Cell cell)
+        {
+            float? best = null;
+            foreach (Cell next in new[] { new Cell(cell.x - 1, cell.y), new Cell(cell.x + 1, cell.y), new Cell(cell.x, cell.y - 1), new Cell(cell.x, cell.y + 1) })
+                if (Contains(next))
+                    best = Math.Max(best ?? 0f, DistanceOf(next));
+            return best;
+        }
+
         private float SegmentLength(int i) =>
             Math.Abs(corners[i].x - corners[i - 1].x) + Math.Abs(corners[i].y - corners[i - 1].y);
     }

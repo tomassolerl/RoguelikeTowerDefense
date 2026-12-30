@@ -22,9 +22,15 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--new-cats"))
+        {
+            Bots.ReportNewCats(LoadWithNewCats, args.SkipWhile(a => a != "--new-cats").Skip(1).FirstOrDefault() ?? "", 100);
+            return 0;
+        }
+
         if (args.Contains("--experience"))
         {
-            Bots.ReportExperience(LoadGame);
+            Bots.ReportExperience(args.Contains("--with-new-cats") ? LoadWithNewCats : LoadGame);
             return 0;
         }
 
@@ -67,6 +73,17 @@ internal static class Program
 
     /// <summary>The same file that the game ships.</summary>
     public static GameData LoadGame() => Load<GameData>("Resources/Data/balance.json");
+
+    /// <summary>With the cats that are still a proposal, which the game does not have.</summary>
+    public static GameData LoadWithNewCats()
+    {
+        GameData data = LoadGame();
+        var more = JsonSerializer.Deserialize<GameData>(
+            File.ReadAllText(Path.Combine(Root, "Tools", "CoreTests", "new-cats.json")), new JsonSerializerOptions { IncludeFields = true });
+        data.troops = data.troops.Concat(more.troops).ToArray();
+        data.abilities = data.abilities.Concat(more.abilities).ToArray();
+        return data;
+    }
 
     /// <summary>How the maps look, also as the game ships it.</summary>
     public static SceneryLooks LoadLooks() => Load<SceneryLooks>("Resources/Data/scenery.json");
