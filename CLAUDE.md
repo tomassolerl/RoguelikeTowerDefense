@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3 y la 0.7.4 están terminadas y en `main`. La 0.7.5, con los 6 enemigos comunes nuevos, está programada y pendiente de que Tomás la pruebe. Después va la 0.8.0, cuando Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4 y la 0.7.5 están terminadas y en `main`. La siguiente es la 0.8.0, cuando Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -392,7 +392,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - El ratón de gabardina y el pollito tienen cada uno su propio registro, aparte de los ratones con gabardina y de la gallina. Decidido por Tomás el 30/12/2026.
 - **Por descubrir (0.7.5, decidido por Tomás el 30/12/2026):** lo que lleva candado enseña solo su silueta y, en vez del nombre, «Por descubrir».
   - Un enemigo común se descubre al debilitarlo por primera vez; un jefe, al verlo en una partida, aunque no se le debilite. Un gato, al encontrarlo, como hasta ahora.
-  - Provisional: cada subtipo va por separado. Debilitar un ratón no descubre el ratón con sartén.
+  - Cada subtipo va por separado: debilitar un ratón no descubre el ratón con sartén. Lo propuso Claude y Tomás lo aceptó el 30/12/2026.
   - Los gatos sin encontrar dicen «Por descubrir» solo aquí; en la tienda y en la Colección, «Por desbloquear».
   - Cuenta lo que ya estaba guardado. Lo que se debilita con una seed introducida no se descubre, porque esas partidas no suman; ver a un jefe sí, igual que en su aviso.
 - Los enemigos, los jefes y las variantes nuevos aparecen solos, a partir de `balance.json`. Necesitan su nombre, en `nameKey`.
@@ -459,7 +459,7 @@ También son provisionales estas lecturas:
 
 ### Enemigos comunes nuevos (0.7.5, decididos por Tomás el 30/12/2026)
 
-Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás todavía no lo ha probado.
+Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás probó la versión y la dio por buena el 30/12/2026.
 
 **Regla de aparición**
 
@@ -551,7 +551,7 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Lle
 | **0.7.2** | Los 4 jefes de la Calle. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.3** | Los 4 jefes del Parque. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.4** | Los 4 jefes del Campo. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.7.5** | En pruebas. Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.5** | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.0** | Pendiente. Música y efectos de sonido. Tomás ya los tiene localizados y dará su propio encargo. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
