@@ -13,12 +13,35 @@ namespace KingOfTheStreet.Core
         public float MaxHealth { get; }
         /// <summary>Cells per second, while nothing slows it down.</summary>
         public float Speed { get; }
-        public bool FliesHigh => Variant != null && Variant.fliesHigh;
+        public bool FliesHigh => Variant != null && Variant.fliesHigh || IsFlying;
+        /// <summary>Whether it is a boss that flies high for a while. What it already had goes on.</summary>
+        public bool IsFlying => flightLeft > 0f;
         public bool IsSlowed => slowLeft > 0f;
-        internal float CurrentSpeed => IsLifted ? 0f : Speed * (IsDashing ? Data.dashSpeed : 1f) *
-            (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
+        internal float CurrentSpeed => IsLifted || IsStanding ? 0f : WalkingSpeed;
+        /// <summary>The same, even if it is standing still now.</summary>
+        internal float WalkingSpeed => Speed * (IsHurried ? 1f + hurry : 1f) * (HasLostPot ? 1f + Data.potHaste : 1f) * (IsDashing || IsGreeting ? Data.dashSpeed : 1f) * (1f + (RageGrowth - 1f) * Rage) *
+            (HasUmbrella ? 1f - Data.umbrellaSlow : 1f) * (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
         /// <summary>Whether it is running, as some bosses do. What slows it down also slows its run.</summary>
         public bool IsDashing => dashLeft > 0f;
+        /// <summary>Whether it is running towards a cat, to greet it. What slows it down also slows its run.</summary>
+        public bool IsGreeting => Greeted != null;
+        /// <summary>From 0 to 1: how angry it is, if losing health makes it faster.</summary>
+        public float Rage => Data.rageSpeed > 0f ? 1f - Health / MaxHealth : 0f;
+        private float RageGrowth => Data.rageSpeed > 0f ? Data.rageSpeed / Data.speed : 1f;
+        /// <summary>The cat that it carries. Null for none.</summary>
+        public Troop Caught { get; internal set; }
+        /// <summary>Whether the howl of a boss makes it go faster. What slows it down still does.</summary>
+        public bool IsHurried => hurryLeft > 0f;
+        /// <summary>Whether it is a boss that stands still to howl.</summary>
+        public bool IsHowling => howlLeft > 0f;
+        /// <summary>Whether it is a boss that stands still to eat, and gets health back.</summary>
+        public bool IsEating => mealLeft > 0f;
+        /// <summary>A hit can still move it, but it goes on with what it does.</summary>
+        public bool IsStanding => IsHowling || IsEating;
+        /// <summary>Whether it dropped its pot of honey. Since then it is angry and goes faster, and it does not eat.</summary>
+        public bool HasLostPot { get; private set; }
+        /// <summary>Whether its umbrella is open. Then it goes slower, and some of the usual attacks bounce off it.</summary>
+        public bool HasUmbrella => umbrellaLeft > 0f;
         /// <summary>Whether any troop hurts it more than usual.</summary>
         public bool IsWet => wetLeft > 0f;
         /// <summary>Whether it is in the air. It does not move until it is left farther back.</summary>
@@ -63,6 +86,23 @@ namespace KingOfTheStreet.Core
         /// <summary>What it does along the road, if it is a boss that does something.</summary>
         internal readonly BossPlan Plan;
         private float dashLeft;
+        private float umbrellaLeft;
+        private float flightLeft;
+        private float hurry;
+        private float hurryLeft;
+        private float howlLeft;
+        private float mealLeft;
+        /// <summary>Health that it has lost since it started to eat.</summary>
+        private float mealDamage;
+        /// <summary>Where its last cloud of dust is, in cells from the start of the road. Negative before the first one.</summary>
+        internal float DustAt = -1f;
+        /// <summary>The cat towards which it runs, and where on the road that cat is.</summary>
+        internal Troop Greeted;
+        internal float GreetedAt;
+        /// <summary>How many it has made step aside.</summary>
+        internal int Greetings;
+        /// <summary>Seconds until the cat that it carries escapes.</summary>
+        internal float CaughtLeft;
 
         /// <param name="plan">Null for one that only walks.</param>
         internal Enemy(Spawn spawn, Point position, BossPlan plan = null)
@@ -79,6 +119,42 @@ namespace KingOfTheStreet.Core
         }
 
         internal void Dash() => dashLeft = Data.dashTime;
+
+        internal void Fly() => flightLeft = Data.flightTime;
+
+        internal void Howl() => howlLeft = Data.howlTime;
+
+        internal void Hurry(float share, float seconds)
+        {
+            hurry = IsHurried ? Math.Max(hurry, share) : share;
+            hurryLeft = Math.Max(hurryLeft, seconds);
+        }
+
+        internal void Eat()
+        {
+            if (HasLostPot)
+                return;
+            mealLeft = Data.mealTime;
+            mealDamage = 0f;
+        }
+
+        /// <summary>Returns whether it drops its pot because of this damage.</summary>
+        internal bool Suffer(float amount)
+        {
+            Health = Math.Max(0f, Health - amount);
+            if (!IsEating || Health <= 0f)
+                return false;
+            mealDamage += amount;
+            if (mealDamage < MaxHealth * Data.potDamage)
+                return false;
+            mealLeft = 0f;
+            return HasLostPot = true;
+        }
+
+        internal void OpenUmbrella() => umbrellaLeft = Data.umbrellaTime;
+
+        /// <summary>Whether a usual attack that lands now does nothing to it. Each attack asks once.</summary>
+        internal bool Deflects() => HasUmbrella && Plan != null && Plan.Random.NextDouble() < Data.umbrellaBounce;
 
         /// <summary>Slowness does not add up: the strongest one stays, and each hit starts the time again.</summary>
         internal void Slow(float amount, float seconds, float damagePerSecond, int level)
@@ -145,6 +221,15 @@ namespace KingOfTheStreet.Core
             wetLeft = Math.Max(0f, wetLeft - seconds);
             stopLeft = Math.Max(0f, stopLeft - seconds);
             dashLeft = Math.Max(0f, dashLeft - seconds);
+            umbrellaLeft = Math.Max(0f, umbrellaLeft - seconds);
+            flightLeft = Math.Max(0f, flightLeft - seconds);
+            hurryLeft = Math.Max(0f, hurryLeft - seconds);
+            howlLeft = Math.Max(0f, howlLeft - seconds);
+            if (IsEating)
+            {
+                Health = Math.Min(MaxHealth, Health + MaxHealth * Data.mealHealth * Math.Min(seconds, mealLeft) / Data.mealTime);
+                mealLeft = Math.Max(0f, mealLeft - seconds);
+            }
             liftWait = Math.Max(0f, liftWait - seconds);
             if (IsLifted)
             {
@@ -167,6 +252,10 @@ namespace KingOfTheStreet.Core
         public Cell Cell { get; internal set; }
         /// <summary>It does not attack until the player moves it.</summary>
         public bool IsDistracted { get; private set; }
+        /// <summary>A boss carries it. Until it is back in its cell, which nobody can take, it does nothing and the player cannot change it.</summary>
+        public bool IsCaught { get; private set; }
+        /// <summary>Whether it is awake and in its place.</summary>
+        public bool IsAtWork => !IsDistracted && !IsCaught;
         /// <summary>The last wave of the phase in which it fell asleep. Negative for none.</summary>
         internal int SleptInWave { get; private set; } = -1;
         /// <summary>Seconds before it can fall asleep again, in the endless mode.</summary>
@@ -247,6 +336,15 @@ namespace KingOfTheStreet.Core
             Beams.Clear();
         }
 
+        internal void BeCaught()
+        {
+            IsCaught = true;
+            ShotsLeft = 0;
+            Beams.Clear();
+        }
+
+        internal void BeFreed() => IsCaught = false;
+
         internal void Add(UpgradeData upgrade)
         {
             // A new copy, because what it has already thrown keeps the old values.
@@ -309,13 +407,69 @@ namespace KingOfTheStreet.Core
         public Enemy Target { get; }
         public Point Position { get; internal set; }
         internal bool LeavesStain { get; }
+        /// <summary>Whether it comes from an ability, which nothing deflects.</summary>
+        internal bool IsAbility { get; }
 
-        internal Projectile(Troop source, Enemy target, bool leavesStain)
+        internal Projectile(Troop source, Enemy target, bool leavesStain, bool isAbility)
         {
+            IsAbility = isAbility;
             Source = source.Data;
             Target = target;
             Position = source.Body;
             LeavesStain = leavesStain;
+        }
+    }
+
+    /// <summary>What a boss drops on the road. Common enemies come out of it, one after another, where it fell.</summary>
+    public sealed class Bag
+    {
+        public Point Position { get; }
+        /// <summary>Enemies that are still inside.</summary>
+        public int Left { get; internal set; }
+        /// <summary>Cells from the start of the road.</summary>
+        internal readonly float Distance;
+        internal readonly EnemyData Boss;
+        internal float Wait;
+
+        internal Bag(EnemyData boss, float distance, Point position, int size)
+        {
+            Boss = boss;
+            Distance = distance;
+            Position = position;
+            Left = size;
+            Wait = boss.bagGap;
+        }
+    }
+
+    /// <summary>What a boss leaves beside the road. While it lasts, it takes up its cell and hides the road, as a prop.</summary>
+    public sealed class Parcel
+    {
+        public Cell Cell { get; }
+        public float TimeLeft { get; internal set; }
+        internal readonly Enemy Boss;
+
+        internal Parcel(Enemy boss, Cell cell)
+        {
+            Boss = boss;
+            Cell = cell;
+            TimeLeft = boss.Data.parcelTime;
+        }
+    }
+
+    /// <summary>What a boss raises where it goes by. The troops inside have less range while it lasts. It does not add up.</summary>
+    public sealed class Dust
+    {
+        public Point Position { get; }
+        /// <summary>In cells.</summary>
+        public float Radius => Boss.dustRadius;
+        public float TimeLeft { get; internal set; }
+        internal readonly EnemyData Boss;
+
+        internal Dust(EnemyData boss, Point position)
+        {
+            Boss = boss;
+            Position = position;
+            TimeLeft = boss.dustTime;
         }
     }
 

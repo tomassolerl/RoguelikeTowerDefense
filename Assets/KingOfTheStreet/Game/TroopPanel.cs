@@ -35,8 +35,13 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Text sellLabel;
 
         private Catalog catalog;
+        private Button sell;
 
-        public void Init(Catalog newCatalog) => catalog = newCatalog;
+        public void Init(Catalog newCatalog)
+        {
+            catalog = newCatalog;
+            sell = sellLabel.GetComponentInParent<Button>(true);
+        }
 
         /// <param name="troop">Null hides the panel.</param>
         public void Refresh(GameSession session, Troop troop)
@@ -54,7 +59,9 @@ namespace KingOfTheStreet.Game
                 ? Texts.Get("tropa.nivel", troop.Level, UpgradeData.MaxTier)
                 : Texts.Get("tropa.nivel_rama", troop.Level, UpgradeData.MaxTier, troop.Branch.ToUpperInvariant());
             Describe(session, troop);
-            sellLabel.text = Texts.Get("tropa.vender", session.SellValue(troop));
+            // A boss carries it, and nobody can sell it until it is back.
+            sell.interactable = !troop.IsCaught;
+            sellLabel.text = troop.IsCaught ? Texts.Get("tropa.en_la_red") : Texts.Get("tropa.vender", session.SellValue(troop));
 
             AbilityData active = session.AbilityOf(troop);
             ability.gameObject.SetActive(active != null);
@@ -64,7 +71,8 @@ namespace KingOfTheStreet.Game
             ability.interactable = canUse;
             abilityBackground.sprite = canUse ? abilityReady : abilityWaiting;
             abilityLabel.color = canUse ? abilityReadyText : abilityWaitingText;
-            abilityLabel.text = troop.AbilityWait > 0f
+            // A boss is too near. The wait has stopped, so its seconds would mislead.
+            abilityLabel.text = session.IsSilenced(troop) ? Texts.Get("habilidad.bloqueada") : troop.AbilityWait > 0f
                 ? Texts.Get("habilidad.espera", Texts.Get(active.nameKey), Mathf.CeilToInt(troop.AbilityWait))
                 : Texts.Get("habilidad.usar", Texts.Get(active.nameKey));
         }
@@ -79,8 +87,10 @@ namespace KingOfTheStreet.Game
             ShowDetail(attackSpeed, values.IsSupport
                 ? Texts.Get("tropa.ritmo", values.haste)
                 : Texts.Get("tropa.velocidad", Round(values.attackInterval / (1f + session.HasteOf(troop)))));
-            ShowDetail(range, session.ReachesWholeMap(values) ? Texts.Get("tropa.alcance_total") :
-                Texts.Get(values.rolls ? "tropa.recorrido" : "tropa.alcance", Round(values.range + session.RangeBonusOf(troop))));
+            bool inDust = session.IsInDust(troop);
+            ShowDetail(range, session.ReachesWholeMap(values) && !inDust ? Texts.Get("tropa.alcance_total") :
+                Texts.Get(values.rolls ? inDust ? "tropa.recorrido_polvo" : "tropa.recorrido" : inDust ? "tropa.alcance_polvo" : "tropa.alcance",
+                    Round(values.range + session.RangeChangeOf(troop))));
             ShowDetail(experience, Texts.Get("tropa.experiencia", session.Progress.ExperienceOf(troop.Type.id)));
         }
 

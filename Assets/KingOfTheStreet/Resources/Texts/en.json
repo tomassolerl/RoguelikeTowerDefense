@@ -122,6 +122,10 @@
       "value": "A cat fell asleep: drag it to another cell"
     },
     {
+      "key": "hud.gato_en_la_red",
+      "value": "A cat is in the net! It will be back in its cell in a few seconds."
+    },
+    {
       "key": "dormido.titulo",
       "value": "A cat fell asleep!"
     },
@@ -362,6 +366,10 @@
       "value": "{0}: {1} s"
     },
     {
+      "key": "habilidad.bloqueada",
+      "value": "Ability blocked"
+    },
+    {
       "key": "habilidad.elegir",
       "value": "Choose where it lands. Right click: cancel"
     },
@@ -418,6 +426,10 @@
       "value": "Range: whole map"
     },
     {
+      "key": "tropa.alcance_polvo",
+      "value": "Range in the dust: {0}"
+    },
+    {
       "key": "tropa.ralentiza",
       "value": "Slows: {0:0%}, {1} s"
     },
@@ -428,6 +440,10 @@
     {
       "key": "tropa.vender",
       "value": "Sell for {0}"
+    },
+    {
+      "key": "tropa.en_la_red",
+      "value": "In the net"
     },
     {
       "key": "mejora.nombre",
@@ -612,6 +628,10 @@
     {
       "key": "tropa.recorrido",
       "value": "Roll: {0}"
+    },
+    {
+      "key": "tropa.recorrido_polvo",
+      "value": "Roll in the dust: {0}"
     },
     {
       "key": "tropa.ritmo",
@@ -878,6 +898,54 @@
       "value": "Remote-control car"
     },
     {
+      "key": "enemigo.camion_basura",
+      "value": "Garbage truck"
+    },
+    {
+      "key": "enemigo.repartidor",
+      "value": "Courier"
+    },
+    {
+      "key": "enemigo.coche_musica",
+      "value": "Loud music car"
+    },
+    {
+      "key": "enemigo.peaton",
+      "value": "Pedestrian with an umbrella"
+    },
+    {
+      "key": "enemigo.cuervo",
+      "value": "Crow"
+    },
+    {
+      "key": "enemigo.nino",
+      "value": "Child"
+    },
+    {
+      "key": "enemigo.bulldog",
+      "value": "Bulldog"
+    },
+    {
+      "key": "enemigo.perrera",
+      "value": "Dog catcher"
+    },
+    {
+      "key": "enemigo.lobo",
+      "value": "Wolf"
+    },
+    {
+      "key": "enemigo.espantapajaros",
+      "value": "Scarecrow"
+    },
+    {
+      "key": "enemigo.tractor",
+      "value": "Tractor"
+    },
+    {
+      "key": "enemigo.oso",
+      "value": "Greedy bear"
+    },
+    {
       "key": "jefe.robot_aspirador",
       "value": "It is the slowest and the toughest."
     },
@@ -892,6 +960,54 @@
     {
       "key": "jefe.coche_teledirigido",
       "value": "Along the road, it can put up to half of your cats to sleep."
+    },
+    {
+      "key": "jefe.camion_basura",
+      "value": "It is slow and tough. It drops bags, and mice come out of them."
+    },
+    {
+      "key": "jefe.repartidor",
+      "value": "It is fast. It leaves parcels that block the view of your cats for a few seconds."
+    },
+    {
+      "key": "jefe.coche_musica",
+      "value": "The cats near it attack more slowly as it goes by. The musician cat prevents it."
+    },
+    {
+      "key": "jefe.peaton",
+      "value": "From time to time it opens its umbrella: it goes a bit slower, but half of the attacks bounce off. The laser pointer and abilities always hit."
+    },
+    {
+      "key": "jefe.cuervo",
+      "value": "From time to time it takes off. While it flies, only the cats that reach high-flying birds can hit it."
+    },
+    {
+      "key": "jefe.nino",
+      "value": "This child loves cats and runs to greet the ones beside the road, so they step aside."
+    },
+    {
+      "key": "jefe.bulldog",
+      "value": "It starts slow and tough. The less health it has left, the faster it runs."
+    },
+    {
+      "key": "jefe.perrera",
+      "value": "He takes a cat beside the road away in his net. After a few seconds, the cat escapes and goes back to its cell."
+    },
+    {
+      "key": "jefe.lobo",
+      "value": "From time to time it stops to howl, and every other enemy runs faster for a few seconds."
+    },
+    {
+      "key": "jefe.espantapajaros",
+      "value": "The cats near it cannot use their ability, and its cooldown stops. They keep attacking as usual."
+    },
+    {
+      "key": "jefe.tractor",
+      "value": "It is slow and tough. It raises a cloud of dust, and the cats inside lose range for a few seconds."
+    },
+    {
+      "key": "jefe.oso",
+      "value": "It stops to eat honey and gets health back. Hurt it enough while it eats and it drops the pot: it gets angry and runs faster, but it no longer heals."
     },
     {
       "key": "jefe.titulo",

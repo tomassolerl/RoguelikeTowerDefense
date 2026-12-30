@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5 y la 0.7.0 están terminadas y en `main`. La 0.7.1 está en marcha: primero los jefes de la Casa, y después los de las otras fases y los enemigos nuevos, que diseña Tomás. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3 y la 0.7.4 están terminadas y en `main`. Lo siguiente es la 0.7.5, con los 6 enemigos comunes nuevos que ya ha definido Tomás. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -41,16 +41,22 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 | Fase | Zona | Novedad del mapa | Jefes (se elige uno al azar) |
 |---|---|---|---|
 | 1 | Casa | Plano, pocos obstáculos | Robot aspirador, caniche, fregona, coche teledirigido |
-| 2 | Calle | Decoración que tapa la visión | De momento, el robot aspirador. Ejemplos del GDD: coche, persona andando |
-| 3 | Parque | Elementos naturales, como agua, y algunos obstáculos | Igual. Ejemplos: perro, niño jugando |
-| 4 | Campo | Decoración y elementos naturales | Igual. Ejemplos: lobo, cazador |
+| 2 | Calle | Decoración que tapa la visión | Camión de la basura, repartidor, coche con música, peatón con paraguas |
+| 3 | Parque | Elementos naturales, como agua, y algunos obstáculos | Cuervo, niño, bulldog, señor de la perrera |
+| 4 | Campo | Decoración y elementos naturales | Lobo, espantapájaros, tractor, oso goloso |
 | Libre | Campo de noche | Mapa nuevo, oleadas infinitas | Sin definir |
 
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
 - La dificultad de una fase arranca donde terminó la anterior.
-- Hay una animación al inicio y otra en cada cambio de fase.
+- Hay una animación al inicio y otra en cada cambio de fase. Llegan en la 0.8.5, y las de cambio de fase cuentan la historia, como explica «Historia».
 - Al empezar cada fase, y el modo infinito, se señala por dónde van a salir los enemigos. Pedido por Tomás el 30/12/2026. Provisional: es una flecha roja que se mueve en la primera casilla del camino, apunta hacia donde van y desaparece al empezar la primera oleada.
 - Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». Los desniveles de §2.1 quedan fuera, de momento. Decidido por Tomás el 29/12/2026.
+
+### Historia (idea original de Tomás, 30/12/2026)
+
+- El jugador es un gato que se escapa de una casa, va por la calle y el parque, y llega al campo.
+- El cambio de fase tiene que contar ese viaje, no ser solo un cambio de escena.
+- Las escenas llegan en la 0.8.5. Los detalles los definirá Tomás antes de esa versión: no se inventan.
 
 ### Dificultad (decidida por Tomás el 29/12/2026)
 
@@ -83,7 +89,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Gatos que se distraen (0.4.1, decidido por Tomás el 29 y el 30/12/2026)
 
 - De vez en cuando, al azar, un gato se distrae y deja de atacar hasta que el jugador lo arrastra a otra casilla libre donde quepa, la que sea. También se puede mover en mitad de una oleada. Los demás gatos no se pueden mover.
-- El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído. Decidido por Tomás el 30/12/2026.
+- El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído, prevista para la 0.8.5. Decidido por Tomás el 30/12/2026.
 - El primero de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola a la velocidad que tenía antes. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
 - Pasa en 1 a 6 oleadas por fase, y más en cada fase. A la vez pueden estar distraídos 1 gato en la Casa y la Calle, 2 en el Parque y 3 en el Campo. En el modo libre, cada vez más según el tiempo o la puntuación.
 - Provisional: Casa de 1 a 2 oleadas, Calle de 2 a 3, Parque de 3 a 5 y Campo de 4 a 6. Nunca en la primera oleada de la fase, y siempre cuando ha salido entre el 10 y el 70 % de los enemigos.
@@ -103,7 +109,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - El jefe de cada fase y los momentos de su efecto también dependen de la seed, con su propia secuencia. A qué gatos afecta depende también de los que haya en el mapa.
-- La seed lleva su versión delante, como `7-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `10-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -242,7 +248,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 
 - Cuando la tirada desbloquea un gato, un aviso lo anuncia. Se cierra haciendo clic en cualquier sitio.
 - Al cerrarlo, el candado de ese gato en la tienda se rompe y aparece su tarjeta. El gato queda en la tienda para siempre y se puede comprar ya en esa partida. En la Colección también aparece desbloqueado.
-- La animación del candado llegará más adelante. Hasta entonces se cambia por la tarjeta sin animación, y el código queda preparado para añadirla.
+- La animación del candado llegará en la 0.8.5. Hasta entonces se cambia por la tarjeta sin animación, y el código queda preparado para añadirla.
 - Provisional: sale al entrar en la zona, después de la animación de cambio de fase y antes de la primera oleada.
 - Provisional: la partida se pausa mientras está abierto y después sigue a la velocidad que tenía, como con el aviso del primer gato dormido.
 - Provisional: contiene el título «¡Nuevo gato!», el dibujo del gato, su nombre, una frase sobre lo que hace y, en pequeño, «Haz clic para continuar». Usa las piezas de interfaz que ya existen.
@@ -268,10 +274,11 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión, de 1 casilla de ancho y 12 de daño, que atraviesa a todos los que estén en línea.
 - **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, hace 60 de daño, moja a todos y los empuja 4 casillas, o 1 al jefe, cada 40 s. No alcanza a los pájaros altos.
 
-### Jefes (0.7.1, decididos por Tomás el 30/12/2026)
+### Jefes (de la 0.7.1 a la 0.7.4, decididos por Tomás el 30/12/2026)
 
-- Cada fase tendrá 4 jefes, 16 en total, con un efecto propio cada uno. Están los 4 de la Casa. Los de las otras fases los definirá Tomás, y hasta entonces sale en ellas el robot aspirador.
-- También habrá al menos 6 enemigos comunes nuevos, con las mismas variantes que los ratones y los pájaros. Los definirá Tomás.
+- Cada fase tiene 4 jefes, 16 en total, con un efecto propio cada uno. El robot aspirador solo sale en la Casa.
+- El cazador que el GDD pone como ejemplo queda fuera, por PEGI 7. Decidido por Tomás el 30/12/2026.
+- Los 6 enemigos comunes nuevos llegan en la 0.7.5, como explica «Enemigos».
 - Los diseños están en `Design/Jefes`. `Fuentes/bosses.js` tiene los dibujos en SVG, y `Fuentes/variants.js`, la sartén y la cinta de sus variantes, que dibujó Claude y Tomás aceptó el 30/12/2026; `variantes.png` las muestra. No son código del juego. El dibujo normal del robot aspirador no cambia.
 
 | Jefe | Vida de base | Velocidad | Efecto |
@@ -291,6 +298,86 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **Aviso:** la primera vez que el jugador ve a cada jefe, un aviso con su dibujo, su nombre y lo que hace pausa la partida. Se cierra con un clic y no vuelve a salir. Usa el mismo panel que el de gato nuevo. También sale en las partidas con una seed introducida.
 - Las cifras están en `enemies` y `endless`, en `balance.json`. `BossPlan` calcula dónde actúa cada uno.
 - En las simulaciones, el modo infinito dura lo mismo que antes de estos cambios colocando bien, y algo menos colocando sin fijarse, con muy pocas partidas. Ninguna llegó a la oleada 20, así que los jefes con variante no se han podido medir.
+
+**Jefes de la Calle (0.7.2, decididos por Tomás el 30/12/2026).** Sale uno de los cuatro, según la seed; el robot aspirador ya no sale en la Calle.
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Camión de la basura | 60 | 0,65 | Cada 10 casillas suelta una bolsa, de la que salen 2 o 3 ratones |
+| Repartidor | 42 | 1 | Cada 6 casillas deja un paquete junto al camino, que tapa la visión 8 segundos |
+| Coche con música | 45 | 0,8 | Los gatos a 2 casillas o menos atacan un 40 % más lento |
+| Peatón con paraguas | 56 | 0,85 | Abre el paraguas 3 veces, 3 segundos cada una: rebotan la mitad de los ataques |
+
+- **Cifras:** en el encargo de Tomás, el camión iba a 0,7, el coche tenía 52 de vida y el peatón, 48. Con ellas, colocando 6 gatos de nivel 3 en buenas casillas, se superaba la Calle el 13 % de las veces con el camión, el 40 % con el repartidor, el 20 % con el coche y el 70 % con el peatón. Con las de la tabla, el 34, 39, 47 y 40 %. Con 9 gatos colocados sin fijarse, el 84, 82, 79 y 81 %, y sin límite de gatos, alrededor del 95 % con los cuatro. Tomás las aceptó el 30/12/2026, tras probarlas, y pidió que el peatón fuera algo más rápido y que se notara más cuánto lo frena el paraguas: pasa de 0,8 a 0,85 de velocidad y del 15 al 30 % de freno.
+- El robot aspirador, en esos mismos casos, se superaba el 92, 99 y 100 % de las veces, así que los cuatro son más difíciles que los de la Casa. Las simulaciones de cada jefe usan solo los cuatro gatos iniciales, sin Puntero Láser ni Músico, que son los que mejor responden al peatón y al coche.
+- **Camión:** los ratones tienen la vida normal de la oleada, dan Felipesos y cuentan como presas escapadas normales. Nunca llevan variante. La oleada no termina mientras quede una bolsa por abrirse.
+- **Repartidor:** hay 3 paquetes como mucho. Cada uno cae en una casilla de tierra libre pegada al camino por un lado; si no la hay, no lo deja. Mientras está, no se puede colocar ni arrastrar allí un gato, tampoco uno dormido, y el camino que tapa se pinta de rojo. A los voladores no les tapa la visión. Al debilitar al jefe, sus paquetes desaparecen al momento.
+- **Coche:** el alcance se mide desde la casilla del gato. En los que se mueven cuenta su base, no por dónde vayan. El Músico anula el efecto en los gatos a los que ayuda, y su ayuda se mantiene; «Concierto» lo anula en todos.
+- **Peatón:** abre el paraguas una vez en cada tercio del camino, nunca en las 5 últimas casillas, y mientras tanto va un 30 % más lento. Un ataque que rebota no hace daño, ni quema, ralentiza, moja o empuja, pero sí da experiencia. Las habilidades activas impactan siempre. El Puntero Láser también: es el gato pensado contra el paraguas.
+- **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes, y ninguna partida llegó a la oleada 20, así que sus variantes no se han podido medir.
+- En partidas completas simuladas, hechas antes del último ajuste del peatón, las victorias quedan igual: del 66 al 65 % colocando bien, y el 29 % sin fijarse. Colocando sin fijarse, llega al Campo el 85 %; antes, el 93 %.
+- Los diseños son de Tomás. La sartén y la cinta de sus variantes, y el paraguas cerrado con ellas, los dibujó Claude en `Fuentes/street-variants.js`; `variantes-calle.png` las muestra. Tomás los aceptó el 30/12/2026.
+
+**Jefes del Parque (0.7.3, decididos por Tomás el 30/12/2026).** Sale uno de los cuatro, según la seed; el robot aspirador ya no sale en el Parque.
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Cuervo | 49 | 0,85 | Alza el vuelo 3 veces, 3 segundos cada una: solo le dan los gatos que alcanzan a los pájaros altos |
+| Niño | 58 | 0,8 | Corre a saludar hasta a 3 gatos pegados al camino, y ellos se apartan |
+| Bulldog | 64 | 0,65 a 1,1 | Cuanta menos vida le queda, más corre |
+| Señor de la perrera | 55 | 0,8 | Se lleva en la red hasta a 3 gatos pegados al camino, de uno en uno, 8 segundos cada uno |
+
+- **Cifras, aceptadas por Tomás el 30/12/2026:** en su encargo tenían 46, 52, 60 y 52 de vida. Claude la subió para igualarlos y para que se note que son más difíciles que los de la Calle. En las simulaciones solo cuenta el jefe: no se pierde por presas escapadas ni por los jefes anteriores. Van en este orden: cuervo, niño, bulldog y perrera.
+
+  | Gatos | Calle, media | Parque, encargo | Parque, ahora |
+  |---|---|---|---|
+  | Bien colocados, sin límite | 100 % | 93, 96, 94 y 94 % | 91, 93, 93 y 93 % |
+  | Sin fijarse, sin límite | 95 % | 83, 86, 91 y 87 % | 81, 82, 85 y 83 % |
+  | 6 bien colocados | 41 % | 39, 62, 38 y 34 % | 32, 46, 27 y 27 % |
+  | 9 sin fijarse | 81 % | 92, 94, 96 y 93 % | 91, 92, 94 y 91 % |
+  | 9 sin fijarse, ninguno alcanza a los pájaros altos | — | 69, 75, 65 y 68 % | 61, 66, 64 y 65 % |
+  | 9 pegados al camino: solo lanza piedras y enfermo | 81 % | 96, 89, 97 y 87 % | 96, 86, 96 y 86 % |
+
+- Son más difíciles que los de la Calle, salvo el niño con 6 gatos bien colocados, que queda algo más fácil que la media, y los cuatro con 9 gatos: con los que pide cada fase, 9 de nivel 4 rinden más en el Parque que 9 de nivel 3 en la Calle. El robot aspirador se superaba entre el 98 y el 100 % de las veces en las cuatro primeras filas.
+- **Cuervo:** alza el vuelo una vez en cada tercio del camino, nunca en las 5 últimas casillas. Lo que ya tenía encima, como una quemadura, sigue. Las habilidades activas le dan solo si su gato alcanza a los pájaros altos. Lo que ya iba por el aire cuando despega tampoco le da, salvo que venga de uno de esos gatos. Su sombra se queda en el camino.
+- **Niño:** la carrerilla empieza a 2 casillas del gato, a 2,5 veces su velocidad. No afecta al Gato básico, al Gato Bolos ni a los de agua; a los voladores les mueve la base, con su circuito. El gato va a una casilla de al lado que no esté pegada al camino, y en diagonal solo si no hay otra. Sin casilla libre no hay carrerilla. Nunca aparta dos veces al mismo ni corre hacia un gato de las 5 últimas casillas. El gato se queda en su sitio nuevo, no se reinicia su habilidad activa y, si dormía, sigue dormido.
+- **Tono del niño, por PEGI 7:** es el único jefe contento. Corre a saludar, no a hacer daño, y él tampoco se hace daño: al quedarse sin vida bosteza y se va a casa. No se le dibujan llamas, marcas, estrellas ni ondas de golpe.
+- **Bulldog:** acelera poco a poco, en proporción a la vida perdida. Crece un poco y deja líneas de velocidad.
+- **Perrera:** una captura en cada tercio del camino, al azar entre los gatos que tiene al lado en ese momento. Si no hay ninguno, espera al siguiente. No atrapa a los de agua, a los voladores ni a los dormidos, y nunca dos veces al mismo. El gato no ataca, no ayuda, no se duerme y no se puede mejorar ni vender hasta que vuelve. Su casilla queda reservada. Si se debilita al jefe, vuelve al momento.
+- Lo que ralentiza frena también la carrerilla del niño y la aceleración del bulldog.
+- **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes: la mitad de quienes colocan bien pierde hacia la oleada 10. Ninguna partida pasó de la 16, así que sus variantes no se han podido medir.
+- En partidas completas simuladas, llega al Campo el 91 % colocando bien y el 71 % sin fijarse; con el robot aspirador, el 98 y el 83 %. Las victorias pasan del 65 al 60 % y del 28 al 27 %.
+- Los diseños son de Tomás. La sartén y la cinta de las variantes y el bostezo del niño los dibujó Claude en `Fuentes/park-variants.js`; `variantes-parque.png` los muestra. Tomás los aceptó el 30/12/2026.
+
+**Jefes del Campo (0.7.4, decididos por Tomás el 30/12/2026).** Sale uno de los cuatro, según la seed; el robot aspirador ya no sale en el Campo.
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Lobo | 52 | 0,85 | Se para a aullar 3 veces, 2 segundos cada una: los demás enemigos corren un 30 % más durante 4 segundos |
+| Espantapájaros | 41 | 0,8 | Los gatos a 2 casillas o menos no pueden usar su habilidad activa, y su recarga se para |
+| Tractor | 69 | 0,65 | Levanta polvo a 1,5 casillas alrededor de por donde pasa, que dura 4 segundos y resta 1 casilla de alcance |
+| Oso goloso | 54 | 0,75; sin tarro, 0,86 | Se para a comer 3 veces, 3 segundos cada una, y recupera un 5 % de su vida. Puede perder el tarro |
+
+- **Cifras, aceptadas por Tomás el 30/12/2026:** en su encargo tenían 48, 48, 60 y 50 de vida. Con ellas, el espantapájaros era mucho más difícil que los demás, y el tractor, más fácil que el robot aspirador. Claude cambió solo la vida. En las simulaciones solo cuenta el jefe: no se pierde por presas escapadas ni por los jefes anteriores. Van en este orden: lobo, espantapájaros, tractor y oso.
+
+  | Gatos | Robot aspirador | Parque, ahora | Campo, encargo | Campo, ahora |
+  |---|---|---|---|---|
+  | Bien colocados | 83 % | 91 a 93 % | 82, 66, 88 y 82 % | 76, 75, 82 y 78 % |
+  | Sin fijarse | 76 % | 81 a 85 % | 79, 64, 83 y 77 % | 76, 72, 74 y 72 % |
+  | Bien colocados, todos en la rama C | 96 % | — | 95, 82, 97 y 95 % | 94, 86, 94 y 93 % |
+  | 9 sin fijarse | 94 % | 91 a 94 % | 96, 93, 95 y 95 % | 94, 95, 89 y 94 % |
+
+- Son los más difíciles de la partida, salvo con 9 gatos como mucho: quien compra pocos llega con más gatos al máximo, y entonces salen como los del Parque. Contra quien depende de las habilidades, el espantapájaros sigue siendo el más difícil, con unos 8 puntos de diferencia.
+- En 400 partidas completas simuladas, las victorias pasan del 55 al 52 % colocando bien y del 25 al 23 % sin fijarse. Llega al Campo la misma gente: el 91 y el 73 %.
+- La primera victoria llega entre las partidas 47 y 60, igual que en la 0.7.3. La subida respecto a las 42 a 47 de la 0.4.1 viene de cambios anteriores, no de estos jefes.
+- **Lobo:** aúlla una vez en cada tercio del camino, nunca en las 5 últimas casillas. A él no le acelera. Los enemigos que salen durante esos 4 segundos también corren más, por el tiempo que quede. Si además algo los ralentiza, se aplican las dos cosas.
+- **Espantapájaros:** los gatos siguen atacando. La distancia se mide desde la casilla del gato, y en los que se mueven cuenta su base. Al alejarse, la recarga sigue por donde iba. Una habilidad que ya está en marcha termina. El Músico no protege de él, y tampoco puede usar «Concierto» si lo tiene cerca. Tiene cabeza de calabaza para no confundirse con el de la decoración, que no cambia.
+- **Tractor:** el polvo no se acumula ni deja a nadie con menos de 1 casilla, y los gatos que alcanzan todo el mapa se quedan en alcance largo. En los gatos de agua cuenta su casilla. A los voladores no les afecta; al Músico sí, y su ayuda llega menos lejos. Al Gato Bolos le acorta el recorrido de la bola. Provisional: el polvo que ya está levantado se queda hasta que se acaba, aunque se debilite al jefe.
+- **Oso:** come una vez en cada tercio del camino, nunca en las 5 últimas casillas, y nunca pasa de su vida máxima. Si en una de esas paradas le quitan un 8 % de su vida total, contando quemaduras y manchas, se le cae el tarro para siempre: deja de comer, no vuelve a pararse ni a curarse y va un 15 % más rápido.
+- Empujar o hacer retroceder al lobo o al oso mientras están parados los mueve, pero siguen aullando o comiendo.
+- **En pantalla:** el lobo y el oso cambian de dibujo, y los enemigos que corren más dejan líneas de velocidad. La habilidad bloqueada se ve en su botón y con una marca sobre el gato. Al elegir un gato dentro del polvo, su círculo de alcance sale en rojo y reducido.
+- **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes: la mitad de quienes colocan bien pierde hacia la oleada 10. Ninguna partida pasó de la 16, así que sus variantes no se han podido medir.
+- Los diseños son de Tomás. La sartén y la cinta de las variantes los dibujó Claude en `Fuentes/field-variants.js`; `variantes-campo.png` las muestra. Tomás los aceptó el 30/12/2026.
 
 ### Estadísticas (0.7.0, decididas por Tomás el 30/12/2026)
 
@@ -360,6 +447,10 @@ También son provisionales estas lecturas:
 
 - **Ratón:** enemigo base. Sus variantes tienen más velocidad, más vida o ambas.
 - **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). El lanza piedras sí los alcanza. Hasta la 0.5.0, también el enfermo y su mancha.
+- **Enemigos comunes nuevos:** son 6 y llegan en la 0.7.5; todavía no están en el juego. Definidos por Tomás el 30/12/2026.
+  - Ratones con gabardina y palomas en la Calle, hámster en su bola y pato en el Parque, y topillo y gallina en el Campo.
+  - Todos tienen las variantes de más vida y de más velocidad, y los pájaros, también la de vuelo alto.
+  - Con ellos llega una regla de aparición por fases. Sus cifras y sus reglas se añaden aquí con esa versión. Los dibujos están en la rama `disenos-enemigos`.
 - **Jefes:** los explica «Jefes».
 - Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase. Por decisión de Tomás del 29/12/2026, los de más vida son más lentos y los más rápidos tienen menos vida; crece solo lo que ganan.
 - El sprite de un enemigo cambia cada 5 puntos de vida. El de una tropa, con cada mejora.
@@ -384,11 +475,13 @@ También son provisionales estas lecturas:
 
 ### Tutorial (§9.1)
 
+Llega en la 0.9.0. Es necesario: en una prueba con otra persona, iba perdida al principio. Decidido por Tomás el 30/12/2026.
+
 Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad variada y 20 con velocidad y vida variadas. Empieza en pausa hasta colocar la primera tropa, y se pausa para explicar las mejoras y cada tipo de modificador.
 
 ### Sonido (§2.8)
 
-Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
+Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Llegan en la 0.8.0.
 
 - Una música por fase, 5 en total con la del modo infinito, todas de la familia de «Patio de vecinos». Decidido por Tomás el 30/12/2026.
 - Cada música tiene tres capas que suenan a la vez: calma, oleada y jefe.
@@ -410,11 +503,24 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | **0.6.0** | Gatos Bolos, Músico y Puntero Láser, tienda nueva, candados, desbloqueo y aviso de gato nuevo. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.6.5** | Gatos Surfista, Cometa y OVNI, y ramas B y C del flotador. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.0** | Pantalla de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
+<<<<<<< HEAD
 | **0.7.1** | Jefes nuevos, empezando por los de la Casa, y enemigos comunes nuevos. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.2 y siguientes** | Las decide Tomás. Van antes de la 0.8.0 | Sin definir |
 | **0.8.0** | Música y efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
+=======
+| **0.7.1** | Los 4 jefes de la Casa. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.2** | Los 4 jefes de la Calle. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.3** | Los 4 jefes del Parque. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.4** | Los 4 jefes del Campo. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.5** | Pendiente. Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.0** | Pendiente. Música y efectos de sonido. Tomás ya los tiene localizados y dará su propio encargo. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
+>>>>>>> origin/main
 
-Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
+Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 
 ## Técnica
 
@@ -473,8 +579,15 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 - Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos».
 
+**Antes de la 0.8.5**
+
+- Los detalles de la historia y de las escenas entre fases. Los definirá Tomás.
+
 **Sin fecha**
 
 - Nombre del juego y de la moneda.
 - Si §6 dice «contrapicado» por error: §2.5 dice «picado».
+<<<<<<< HEAD
 - En qué versión entran el tutorial y las animaciones.
+=======
+>>>>>>> origin/main

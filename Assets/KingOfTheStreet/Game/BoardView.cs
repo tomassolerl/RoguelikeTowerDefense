@@ -73,11 +73,23 @@ namespace KingOfTheStreet.Game
         [SerializeField] private SpriteRenderer wayCenter;
         [Tooltip("Shows where the enemies come in, until the first wave of the phase. It points right, and turns to where they go.")]
         [SerializeField] private SpriteRenderer entrance;
+        [Tooltip("What a boss drops on the road, with mice inside.")]
+        [SerializeField] private SpriteRenderer bag;
+        [Tooltip("What a boss leaves beside the road, which hides it for a while.")]
+        [SerializeField] private SpriteRenderer parcel;
+        [Tooltip("One of the clouds that a boss raises where it goes by. The cats inside have less range.")]
+        [SerializeField] private SpriteRenderer dustCloud;
+        [Tooltip("What a boss drops when it loses its honey.")]
+        [SerializeField] private SpriteRenderer honeyPot;
+        [Tooltip("Over the cats that cannot use their ability because of a boss.")]
+        [SerializeField] private SpriteRenderer abilityBlocked;
 
         [Header("Colours of the range")]
         [SerializeField] private Color allowed = Color.white;
         [SerializeField] private Color forbidden = Color.white;
         [SerializeField] private Color aim = Color.white;
+        [Tooltip("While dust leaves the cat with less range.")]
+        [SerializeField] private Color reduced = new Color(0.91f, 0.25f, 0.18f, 0.7f);
 
         [Header("Props that the player can move now")]
         [SerializeField] private Color movable = Color.white;
@@ -114,16 +126,62 @@ namespace KingOfTheStreet.Game
         [Tooltip("Seconds that each mark takes to fade out.")]
         [SerializeField] private float ghostTime = 0.4f;
         [SerializeField, Range(0f, 1f)] private float ghostAlpha = 0.45f;
+        [Tooltip("Seconds between the strokes behind one that hurries: a child that runs to a cat, a bear without honey, the ones that hear a howl, or a dog that gets angry. The angrier, the more there are.")]
+        [SerializeField] private float strokeEvery = 0.12f;
+        [Tooltip("Seconds that each stroke takes to fade out, and the cells that it stands behind.")]
+        [SerializeField] private float strokeTime = 0.35f;
+        [SerializeField] private float strokeBehind = 0.75f;
+        [Tooltip("From 0 to 1: how angry the dog has to be to leave them.")]
+        [SerializeField, Range(0f, 1f)] private float strokeRage = 0.25f;
         [Tooltip("The wave of one that puts cats to sleep: its colour, the cells that it reaches and its seconds.")]
         [SerializeField] private Color lull = new Color(0.97f, 0.77f, 0.25f, 0.5f);
         [SerializeField] private float lullRadius = 4f;
         [SerializeField] private float lullTime = 0.8f;
+        [Tooltip("The circle of one that makes noise. It shows how far it reaches.")]
+        [SerializeField] private Color noise = new Color(0.76f, 0.28f, 0.6f, 0.3f);
+        [Tooltip("The circle of one that blocks abilities. It shows how far it reaches.")]
+        [SerializeField] private Color silence = new Color(0.43f, 0.31f, 0.63f, 0.32f);
+        [Tooltip("The rings of a howl: their colour, how many there are, the seconds between them, the cells that they reach and their seconds.")]
+        [SerializeField] private Color howl = new Color(1f, 1f, 1f, 0.45f);
+        [SerializeField] private int howlRings = 3;
+        [SerializeField] private float howlEvery = 0.45f;
+        [SerializeField] private float howlRadius = 6f;
+        [SerializeField] private float howlTime = 1.1f;
+        [Tooltip("From 0 to 1: how far from the road, out of what the dust covers, its clouds go.")]
+        [SerializeField, Range(0f, 1f)] private float dustSpread = 0.7f;
+        [Tooltip("Last seconds of a cloud, in which it fades out.")]
+        [SerializeField] private float dustFade = 1f;
+        [Tooltip("Seconds that the pot takes to fall, how far and how high it goes, in cells, and the seconds that it stays on the road.")]
+        [SerializeField] private float potFall = 0.5f;
+        [SerializeField] private Vector2 potReach = new Vector2(0.9f, 0.8f);
+        [SerializeField] private float potStay = 3f;
+        [Tooltip("In cells from the centre of the cat: where the mark of a blocked ability goes.")]
+        [SerializeField] private Vector2 blockedPlace = new Vector2(0f, 0.75f);
+        [Tooltip("Seconds that a bag or a parcel takes to appear.")]
+        [SerializeField] private float dropTime = 0.25f;
+        [Tooltip("Last seconds of a parcel, in which it blinks.")]
+        [SerializeField] private float parcelBlink = 1.5f;
+        [Tooltip("Seconds that what bounces off an umbrella is in the air, and how far and how high it goes, in cells.")]
+        [SerializeField] private float bounceTime = 0.45f;
+        [SerializeField] private Vector2 bounceReach = new Vector2(1.6f, 1.1f);
+        [Tooltip("The ring where an attack bounces off, its radius, and how high over the boss it is.")]
+        [SerializeField] private Color bounceRing = new Color(1f, 1f, 1f, 0.9f);
+        [SerializeField] private float bounceRadius = 0.45f;
+        [SerializeField] private float bounceHeight = 0.55f;
 
         private readonly Dictionary<Enemy, EnemyView> enemies = new Dictionary<Enemy, EnemyView>();
         private readonly Dictionary<Troop, TroopView> troops = new Dictionary<Troop, TroopView>();
         private readonly Dictionary<Projectile, SpriteRenderer> projectiles = new Dictionary<Projectile, SpriteRenderer>();
         private readonly Dictionary<Stain, SpriteRenderer> stains = new Dictionary<Stain, SpriteRenderer>();
         private readonly Dictionary<Ball, SpriteRenderer> balls = new Dictionary<Ball, SpriteRenderer>();
+        private readonly Dictionary<Bag, SpriteRenderer> bags = new Dictionary<Bag, SpriteRenderer>();
+        private readonly Dictionary<Parcel, SpriteRenderer> parcels = new Dictionary<Parcel, SpriteRenderer>();
+        /// <summary>When each bag and each parcel appeared.</summary>
+        private readonly Dictionary<object, float> dropped = new Dictionary<object, float>();
+        private readonly Dictionary<Dust, SpriteRenderer> clouds = new Dictionary<Dust, SpriteRenderer>();
+        /// <summary>How far a boss with noise or that blocks abilities reaches.</summary>
+        private SpriteRenderer noiseCircle;
+        private readonly List<SpriteRenderer> blocked = new List<SpriteRenderer>();
         /// <summary>They are used again and again. The ones left over are hidden.</summary>
         private readonly List<(SpriteRenderer beam, SpriteRenderer dot)> beams = new List<(SpriteRenderer, SpriteRenderer)>();
         private readonly List<SpriteRenderer> rolled = new List<SpriteRenderer>();
@@ -159,6 +217,11 @@ namespace KingOfTheStreet.Game
             session.PropMoved += OnPropMoved;
             session.TroopShoved += OnTroopShoved;
             session.BossLulled += OnBossLulled;
+            session.BossHowled += OnBossHowled;
+            session.PotDropped += OnPotDropped;
+            session.TroopFreed += OnTroopFreed;
+            session.AttackBounced += OnAttackBounced;
+            session.ParcelsChanged += HideHidden;
             BuildMap(data.run);
         }
 
@@ -176,6 +239,11 @@ namespace KingOfTheStreet.Game
                 session.PropMoved -= OnPropMoved;
                 session.TroopShoved -= OnTroopShoved;
                 session.BossLulled -= OnBossLulled;
+                session.BossHowled -= OnBossHowled;
+                session.PotDropped -= OnPotDropped;
+                session.TroopFreed -= OnTroopFreed;
+                session.AttackBounced -= OnAttackBounced;
+                session.ParcelsChanged -= HideHidden;
             }
             StopAllCoroutines();
             foreach (Transform child in map)
@@ -187,6 +255,12 @@ namespace KingOfTheStreet.Game
             projectiles.Clear();
             stains.Clear();
             balls.Clear();
+            bags.Clear();
+            parcels.Clear();
+            dropped.Clear();
+            clouds.Clear();
+            blocked.Clear();
+            noiseCircle = null;
             beams.Clear();
             rolled.Clear();
             way.Clear();
@@ -217,6 +291,10 @@ namespace KingOfTheStreet.Game
             RefreshProjectiles();
             RefreshBalls();
             RefreshStains();
+            RefreshDrops();
+            RefreshDust();
+            RefreshNoise();
+            RefreshBlocked();
             RefreshProps();
             RefreshEntrance();
             PlayMusic();
@@ -224,7 +302,7 @@ namespace KingOfTheStreet.Game
             bool showRange = Selected != null;
             range.enabled = showRange;
             if (showRange)
-                PlaceRange(ToVector(Selected.Body), Selected.Data, session.RangeBonusOf(Selected), true);
+                PlaceRange(ToVector(Selected.Body), Selected.Data, session.RangeChangeOf(Selected), true, session.IsInDust(Selected));
             else
                 HideHidden();
             ShowWay(Selected?.Circuit);
@@ -341,14 +419,15 @@ namespace KingOfTheStreet.Game
             range.color = aim;
         }
 
-        /// <param name="bonus">What others add to its range.</param>
-        private void PlaceRange(Vector2 position, TroopData troop, float bonus, bool fits)
+        /// <param name="bonus">What others add to its range. Negative if they take it away.</param>
+        /// <param name="inDust">Whether dust leaves it with less range.</param>
+        private void PlaceRange(Vector2 position, TroopData troop, float bonus, bool fits, bool inDust = false)
         {
             // A circle around the whole map would only tint it.
-            range.enabled &= !troop.rolls && !session.ReachesWholeMap(troop);
+            range.enabled &= !troop.rolls && (inDust || !session.ReachesWholeMap(troop));
             range.transform.localPosition = position;
             range.transform.localScale = Vector3.one * ((session.RangeOf(troop) + bonus) * 2f);
-            range.color = fits ? allowed : forbidden;
+            range.color = !fits ? forbidden : inDust ? reduced : allowed;
             // Props do not stop a ball or the music.
             if (troop.rolls || troop.IsSupport || troop.flies)
                 HideHidden();
@@ -561,11 +640,14 @@ namespace KingOfTheStreet.Game
                     enemies.Add(enemy, view = Instantiate(catalog.EnemyOf(enemy.Data.id), units));
                     view.Init(enemy);
                 }
+                view.Carry(enemy.Caught == null ? null : catalog.CatOf(enemy.Caught.Type.id).PictureOf(enemy.Caught));
                 // It faces where it goes, also when a hit pushes it back.
                 view.Refresh(enemy, session.Route.PositionAt(enemy.Distance + 0.1f).X - enemy.Position.X,
                     ToVector(session.Route.PositionAt(enemy.LandingDistance)));
                 if (enemy.IsDashing)
                     LeaveGhosts(view);
+                if (!enemy.IsStanding && (enemy.IsGreeting || enemy.IsHurried || enemy.HasLostPot || enemy.Rage > strokeRage))
+                    LeaveStrokes(enemy, view);
             }
             RemoveUnseen(enemies);
         }
@@ -578,6 +660,42 @@ namespace KingOfTheStreet.Game
                 return;
             ghostWait = ghostEvery;
             StartCoroutine(FadeGhost(view.Body));
+        }
+
+        /// <summary>White strokes behind an enemy that hurries.</summary>
+        private void LeaveStrokes(Enemy enemy, EnemyView view)
+        {
+            view.StrokeWait -= Time.deltaTime * (enemy.IsGreeting || enemy.HasLostPot ? 1f : enemy.IsHurried ? 0.6f : enemy.Rage);
+            if (view.StrokeWait > 0f)
+                return;
+            view.StrokeWait = strokeEvery;
+            Vector2 place = ToVector(enemy.Position), ahead = ToVector(session.Route.PositionAt(enemy.Distance + 0.1f)) - place;
+            if (ahead == Vector2.zero)
+                return;
+            ahead.Normalize();
+            StartCoroutine(FadeStroke(place - ahead * strokeBehind + Vector2.Perpendicular(ahead) * UnityEngine.Random.Range(-0.4f, 0.4f), ahead));
+        }
+
+        private IEnumerator FadeStroke(Vector2 from, Vector2 ahead)
+        {
+            SpriteRenderer view = Instantiate(wayMark, units);
+            view.sortingOrder = OrderAt(from.y) - 1;
+            view.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(ahead.y, ahead.x) * Mathf.Rad2Deg);
+            for (float t = 0f; t < strokeTime; t += Time.deltaTime)
+            {
+                float progress = t / strokeTime;
+                view.transform.localPosition = from - ahead * (0.3f * progress);
+                SetAlpha(view, wayMark.color.a * (1f - progress));
+                yield return null;
+            }
+            Destroy(view.gameObject);
+        }
+
+        /// <summary>It jumps from the net to its cell.</summary>
+        private void OnTroopFreed(Enemy boss, Troop troop)
+        {
+            if (troops.TryGetValue(troop, out TroopView view))
+                view.SlideFrom(ToVector(boss.Position));
         }
 
         private IEnumerator FadeGhost(SpriteRenderer body)
@@ -605,6 +723,162 @@ namespace KingOfTheStreet.Game
 
         private void OnBossLulled(Enemy boss) => StartCoroutine(FadeSplash(boss.Position, lullRadius, lullTime, lull));
 
+        private void OnBossHowled(Enemy boss) => StartCoroutine(SpreadHowl(boss));
+
+        private IEnumerator SpreadHowl(Enemy boss)
+        {
+            for (int i = 0; i < howlRings; i++)
+            {
+                StartCoroutine(FadeSplash(boss.Position, howlRadius, howlTime, howl));
+                for (float t = 0f; t < howlEvery; t += Time.deltaTime)
+                    yield return null;
+            }
+        }
+
+        private void OnPotDropped(Enemy boss) => StartCoroutine(DropPot(ToVector(boss.Position)));
+
+        /// <summary>It falls beside the boss, and stays there for a while.</summary>
+        private IEnumerator DropPot(Vector2 from)
+        {
+            SpriteRenderer view = Instantiate(honeyPot, units);
+            Vector2 to = from + new Vector2(potReach.x, -0.3f);
+            for (float t = 0f; t < potFall + potStay; t += Time.deltaTime)
+            {
+                float progress = Mathf.Clamp01(t / potFall);
+                view.transform.localPosition = Vector2.Lerp(from, to, progress) + Vector2.up * (potReach.y * Mathf.Sin(progress * Mathf.PI));
+                view.transform.localRotation = Quaternion.Euler(0f, 0f, -65f * progress);
+                view.sortingOrder = progress < 1f ? HighFlyerOrder : OrderAt(to.y) - 1;
+                SetAlpha(view, honeyPot.color.a * Mathf.Clamp01(potFall + potStay - t));
+                yield return null;
+            }
+            Destroy(view.gameObject);
+        }
+
+        /// <summary>Each cloud goes to one side of the road, so that together they cover what the dust does.</summary>
+        private void RefreshDust()
+        {
+            seen.Clear();
+            foreach (Dust dust in session.Dust)
+            {
+                seen.Add(dust);
+                if (!clouds.TryGetValue(dust, out SpriteRenderer view))
+                {
+                    clouds.Add(dust, view = Instantiate(dustCloud, units));
+                    view.transform.localPosition = ToVector(dust.Position) + UnityEngine.Random.insideUnitCircle * (dust.Radius * dustSpread);
+                    view.flipX = UnityEngine.Random.value < 0.5f;
+                    dropped[dust] = Time.time;
+                }
+                view.transform.localScale = dustCloud.transform.localScale * Mathf.SmoothStep(0.3f, 1f, (Time.time - dropped[dust]) / dropTime);
+                SetAlpha(view, dustCloud.color.a * Mathf.Clamp01(dust.TimeLeft / dustFade));
+            }
+            RemoveUnseen(clouds);
+        }
+
+        /// <summary>The mark over each cat that has an ability and cannot use it because of a boss.</summary>
+        private void RefreshBlocked()
+        {
+            int used = 0;
+            foreach (Troop troop in session.Troops)
+            {
+                if (session.AbilityOf(troop) == null || !session.IsSilenced(troop))
+                    continue;
+                if (used == blocked.Count)
+                    blocked.Add(Instantiate(abilityBlocked, units));
+                blocked[used].enabled = true;
+                blocked[used++].transform.localPosition = ToVector(troop.Body) + blockedPlace;
+            }
+            for (int i = used; i < blocked.Count; i++)
+                blocked[i].enabled = false;
+        }
+
+        private void RefreshDrops()
+        {
+            seen.Clear();
+            foreach (Bag drop in session.Bags)
+                Show(bags, drop, bag, ToVector(drop.Position), 1f);
+            RemoveUnseen(bags);
+            seen.Clear();
+            foreach (Parcel drop in session.Parcels)
+            {
+                bool dims = drop.TimeLeft < parcelBlink && Mathf.Repeat(drop.TimeLeft, 0.3f) < 0.15f;
+                Show(parcels, drop, parcel, new Vector2(drop.Cell.x, drop.Cell.y), dims ? 0.5f : 1f);
+            }
+            RemoveUnseen(parcels);
+        }
+
+        /// <summary>It grows when it appears.</summary>
+        private void Show<T>(Dictionary<T, SpriteRenderer> views, T drop, SpriteRenderer prefab, Vector2 place, float alpha)
+        {
+            seen.Add(drop);
+            if (!views.TryGetValue(drop, out SpriteRenderer view))
+            {
+                views.Add(drop, view = Instantiate(prefab, units));
+                view.transform.localPosition = place;
+                // Behind the enemies and the cats of its row.
+                view.sortingOrder = OrderAt(place.y) - 1;
+                dropped[drop] = Time.time;
+            }
+            view.transform.localScale = prefab.transform.localScale * Mathf.SmoothStep(0.3f, 1f, (Time.time - dropped[drop]) / dropTime);
+            SetAlpha(view, alpha);
+        }
+
+        /// <summary>The circle that goes with a boss that makes noise or that blocks abilities.</summary>
+        private void RefreshNoise()
+        {
+            Enemy boss = null;
+            float reach = 0f;
+            foreach (Enemy enemy in session.Enemies)
+            {
+                float far = Mathf.Max(session.NoiseRangeOf(enemy.Data), session.SilenceRangeOf(enemy.Data));
+                if (!enemy.IsActive || far <= 0f)
+                    continue;
+                boss = enemy;
+                reach = far;
+            }
+            if (noiseCircle == null)
+            {
+                if (boss == null)
+                    return;
+                noiseCircle = Instantiate(splash, units);
+            }
+            noiseCircle.enabled = boss != null;
+            if (boss == null)
+                return;
+            Color color = session.NoiseRangeOf(boss.Data) > 0f ? noise : silence;
+            noiseCircle.color = color;
+            noiseCircle.transform.localPosition = ToVector(boss.Position);
+            noiseCircle.transform.localScale = Vector3.one * (reach * 2f);
+            // It beats without changing its size, which is how far it reaches.
+            SetAlpha(noiseCircle, color.a * (0.75f + 0.25f * Mathf.Sin(Time.time * 9f)));
+        }
+
+        /// <summary>What a cat threw flies away, and a ring shows where any other attack bounces.</summary>
+        private void OnAttackBounced(Enemy boss, TroopData troop)
+        {
+            if (enemies.TryGetValue(boss, out EnemyView view))
+                view.Jolt();
+            Vector2 place = ToVector(boss.Position) + Vector2.up * bounceHeight;
+            StartCoroutine(FadeSplash(new Point(place.x, place.y), bounceRadius, bounceTime, bounceRing, HighFlyerOrder));
+            if (!troop.rolls && !string.IsNullOrEmpty(troop.projectile))
+                StartCoroutine(FlyAway(catalog.ProjectileOf(troop.projectile), place));
+        }
+
+        private IEnumerator FlyAway(SpriteRenderer prefab, Vector2 from)
+        {
+            SpriteRenderer view = Instantiate(prefab, units);
+            view.sortingOrder = HighFlyerOrder;
+            float side = UnityEngine.Random.value < 0.5f ? -bounceReach.x : bounceReach.x;
+            for (float t = 0f; t < bounceTime; t += Time.deltaTime)
+            {
+                float progress = t / bounceTime;
+                view.transform.localPosition = from + new Vector2(side * progress, bounceReach.y * Mathf.Sin(progress * Mathf.PI));
+                view.transform.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Sign(side) * 540f * progress);
+                SetAlpha(view, prefab.color.a * Mathf.Clamp01(3f - 3f * progress));
+                yield return null;
+            }
+            Destroy(view.gameObject);
+        }
+
         private void RefreshTroops()
         {
             seen.Clear();
@@ -613,10 +887,13 @@ namespace KingOfTheStreet.Game
                 seen.Add(troop);
                 if (!troops.TryGetValue(troop, out TroopView view))
                     troops.Add(troop, view = Instantiate(catalog.CatOf(troop.Type.id), units));
-                view.Refresh(troop);
+                view.Refresh(troop, session.NoiseOn(troop) > 0f);
             }
             RemoveUnseen(troops);
         }
+
+        /// <summary>Cells that it is drawn over the road, because it flies at times.</summary>
+        private float HeightOf(Enemy enemy) => enemies.TryGetValue(enemy, out EnemyView view) ? view.Height : 0f;
 
         private void RefreshProjectiles()
         {
@@ -626,7 +903,9 @@ namespace KingOfTheStreet.Game
                 seen.Add(projectile);
                 if (!projectiles.TryGetValue(projectile, out SpriteRenderer view))
                     projectiles.Add(projectile, view = Instantiate(catalog.ProjectileOf(projectile.Source.projectile), units));
-                view.transform.localPosition = ToVector(projectile.Position);
+                // Towards one that flies, it rises as it gets near.
+                float near = 1f - Mathf.Clamp01(projectile.Position.DistanceTo(projectile.Target.Position) / 2f);
+                view.transform.localPosition = ToVector(projectile.Position) + Vector2.up * (HeightOf(projectile.Target) * near);
             }
             RemoveUnseen(projectiles);
         }
@@ -673,7 +952,7 @@ namespace KingOfTheStreet.Game
                         continue;
                     if (used == beams.Count)
                         beams.Add((Instantiate(laserBeam, units), Instantiate(laserDot, units)));
-                    PlaceBeam(beams[used++], from, ToVector(enemy.Position), troop.RampOn(enemy));
+                    PlaceBeam(beams[used++], from, ToVector(enemy.Position) + Vector2.up * HeightOf(enemy), troop.RampOn(enemy));
                 }
             }
             for (int i = 0; i < beams.Count; i++)
@@ -700,8 +979,11 @@ namespace KingOfTheStreet.Game
                 return;
             noteWait = noteEvery;
             foreach (Troop troop in session.Troops)
-                if (troop.Data.IsSupport && !troop.IsDistracted)
+                if (troop.Data.IsSupport && troop.IsAtWork)
                     Play(troop);
+            foreach (Enemy enemy in session.Enemies)
+                if (session.NoiseRangeOf(enemy.Data) > 0f)
+                    StartCoroutine(RaiseNote(ToVector(enemy.Position)));
         }
 
         private void Play(Troop troop)
@@ -823,12 +1105,21 @@ namespace KingOfTheStreet.Game
             Destroy(view.gameObject);
         }
 
-        private void OnSplashed(Point center, float radius) => StartCoroutine(FadeSplash(center, radius, splashTime, splash.color));
+        private void OnSplashed(Point center, float radius)
+        {
+            // Nothing that looks like a hit is drawn on the one that only came to play.
+            foreach (KeyValuePair<Enemy, EnemyView> shown in enemies)
+                if (shown.Value.IsHappy && shown.Key.Position.DistanceTo(center) < 0.5f)
+                    return;
+            StartCoroutine(FadeSplash(center, radius, splashTime, splash.color));
+        }
 
         // Shows how far a hit reaches.
-        private IEnumerator FadeSplash(Point center, float radius, float time, Color color)
+        /// <param name="order">Null for that of the prefab, below the units.</param>
+        private IEnumerator FadeSplash(Point center, float radius, float time, Color color, int? order = null)
         {
             SpriteRenderer view = Instantiate(splash, units);
+            view.sortingOrder = order ?? splash.sortingOrder;
             view.transform.localPosition = ToVector(center);
             view.color = color;
             for (float t = 0f; t < time; t += Time.deltaTime)

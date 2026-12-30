@@ -39,7 +39,10 @@ internal static class Program
 
         if (args.Contains("--bosses"))
         {
-            Bots.ReportBosses(LoadGame, int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "400"));
+            Bots.ReportBosses(LoadGame, int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "400"),
+                int.Parse(args.SkipWhile(a => a != "--phase").Skip(1).FirstOrDefault() ?? "1"),
+                args.SkipWhile(a => a != "--only").Skip(1).FirstOrDefault() ?? "",
+                int.Parse(args.SkipWhile(a => a != "--cats").Skip(1).FirstOrDefault() ?? "0"), args.Contains("--no-limit"));
             return 0;
         }
 
@@ -62,7 +65,8 @@ internal static class Program
         }
 
         int failed = 0;
-        MethodInfo[] tests = typeof(Tests).GetMethods(BindingFlags.Static | BindingFlags.Public);
+        MethodInfo[] tests = typeof(Tests).GetMethods(BindingFlags.Static | BindingFlags.Public)
+            .Where(m => m.Name.Contains(args.SkipWhile(a => a != "--only").Skip(1).FirstOrDefault() ?? "")).ToArray();
         foreach (MethodInfo test in tests)
         {
             try

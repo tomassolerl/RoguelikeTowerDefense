@@ -24,6 +24,8 @@ namespace KingOfTheStreet.Core
         /// <summary>The troop lacks the upgrade before it.</summary>
         NeedsPrevious,
         TooExpensive,
+        /// <summary>The next one, but a boss carries the troop.</summary>
+        Away,
         Available
     }
 
@@ -39,6 +41,14 @@ namespace KingOfTheStreet.Core
         private readonly List<Projectile> projectiles = new List<Projectile>();
         private readonly List<Stain> stains = new List<Stain>();
         private readonly List<Ball> balls = new List<Ball>();
+        private readonly List<Bag> bags = new List<Bag>();
+        private readonly List<Parcel> parcels = new List<Parcel>();
+        private readonly List<Dust> dust = new List<Dust>();
+        /// <summary>Cells of road between one cloud of dust and the next. They are much larger, so there are no gaps.</summary>
+        private const float DustEvery = 0.25f;
+        /// <summary>What the last howl gives to the enemies that come out meanwhile.</summary>
+        private float howlHaste;
+        private float howlLeft;
         /// <summary>Cells between the centre of a ball and that of an enemy when it hits.</summary>
         private const float BallRadius = 0.4f;
         private readonly Random luck;
@@ -111,6 +121,9 @@ namespace KingOfTheStreet.Core
         public IReadOnlyList<Projectile> Projectiles => projectiles;
         public IReadOnlyList<Stain> Stains => stains;
         public IReadOnlyList<Ball> Balls => balls;
+        public IReadOnlyList<Bag> Bags => bags;
+        public IReadOnlyList<Parcel> Parcels => parcels;
+        public IReadOnlyList<Dust> Dust => dust;
         /// <summary>When cats get distracted in this phase. They come from the seed, and the player is not told in advance.</summary>
         public IReadOnlyList<Distraction> Distractions => distractions;
         /// <summary>
@@ -143,8 +156,19 @@ namespace KingOfTheStreet.Core
         public event Action<Enemy> BossAppeared;
         /// <summary>A boss moved a troop: from where. It goes on asleep if it was.</summary>
         public event Action<Troop, Point> TroopShoved;
+        /// <summary>A boss has taken a troop from its cell, or the troop is back in it.</summary>
+        public event Action<Enemy, Troop> TroopCaught;
+        public event Action<Enemy, Troop> TroopFreed;
+        /// <summary>A boss has just started to howl, and the others hurry.</summary>
+        public event Action<Enemy> BossHowled;
+        /// <summary>A boss has just dropped its pot of honey for good.</summary>
+        public event Action<Enemy> PotDropped;
         /// <summary>A boss put some troops to sleep.</summary>
         public event Action<Enemy> BossLulled;
+        /// <summary>A usual attack of a type of troop bounced off a boss and did nothing to it.</summary>
+        public event Action<Enemy, TroopData> AttackBounced;
+        /// <summary>A boss left a parcel, or one disappeared: what the troops see is not the same.</summary>
+        public event Action ParcelsChanged;
         /// <summary>The player moved a prop: its place in <see cref="PhaseMap.Props"/>.</summary>
         public event Action<int> PropMoved;
         /// <summary>A hit with splash: where, and its radius in cells.</summary>
@@ -162,8 +186,40 @@ namespace KingOfTheStreet.Core
 
         public float RangeOf(TroopData troop) => troop.range + data.run.rangeOffset;
 
-        /// <summary>With what other troops add to it.</summary>
-        public float RangeOf(Troop troop) => RangeOf(troop.Data) + RangeBonusOf(troop);
+        /// <summary>With what other troops add to it and what the dust of a boss takes away.</summary>
+        public float RangeOf(Troop troop) => RangeOf(troop.Data) + RangeChangeOf(troop);
+
+        /// <summary>In cells: how much its range differs from that of its own values, because of other troops and of dust.</summary>
+        public float RangeChangeOf(Troop troop)
+        {
+            float bonus = RangeBonusOf(troop);
+            EnemyData boss = DustOn(troop);
+            if (boss == null)
+                return bonus;
+            float range = troop.Data.range + bonus;
+            float left = ReachesWholeMap(troop.Data) ? boss.dustFar : Math.Max(Math.Min(range, boss.dustLeast), range - boss.dustLoss);
+            return left - troop.Data.range;
+        }
+
+        /// <summary>Whether the dust of a boss leaves it with less range. For the ones on the water, their base counts. The ones that fly are over it.</summary>
+        public bool IsInDust(Troop troop) => DustOn(troop) != null;
+
+        private EnemyData DustOn(Troop troop)
+        {
+            if (troop.Data.flies)
+                return null;
+            foreach (Dust cloud in dust)
+                if (cloud.Position.DistanceTo(troop.Position) <= cloud.Radius)
+                    return cloud.Boss;
+            return null;
+        }
+
+        /// <summary>Whether a boss is so near that the troop cannot use its ability, whose cooldown stops. For the ones that move, their base counts.</summary>
+        public bool IsSilenced(Troop troop) => enemies.Exists(e => e.IsActive && e.Data.silenceRange > 0f &&
+            e.Position.DistanceTo(troop.Position) <= SilenceRangeOf(e.Data));
+
+        /// <summary>From the centre of the boss, as the range of the troops. Zero for the ones that silence nobody.</summary>
+        public float SilenceRangeOf(EnemyData boss) => boss.silenceRange > 0f ? boss.silenceRange + data.run.rangeOffset : 0f;
 
         /// <summary>How much faster it attacks thanks to others: 0.2 for 20 %. It never adds up; the best one counts.</summary>
         public float HasteOf(Troop troop)
@@ -177,6 +233,20 @@ namespace KingOfTheStreet.Core
             return best;
         }
 
+        /// <summary>From 0 to 1: how much more slowly it attacks because of the noise of a boss. A cat that plays for it cancels the noise. For the ones that move, their base counts.</summary>
+        public float NoiseOn(Troop troop)
+        {
+            float most = 0f;
+            foreach (Enemy enemy in enemies)
+                if (enemy.IsActive && enemy.Data.noise > most && !troop.Data.IsSupport &&
+                    enemy.Position.DistanceTo(troop.Position) <= NoiseRangeOf(enemy.Data))
+                    most = enemy.Data.noise;
+            return most > 0f && (concertLeft > 0f || troops.Exists(m => Helps(m, troop))) ? 0f : most;
+        }
+
+        /// <summary>From the centre of the boss, as the range of the troops. Zero for the ones without noise.</summary>
+        public float NoiseRangeOf(EnemyData boss) => boss.noiseRange > 0f ? boss.noiseRange + data.run.rangeOffset : 0f;
+
         /// <summary>In cells: what others add to its range.</summary>
         public float RangeBonusOf(Troop troop)
         {
@@ -189,11 +259,11 @@ namespace KingOfTheStreet.Core
 
         /// <summary>Whether the first one plays for the second. Props do not stop the music.</summary>
         public bool Helps(Troop musician, Troop troop) =>
-            musician.Data.IsSupport && !musician.IsDistracted && !troop.Data.IsSupport &&
-            musician.Position.DistanceTo(troop.Position) <= RangeOf(musician.Data);
+            musician.Data.IsSupport && musician.IsAtWork && !troop.Data.IsSupport &&
+            musician.Position.DistanceTo(troop.Position) <= RangeOf(musician);
 
-        private bool IsKeptAwake(Troop troop) => troops.Exists(m => m.Data.keepsAwake && !m.IsDistracted &&
-            m.Position.DistanceTo(troop.Position) <= RangeOf(m.Data));
+        private bool IsKeptAwake(Troop troop) => troops.Exists(m => m.Data.keepsAwake && m.IsAtWork &&
+            m.Position.DistanceTo(troop.Position) <= RangeOf(m));
 
         /// <summary>The stretch of road that the ball of a troop covers from there, as cells from the start. Empty if it does not roll.</summary>
         public (float from, float to) RollOf(TroopData type, Cell cell, float bonus = 0f)
@@ -387,6 +457,9 @@ namespace KingOfTheStreet.Core
             return true;
         }
 
+        /// <summary>Whether the player can upgrade or sell it now. Not while a boss carries it.</summary>
+        public bool CanChange(Troop troop) => IsPlaying && !troop.IsCaught && troops.Contains(troop);
+
         public UpgradeState StateOf(Troop troop, UpgradeData upgrade)
         {
             foreach (UpgradeData bought in troop.Upgrades)
@@ -398,13 +471,15 @@ namespace KingOfTheStreet.Core
                 return UpgradeState.Locked;
             if (upgrade.tier != troop.Level + 1)
                 return UpgradeState.NeedsPrevious;
+            if (troop.IsCaught)
+                return UpgradeState.Away;
             return Money < upgrade.cost ? UpgradeState.TooExpensive : UpgradeState.Available;
         }
 
         /// <summary>Buys an upgrade for one troop. Returns false, and charges nothing, when it is not available.</summary>
         public bool Upgrade(Troop troop, UpgradeData upgrade)
         {
-            if (!IsPlaying || !troops.Contains(troop) || StateOf(troop, upgrade) != UpgradeState.Available)
+            if (!CanChange(troop) || StateOf(troop, upgrade) != UpgradeState.Available)
                 return false;
             Money -= upgrade.cost;
             if (!IsPractice)
@@ -420,8 +495,9 @@ namespace KingOfTheStreet.Core
 
         public bool Sell(Troop troop)
         {
-            if (!IsPlaying || !troops.Remove(troop))
+            if (!CanChange(troop))
                 return false;
+            troops.Remove(troop);
             Money += SellValue(troop);
             return true;
         }
@@ -430,7 +506,7 @@ namespace KingOfTheStreet.Core
         public AbilityData AbilityOf(Troop troop) => data.AbilityOf(troop.Data);
 
         public bool CanUseAbility(Troop troop) =>
-            State == SessionState.Fighting && !troop.IsDistracted && AbilityOf(troop) != null && troop.AbilityWait <= 0f && troops.Contains(troop);
+            State == SessionState.Fighting && troop.IsAtWork && AbilityOf(troop) != null && troop.AbilityWait <= 0f && troops.Contains(troop) && !IsSilenced(troop);
 
         /// <param name="point">Where it lands, if the player chooses it. The other abilities ignore it.</param>
         public bool UseAbility(Troop troop, Point point = default)
@@ -498,7 +574,7 @@ namespace KingOfTheStreet.Core
             if (ability.aim == AbilityData.AimEveryone)
             {
                 AbilityUsed?.Invoke(troop, troop.Position);
-                Launch(troop, targets);
+                Launch(troop, targets, true);
                 return true;
             }
 
@@ -641,7 +717,8 @@ namespace KingOfTheStreet.Core
         {
             foreach (Troop troop in troops)
             {
-                troop.AbilityWait = Math.Max(0f, troop.AbilityWait - Step);
+                if (troop.AbilityWait > 0f && !IsSilenced(troop))
+                    troop.AbilityWait = Math.Max(0f, troop.AbilityWait - Step);
                 troop.RestLeft = Math.Max(0f, troop.RestLeft - Step);
             }
             MoveTroops();
@@ -654,8 +731,14 @@ namespace KingOfTheStreet.Core
             }
 
             SpawnEnemies();
+            OpenBags();
             TakeNaps();
+            howlLeft = Math.Max(0f, howlLeft - Step);
             MoveEnemies();
+            CheckParcels();
+            foreach (Dust cloud in dust)
+                cloud.TimeLeft -= Step;
+            dust.RemoveAll(d => d.TimeLeft <= 0f);
             if (State == SessionState.Lost)
                 return;
             concertLeft = Math.Max(0f, concertLeft - Step);
@@ -664,7 +747,7 @@ namespace KingOfTheStreet.Core
             MoveBalls();
             AttackWithTroops();
             enemies.RemoveAll(e => !e.IsActive);
-            if (spawnQueue.Count == 0 && enemies.Count == 0)
+            if (spawnQueue.Count == 0 && enemies.Count == 0 && bags.Count == 0)
                 CompleteWave();
         }
 
@@ -706,12 +789,19 @@ namespace KingOfTheStreet.Core
                 return;
             Spawn spawn = spawnQueue.Dequeue();
             var enemy = new Enemy(spawn, Route.PositionAt(0f), spawn.IsBoss ? new BossPlan(spawn, Route, troops.Count, BossRandom(1)) : null);
-            enemies.Add(enemy);
+            Add(enemy);
             if (spawnQueue.Count > 0)
                 spawnTimer += spawnQueue.Peek().Delay;
             DistractTroops();
             if (enemy.IsBoss)
                 BossAppeared?.Invoke(enemy);
+        }
+
+        private void Add(Enemy enemy)
+        {
+            enemies.Add(enemy);
+            if (howlLeft > 0f)
+                enemy.Hurry(howlHaste, howlLeft);
         }
 
         /// <summary>Call it once for each enemy that comes out.</summary>
@@ -740,7 +830,7 @@ namespace KingOfTheStreet.Core
         private int Distract(int count, Random random, bool always = false)
         {
             // A troop with nowhere to go would never attack again.
-            List<Troop> candidates = troops.FindAll(t => !t.IsDistracted && (always || IsRested(t)) && !IsKeptAwake(t) && HasRoom(t.Type));
+            List<Troop> candidates = troops.FindAll(t => t.IsAtWork && (always || IsRested(t)) && !IsKeptAwake(t) && HasRoom(t.Type));
             int done = 0;
             for (; done < count && candidates.Count > 0; done++)
             {
@@ -781,6 +871,7 @@ namespace KingOfTheStreet.Core
                     continue;
 
                 enemy.IsActive = false;
+                Free(enemy);
                 int count = enemy.Data.escapeCount * (IsEndless ? data.endless.escapeFactor : 1);
                 Escaped = Math.Min(Escaped + count, MaxEscaped);
                 BossEscaped |= enemy.IsBoss;
@@ -801,6 +892,28 @@ namespace KingOfTheStreet.Core
                 boss.Dash();
             if (boss.Data.shoveChance > 0f)
                 Shove(boss);
+            if (plan.OpensAt(boss.Distance))
+                boss.OpenUmbrella();
+            if (plan.FliesAt(boss.Distance))
+                boss.Fly();
+            if (boss.Data.greetings > 0)
+                Greet(boss);
+            if (boss.Data.catches > 0)
+                Catch(boss);
+            if (plan.HowlsAt(boss.Distance))
+                Howl(boss);
+            if (plan.EatsAt(boss.Distance))
+                boss.Eat();
+            if (boss.Data.dustRadius > 0f && (boss.DustAt < 0f || Math.Abs(boss.Distance - boss.DustAt) >= DustEvery))
+            {
+                boss.DustAt = boss.Distance;
+                dust.Add(new Dust(boss.Data, boss.Position));
+            }
+            int size = plan.BagAt(boss.Distance);
+            if (size > 0)
+                bags.Add(new Bag(boss.Data, boss.Distance, boss.Position, size));
+            if (plan.LeavesParcelAt(boss.Distance))
+                LeaveParcel(boss);
             int cats = plan.SleepersAt(boss.Distance);
             if (cats == 0)
                 return;
@@ -811,6 +924,68 @@ namespace KingOfTheStreet.Core
             plan.Slept += done;
             if (done > 0)
                 BossLulled?.Invoke(boss);
+        }
+
+        private void Howl(Enemy boss)
+        {
+            boss.Howl();
+            howlHaste = boss.Data.howlHaste;
+            howlLeft = boss.Data.howlHasteTime;
+            foreach (Enemy enemy in enemies)
+                if (enemy != boss && enemy.IsActive)
+                    enemy.Hurry(howlHaste, howlLeft);
+            BossHowled?.Invoke(boss);
+        }
+
+        /// <summary>The enemies of a bag are like the plain ones of the wave.</summary>
+        private void OpenBags()
+        {
+            foreach (Bag bag in bags)
+            {
+                bag.Wait -= Step;
+                if (bag.Wait > 0f)
+                    continue;
+                bag.Wait += bag.Boss.bagGap;
+                bag.Left--;
+                WaveData wave = IsEndless ? data.endless.WaveAt(WaveIndex) : Phase.waves[WaveIndex];
+                var spawn = new Spawn(data.Enemy(bag.Boss.bagEnemy), null, wave, Phase.boostLevel, 0f);
+                Add(new Enemy(spawn, bag.Position) { Distance = bag.Distance });
+            }
+            bags.RemoveAll(b => b.Left <= 0);
+        }
+
+        /// <summary>In a free cell of land that touches the road where the boss is. It leaves none if there is no such cell.</summary>
+        private void LeaveParcel(Enemy boss)
+        {
+            if (parcels.Count >= boss.Data.maxParcels)
+                return;
+            int x = (int)Math.Round(boss.Position.X), y = (int)Math.Round(boss.Position.Y);
+            var free = new List<Cell>();
+            foreach (Cell cell in Route.SidesOf(new Cell(x, y)))
+                if (Map.AllowsProp(cell) && !troops.Exists(t => t.Cell.Equals(cell)))
+                    free.Add(cell);
+            if (free.Count == 0)
+                return;
+            var parcel = new Parcel(boss, free[boss.Plan.Random.Next(free.Count)]);
+            parcels.Add(parcel);
+            Map.AddParcel(parcel.Cell);
+            ParcelsChanged?.Invoke();
+        }
+
+        private void CheckParcels()
+        {
+            foreach (Parcel parcel in parcels)
+                parcel.TimeLeft -= Step;
+            RemoveParcels(p => p.TimeLeft <= 0f || !p.Boss.IsActive);
+        }
+
+        private void RemoveParcels(Predicate<Parcel> match)
+        {
+            foreach (Parcel parcel in parcels)
+                if (match(parcel))
+                    Map.RemoveParcel(parcel.Cell);
+            if (parcels.RemoveAll(match) > 0)
+                ParcelsChanged?.Invoke();
         }
 
         /// <summary>It tries once with each troop, the first time that it goes by.</summary>
@@ -829,6 +1004,102 @@ namespace KingOfTheStreet.Core
                 Take(troop, to.Value, troop.Data.flies && !troop.IsDistracted);
                 TroopShoved?.Invoke(troop, from);
             }
+        }
+
+        /// <summary>It runs to the cats beside the road, one at a time, and each one steps aside when it gets there.</summary>
+        private void Greet(Enemy boss)
+        {
+            if (boss.IsGreeting)
+            {
+                // The player can sell it or move it meanwhile, and something can send the boss back.
+                float left = boss.GreetedAt - boss.Distance;
+                if (!troops.Contains(boss.Greeted) || !Route.AllBeside(boss.Greeted.Cell).Contains(boss.GreetedAt) || left > boss.Data.greetFrom)
+                {
+                    boss.Greeted = null;
+                    return;
+                }
+                if (left > 0f)
+                    return;
+                Troop cat = boss.Greeted;
+                boss.Greeted = null;
+                List<Cell> free = PlacesAside(cat);
+                if (free.Count == 0)
+                    return;
+                Point from = cat.Position;
+                boss.Plan.Passed.Add(cat);
+                boss.Greetings++;
+                Take(cat, free[boss.Plan.Random.Next(free.Count)], cat.Data.flies && !cat.IsDistracted);
+                TroopShoved?.Invoke(cat, from);
+                return;
+            }
+            if (boss.Greetings >= boss.Data.greetings)
+                return;
+
+            float nearest = Math.Min(boss.Distance + boss.Data.greetFrom, Route.Goal - boss.Data.greetFree);
+            foreach (Troop troop in troops)
+            {
+                if (troop.Type.onWater || troop.IsCaught || boss.Plan.Passed.Contains(troop) || Array.IndexOf(boss.Data.greetSkips, troop.Type.id) >= 0)
+                    continue;
+                foreach (float place in Route.AllBeside(troop.Cell))
+                {
+                    if (place <= boss.Distance || place > nearest || place == nearest && boss.IsGreeting || PlacesAside(troop).Count == 0)
+                        continue;
+                    boss.Greeted = troop;
+                    boss.GreetedAt = nearest = place;
+                }
+            }
+        }
+
+        /// <summary>The free cells around a troop where it fits and that do not touch the road. The diagonal ones, only if there is no other.</summary>
+        private List<Cell> PlacesAside(Troop troop)
+        {
+            var sides = new List<Cell>();
+            var corners = new List<Cell>();
+            for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
+                {
+                    var cell = new Cell(troop.Cell.x + x, troop.Cell.y + y);
+                    if (CanPlace(troop.Type, cell) && Route.Beside(cell) == null)
+                        (x == 0 || y == 0 ? sides : corners).Add(cell);
+                }
+            return sides.Count > 0 ? sides : corners;
+        }
+
+        /// <summary>It takes a cat beside it, once in each part of the road, and the cat escapes after a while.</summary>
+        private void Catch(Enemy boss)
+        {
+            if (boss.Caught != null)
+            {
+                boss.CaughtLeft -= Step;
+                if (boss.CaughtLeft <= 0f)
+                    Free(boss);
+            }
+            boss.Plan.WantsCat |= boss.Plan.CatchesAt(boss.Distance);
+            if (!boss.Plan.WantsCat || boss.Caught != null)
+                return;
+            var cell = new Cell((int)Math.Round(boss.Position.X), (int)Math.Round(boss.Position.Y));
+            List<Troop> beside = troops.FindAll(t => t.IsAtWork && !t.Type.onWater && !t.Type.flies && !boss.Plan.Passed.Contains(t) &&
+                Math.Abs(t.Cell.x - cell.x) + Math.Abs(t.Cell.y - cell.y) == 1);
+            if (beside.Count == 0)
+                return;
+            Troop cat = beside[boss.Plan.Random.Next(beside.Count)];
+            boss.Plan.WantsCat = false;
+            boss.Plan.Passed.Add(cat);
+            boss.Caught = cat;
+            boss.CaughtLeft = boss.Data.catchTime;
+            cat.BeCaught();
+            TroopCaught?.Invoke(boss, cat);
+        }
+
+        /// <summary>The cat that a boss carries, if any, goes back to its cell.</summary>
+        private void Free(Enemy boss)
+        {
+            Troop cat = boss.Caught;
+            if (cat == null)
+                return;
+            boss.Caught = null;
+            cat.BeFreed();
+            TroopFreed?.Invoke(boss, cat);
         }
 
         /// <summary>The nearest free cell where the troop fits and that touches the road. Null if there is none.</summary>
@@ -878,7 +1149,7 @@ namespace KingOfTheStreet.Core
                 if (distance <= travel)
                 {
                     projectiles.RemoveAt(i);
-                    Hit(projectile.Target, projectile.Source, projectile.LeavesStain);
+                    Hit(projectile.Target, projectile.Source, projectile.LeavesStain, projectile.IsAbility);
                     continue;
                 }
                 float t = travel / distance;
@@ -890,12 +1161,12 @@ namespace KingOfTheStreet.Core
         {
             foreach (Troop troop in troops)
             {
-                if (troop.IsDistracted || troop.Data.IsSupport)
+                if (!troop.IsAtWork || troop.Data.IsSupport)
                     continue;
                 foreach (Beam beam in troop.Beams)
                     beam.Time += Step;
                 FinishBurst(troop);
-                troop.Cooldown = Math.Max(0f, troop.Cooldown - Step);
+                troop.Cooldown = Math.Max(0f, troop.Cooldown - Step * (1f - NoiseOn(troop)));
                 // The tolerance absorbs rounding, which would otherwise delay every attack by one step.
                 if (troop.Cooldown > Step / 10f)
                     continue;
@@ -927,18 +1198,20 @@ namespace KingOfTheStreet.Core
         }
 
         /// <summary>One attack leaves one stain at most, on the most advanced of its targets.</summary>
-        private void Launch(Troop troop, List<Enemy> targets)
+        /// <param name="isAbility">Nothing deflects it.</param>
+        private void Launch(Troop troop, List<Enemy> targets, bool isAbility = false)
         {
             if (targets.Count == 0)
                 return;
             if (troop.Data.rolls)
             {
-                (float from, float to) = RollOf(troop.Data, troop.Cell, RangeBonusOf(troop));
+                (float from, float to) = RollOf(troop.Data, troop.Cell, RangeChangeOf(troop));
                 balls.Add(new Ball(troop.Data, to, from) { Position = Route.PositionAt(to) });
                 return;
             }
             if (troop.Data.ramp > 0f)
             {
+                // Nothing deflects a laser: it is the answer to the umbrella.
                 foreach (Beam beam in troop.Beams)
                     Damage(beam.Target, beam.Target.DamageFrom(troop.Type.id, troop.Data.damage *
                         (1f + Math.Min(troop.Data.rampMax, troop.Data.ramp * beam.Time))), troop.Level);
@@ -948,9 +1221,9 @@ namespace KingOfTheStreet.Core
             foreach (Enemy target in targets)
             {
                 if (troop.Data.projectileSpeed > 0f)
-                    projectiles.Add(new Projectile(troop, target, target == first));
+                    projectiles.Add(new Projectile(troop, target, target == first, isAbility));
                 else
-                    Hit(target, troop.Data, target == first);
+                    Hit(target, troop.Data, target == first, isAbility);
             }
         }
 
@@ -999,7 +1272,7 @@ namespace KingOfTheStreet.Core
         {
             if (troop.Data.rolls)
             {
-                (float from, float to) = RollOf(troop.Data, troop.Cell, RangeBonusOf(troop));
+                (float from, float to) = RollOf(troop.Data, troop.Cell, RangeChangeOf(troop));
                 return enemies.FindAll(e => e.IsActive && CanReach(troop.Data, e) && e.Distance >= from && e.Distance <= to);
             }
 
@@ -1068,7 +1341,7 @@ namespace KingOfTheStreet.Core
                         continue;
                     if (ball.IsAbility)
                         Strike(enemy, ball);
-                    else
+                    else if (!Bounces(enemy, ball.Source))
                         Affect(enemy, ball.Source);
                 }
             }
@@ -1098,13 +1371,17 @@ namespace KingOfTheStreet.Core
         private static bool CanReach(TroopData troop, Enemy enemy) => troop.reachesHigh || !enemy.FliesHigh;
 
         /// <summary>Affects the target and, if the troop has splash, the enemies nearest to it.</summary>
-        private void Hit(Enemy target, TroopData troop, bool leavesStain)
+        /// <param name="isAbility">Nothing deflects it.</param>
+        private void Hit(Enemy target, TroopData troop, bool leavesStain, bool isAbility)
         {
-            if (leavesStain && troop.stainTargets > 0)
+            // It may have taken off while this was in the air.
+            bool lands = CanReach(troop, target) && (isAbility || !Bounces(target, troop));
+            if (lands && leavesStain && troop.stainTargets > 0)
                 stains.Add(new Stain(troop, target));
             if (troop.splashRadius <= 0f)
             {
-                Affect(target, troop);
+                if (lands)
+                    Affect(target, troop);
                 return;
             }
 
@@ -1113,10 +1390,21 @@ namespace KingOfTheStreet.Core
                 e => e != target && e.IsActive && CanReach(troop, e) && center.DistanceTo(e.Position) <= troop.splashRadius);
             others.Sort((a, b) => center.DistanceTo(a.Position).CompareTo(center.DistanceTo(b.Position)));
             Splashed?.Invoke(center, troop.splashRadius);
-            Affect(target, troop);
+            if (lands)
+                Affect(target, troop);
             int most = troop.splashTargets > 0 ? Math.Min(others.Count, troop.splashTargets - 1) : others.Count;
             for (int i = 0; i < most; i++)
-                Affect(others[i], troop);
+                if (isAbility || !Bounces(others[i], troop))
+                    Affect(others[i], troop);
+        }
+
+        /// <summary>Call it once for each usual attack that lands on an enemy, lasers aside. If it is true, the attack does nothing to it.</summary>
+        private bool Bounces(Enemy enemy, TroopData troop)
+        {
+            if (!enemy.IsActive || !enemy.Deflects())
+                return false;
+            AttackBounced?.Invoke(enemy, troop);
+            return true;
         }
 
         private void Affect(Enemy enemy, TroopData troop)
@@ -1141,7 +1429,7 @@ namespace KingOfTheStreet.Core
             enemy.PushWait = troop.pushInterval;
             float from = enemy.Distance;
             // At most half of what it walks between pushes, so that nobody stays on the road forever.
-            float back = Math.Min(troop.push, enemy.CurrentSpeed * troop.pushInterval / 2f);
+            float back = Math.Min(troop.push, enemy.WalkingSpeed * troop.pushInterval / 2f);
             enemy.Distance = Math.Max(0f, from - back);
             enemy.Position = Route.PositionAt(enemy.Distance);
             if (troop.pushImpact <= 0f)
@@ -1160,10 +1448,12 @@ namespace KingOfTheStreet.Core
         {
             if (!enemy.IsActive)
                 return;
-            enemy.Health = Math.Max(0f, enemy.Health - amount);
+            if (enemy.Suffer(amount))
+                PotDropped?.Invoke(enemy);
             if (enemy.Health > 0f)
                 return;
             enemy.IsActive = false;
+            Free(enemy);
             Money += enemy.Data.reward;
             if (!IsPractice)
                 Progress.Statistics.AddWeakened(enemy);
@@ -1175,6 +1465,9 @@ namespace KingOfTheStreet.Core
             projectiles.Clear();
             balls.Clear();
             stains.Clear();
+            dust.Clear();
+            howlLeft = 0f;
+            RemoveParcels(p => true);
             Money += IsEndless ? data.endless.WaveAt(WaveIndex).reward : Phase.waves[WaveIndex].reward;
             if (IsEndless || WaveIndex < Phase.waves.Length - 1)
             {
@@ -1197,7 +1490,13 @@ namespace KingOfTheStreet.Core
         private void ClearEnemies()
         {
             spawnQueue.Clear();
+            foreach (Enemy enemy in enemies)
+                Free(enemy);
             enemies.Clear();
+            bags.Clear();
+            dust.Clear();
+            howlLeft = 0f;
+            RemoveParcels(p => true);
             projectiles.Clear();
             balls.Clear();
             stains.Clear();

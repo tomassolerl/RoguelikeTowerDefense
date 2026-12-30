@@ -20,7 +20,7 @@
     "bumpDistance": 0.4,
     "circuitHeight": 0.7,
     "propMoveWaves": [3, 7],
-    "generation": 7,
+    "generation": 10,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -411,6 +411,157 @@
       "detailKey": "jefe.coche_teledirigido",
       "sleepShare": 0.5,
       "sleepCats": 2
+    },
+    {
+      "id": "garbage_truck",
+      "nameKey": "enemigo.camion_basura",
+      "health": 60,
+      "speed": 0.65,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.camion_basura",
+      "bagEvery": 10,
+      "bagEnemy": "mouse",
+      "minBag": 2,
+      "maxBag": 3,
+      "bagGap": 0.4
+    },
+    {
+      "id": "courier",
+      "nameKey": "enemigo.repartidor",
+      "health": 42,
+      "speed": 1,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.repartidor",
+      "parcelEvery": 6,
+      "parcelTime": 8,
+      "maxParcels": 3
+    },
+    {
+      "id": "loud_car",
+      "nameKey": "enemigo.coche_musica",
+      "health": 45,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.coche_musica",
+      "noiseRange": 2,
+      "noise": 0.4
+    },
+    {
+      "id": "pedestrian",
+      "nameKey": "enemigo.peaton",
+      "health": 56,
+      "speed": 0.85,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.peaton",
+      "umbrellas": 3,
+      "umbrellaTime": 3,
+      "umbrellaFree": 5,
+      "umbrellaSlow": 0.3,
+      "umbrellaBounce": 0.5
+    },
+    {
+      "id": "crow",
+      "nameKey": "enemigo.cuervo",
+      "health": 49,
+      "speed": 0.85,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.cuervo",
+      "flights": 3,
+      "flightTime": 3,
+      "flightFree": 5
+    },
+    {
+      "id": "kid",
+      "nameKey": "enemigo.nino",
+      "health": 58,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.nino",
+      "dashSpeed": 2.5,
+      "greetings": 3,
+      "greetFrom": 2,
+      "greetFree": 5,
+      "greetSkips": ["basic_cat", "bowling_cat"]
+    },
+    {
+      "id": "bulldog",
+      "nameKey": "enemigo.bulldog",
+      "health": 64,
+      "speed": 0.65,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.bulldog",
+      "rageSpeed": 1.1
+    },
+    {
+      "id": "dog_catcher",
+      "nameKey": "enemigo.perrera",
+      "health": 55,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.perrera",
+      "catches": 3,
+      "catchTime": 8
+    },
+    {
+      "id": "wolf",
+      "nameKey": "enemigo.lobo",
+      "health": 52,
+      "speed": 0.85,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.lobo",
+      "howls": 3,
+      "howlTime": 2,
+      "howlFree": 5,
+      "howlHaste": 0.3,
+      "howlHasteTime": 4
+    },
+    {
+      "id": "scarecrow",
+      "nameKey": "enemigo.espantapajaros",
+      "health": 41,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.espantapajaros",
+      "silenceRange": 2
+    },
+    {
+      "id": "tractor",
+      "nameKey": "enemigo.tractor",
+      "health": 69,
+      "speed": 0.65,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.tractor",
+      "dustRadius": 1.5,
+      "dustTime": 4,
+      "dustLoss": 1,
+      "dustLeast": 1,
+      "dustFar": 4
+    },
+    {
+      "id": "bear",
+      "nameKey": "enemigo.oso",
+      "health": 54,
+      "speed": 0.75,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.oso",
+      "meals": 3,
+      "mealTime": 3,
+      "mealFree": 5,
+      "mealHealth": 0.05,
+      "potDamage": 0.08,
+      "potHaste": 0.15
     }
   ],
   "variants": [
@@ -520,7 +671,10 @@
         { "enemy": "mouse", "weight": 100 }
       ],
       "bosses": [
-        "robot_vacuum"
+        "garbage_truck",
+        "courier",
+        "loud_car",
+        "pedestrian"
       ],
       "boostLevel": 3,
       "distraction": { "minWaves": 2, "maxWaves": 3, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 1 },
@@ -550,7 +704,10 @@
         { "enemy": "bird", "weight": 20 }
       ],
       "bosses": [
-        "robot_vacuum"
+        "crow",
+        "kid",
+        "bulldog",
+        "dog_catcher"
       ],
       "boostLevel": 4,
       "distraction": { "minWaves": 3, "maxWaves": 5, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 2 },
@@ -580,7 +737,10 @@
         { "enemy": "bird", "weight": 40 }
       ],
       "bosses": [
-        "robot_vacuum"
+        "wolf",
+        "scarecrow",
+        "tractor",
+        "bear"
       ],
       "boostLevel": 5,
       "distraction": { "minWaves": 4, "maxWaves": 6, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 3 },

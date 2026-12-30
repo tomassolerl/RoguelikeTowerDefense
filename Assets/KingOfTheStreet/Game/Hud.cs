@@ -151,6 +151,9 @@ namespace KingOfTheStreet.Game
             foreach (Troop troop in session.Troops)
                 if (troop.IsDistracted)
                     return Texts.Get("hud.gato_distraido");
+            foreach (Troop troop in session.Troops)
+                if (troop.IsCaught)
+                    return Texts.Get("hud.gato_en_la_red");
             if (session.IsEndless && session.State == SessionState.Waiting && session.WaveIndex == 0 && speedCode == "velocidad.parado")
                 return Texts.Get("infinito.preparacion");
             if (session.State == SessionState.Waiting)

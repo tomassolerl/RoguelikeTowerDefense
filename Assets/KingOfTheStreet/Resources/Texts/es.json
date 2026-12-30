@@ -122,6 +122,10 @@
       "value": "Un gato se ha dormido: arrástralo a otra casilla"
     },
     {
+      "key": "hud.gato_en_la_red",
+      "value": "¡Un gato está en la red! Volverá a su casilla en unos segundos."
+    },
+    {
       "key": "dormido.titulo",
       "value": "¡Un gato se ha dormido!"
     },
@@ -362,6 +366,10 @@
       "value": "{0}: {1} s"
     },
     {
+      "key": "habilidad.bloqueada",
+      "value": "Habilidad bloqueada"
+    },
+    {
       "key": "habilidad.elegir",
       "value": "Elige dónde cae. Clic derecho: cancelar"
     },
@@ -418,6 +426,10 @@
       "value": "Alcance: todo el mapa"
     },
     {
+      "key": "tropa.alcance_polvo",
+      "value": "Alcance con polvo: {0}"
+    },
+    {
       "key": "tropa.ralentiza",
       "value": "Ralentiza: {0:0 %}, {1} s"
     },
@@ -428,6 +440,10 @@
     {
       "key": "tropa.vender",
       "value": "Vender por {0}"
+    },
+    {
+      "key": "tropa.en_la_red",
+      "value": "En la red"
     },
     {
       "key": "mejora.nombre",
@@ -612,6 +628,10 @@
     {
       "key": "tropa.recorrido",
       "value": "Recorrido: {0}"
+    },
+    {
+      "key": "tropa.recorrido_polvo",
+      "value": "Recorrido con polvo: {0}"
     },
     {
       "key": "tropa.ritmo",
@@ -878,6 +898,54 @@
       "value": "Coche teledirigido"
     },
     {
+      "key": "enemigo.camion_basura",
+      "value": "Camión de la basura"
+    },
+    {
+      "key": "enemigo.repartidor",
+      "value": "Repartidor"
+    },
+    {
+      "key": "enemigo.coche_musica",
+      "value": "Coche con música"
+    },
+    {
+      "key": "enemigo.peaton",
+      "value": "Peatón con paraguas"
+    },
+    {
+      "key": "enemigo.cuervo",
+      "value": "Cuervo"
+    },
+    {
+      "key": "enemigo.nino",
+      "value": "Niño"
+    },
+    {
+      "key": "enemigo.bulldog",
+      "value": "Bulldog"
+    },
+    {
+      "key": "enemigo.perrera",
+      "value": "Señor de la perrera"
+    },
+    {
+      "key": "enemigo.lobo",
+      "value": "Lobo"
+    },
+    {
+      "key": "enemigo.espantapajaros",
+      "value": "Espantapájaros"
+    },
+    {
+      "key": "enemigo.tractor",
+      "value": "Tractor"
+    },
+    {
+      "key": "enemigo.oso",
+      "value": "Oso goloso"
+    },
+    {
       "key": "jefe.robot_aspirador",
       "value": "Es el más lento y el que más aguanta."
     },
@@ -892,6 +960,54 @@
     {
       "key": "jefe.coche_teledirigido",
       "value": "Mientras recorre el camino, puede dormir hasta a la mitad de tus gatos."
+    },
+    {
+      "key": "jefe.camion_basura",
+      "value": "Es lento y resistente. Se le caen bolsas, y de ellas salen ratones."
+    },
+    {
+      "key": "jefe.repartidor",
+      "value": "Es rápido. Deja paquetes que tapan la visión de tus gatos durante unos segundos."
+    },
+    {
+      "key": "jefe.coche_musica",
+      "value": "Los gatos que tiene cerca atacan más despacio mientras pasa. El Gato Músico lo evita."
+    },
+    {
+      "key": "jefe.peaton",
+      "value": "A ratos abre el paraguas: va algo más lento, pero la mitad de los ataques rebotan. El Puntero Láser y las habilidades siempre le dan."
+    },
+    {
+      "key": "jefe.cuervo",
+      "value": "A ratos alza el vuelo. Mientras vuela, solo le dan los gatos que alcanzan a los pájaros altos."
+    },
+    {
+      "key": "jefe.nino",
+      "value": "Le encantan los gatos. Corre a saludar a los que están junto al camino, y ellos se apartan."
+    },
+    {
+      "key": "jefe.bulldog",
+      "value": "Empieza lento y resistente. Cuanta menos vida le queda, más corre."
+    },
+    {
+      "key": "jefe.perrera",
+      "value": "Se lleva en la red a un gato que esté junto al camino. A los pocos segundos, el gato se escapa y vuelve a su casilla."
+    },
+    {
+      "key": "jefe.lobo",
+      "value": "A ratos se para a aullar, y todos los demás enemigos corren más durante unos segundos."
+    },
+    {
+      "key": "jefe.espantapajaros",
+      "value": "Los gatos que tiene cerca no pueden usar su habilidad, y su recarga se para. Siguen atacando con normalidad."
+    },
+    {
+      "key": "jefe.tractor",
+      "value": "Es lento y resistente. Levanta una nube de polvo, y los gatos que quedan dentro pierden alcance durante unos segundos."
+    },
+    {
+      "key": "jefe.oso",
+      "value": "Se para a comer miel y recupera vida. Si le haces bastante daño mientras come, se le cae el tarro: se enfada y corre más, pero ya no se cura."
     },
     {
       "key": "jefe.titulo",

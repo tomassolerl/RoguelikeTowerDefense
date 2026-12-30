@@ -436,6 +436,100 @@ namespace KingOfTheStreet.Core
         public float sleepShare;
         /// <summary>Most cats that it puts to sleep at the same moment.</summary>
         public int sleepCats;
+
+        /// <summary>In cells: it drops a bag each time that it covers this. See <see cref="Bag"/>.</summary>
+        public float bagEvery;
+        /// <summary>The common enemy that comes out of the bags, never as a variant.</summary>
+        public string bagEnemy;
+        /// <summary>Fewest and most enemies in each bag.</summary>
+        public int minBag;
+        public int maxBag;
+        /// <summary>Seconds until the first one comes out of the bag, and between one and the next.</summary>
+        public float bagGap;
+
+        /// <summary>In cells: it leaves a parcel beside the road each time that it covers this. See <see cref="Parcel"/>.</summary>
+        public float parcelEvery;
+        /// <summary>Seconds that each parcel lasts.</summary>
+        public float parcelTime;
+        /// <summary>Most parcels at once.</summary>
+        public int maxParcels;
+
+        /// <summary>In cells: the troops this close to it attack more slowly, unless a cat that plays music helps them.</summary>
+        public float noiseRange;
+        /// <summary>With 0.4, they attack 40 % more slowly.</summary>
+        public float noise;
+
+        /// <summary>Times that it opens its umbrella, one in each equal part of the road, at a point that comes from the seed.</summary>
+        public int umbrellas;
+        /// <summary>Seconds that it stays open each time.</summary>
+        public float umbrellaTime;
+        /// <summary>In cells: the last stretch of the road, in which it is never open.</summary>
+        public float umbrellaFree;
+        /// <summary>From 0 to 1: the speed that it loses while it is open.</summary>
+        public float umbrellaSlow;
+        /// <summary>From 0 to 1: how likely each usual attack is to bounce off it while it is open. Abilities and lasers never do.</summary>
+        public float umbrellaBounce;
+
+        /// <summary>Times that it flies high, one in each equal part of the road, at a point that comes from the seed. Meanwhile, only the troops with <see cref="TroopData.reachesHigh"/> hit it.</summary>
+        public int flights;
+        /// <summary>Seconds that it flies each time.</summary>
+        public float flightTime;
+        /// <summary>In cells: the last stretch of the road, in which it never flies.</summary>
+        public float flightFree;
+
+        /// <summary>Most cats beside the road that it runs to greet, at <see cref="dashSpeed"/>. Each one steps aside to a cell away from the road.</summary>
+        public int greetings;
+        /// <summary>In cells of road: how far from the cat it starts to run.</summary>
+        public float greetFrom;
+        /// <summary>In cells: the last stretch of the road, in which it greets nobody.</summary>
+        public float greetFree;
+        /// <summary>The troops that it does not greet, besides the ones on the water.</summary>
+        public string[] greetSkips;
+
+        /// <summary>Cells per second with hardly any health left. It gets there little by little from <see cref="speed"/>. Zero if it never changes.</summary>
+        public float rageSpeed;
+
+        /// <summary>Most cats beside the road that it takes away for a while, one in each equal part of the road. Never the ones on the water or in the air.</summary>
+        public int catches;
+        /// <summary>Seconds that it takes each one.</summary>
+        public float catchTime;
+
+        /// <summary>Times that it stands still to howl, one in each equal part of the road, at a point that comes from the seed. The other enemies hurry.</summary>
+        public int howls;
+        /// <summary>Seconds that it stands still each time.</summary>
+        public float howlTime;
+        /// <summary>In cells: the last stretch of the road, in which it never howls.</summary>
+        public float howlFree;
+        /// <summary>With 0.3, the others go 30 % faster. It does not hurry itself.</summary>
+        public float howlHaste;
+        /// <summary>Seconds that they hurry, from the start of the howl. The ones that come out meanwhile, only for what is left.</summary>
+        public float howlHasteTime;
+
+        /// <summary>In cells: the troops this close to it cannot use their ability, and its cooldown stops.</summary>
+        public float silenceRange;
+
+        /// <summary>In cells: how far from the road that it covers its dust gets. See <see cref="Dust"/>.</summary>
+        public float dustRadius;
+        /// <summary>Seconds that the dust lasts in each place.</summary>
+        public float dustTime;
+        /// <summary>In cells: the range that a troop loses inside, down to <see cref="dustLeast"/>. The ones that fly lose none.</summary>
+        public float dustLoss;
+        public float dustLeast;
+        /// <summary>In cells: the range inside for a troop that reaches the whole map.</summary>
+        public float dustFar;
+
+        /// <summary>Times that it stands still to eat from its pot, one in each equal part of the road, at a point that comes from the seed. It gets health back.</summary>
+        public int meals;
+        /// <summary>Seconds that it eats each time.</summary>
+        public float mealTime;
+        /// <summary>In cells: the last stretch of the road, in which it never eats.</summary>
+        public float mealFree;
+        /// <summary>From 0 to 1: the share of its whole health that it gets back in each meal, little by little.</summary>
+        public float mealHealth;
+        /// <summary>From 0 to 1: with this share of its whole health in damage during one meal, it drops the pot for good.</summary>
+        public float potDamage;
+        /// <summary>With 0.15, it goes 15 % faster without its pot.</summary>
+        public float potHaste;
     }
 
     /// <summary>
