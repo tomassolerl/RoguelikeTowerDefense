@@ -15,7 +15,13 @@ namespace KingOfTheStreet.Core
         public float Speed { get; }
         public bool FliesHigh => Variant != null && Variant.fliesHigh;
         public bool IsSlowed => slowLeft > 0f;
-        internal float CurrentSpeed => IsSlowed ? Speed * (1f - slow) : Speed;
+        internal float CurrentSpeed => IsLifted ? 0f : Speed * (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
+        /// <summary>Whether any troop hurts it more than usual.</summary>
+        public bool IsWet => wetLeft > 0f;
+        /// <summary>Whether it is in the air. It does not move until it is left farther back.</summary>
+        public bool IsLifted => liftLeft > 0f;
+        /// <summary>Whether an ability has stopped it or, if it is a boss, made it slower.</summary>
+        public bool IsStopped => stopLeft > 0f;
         public float Health { get; internal set; }
         /// <summary>Cells covered since the start of the route.</summary>
         public float Distance { get; internal set; }
@@ -38,6 +44,13 @@ namespace KingOfTheStreet.Core
         private float burnLeft;
         private string markedFor;
         private float markBonus;
+        private float wet;
+        private float wetLeft;
+        private float stop;
+        private float stopLeft;
+        private float liftLeft;
+        private float liftBack;
+        private float liftWait;
         internal float PushWait;
 
         internal Enemy(Spawn spawn, Point position)
@@ -69,6 +82,31 @@ namespace KingOfTheStreet.Core
             burnLeft = Math.Max(burnLeft, seconds);
         }
 
+        /// <summary>Being wet does not add up either.</summary>
+        internal void Wet(float bonus, float seconds)
+        {
+            wet = IsWet ? Math.Max(wet, bonus) : bonus;
+            wetLeft = Math.Max(wetLeft, seconds);
+        }
+
+        /// <param name="share">From 0 to 1: the speed that it loses.</param>
+        internal void Stop(float share, float seconds)
+        {
+            stop = IsStopped ? Math.Max(stop, share) : share;
+            stopLeft = Math.Max(stopLeft, seconds);
+        }
+
+        /// <summary>Nothing happens to a boss, nor to one that was lifted a short while ago.</summary>
+        internal void Lift(float back, float seconds, float interval)
+        {
+            if (IsBoss || !IsActive || IsLifted || liftWait > 0f)
+                return;
+            // At most half of what it walks until the next time, so that nobody stays on the road forever.
+            liftBack = Math.Min(back, CurrentSpeed * interval / 2f);
+            liftLeft = seconds;
+            liftWait = seconds + interval;
+        }
+
         internal void Mark(string troopId, float bonus)
         {
             markedFor = troopId;
@@ -79,7 +117,7 @@ namespace KingOfTheStreet.Core
             IsMarked && markedFor == troopId ? amount * (1f + markBonus) : amount;
 
         /// <summary>The troops with enough upgrades hit harder. The damage of the others is never reduced.</summary>
-        internal float Boosted(float amount, int level) => level >= boostLevel ? amount * boost : amount;
+        internal float Boosted(float amount, int level) => (level >= boostLevel ? amount * boost : amount) * (IsWet ? 1f + wet : 1f);
 
         /// <summary>Returns the damage that the slowness and the burn do to its health meanwhile.</summary>
         internal float PassTime(float seconds)
@@ -89,6 +127,15 @@ namespace KingOfTheStreet.Core
             slowLeft = Math.Max(0f, slowLeft - seconds);
             burnLeft = Math.Max(0f, burnLeft - seconds);
             PushWait = Math.Max(0f, PushWait - seconds);
+            wetLeft = Math.Max(0f, wetLeft - seconds);
+            stopLeft = Math.Max(0f, stopLeft - seconds);
+            liftWait = Math.Max(0f, liftWait - seconds);
+            if (IsLifted)
+            {
+                liftLeft = Math.Max(0f, liftLeft - seconds);
+                if (!IsLifted)
+                    Distance = Math.Max(0f, Distance - liftBack);
+            }
             return damage;
         }
     }
@@ -104,7 +151,22 @@ namespace KingOfTheStreet.Core
         public Cell Cell { get; internal set; }
         /// <summary>It does not attack until the player moves it.</summary>
         public bool IsDistracted { get; internal set; }
+        /// <summary>Where it was placed. The ones that move have their base there.</summary>
         public Point Position => new Point(Cell.x, Cell.y);
+        /// <summary>Where the cat is now, and where it attacks from.</summary>
+        public Point Body => Data.Moves ? body : Position;
+        /// <summary>The way that it follows. Null for the ones that do not move.</summary>
+        public Circuit Circuit { get; internal set; }
+        /// <summary>What the player chose for the ones that fly: they go round it.</summary>
+        public Point Center { get; internal set; }
+        internal Point body;
+        /// <summary>Cells from the start of its way.</summary>
+        internal float Along;
+        /// <summary>Whether it is on its way, and not going to it or to its base.</summary>
+        internal bool OnCircuit;
+        /// <summary>Seconds left of what its own ability gives it.</summary>
+        internal float HasteLeft;
+        internal float OwnHaste;
         /// <summary>From the first to the last.</summary>
         public IReadOnlyList<UpgradeData> Upgrades => upgrades;
         public int Level => upgrades.Count;
@@ -139,6 +201,7 @@ namespace KingOfTheStreet.Core
         {
             Type = Data = type;
             Cell = cell;
+            Center = body = Position;
             Spent = type.cost;
         }
 
@@ -171,20 +234,25 @@ namespace KingOfTheStreet.Core
         public TroopData Source { get; }
         public Point Position { get; internal set; }
         /// <summary>Whether it comes from an ability.</summary>
-        public bool IsAbility => Damage > 0f;
+        public bool IsAbility => Ability != null;
         /// <summary>Cells from the start of the road.</summary>
         internal float Distance;
         /// <summary>Where it stops.</summary>
         internal readonly float End;
         /// <summary>Instead of the hit of the troop. Zero for that one.</summary>
         internal readonly float Damage;
+        internal readonly float Speed;
+        /// <summary>Null for the ball of a usual attack.</summary>
+        internal readonly AbilityData Ability;
 
-        internal Ball(TroopData source, float distance, float end, float damage = 0f)
+        internal Ball(TroopData source, float distance, float end, AbilityData ability = null)
         {
+            Ability = ability;
+            Speed = ability != null && ability.speed > 0f ? ability.speed : source.projectileSpeed;
             Source = source;
             Distance = distance;
             End = end;
-            Damage = damage;
+            Damage = ability != null ? ability.damage : 0f;
         }
 
         internal bool Touches(Enemy enemy, float radius) =>
@@ -204,7 +272,7 @@ namespace KingOfTheStreet.Core
         {
             Source = source.Data;
             Target = target;
-            Position = source.Position;
+            Position = source.Body;
             LeavesStain = leavesStain;
         }
     }

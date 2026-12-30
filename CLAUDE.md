@@ -146,7 +146,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 ### Gatos nuevos (0.6.0 y 0.6.5, decididos por Tomás el 30/12/2026)
 
-Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que propuso Claude y Tomás aprobó el 30/12/2026. Los de la 0.6.5 todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
+Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que propuso Claude y Tomás aprobó el 30/12/2026. Los de la 0.6.5 todavía no están en el juego: `Core` ya sabe cómo funcionan, y sus cifras esperan el visto bueno de Tomás en `Tools/CoreTests/new-cats.json`. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
 
 | Gato | Versión | Zona | Se coloca en | Qué hace | Aspecto |
 |---|---|---|---|---|---|
@@ -196,6 +196,10 @@ Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que prop
 - Provisional: si la ruta se sale del mapa, se desplaza hacia dentro.
 - También se duermen. El gato vuelve a su base, duerme allí con el ovillo y las zetas, y se despierta al arrastrar la base a otra casilla.
 - El OVNI solo hace daño a los jefes, sin levantarlos.
+- Provisional: el circuito de los voladores es una elipse, de altura 0,7 veces su anchura (`circuitHeight`). El Surfista va pegado a la orilla.
+- Provisional: al arrastrar la base a otra casilla, el centro de la ruta se mueve con ella.
+- Provisional: entre oleadas siguen dando vueltas. Un Músico les ayuda si alcanza su base.
+- Provisional: el OVNI no vuelve a levantar al mismo enemigo hasta pasados unos segundos, ni lo echa atrás más de la mitad de lo que avanza entre dos veces, para que ninguno se quede para siempre en el camino.
 
 **Desbloqueo**
 

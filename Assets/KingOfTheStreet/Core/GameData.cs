@@ -62,6 +62,8 @@ namespace KingOfTheStreet.Core
         public int unlockEntries;
         /// <summary>In cells: how close a pushed enemy has to come to another one to bump into it.</summary>
         public float bumpDistance;
+        /// <summary>The height of the way of the cats that fly, as a share of its width.</summary>
+        public float circuitHeight;
         /// <summary>The waves of each phase, counting from 1, in which the player may move one prop.</summary>
         public int[] propMoveWaves;
 
@@ -194,6 +196,31 @@ namespace KingOfTheStreet.Core
         public float rampMax;
         /// <summary>Enemies that it attacks at the same time, with a ramp for each. Zero and one are the same.</summary>
         public int beams;
+        /// <summary>It stays in the air: it flies over the props, which do not stop it from seeing, and only its base needs a free cell.</summary>
+        public bool flies;
+        /// <summary>
+        /// In cells: how far it goes from the centre of its way, or from its base on the water. Its range moves with it. Zero
+        /// for the ones that stay where they are placed.
+        /// </summary>
+        public float circuit;
+        /// <summary>Cells per second along its way.</summary>
+        public float moveSpeed;
+        /// <summary>In cells: how far from its base the player can take the centre of its way.</summary>
+        public float leash;
+        /// <summary>In cells: how far from the line to its target its hit reaches everyone, to the end of its range. Zero hits only the target.</summary>
+        public float jet;
+        /// <summary>With 0.2, the enemies that it wets take 20 % more damage from any troop. It does not add up.</summary>
+        public float wet;
+        /// <summary>Seconds that the enemies stay wet.</summary>
+        public float wetTime;
+        /// <summary>Most enemies in each attack, from the one furthest ahead. It lifts them and leaves them farther back, except the bosses. Zero for the troops that do not lift.</summary>
+        public int lifts;
+        /// <summary>In cells: how far back it leaves them.</summary>
+        public float liftBack;
+        /// <summary>Seconds that they are in the air.</summary>
+        public float liftTime;
+        /// <summary>Seconds before the same enemy can be lifted again, by any troop.</summary>
+        public float liftInterval;
         /// <summary>Id of its active ability. Empty means none.</summary>
         public string ability;
         /// <summary>Points of experience that its type spends to unlock one upgrade of each tier, in one branch.</summary>
@@ -207,6 +234,9 @@ namespace KingOfTheStreet.Core
 
         /// <summary>It never attacks: it makes the others attack faster.</summary>
         public bool IsSupport => haste > 0f;
+
+        /// <summary>It goes round and round, and leaves a base where it was placed.</summary>
+        public bool Moves => circuit > 0f;
 
         /// <summary>Before what its branch changes.</summary>
         public int ExperienceFor(int tier) => experienceCosts[tier - 1];
@@ -249,6 +279,14 @@ namespace KingOfTheStreet.Core
                 case nameof(ramp): ramp = change.value; break;
                 case nameof(rampMax): rampMax = change.value; break;
                 case nameof(beams): beams = (int)change.value; break;
+                case nameof(reachesHigh): reachesHigh = change.value > 0f; break;
+                case nameof(circuit): circuit = change.value; break;
+                case nameof(moveSpeed): moveSpeed = change.value; break;
+                case nameof(jet): jet = change.value; break;
+                case nameof(wet): wet = change.value; break;
+                case nameof(wetTime): wetTime = change.value; break;
+                case nameof(lifts): lifts = (int)change.value; break;
+                case nameof(liftBack): liftBack = change.value; break;
                 case nameof(ability): ability = change.text; break;
                 default: throw new ArgumentException("Unknown stat: " + change.stat);
             }
@@ -316,6 +354,12 @@ namespace KingOfTheStreet.Core
         public const string AimFirst = "first";
         /// <summary>All the troops: they wake up, and attack faster for a while.</summary>
         public const string AimTroops = "troops";
+        /// <summary>The troop itself, which moves and attacks faster for a while.</summary>
+        public const string AimSelf = "self";
+        /// <summary>Every enemy on the map stops for a while. The bosses only go slower.</summary>
+        public const string AimStop = "stop";
+        /// <summary>Every enemy on the map is lifted and left farther back. The bosses only take the damage.</summary>
+        public const string AimLift = "lift";
 
         public string id;
         public string nameKey;
@@ -332,9 +376,13 @@ namespace KingOfTheStreet.Core
         public float back;
         /// <summary>The same, for a boss.</summary>
         public float bossBack;
-        /// <summary>As <see cref="TroopData.haste"/>, for all the troops.</summary>
+        /// <summary>From 0 to 1: the speed that it takes away from a boss, when the others stop.</summary>
+        public float bossSlow;
+        /// <summary>Cells per second of what rolls along the road. Zero for the speed of what the troop throws.</summary>
+        public float speed;
+        /// <summary>As <see cref="TroopData.haste"/>, for all the troops or for the one that uses it.</summary>
         public float haste;
-        /// <summary>Seconds that <see cref="haste"/> lasts.</summary>
+        /// <summary>Seconds that it lasts.</summary>
         public float duration;
     }
 

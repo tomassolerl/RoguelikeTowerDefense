@@ -158,7 +158,7 @@ namespace KingOfTheStreet.Core
         {
             if (troop.Data.IsSupport)
                 return 0f;
-            float best = concertLeft > 0f ? concertHaste : 0f;
+            float best = Math.Max(concertLeft > 0f ? concertHaste : 0f, troop.HasteLeft > 0f ? troop.OwnHaste : 0f);
             foreach (Troop other in troops)
                 if (Helps(other, troop))
                     best = Math.Max(best, other.Data.haste);
@@ -207,7 +207,83 @@ namespace KingOfTheStreet.Core
 
         /// <summary>Whether a troop placed there would have the point within range, with nothing in between.</summary>
         public bool Covers(TroopData type, Point from, Point to) =>
-            from.DistanceTo(to) <= RangeOf(type) && Map.CanSee(from, to);
+            from.DistanceTo(to) <= RangeOf(type) && Sees(type, from, to);
+
+        /// <summary>Whether no prop stops it, whatever the distance.</summary>
+        public bool Sees(TroopData type, Point from, Point to) => type.flies || Map.CanSee(from, to);
+
+        /// <summary>The way that a troop would follow from there. Null for the ones that do not move.</summary>
+        /// <param name="center">Only for the ones that fly.</param>
+        public Circuit CircuitOf(TroopData type, Cell cell, Point center) =>
+            !type.Moves ? null
+            : type.flies ? Circuit.InTheAir(data.run, center, type.circuit)
+            : Circuit.OnWater(Map.Water, cell, type.circuit);
+
+        /// <summary>In cells: how far from its base the player can take the centre of its way.</summary>
+        public float LeashOf(TroopData type) => type.leash + data.run.rangeOffset;
+
+        /// <summary>Whether the player can choose what the troop goes round.</summary>
+        public bool CanCenter(Troop troop) => IsPlaying && troop.Data.flies && troop.Data.Moves && troops.Contains(troop);
+
+        /// <summary>Changes what a troop that flies goes round. Too far from its base, it takes the nearest point that is allowed.</summary>
+        public bool CenterTroop(Troop troop, Point center)
+        {
+            if (!CanCenter(troop))
+                return false;
+            float distance = troop.Position.DistanceTo(center), most = LeashOf(troop.Data);
+            troop.Center = distance <= most ? center : Circuit.Between(troop.Position, center, most / distance);
+            Reroute(troop);
+            return true;
+        }
+
+        private void Reroute(Troop troop)
+        {
+            troop.Circuit = CircuitOf(troop.Data, troop.Cell, troop.Center);
+            troop.OnCircuit = false;
+        }
+
+        // They go on between waves. Asleep, they go back to their base and stay there.
+        private void MoveTroops()
+        {
+            foreach (Troop troop in troops)
+            {
+                troop.HasteLeft = Math.Max(0f, troop.HasteLeft - Step);
+                if (troop.Circuit == null)
+                    continue;
+                float travel = troop.Data.moveSpeed * (troop.HasteLeft > 0f ? 1f + troop.OwnHaste : 1f) * Step;
+                if (troop.IsDistracted && (troop.Data.flies || !troop.OnCircuit))
+                {
+                    troop.OnCircuit = false;
+                    GoTowards(troop, troop.Position, travel);
+                    continue;
+                }
+                if (!troop.OnCircuit)
+                {
+                    troop.Along = troop.Circuit.NearestTo(troop.body);
+                    troop.OnCircuit = GoTowards(troop, troop.Circuit.PositionAt(troop.Along), travel);
+                    continue;
+                }
+                if (troop.IsDistracted)
+                {
+                    // On the water it goes along its way as far as it can, because a straight line could cross the land.
+                    float left = troop.Circuit.NearestTo(troop.Position) - troop.Along, length = troop.Circuit.Length;
+                    if (Math.Abs(left) > length / 2f)
+                        left -= Math.Sign(left) * length;
+                    troop.OnCircuit = Math.Abs(left) > travel;
+                    travel = Math.Max(-travel, Math.Min(travel, left));
+                }
+                troop.Along = troop.Circuit.Around(troop.Along + travel);
+                troop.body = troop.Circuit.PositionAt(troop.Along);
+            }
+        }
+
+        /// <summary>Returns whether it gets there.</summary>
+        private static bool GoTowards(Troop troop, Point to, float travel)
+        {
+            float distance = troop.body.DistanceTo(to);
+            troop.body = distance <= travel ? to : Circuit.Between(troop.body, to, travel / distance);
+            return distance <= travel;
+        }
 
         /// <summary>Buys and places a troop. Returns null, and charges nothing, when it is not allowed.</summary>
         public Troop PlaceTroop(TroopData type, Cell cell)
@@ -218,6 +294,7 @@ namespace KingOfTheStreet.Core
             Money -= type.cost;
             var troop = new Troop(type, cell);
             troops.Add(troop);
+            Reroute(troop);
             if (State == SessionState.Waiting && WaveIndex == 0)
                 WaitTime = 0f;
             return troop;
@@ -228,7 +305,12 @@ namespace KingOfTheStreet.Core
         {
             if (!CanMove(troop) || !CanPlace(troop.Type, cell))
                 return false;
+            Point from = troop.Position;
             troop.Cell = cell;
+            // What it goes round moves with its base.
+            troop.Center = new Point(troop.Center.X + cell.x - from.X, troop.Center.Y + cell.y - from.Y);
+            troop.body = troop.Position;
+            Reroute(troop);
             troop.Beams.Clear();
             troop.IsDistracted = false;
             return true;
@@ -296,7 +378,10 @@ namespace KingOfTheStreet.Core
             if (!IsPlaying || !troops.Contains(troop) || StateOf(troop, upgrade) != UpgradeState.Available)
                 return false;
             Money -= upgrade.cost;
+            float circuit = troop.Data.circuit;
             troop.Add(upgrade);
+            if (troop.Data.circuit != circuit)
+                Reroute(troop);
             return true;
         }
 
@@ -334,6 +419,15 @@ namespace KingOfTheStreet.Core
                 return true;
             }
 
+            if (ability.aim == AbilityData.AimSelf)
+            {
+                troop.AbilityWait = ability.cooldown;
+                troop.OwnHaste = ability.haste;
+                troop.HasteLeft = ability.duration;
+                AbilityUsed?.Invoke(troop, troop.Body);
+                return true;
+            }
+
             List<Enemy> targets = enemies.FindAll(e => e.IsActive && CanReach(troop.Data, e));
             if (ability.aim != AbilityData.AimPoint && targets.Count == 0)
                 return false;
@@ -342,7 +436,7 @@ namespace KingOfTheStreet.Core
             if (ability.aim == AbilityData.AimRoad)
             {
                 AbilityUsed?.Invoke(troop, troop.Position);
-                balls.Add(new Ball(troop.Data, Route.Length, 0f, ability.damage) { Position = Route.PositionAt(Route.Length) });
+                balls.Add(new Ball(troop.Data, Route.Length, 0f, ability) { Position = Route.PositionAt(Route.Length) });
                 return true;
             }
             if (ability.aim == AbilityData.AimFirst)
@@ -353,6 +447,23 @@ namespace KingOfTheStreet.Core
                 first.Position = Route.PositionAt(first.Distance);
                 return true;
             }
+            if (ability.aim == AbilityData.AimStop)
+            {
+                AbilityUsed?.Invoke(troop, troop.Body);
+                foreach (Enemy enemy in targets)
+                    enemy.Stop(enemy.IsBoss ? ability.bossSlow : 1f, ability.duration);
+                return true;
+            }
+            if (ability.aim == AbilityData.AimLift)
+            {
+                AbilityUsed?.Invoke(troop, troop.Body);
+                foreach (Enemy enemy in targets)
+                {
+                    enemy.Lift(ability.back, troop.Data.liftTime, troop.Data.liftInterval);
+                    Damage(enemy, ability.damage, troop.Level);
+                }
+                return true;
+            }
             if (ability.aim == AbilityData.AimEveryone)
             {
                 AbilityUsed?.Invoke(troop, troop.Position);
@@ -361,7 +472,7 @@ namespace KingOfTheStreet.Core
             }
 
             if (ability.aim == AbilityData.AimNearest)
-                point = Best(targets, e => -troop.Position.DistanceTo(e.Position)).Position;
+                point = Best(targets, e => -troop.Body.DistanceTo(e.Position)).Position;
             AbilityUsed?.Invoke(troop, point);
             Splashed?.Invoke(point, ability.radius);
             foreach (Enemy enemy in targets)
@@ -499,6 +610,7 @@ namespace KingOfTheStreet.Core
         {
             foreach (Troop troop in troops)
                 troop.AbilityWait = Math.Max(0f, troop.AbilityWait - Step);
+            MoveTroops();
             if (State == SessionState.Waiting)
             {
                 WaitTime -= Step;
@@ -778,17 +890,39 @@ namespace KingOfTheStreet.Core
 
             float range = RangeOf(troop);
             List<Enemy> targets = enemies.FindAll(e => e.IsActive && CanReach(troop.Data, e) &&
-                troop.Position.DistanceTo(e.Position) <= range && Map.CanSee(troop.Position, e.Position));
+                troop.Body.DistanceTo(e.Position) <= range && Sees(troop.Data, troop.Body, e.Position));
             if (troop.Data.ramp > 0f)
                 return Point(troop, targets);
+            if (troop.Data.lifts > 0)
+            {
+                targets.Sort((a, b) => b.Distance.CompareTo(a.Distance));
+                return targets.GetRange(0, Math.Min(targets.Count, troop.Data.lifts));
+            }
+            if (troop.Data.jet > 0f && targets.Count > 0)
+                return InLine(troop, Best(targets, e => -troop.Body.DistanceTo(e.Position)), targets);
             if (troop.Data.target == TroopData.TargetAll || targets.Count <= 1)
                 return targets;
             return new List<Enemy>
             {
                 troop.Data.target == TroopData.TargetNearest
-                    ? Best(targets, e => -troop.Position.DistanceTo(e.Position))
+                    ? Best(targets, e => -troop.Body.DistanceTo(e.Position))
                     : Best(targets, e => e.Distance)
             };
+        }
+
+        /// <summary>The ones that a jet towards the first one goes through, up to the end of its range.</summary>
+        private static List<Enemy> InLine(Troop troop, Enemy first, List<Enemy> targets)
+        {
+            Point from = troop.Body;
+            float length = from.DistanceTo(first.Position);
+            if (length <= 0f)
+                return targets;
+            float x = (first.Position.X - from.X) / length, y = (first.Position.Y - from.Y) / length;
+            return targets.FindAll(e =>
+            {
+                float dx = e.Position.X - from.X, dy = e.Position.Y - from.Y;
+                return dx * x + dy * y >= 0f && Math.Abs(dx * y - dy * x) <= troop.Data.jet;
+            });
         }
 
         /// <summary>It keeps the enemies that it still reaches and, with what it has left, points at the ones with most health.</summary>
@@ -809,19 +943,30 @@ namespace KingOfTheStreet.Core
         {
             foreach (Ball ball in balls)
             {
-                ball.Distance -= ball.Source.projectileSpeed * Step;
+                ball.Distance -= ball.Speed * Step;
                 ball.Position = Route.PositionAt(ball.Distance);
                 foreach (Enemy enemy in enemies)
                 {
                     if (!enemy.IsActive || !CanReach(ball.Source, enemy) || !ball.Touches(enemy, BallRadius))
                         continue;
                     if (ball.IsAbility)
-                        Damage(enemy, ball.Damage, ball.Source.Level);
+                        Strike(enemy, ball);
                     else
                         Affect(enemy, ball.Source);
                 }
             }
             balls.RemoveAll(b => b.Distance <= b.End);
+        }
+
+        /// <summary>What an ability that covers the road does to each enemy.</summary>
+        private void Strike(Enemy enemy, Ball ball)
+        {
+            if (ball.Source.wet > 0f)
+                enemy.Wet(ball.Source.wet, ball.Source.wetTime);
+            if (ball.Damage > 0f)
+                Damage(enemy, ball.Damage, ball.Source.Level);
+            enemy.Distance = Math.Max(0f, enemy.Distance - (enemy.IsBoss ? ball.Ability.bossBack : ball.Ability.back));
+            enemy.Position = Route.PositionAt(enemy.Distance);
         }
 
         private static Enemy Best(List<Enemy> candidates, Func<Enemy, float> score)
@@ -859,6 +1004,10 @@ namespace KingOfTheStreet.Core
 
         private void Affect(Enemy enemy, TroopData troop)
         {
+            if (troop.wet > 0f)
+                enemy.Wet(troop.wet, troop.wetTime);
+            if (troop.lifts > 0)
+                enemy.Lift(troop.liftBack, troop.liftTime, troop.liftInterval);
             if (troop.slow > 0f)
                 enemy.Slow(troop.slow, troop.slowTime, troop.slowDamage, troop.Level);
             float burn = troop.burn + troop.burnShare * troop.damage;
