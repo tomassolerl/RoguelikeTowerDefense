@@ -189,7 +189,7 @@ namespace KingOfTheStreet.Game
                 Place(water, cell.x, cell.y);
             foreach (Cell cell in session.Route.Cells)
                 Place(road, cell.x, cell.y).sprite = roadPicture;
-            foreach (PropData prop in session.Phase.props ?? System.Array.Empty<PropData>())
+            foreach (PropData prop in session.Map.Props)
                 Place(catalog.PropOf(prop.id), prop.cell.x, prop.cell.y).sortingOrder = OrderAt(prop.cell.y);
 
             foodBowl.enabled = true;

@@ -8,6 +8,8 @@ namespace KingOfTheStreet.Core
         public EnemyData Data { get; }
         /// <summary>Null for a plain enemy.</summary>
         public VariantData Variant { get; }
+        /// <summary>The run is lost if it escapes.</summary>
+        public bool IsBoss { get; }
         public float MaxHealth { get; }
         /// <summary>Cells per second, while nothing slows it down.</summary>
         public float Speed { get; }
@@ -25,10 +27,14 @@ namespace KingOfTheStreet.Core
         /// <summary>Whether a type of troop hurts it more than usual.</summary>
         public bool IsMarked => markBonus > 0f;
 
+        private readonly float boost;
+        private readonly int boostLevel;
         private float slow;
         private float slowLeft;
         private float slowDamage;
+        private int slowLevel;
         private float burn;
+        private int burnLevel;
         private float burnLeft;
         private string markedFor;
         private float markBonus;
@@ -38,22 +44,27 @@ namespace KingOfTheStreet.Core
         {
             Data = spawn.Enemy;
             Variant = spawn.Variant;
+            IsBoss = spawn.IsBoss;
             Health = MaxHealth = spawn.Health;
+            boost = spawn.Boost;
+            boostLevel = spawn.BoostLevel;
             Speed = spawn.Speed;
             Position = position;
         }
 
         /// <summary>Slowness does not add up: the strongest one stays, and each hit starts the time again.</summary>
-        internal void Slow(float amount, float seconds, float damagePerSecond)
+        internal void Slow(float amount, float seconds, float damagePerSecond, int level)
         {
+            slowLevel = IsSlowed ? Math.Max(slowLevel, level) : level;
             slow = IsSlowed ? Math.Max(slow, amount) : amount;
             slowDamage = IsSlowed ? Math.Max(slowDamage, damagePerSecond) : damagePerSecond;
             slowLeft = Math.Max(slowLeft, seconds);
         }
 
         /// <summary>Burns do not add up either.</summary>
-        internal void Burn(float damagePerSecond, float seconds)
+        internal void Burn(float damagePerSecond, float seconds, int level)
         {
+            burnLevel = IsBurning ? Math.Max(burnLevel, level) : level;
             burn = IsBurning ? Math.Max(burn, damagePerSecond) : damagePerSecond;
             burnLeft = Math.Max(burnLeft, seconds);
         }
@@ -67,10 +78,14 @@ namespace KingOfTheStreet.Core
         internal float DamageFrom(string troopId, float amount) =>
             IsMarked && markedFor == troopId ? amount * (1f + markBonus) : amount;
 
-        /// <summary>Returns the damage that the slowness and the burn do meanwhile.</summary>
+        /// <summary>The troops with enough upgrades hit harder. The damage of the others is never reduced.</summary>
+        internal float Boosted(float amount, int level) => level >= boostLevel ? amount * boost : amount;
+
+        /// <summary>Returns the damage that the slowness and the burn do to its health meanwhile.</summary>
         internal float PassTime(float seconds)
         {
-            float damage = (IsSlowed ? slowDamage * seconds : 0f) + (IsBurning ? burn * seconds : 0f);
+            float damage = (IsSlowed ? Boosted(slowDamage * seconds, slowLevel) : 0f) +
+                (IsBurning ? Boosted(burn * seconds, burnLevel) : 0f);
             slowLeft = Math.Max(0f, slowLeft - seconds);
             burnLeft = Math.Max(0f, burnLeft - seconds);
             PushWait = Math.Max(0f, PushWait - seconds);
@@ -115,6 +130,7 @@ namespace KingOfTheStreet.Core
             foreach (StatChange change in upgrade.changes)
                 Data.Apply(change);
             upgrades.Add(upgrade);
+            Data.Level = Level;
             Spent += upgrade.cost;
             Cooldown = Math.Min(Cooldown, Data.attackInterval);
         }
@@ -163,7 +179,7 @@ namespace KingOfTheStreet.Core
             if (TargetsLeft == 0 || Position.DistanceTo(enemy.Position) > Source.stainRadius || !touched.Add(enemy))
                 return;
             TargetsLeft--;
-            enemy.Slow(Source.slow, Source.slowTime, Source.slowDamage);
+            enemy.Slow(Source.slow, Source.slowTime, Source.slowDamage, Source.Level);
         }
     }
 }

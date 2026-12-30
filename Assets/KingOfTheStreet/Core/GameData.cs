@@ -34,7 +34,6 @@ namespace KingOfTheStreet.Core
         public int gridHeight;
         public int maxEscaped;
         public int startingMoney;
-        public int waveReward;
         public int phaseReward;
         /// <summary>Seconds before the first wave of a phase. Placing a troop starts it at once.</summary>
         public float phaseDelay;
@@ -59,12 +58,54 @@ namespace KingOfTheStreet.Core
         public float bumpDistance;
 
         /// <summary>
+        /// Version of the maps and waves, which every seed carries. Raise it when a change in the rules or in this file gives
+        /// another run for the same seed: a test warns about it.
+        /// </summary>
+        public int generation;
+        public DifficultyData difficulty;
+
+        /// <summary>
         /// From 0 to 1: the part of its points that every troop earns. Each troop on the map, of any type, lowers it.
         /// The player is not told about it.
         /// </summary>
         public float ExperienceShare(int troopsOnMap) => troopsOnMap <= 1
             ? 1f
             : Math.Max(experienceFloor, experienceWithTwo * (float)Math.Pow(experienceWithMore, troopsOnMap - 2));
+    }
+
+    /// <summary>How the difficulty of a map is worked out. With the usual values it is 50.</summary>
+    [Serializable]
+    public sealed class DifficultyData
+    {
+        /// <summary>In cells: how far a cat sees when the map is measured.</summary>
+        public float sight;
+        /// <summary>How many of the cells that reach most road count as good.</summary>
+        public int goodCells;
+        public float usualLength;
+        public float usualHidden;
+        public float usualFold;
+        /// <summary>Points for each cell that the road is shorter.</summary>
+        public float perCell;
+        /// <summary>Points if the props hid the whole road.</summary>
+        public float perHidden;
+        /// <summary>Points for losing all the turns.</summary>
+        public float perFold;
+    }
+
+    /// <summary>What the map of a phase can have, besides its road.</summary>
+    [Serializable]
+    public sealed class SceneryData
+    {
+        /// <summary>Their prefabs in the Catalog of the scene.</summary>
+        public string[] props;
+        public int minProps;
+        public int maxProps;
+        public int minLakes;
+        public int maxLakes;
+        /// <summary>From 0 to 1.</summary>
+        public float riverChance;
+        /// <summary>Fewest water cells with road beside them, so that water troops are of use.</summary>
+        public int minWaterSpots;
     }
 
     [Serializable]
@@ -124,16 +165,14 @@ namespace KingOfTheStreet.Core
         public float pushImpact;
         /// <summary>Id of its active ability. Empty means none.</summary>
         public string ability;
-        /// <summary>Points of experience that unlock the last tier, and with it every upgrade.</summary>
-        public int experienceTotal;
+        /// <summary>Points of experience that its type spends to unlock one upgrade of each tier, in one branch.</summary>
+        public int[] experienceCosts;
         public UpgradeData[] upgrades;
 
-        /// <summary>
-        /// Experience that its type spends to unlock one upgrade of a tier, in one branch. If the total is x to the fifth power, tier
-        /// n needs x to the power of n.
-        /// </summary>
-        public int ExperienceFor(int tier) =>
-            (int)Math.Round(Math.Pow(experienceTotal, (double)tier / UpgradeData.MaxTier));
+        /// <summary>How many upgrades it has. See <see cref="PhaseData.boostLevel"/>.</summary>
+        [NonSerialized] internal int Level;
+
+        public int ExperienceFor(int tier) => experienceCosts[tier - 1];
 
         internal TroopData Copy() => (TroopData)MemberwiseClone();
 
@@ -278,16 +317,28 @@ namespace KingOfTheStreet.Core
         public string id;
         /// <summary>Code of its name in Resources/Texts.</summary>
         public string nameKey;
-        /// <summary>Corners of the route. The first and the last lie just outside the grid.</summary>
+        /// <summary>Limits of <see cref="PhaseMap.Difficulty"/>. Every map of the phase stays within them.</summary>
+        public float minDifficulty;
+        public float maxDifficulty;
+        /// <summary>Fewest and most cells of its road, which is made up for each run.</summary>
+        public int minLength;
+        public int maxLength;
+        public SceneryData scenery;
+        /// <summary>
+        /// Corners of a fixed road, for a map that is always the same. The first and the last lie just outside the grid.
+        /// Empty makes up a new map.
+        /// </summary>
         public Cell[] route;
-        /// <summary>Where only water troops fit.</summary>
+        /// <summary>Only for a fixed road: where only water troops fit.</summary>
         public Area[] water;
-        /// <summary>Things that take up a cell and hide what is behind them.</summary>
+        /// <summary>Only for a fixed road: things that take up a cell and hide what is behind them.</summary>
         public PropData[] props;
         /// <summary>The common enemies that can come, and how often.</summary>
         public EnemyWeight[] enemies;
+        /// <summary>The troops with this many upgrades hit harder: see <see cref="WaveData.boost"/>. The player is not told about it.</summary>
+        public int boostLevel;
         public WaveData[] waves;
-        /// <summary>One of these, chosen at random, closes the last wave.</summary>
+        /// <summary>One of these, chosen at random, closes the last wave. The run is lost if it escapes.</summary>
         public string[] bosses;
     }
 
@@ -300,10 +351,17 @@ namespace KingOfTheStreet.Core
         public float spawnInterval;
         /// <summary>Multiplies the health of every enemy, the boss included.</summary>
         public float health;
+        /// <summary>
+        /// Multiplies the damage of the troops with enough upgrades. The others do their usual damage. See
+        /// <see cref="PhaseData.boostLevel"/>.
+        /// </summary>
+        public float boost;
         /// <summary>From 0 to 1: how likely an enemy is to be a variant.</summary>
         public float variantChance;
         /// <summary>Multiplies what the variants gain: with 1.5, one with double health has 2.5 times as much.</summary>
         public float variantPower;
+        /// <summary>Money for clearing the wave.</summary>
+        public int reward;
     }
 
     /// <summary>A rectangle of cells, from its lower left corner.</summary>

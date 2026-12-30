@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0 y la 0.2.0 están en `main`. La versión en curso es la 0.3.0.
+- **Estado:** la 0.1.0, la 0.2.0 y la 0.3.0 están en `main`. La versión en curso es la 0.4.0, en tres pasos que Tomás prueba por separado: rutas al azar, decoración y agua, y equilibrio.
 
 ## Líneas rojas
 
@@ -16,7 +16,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 1. **Nada que supere PEGI 7.** Sin sangre, crueldad ni violencia realista. Los enemigos y los jefes no mueren: se debilitan, al estilo de Pokémon. Donde este archivo dice «eliminar», significa debilitar. [GDD §2.6; lo de debilitar, Tomás]
 2. **La ambientación no cambia:** las tropas son gatos, los enemigos comunes son ratones y pájaros, y el estilo es cartoon. [GDD §2.4]
-3. **Las reglas básicas de la partida no se tocan:** 4 fases de 10 oleadas, jefe en la última oleada de cada fase, derrota con 100 presas escapadas y modo libre al terminar la fase 4. [GDD §2.1]
+3. **Las reglas básicas de la partida no se tocan:** 4 fases de 10 oleadas, jefe en la última oleada de cada fase, derrota con 100 presas escapadas o si el jefe llega a la meta, y modo libre al terminar la fase 4. [GDD §2.1; lo del jefe, Tomás]
 4. **La cámara no rota.** Ángulo fijo, mapa completo visible y solo zoom. [GDD §2.5]
 5. **Todo se puede hacer solo con el ratón.** Las teclas son atajos, para no cerrar la puerta a la versión táctil. [GDD §2.2 y §5]
 6. **No se inventa diseño.** Lo que figure en «Pendiente de decidir» se pregunta. Si hace falta un valor para avanzar, se marca como provisional y se avisa. [Aceptada]
@@ -42,14 +42,49 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 |---|---|---|---|
 | 1 | Casa | Plano, pocos obstáculos | Robot aspirador, juguete radiocontrol, caña con pluma |
 | 2 | Calle | Decoración que tapa la visión | Coche, persona andando |
-| 3 | Parque | Elementos naturales, como agua | Perro, niño jugando |
+| 3 | Parque | Elementos naturales, como agua, y algunos obstáculos | Perro, niño jugando |
 | 4 | Campo | Decoración y elementos naturales | Lobo, cazador |
 | Libre | Campo de noche | Mapa nuevo, oleadas infinitas | Sin definir |
 
-- Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada.
+- Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
 - La dificultad de una fase arranca donde terminó la anterior.
 - Hay una animación al inicio y otra en cada cambio de fase.
-- Los mapas son procedurales, con restricciones por fase. Llegan en la 0.4.0; hasta entonces se usan mapas fijos.
+- Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». El modo libre queda para la 0.5.0 y los desniveles de §2.1, fuera de momento. Decidido por Tomás el 29/12/2026.
+
+### Dificultad (decidida por Tomás el 29/12/2026)
+
+- **Fase 1:** pide al menos mejoras de nivel 2. **Fase 2:** una formación amplia de nivel 3. **Fase 3:** lo mismo con nivel 4. **Fase 4:** al menos 3 o 4 gatos al nivel máximo, y aun así debe ser difícil.
+- Llenar el mapa de gatos de nivel 2 o 3 no puede bastar para superar la fase 4.
+- **Todo ataque impacta y quita vida.** No hay escudos que absorban golpes ni probabilidad de fallo, salvo que un jefe final la aplique durante un rato, mientras esté en pantalla. Decidido por Tomás el 30/12/2026.
+- Para premiar las mejoras sin escudo, los enemigos tienen más vida y los gatos con el nivel que pide la fase (2, 3, 4 y 5, en ese orden) hacen más daño. El daño de los demás no se reduce. Es una propuesta de Claude, y el juego no se lo explica al jugador. Con más vida y sin ese daño extra, en las simulaciones ganaban los mapas llenos de gatos de nivel 4 y perdía siempre quien ahorra para el 5.
+- Las mejoras de los niveles altos cuestan más Felipesos, y el precio crece con cada nivel. Los niveles bajos se quedan como están.
+- El coste en experiencia de los niveles 3 y 4 sube y el del 5 baja, a medio camino entre la 0.3.0 y lo que propuso Claude. El 5 baja más que el punto medio exacto, para que la primera victoria no se retrase; Tomás lo aceptó el 29/12/2026.
+- Valores provisionales de ese daño, en veces el normal, de la primera oleada a la última: Casa de 2,25 a 6; Calle de 3 a 5; Parque de 4 a 7; Campo, el normal hasta la oleada 5 y de 1,5 a 15 entre la 6 y la 10.
+- El jefe tiene de base 65 de vida; antes, 240. Al perder si se escapa, con más vida no se podía ganar. Provisional.
+- **Economía de la fase 4:** hasta la oleada 5, tener un gato al máximo debe ser muy raro. Quien planifica bien llega a unos 4 en las últimas oleadas; con una mala gestión del dinero no se gana o es muy difícil. Decidido por Tomás el 29/12/2026.
+- Para lograrlo, con valores provisionales: la mejora 5 cuesta entre 2700 y 3960, superar las oleadas 5 a 9 del Campo da entre 1900 y 2400 Felipesos, y en las últimas salen muchos más enemigos, hasta 96 en la 10.
+- En las simulaciones, quien planifica bien tiene 3 gatos al máximo en la oleada 8 y entre 4 y 5 al final, y gana el 29 % de las veces si coloca sin fijarse y el 74 % si coloca bien. Quien nunca ahorra gana el 13 % y el 30 %, y quien compra el primer gato al máximo nada más entrar en el Campo, el 3 % y el 9 %. Sin gatos al máximo no se gana. La primera victoria llega entre las partidas 39 y 49, con una media de 44.
+- **Objetivo:** una curva en la que se note la progresión pero que pida tiempo de juego, que siga fresca tras muchas horas y que motive a superar todas las fases.
+
+### Mapas al azar
+
+- Cada fase tiene un rango de dificultad, con mínimo y máximo: unas partidas salen más fáciles que otras, pero siempre se nota el salto de una fase a la siguiente. Decidido por Tomás el 29/12/2026.
+- La dificultad de un mapa se mide con la longitud del camino y los tramos tapados: cuanto más corto y más tapado, más difícil. Decidido por Tomás el 29/12/2026.
+- También cuentan las vueltas: cuanto más se pliega el camino sobre sí mismo, más tramo alcanza cada gato y más fácil es. Lo propuso Claude y Tomás lo aceptó el 29/12/2026. Los pesos salen de simulaciones, que el README explica, y están en `balance.json`, en `run.difficulty`.
+- Rango provisional de dificultad: Casa de 28 a 36, Calle de 37 a 45, Parque de 46 a 54 y Campo de 55 a 63.
+- El agua y los obstáculos también cambian en cada mapa. Obstáculos: Casa de 2 a 4, Calle y Campo de 8 a 14, Parque de 4 a 7. Cantidades provisionales.
+- El Parque lleva menos obstáculos que la Calle y el Campo, porque ya tiene agua. Decidido por Tomás el 29/12/2026. Son árboles, como los del Campo.
+- La Casa lleva algún obstáculo, sin que resulte frustrante. Decidido por Tomás el 29/12/2026. Son un sillón y una planta, dibujados por Claude.
+- Longitud del camino en casillas, provisional: Casa de 44 a 56, Calle de 38 a 52, Parque de 32 a 46 y Campo de 26 a 42. Lo que separa las fases es el rango de dificultad.
+- El camino no se cruza ni se toca consigo mismo, y puede entrar y salir por cualquier lado. Es una propuesta de Claude.
+- Cada mapa sale de un número. La misma fase con el mismo número da el mismo mapa.
+
+### Seed de la partida (decidida por Tomás el 29/12/2026)
+
+- Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
+- Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
+- Cuando haya varios jefes por fase, el jefe también dependerá de la seed.
+- La seed lleva su versión delante, como `5-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -62,7 +97,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
   - Esa reducción no se muestra ni se explica al jugador. Decidido por Tomás el 29/12/2026.
   - La curva es provisional: en `balance.json`, el campo `experience` de cada mejora son los puntos por ataque, que suben con el tier y suben más en las ramas que atacan menos. Con 2 gatos cada uno gana el 60 %; con 3, el 58 %; con 10, el 46 %; con 50, el 12 %; nunca menos del 2 %.
   - Cada rama pide entre 30 y 50 partidas, la primera y las siguientes por igual. Decidido por Tomás el 29/12/2026; sustituye a los totales del GDD (11⁵ a 14⁵). Los totales se ajustan con `dotnet run -c Release --project Tools/CoreTests -- --experience`.
-  - Si la última mejora cuesta x⁵, la del tier n cuesta xⁿ. Este reparto es provisional.
+  - El coste de cada tier está en `experienceCosts`, en `balance.json`, y es provisional.
 - **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
 - **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
 
@@ -73,7 +108,6 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Velocidad base de los enemigos: 1,3 casillas por segundo.
 - La decoración ocupa su casilla y tapa la visión: una tropa no ataca a un enemigo si hay decoración en la línea recta entre los dos. Al elegir o arrastrar una tropa, el camino tapado se pinta de rojo.
 - Sobre el agua solo se colocan tropas de agua, y las de agua no se colocan en tierra. Si el camino cruza el agua, hace de puente.
-- La posición del agua y de la decoración es provisional hasta los mapas procedurales de la 0.4.0.
 
 ### Tropas (§4.3.2)
 
@@ -81,10 +115,10 @@ La velocidad de ataque son **segundos entre ataques**, así que menos es más r�
 
 | Tropa | Daño | Velocidad | Alcance | Objetivo | Experiencia de la última mejora |
 |---|---|---|---|---|---|
-| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 420.000 (unas 45 partidas por rama) |
-| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 450.000 (unas 41) |
-| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 60.000 (unas 31) |
-| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 200.000 (unas 42) |
+| Gato básico | 3 | 0,5 s | Muy corto | El más adelantado; el golpe alcanza también a los que tiene muy cerca, hasta 3 en total | 260.000 (primera rama en 38 a 49 partidas) |
+| Gato lanza piedras | 2 | 1 s | Largo | El más adelantado | 279.000 (35 a 40) |
+| Gato enfermo | 0; ralentiza un 50 % durante 3 s | 2 s | Medio | El más adelantado; deja una mancha que afecta a los 4 siguientes | 48.000 (29 a 46) |
+| Gato flotador (solo agua) | 5 | 0,5 s | Muy corto | El más cercano | 130.000 (37 a 45) |
 
 El objetivo del gato básico lo cambió Tomás el 29/12/2026: en el GDD golpeaba a todos los que estuvieran en rango. El radio del golpe, 1 casilla, y el máximo de 3 enemigos son provisionales.
 
@@ -158,8 +192,9 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 |---|---|---|
 | 0.1.0 | Movimiento de enemigos, ataque de tropas, fases de combate, interfaz inicial | 8 semanas |
 | 0.2.0 | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
-| **0.3.0** | Todas las interfaces y mejora individual de tropas | 4 semanas |
-| 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
+| 0.3.0 | Todas las interfaces y mejora individual de tropas | 4 semanas |
+| **0.4.0** | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
+| 0.5.0 | Modo libre. El resto, sin definir | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 
@@ -177,7 +212,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - No se usa el paquete Localization de Unity.
 - **Escena:** `Main.unity` tiene la cámara, el tablero y el Canvas con todas las pantallas; los gatos, los enemigos, las casillas y las tarjetas son prefabs. Pedido por Tomás el 29/12/2026, para editarlo todo en el Inspector. Los tamaños, colores, posiciones y dibujos van en la escena y en los prefabs, no en el código. Por código solo se crea lo que depende de los datos o de la partida: casillas, unidades, tarjetas de la tienda, pestañas y botones de los diálogos. `Catalog` relaciona cada `id` de `balance.json` con su prefab.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
-- **Azar:** mapas y oleadas se generan a partir de una semilla guardada, para poder repetir una partida al buscar un error.
+- **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
 - **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
@@ -196,20 +231,19 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Contador de presas escapadas de 0 a 100 (§2.1) o vida que baja desde 100 (§7).
 - Desde dónde se mide el alcance. Desde el centro del gato, un alcance de 1 apenas toca el camino de la casilla vecina.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
-- Cuánto cuenta un jefe que escapa.
 
-**Durante la 0.3.0** (el juego usa valores provisionales, marcados arriba)
+**De la 0.3.0** (el juego usa valores provisionales, marcados arriba)
 
 - Ramas B y C del flotador y su habilidad activa. Tomás las verá más adelante; en el juego salen como «Próximamente».
 - La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
 - Si rifle, escopeta y francotirador de juguete encajan.
-- Reparto de la experiencia entre tiers: los cuatro primeros llegan en 3 a 8 partidas, y el quinto, en 30 a 50.
-- Precio de las mejoras y valor de venta.
+- Reparto de la experiencia entre tiers: el cuarto llega en 10 a 20 partidas, y el quinto, en 30 a 49.
+- Valor de venta. Los precios de los tiers 3, 4 y 5 son provisionales: básico 180, 420 y 3600 (3960 en 5A); lanza piedras 150, 350 y 3000; enfermo y flotador 140, 320 y 2700.
 - Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
-- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos completa cada rama en unas 21 partidas, la mitad que quien usa los cuatro tipos.
+- Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos tarda ahora más de 70 partidas en completar la primera rama, porque el jefe se le escapa antes; quien usa los cuatro tipos, entre 39 y 49.
 
 **Sin fecha**
 
 - Nombre del juego y de la moneda.
 - Si §6 dice «contrapicado» por error: §2.5 dice «picado».
-- En qué versión entran el tutorial, las animaciones, el sonido y el modo libre.
+- En qué versión entran el tutorial, las animaciones y el sonido.

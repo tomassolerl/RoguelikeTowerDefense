@@ -1,3 +1,4 @@
+using KingOfTheStreet.Core;
 using UnityEngine;
 
 namespace KingOfTheStreet.Game
@@ -9,6 +10,14 @@ namespace KingOfTheStreet.Game
 
         [SerializeField] private TextButton lastWaveButton;
         [SerializeField] private TextButton moneyButton;
+        [SerializeField] private TextButton repeatMapButton;
+        [Tooltip("Map that the repeat button builds. It can be changed while playing. With 0, it repeats the current one.")]
+        [SerializeField] private int mapToRepeat;
+        [Tooltip("Tells how hard the map is, and why.")]
+        [SerializeField] private LocalizedText mapDetails;
+
+        private int shownMap = -1;
+        private PhaseMap measuredMap;
 
         public bool Visible
         {
@@ -19,6 +28,26 @@ namespace KingOfTheStreet.Game
         {
             lastWaveButton.SetText("desarrollo.ultima_oleada", lastWave);
             moneyButton.SetText("desarrollo.dinero", Money);
+        }
+
+        /// <summary>The map that the repeat button builds.</summary>
+        public int MapToRepeat(GameSession session) => mapToRepeat > 0 ? mapToRepeat : session.MapSeed;
+
+        public void Refresh(GameSession session)
+        {
+            PhaseMap current = session.Map;
+            if (current != measuredMap)
+            {
+                measuredMap = current;
+                mapDetails.Set("desarrollo.mapa", Mathf.RoundToInt(current.Difficulty), session.Phase.minDifficulty,
+                    session.Phase.maxDifficulty, current.Route.Length, Mathf.RoundToInt(current.Hidden * 100f),
+                    Mathf.RoundToInt(current.Fold * 100f));
+            }
+            int map = MapToRepeat(session);
+            if (map == shownMap)
+                return;
+            shownMap = map;
+            repeatMapButton.SetText("desarrollo.repetir_mapa", map);
         }
     }
 }

@@ -93,7 +93,7 @@ namespace KingOfTheStreet.Game
                     ? Texts.Get("tienda.ayuda")
                     : Texts.Get("hud.siguiente_oleada", Mathf.CeilToInt(session.WaitTime));
             else
-                message.text = "";
+                message.text = session.IsPractice ? Texts.Get("seed.practica") : "";
 
             foreach (ShopCard card in cards)
                 card.Refresh(session);

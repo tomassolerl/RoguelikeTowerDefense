@@ -34,7 +34,6 @@ namespace KingOfTheStreet.Core
         public const float Step = 1f / 60f;
 
         private readonly GameData data;
-        private readonly Random random;
         private readonly List<Enemy> enemies = new List<Enemy>();
         private readonly List<Troop> troops = new List<Troop>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
@@ -45,19 +44,21 @@ namespace KingOfTheStreet.Core
         private float pendingTime;
         private float spawnTimer;
 
+        /// <param name="seed">The same one gives the same maps and the same enemies, whatever the player does.</param>
         /// <param name="progress">The experience of the player, which grows during the run.</param>
-        public GameSession(GameData data, int seed, Progress progress = null)
+        /// <param name="isPractice">Whether the player chose the seed. Then the cats earn no experience.</param>
+        public GameSession(GameData data, int seed, Progress progress = null, bool isPractice = false)
         {
             this.data = data;
             Progress = progress ?? new Progress();
             Seed = seed;
-            random = new Random(seed);
+            IsPractice = isPractice;
             Money = data.run.startingMoney;
-            Map = new PhaseMap(data.run, Phase);
-            WaitTime = data.run.phaseDelay;
+            PreparePhase(PhaseMapSeed());
         }
 
         public int Seed { get; }
+        public bool IsPractice { get; }
         public Progress Progress { get; }
         /// <summary>Only for development: makes every upgrade available in this run, whatever the experience.</summary>
         public bool AllUnlocked { get; set; }
@@ -65,6 +66,8 @@ namespace KingOfTheStreet.Core
         public int Money { get; private set; }
         public int Escaped { get; private set; }
         public int MaxEscaped => data.run.maxEscaped;
+        /// <summary>Whether a boss reached the food, which loses the run at once.</summary>
+        public bool BossEscaped { get; private set; }
         public int PhaseIndex { get; private set; }
         public int PhaseCount => data.phases.Length;
         public PhaseData Phase => data.phases[PhaseIndex];
@@ -73,6 +76,8 @@ namespace KingOfTheStreet.Core
         /// <summary>Seconds left until the next wave.</summary>
         public float WaitTime { get; private set; }
         public PhaseMap Map { get; private set; }
+        /// <summary>The number that the map of this phase comes from. The same phase and number give the same map.</summary>
+        public int MapSeed { get; private set; }
         public Route Route => Map.Route;
         public IReadOnlyList<Enemy> Enemies => enemies;
         public IReadOnlyList<Troop> Troops => troops;
@@ -192,7 +197,7 @@ namespace KingOfTheStreet.Core
             {
                 if (point.DistanceTo(enemy.Position) > ability.radius)
                     continue;
-                Damage(enemy, enemy.DamageFrom(troop.Type.id, ability.damage));
+                Damage(enemy, enemy.DamageFrom(troop.Type.id, ability.damage), troop.Level);
                 if (ability.markBonus > 0f)
                     enemy.Mark(troop.Type.id, ability.markBonus);
             }
@@ -205,16 +210,37 @@ namespace KingOfTheStreet.Core
             if (State != SessionState.PhaseCleared)
                 throw new InvalidOperationException("The phase is not cleared.");
 
+            PhaseIndex++;
+            PreparePhase(PhaseMapSeed());
+            SetState(SessionState.Waiting);
+        }
+
+        /// <summary>Only for development: starts the phase again on another map.</summary>
+        /// <param name="mapSeed">Null for a new one.</param>
+        public void ChangeMap(int? mapSeed = null)
+        {
+            if (!IsPlaying)
+                return;
+            PreparePhase(mapSeed ?? ShortSeed(new SeededRandom(MapSeed)));
+            SetState(SessionState.Waiting);
+        }
+
+        private int PhaseMapSeed() => ShortSeed(new SeededRandom(Seed, PhaseIndex));
+
+        // Easy to read and to write.
+        private static int ShortSeed(Random random) => random.Next(1, 1000000);
+
+        /// <summary>Clears the board and returns what was spent on its troops.</summary>
+        private void PreparePhase(int mapSeed)
+        {
             foreach (Troop troop in troops)
                 Money += troop.Spent;
             troops.Clear();
-            projectiles.Clear();
-            stains.Clear();
-            PhaseIndex++;
+            ClearEnemies();
             WaveIndex = 0;
-            Map = new PhaseMap(data.run, Phase);
+            MapSeed = mapSeed;
+            Map = MapGenerator.Create(data.run, Phase, mapSeed);
             WaitTime = data.run.phaseDelay;
-            SetState(SessionState.Waiting);
         }
 
         /// <summary>Only for development: leaves the current wave and gets ready for the last one of the phase.</summary>
@@ -281,6 +307,8 @@ namespace KingOfTheStreet.Core
 
         private void StartWave()
         {
+            // Each wave has its own random numbers, so that skipping one does not change the next.
+            var random = new SeededRandom(Seed, PhaseIndex, WaveIndex + 1);
             foreach (Spawn spawn in WaveGenerator.Create(data, Phase, WaveIndex, random))
                 spawnQueue.Enqueue(spawn);
             spawnTimer = 0f;
@@ -308,7 +336,7 @@ namespace KingOfTheStreet.Core
                 enemy.Position = Route.PositionAt(enemy.Distance);
                 float damage = enemy.PassTime(Step);
                 if (damage > 0f)
-                    Damage(enemy, damage);
+                    LoseHealth(enemy, damage);
                 if (!enemy.IsActive)
                     continue;
                 if (enemy.Distance < Route.Length)
@@ -316,8 +344,9 @@ namespace KingOfTheStreet.Core
 
                 enemy.IsActive = false;
                 Escaped = Math.Min(Escaped + enemy.Data.escapeCount, MaxEscaped);
+                BossEscaped |= enemy.IsBoss;
                 EnemyEscaped?.Invoke(enemy);
-                if (Escaped >= MaxEscaped)
+                if (BossEscaped || Escaped >= MaxEscaped)
                 {
                     SetState(SessionState.Lost);
                     return;
@@ -415,6 +444,8 @@ namespace KingOfTheStreet.Core
 
         private void EarnExperience(Troop troop)
         {
+            if (IsPractice)
+                return;
             TroopData type = troop.Type;
             partialExperience.TryGetValue(type.id, out float points);
             points += PointsPerAttack(troop) * data.run.ExperienceShare(troops.Count);
@@ -493,12 +524,12 @@ namespace KingOfTheStreet.Core
         private void Affect(Enemy enemy, TroopData troop)
         {
             if (troop.slow > 0f)
-                enemy.Slow(troop.slow, troop.slowTime, troop.slowDamage);
+                enemy.Slow(troop.slow, troop.slowTime, troop.slowDamage, troop.Level);
             float burn = troop.burn + troop.burnShare * troop.damage;
             if (burn > 0f)
-                enemy.Burn(burn, troop.burnTime);
+                enemy.Burn(burn, troop.burnTime, troop.Level);
             if (troop.damage > 0f)
-                Damage(enemy, enemy.DamageFrom(troop.id, troop.damage));
+                Damage(enemy, enemy.DamageFrom(troop.id, troop.damage), troop.Level);
             if (troop.push > 0f && enemy.IsActive && enemy.PushWait <= 0f)
                 Push(enemy, troop);
         }
@@ -517,10 +548,13 @@ namespace KingOfTheStreet.Core
             List<Enemy> behind = enemies.FindAll(e => e != enemy && e.IsActive && CanReach(troop, e) &&
                 e.Distance <= from && e.Distance >= enemy.Distance - data.run.bumpDistance);
             if (behind.Count > 0)
-                Damage(Best(behind, e => e.Distance), troop.pushImpact);
+                Damage(Best(behind, e => e.Distance), troop.pushImpact, troop.Level);
         }
 
-        private void Damage(Enemy enemy, float amount)
+        /// <param name="level">Upgrades of the troop that does it.</param>
+        private void Damage(Enemy enemy, float amount, int level) => LoseHealth(enemy, enemy.Boosted(amount, level));
+
+        private void LoseHealth(Enemy enemy, float amount)
         {
             if (!enemy.IsActive)
                 return;
@@ -536,7 +570,7 @@ namespace KingOfTheStreet.Core
         {
             projectiles.Clear();
             stains.Clear();
-            Money += data.run.waveReward;
+            Money += Phase.waves[WaveIndex].reward;
             if (WaveIndex < Phase.waves.Length - 1)
             {
                 WaveIndex++;
