@@ -279,6 +279,9 @@ namespace KingOfTheStreet.Game
                 shellView.enabled = false;
                 body.sprite = openPicture;
             }
+            // Under the ground, what it already had can still weaken it. Then it comes up.
+            if (earth != null)
+                body.sprite = openPicture;
             StartCoroutine(IsHappy ? GoHome() : FadeWeakened());
         }
 
