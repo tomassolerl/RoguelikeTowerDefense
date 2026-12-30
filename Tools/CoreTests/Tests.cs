@@ -2662,6 +2662,22 @@ internal static class Tests
         Equal(Run(0), Run(0.99), "the run");
     }
 
+    public static void DevelopmentCanResetEverything()
+    {
+        GameData data = WithCatsToFind();
+        var full = new ProgressFile
+        {
+            version = Progress.CurrentVersion, wins = 2, record = 14, cats = data.troops.Select(t => t.id).ToArray(),
+            entries = data.phases.Select(p => new PhaseEntries { phase = p.id, count = 7 }).ToArray(),
+            troops = data.troops.Select(t => new TroopProgress { id = t.id, experience = 55, upgrades = new[] { "1" } }).ToArray()
+        };
+        Progress progress = Progress.FromFile(full, data.troops);
+        progress.ResetAll();
+        ProgressFile file = progress.ToFile();
+        Equal("0 0 0 0 0", $"{file.troops.Length} {file.cats.Length} {file.entries.Length} {file.wins} {file.record}", "what is saved");
+        Equal(false, data.troops.All(progress.Has), "the cats to find are missing again");
+    }
+
     public static void ProgressOfVersion3IsKeptWithoutNewCats()
     {
         GameData data = WithCatsToFind();

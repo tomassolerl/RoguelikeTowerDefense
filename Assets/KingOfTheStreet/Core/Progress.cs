@@ -149,6 +149,16 @@ namespace KingOfTheStreet.Core
             entries.Clear();
         }
 
+        /// <summary>Only for development: leaves it as that of someone who has never played.</summary>
+        public void ResetAll()
+        {
+            experience.Clear();
+            unlocked.Clear();
+            ResetCats();
+            Wins = 0;
+            ResetRecord();
+        }
+
         private void AddCat(string id)
         {
             if (!cats.Contains(id))
