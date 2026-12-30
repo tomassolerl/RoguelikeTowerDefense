@@ -24,13 +24,15 @@ internal static class Program
 
         if (args.Contains("--new-cats"))
         {
-            Bots.ReportNewCats(LoadWithNewCats, args.SkipWhile(a => a != "--new-cats").Skip(1).FirstOrDefault() ?? "", 100);
+            Bots.ReportNewCats(LoadWithNewCats, args.SkipWhile(a => a != "--new-cats").Skip(1).FirstOrDefault() ?? "",
+                int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "100"));
             return 0;
         }
 
         if (args.Contains("--experience"))
         {
-            Bots.ReportExperience(args.Contains("--with-new-cats") ? LoadWithNewCats : LoadGame);
+            Bots.ReportExperience(args.Contains("--with-new-cats") ? LoadWithNewCats : LoadGame,
+                args.SkipWhile(a => a != "--with-new-cats").Skip(1).FirstOrDefault() ?? "");
             return 0;
         }
 
@@ -74,10 +76,22 @@ internal static class Program
     /// <summary>The same file that the game ships.</summary>
     public static GameData LoadGame() => Load<GameData>("Resources/Data/balance.json");
 
-    /// <summary>The same, for a player who has already found every cat.</summary>
+    /// <summary>The same with the cats and upgrades that wait for approval, for a player who has already found every cat.</summary>
     public static GameData LoadWithNewCats()
     {
         GameData data = LoadGame();
+        var more = JsonSerializer.Deserialize<GameData>(
+            File.ReadAllText(Path.Combine(Root, "Tools", "CoreTests", "new-cats.json")), new JsonSerializerOptions { IncludeFields = true });
+        foreach (TroopData troop in more.troops)
+        {
+            // Of a cat that the game already has, the file only brings upgrades.
+            TroopData known = Array.Find(data.troops, t => t.id == troop.id);
+            if (known == null)
+                data.troops = data.troops.Append(troop).ToArray();
+            else
+                known.upgrades = known.upgrades.Concat(troop.upgrades).ToArray();
+        }
+        data.abilities = data.abilities.Concat(more.abilities).ToArray();
         foreach (TroopData troop in data.troops)
             troop.unlockPhase = "";
         return data;

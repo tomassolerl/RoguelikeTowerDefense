@@ -15,7 +15,7 @@ internal static class Tests
             {
                 gridWidth = 20, gridHeight = 12, maxEscaped = maxEscaped, startingMoney = 200,
                 phaseReward = 100, phaseDelay = 30, waveDelay = 4, rangeOffset = 0.5f,
-                propRadius = 0.45f, sellShare = 0.7f, experiencePerAttack = 1, experienceFloor = 1, burstInterval = 0.1f, bumpDistance = 0.4f
+                propRadius = 0.45f, sellShare = 0.7f, experiencePerAttack = 1, experienceFloor = 1, burstInterval = 0.1f, bumpDistance = 0.4f, circuitHeight = 0.7f
             },
             troops = new[]
             {
@@ -2171,6 +2171,312 @@ internal static class Tests
         True(session.UseAbility(bowling), "strike");
         RunUntil(session, () => !session.Balls.Any(b => b.IsAbility));
         True(before.All(e => e.Key.Health <= e.Value - 60), "the ball missed someone");
+    }
+
+    // ---- Cats that move, and the last branches of the float cat
+
+    private static TroopData Kite() => new TroopData
+    {
+        id = "kite", cost = 10, damage = 1, attackInterval = 0.5f, range = 0.5f, target = "all", flies = true, reachesHigh = true,
+        circuit = 2, moveSpeed = 4, leash = 3
+    };
+
+    private static TroopData Surfer() => new TroopData
+    {
+        id = "surfer", cost = 10, damage = 1, attackInterval = 0.5f, range = 1, target = "all", onWater = true, circuit = 3, moveSpeed = 2
+    };
+
+    private static TroopData Ufo() => new TroopData
+    {
+        id = "ufo", cost = 10, damage = 1, attackInterval = 0.5f, range = 30, target = "first", flies = true, reachesHigh = true,
+        circuit = 3, moveSpeed = 2, leash = 5, lifts = 2, liftBack = 2, liftTime = 1, liftInterval = 6
+    };
+
+    private static List<Point> Around(Circuit way) =>
+        Enumerable.Range(0, 200).Select(i => way.PositionAt(way.Length * i / 200)).ToList();
+
+    private static bool IsOver(Point point, ICollection<Cell> cells) =>
+        cells.Contains(new Cell((int)Math.Round(point.X), (int)Math.Round(point.Y)));
+
+    public static void ACatThatFliesGoesRoundAndItsBaseStays()
+    {
+        GameData data = With(Small(), Kite());
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("kite"), new Cell(10, 7));
+        session.Advance(2);
+        True(cat.Position.DistanceTo(new Point(10, 7)) == 0, "the base moved");
+        var places = new List<Point>();
+        for (int i = 0; i < 100; i++)
+        {
+            Point before = cat.Body;
+            session.Advance(0.1f);
+            places.Add(cat.Body);
+            True(before.DistanceTo(cat.Body) < 0.45f, "it jumped");
+        }
+        Near(12f, places.Max(p => p.X), 0.1f, "right");
+        Near(8f, places.Min(p => p.X), 0.1f, "left");
+        Near(8.4f, places.Max(p => p.Y), 0.1f, "top");
+        Near(5.6f, places.Min(p => p.Y), 0.1f, "bottom");
+    }
+
+    public static void ACatThatFliesNeedsAFreeCellButSeesOverTheProps()
+    {
+        GameData data = WithoutBoss(With(Small(health: 1000), Kite()));
+        data.phases[0].props = new[] { new PropData { id = "tree", cell = new Cell(10, 6) }, new PropData { id = "tree", cell = new Cell(9, 6) }, new PropData { id = "tree", cell = new Cell(11, 6) } };
+        data.Troop("kite").circuit = 0.1f;
+        data.Troop("kite").range = data.Troop("melee").range = 2;
+        var session = new GameSession(data, 1);
+        True(!session.CanPlace(data.Troop("kite"), new Cell(10, 6)), "on a prop");
+        True(!session.CanPlace(data.Troop("kite"), new Cell(10, 5)), "on the road");
+        True(session.Covers(data.Troop("kite"), new Point(10, 7), new Point(10, 5)), "over the prop");
+        True(!session.Covers(data.Troop("melee"), new Point(10, 7), new Point(10, 5)), "the one on the ground sees through it");
+        session.PlaceTroop(data.Troop("kite"), new Cell(10, 7));
+        RunUntil(session, () => session.Enemies.Any(e => e.Health < 1000));
+    }
+
+    public static void ThePlayerChoosesWhatACatThatFliesGoesRound()
+    {
+        GameData data = With(Small(), Kite());
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("kite"), new Cell(10, 7));
+        True(session.CenterTroop(cat, new Point(12, 5)), "within the range of its base");
+        Near(14f, Around(cat.Circuit).Max(p => p.X), 0.02f, "its way");
+        session.CenterTroop(cat, new Point(20, 7));
+        Near(13.5f, cat.Center.X, 0.01f, "too far, it stays at the limit");
+        True(!session.CenterTroop(session.PlaceTroop(data.Troop("melee"), new Cell(3, 7)), new Point(4, 7)), "one that does not fly");
+    }
+
+    public static void AWayInTheAirNeverLeavesTheGrid()
+    {
+        GameData data = With(Small(), Kite());
+        var session = new GameSession(data, 1);
+        foreach (Cell corner in new[] { new Cell(0, 0), new Cell(19, 0), new Cell(0, 11), new Cell(19, 11) })
+        {
+            Circuit way = session.CircuitOf(data.Troop("kite"), corner, new Point(corner.x, corner.y));
+            True(Around(way).All(p => p.X >= -0.01f && p.X <= 19.01f && p.Y >= -0.01f && p.Y <= 11.01f), "it leaves the grid from " + corner);
+            Near(4f, Around(way).Max(p => p.X) - Around(way).Min(p => p.X), 0.02f, "it is not smaller");
+        }
+    }
+
+    public static void TheSurferGoesRoundALakeAndUpAndDownANarrowRiver()
+    {
+        var lake = new List<Cell>();
+        for (int x = 4; x < 8; x++)
+            for (int y = 7; y < 10; y++)
+                lake.Add(new Cell(x, y));
+        Circuit way = Circuit.OnWater(lake, new Cell(5, 8), 3);
+        Near(10f, way.Length, 2f, "along the shore");
+        True(Around(way).All(p => IsOver(p, lake)), "it leaves the lake");
+        True(new[] { 4f, 7f }.All(x => Around(way).Any(p => Math.Abs(p.X - x) < 0.01f)), "it reaches both sides");
+
+        Cell[] river = Enumerable.Range(0, 12).Select(y => new Cell(3, y)).ToArray();
+        way = Circuit.OnWater(river, new Cell(3, 6), 3);
+        Near(3f, Around(way).Min(p => p.Y), 0.1f, "one end");
+        Near(9f, Around(way).Max(p => p.Y), 0.1f, "the other");
+        Near(12f, way.Length, 0.1f, "there and back");
+
+        Cell[] apart = { new Cell(1, 1), new Cell(3, 1) };
+        Equal(0f, Circuit.OnWater(apart, apart[0], 3).Length, "water that is not joined");
+        Near(1f, Circuit.OnWater(apart, apart[0], 3).PositionAt(5).X, 0f, "with no room it stays on its base");
+    }
+
+    public static void NoSurferOfTheGameLeavesTheWater()
+    {
+        GameData data = Program.LoadGame();
+        TroopData surfer = Surfer();
+        foreach (PhaseData phase in data.phases.Skip(2))
+            for (int seed = 1; seed <= 15; seed++)
+            {
+                PhaseMap map = MapGenerator.Create(data.run, phase, seed);
+                foreach (Cell cell in map.Water.Where(c => map.Allows(surfer, c)))
+                {
+                    Circuit way = Circuit.OnWater(map.Water, cell, surfer.circuit);
+                    True(Around(way).All(p => IsOver(p, map.Water.ToHashSet())), phase.id + " " + seed + " from " + cell);
+                    True(way.Length > 0, "it does not move");
+                }
+            }
+    }
+
+    public static void ACatThatMovesSleepsOnItsBaseAndWakesUpWhenItIsMoved()
+    {
+        foreach (string id in new[] { "kite", "surfer" })
+        {
+            GameData data = WithoutBoss(With(Small(enemies: 60, health: 100000), Kite(), Surfer()));
+            data.phases[0].water = new[] { new Area { x = 6, y = 6, width = 6, height = 3 } };
+            var session = new GameSession(data, 1);
+            Troop cat = session.PlaceTroop(data.Troop(id), id == "kite" ? new Cell(14, 7) : new Cell(8, 7));
+            RunUntil(session, () => session.Enemies.Count > 12);
+            for (int i = 0; i < 20 && cat.Body.DistanceTo(cat.Position) < 1; i++)
+                session.Advance(0.2f);
+            session.DistractOne();
+            bool attacked = false;
+            session.TroopAttacked += _ => attacked = true;
+            session.Advance(8);
+            Near(0f, cat.Body.DistanceTo(cat.Position), 0.01f, id + " goes back to its base");
+            True(!attacked, id + " attacks asleep");
+            Cell next = id == "kite" ? new Cell(15, 7) : new Cell(9, 7);
+            True(session.MoveTroop(cat, next), id + " can be moved");
+            Near(0f, cat.Body.DistanceTo(new Point(next.x, next.y)), 0.1f, id + " starts from its new base");
+            session.Advance(4);
+            True(cat.Body.DistanceTo(cat.Position) > 0.5f && attacked, id + " goes on");
+        }
+    }
+
+    public static void TheUfoLeavesThemFartherBackButNotTheBoss()
+    {
+        GameData data = With(Small(enemies: 4, health: 1000, waves: 1), Ufo());
+        data.Troop("ufo").attackInterval = 100;
+        var session = new GameSession(data, 1);
+        RunUntil(session, () => session.Enemies.Count > 3 && !session.Enemies.Any(e => e.IsLifted));
+        session.PlaceTroop(data.Troop("ufo"), new Cell(10, 8));
+        List<Enemy> order = session.Enemies.OrderByDescending(e => e.Distance).ToList();
+        session.Advance(0.05f);
+        True(order[0].IsLifted && order[1].IsLifted && !order[2].IsLifted, "the first two");
+        True(order.Take(2).All(e => e.Health == 999), "damage");
+        float from = order[0].Distance;
+        session.Advance(0.5f);
+        Equal(from, order[0].Distance, "it walks in the air");
+        session.Advance(0.6f);
+        Near(from - 2, order[0].Distance, 0.25f, "farther back");
+
+        data = With(Small(enemies: 1, health: 1000, waves: 1), Ufo());
+        session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("ufo"), new Cell(10, 8));
+        RunUntil(session, () => session.Enemies.Any(e => e.IsBoss && e.Health < 990));
+        True(!session.Enemies.Single(e => e.IsBoss).IsLifted, "the boss");
+    }
+
+    public static void LiftingNeverHoldsForever()
+    {
+        GameData data = WithoutBoss(With(Small(health: 100000, waves: 1), Ufo()));
+        data.run.startingMoney = 1000;
+        data.Troop("ufo").liftBack = 50;
+        var session = new GameSession(data, 1);
+        for (int i = 0; i < 8; i++)
+            session.PlaceTroop(data.Troop("ufo"), new Cell(5 + i, 8));
+        RunUntil(session, () => session.Escaped > 0, 120);
+    }
+
+    public static void TheJetGoesThroughEveryoneInLine()
+    {
+        GameData data = WithoutBoss(Small(enemies: 5, health: 1000));
+        data.phases[0].water = new[] { new Area { x = 10, y = 6, width = 1, height = 1 } };
+        TroopData cat = data.Troop("float");
+        cat.range = 6;
+        cat.jet = 0.8f;
+        cat.attackInterval = 100;
+        cat.target = "first";
+        var session = new GameSession(data, 1);
+        RunUntil(session, () => session.Enemies.Count == 5 && session.Enemies.Max(e => e.Distance) > 9.5f);
+        session.PlaceTroop(cat, new Cell(10, 6));
+        session.Advance(0.05f);
+        True(session.Enemies.Count(e => e.Health < 1000) >= 2, "only one was hit");
+    }
+
+    public static void WetEnemiesTakeMoreFromEveryoneForAWhile()
+    {
+        GameData data = WithoutBoss(Small(health: 1000));
+        data.phases[0].water = new[] { new Area { x = 3, y = 6, width = 1, height = 1 } };
+        TroopData cat = data.Troop("float");
+        cat.wet = 0.2f;
+        cat.wetTime = 3;
+        cat.attackInterval = 1000;
+        data.Troop("thrower").range = 30;
+        data.Troop("thrower").projectileSpeed = 0;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(cat, new Cell(3, 6));
+        session.PlaceTroop(data.Troop("thrower"), new Cell(10, 7));
+        var hits = new List<(float damage, bool wet)>();
+        float before = 1000;
+        RunUntil(session, () =>
+        {
+            Enemy enemy = session.Enemies.FirstOrDefault();
+            if (enemy != null && enemy.Health < before)
+            {
+                // The hit of the cat that wets it is 5 and also takes more.
+                if (before - enemy.Health < 4)
+                    hits.Add((before - enemy.Health, enemy.IsWet));
+                before = enemy.Health;
+            }
+            return enemy != null && enemy.Distance > 15;
+        });
+        True(hits.Any(h => h.wet) && hits.Last().wet == false, "it gets wet, and dry");
+        foreach ((float damage, bool wet) in hits)
+            Near(wet ? 2.4f : 2f, damage, 0.01f, wet ? "wet" : "dry");
+    }
+
+    public static void TheAbilitiesOfTheCatsThatMoveWork()
+    {
+        GameData data = With(Small(enemies: 4, health: 1000, waves: 1), Kite(), Ufo());
+        data.abilities = new[]
+        {
+            new AbilityData { id = "whirl", aim = "self", cooldown = 20, haste = 2, duration = 3 },
+            new AbilityData { id = "party", aim = "stop", cooldown = 20, duration = 2, bossSlow = 0.5f },
+            new AbilityData { id = "mothership", aim = "lift", cooldown = 20, damage = 50, back = 3 },
+            new AbilityData { id = "wave", aim = "road", cooldown = 20, damage = 10, speed = 30, back = 2, bossBack = 1 }
+        };
+        data.enemies[1].health = 5000;
+        data.phases[0].water = new[] { new Area { x = 0, y = 10, width = 2, height = 1 } };
+        data.Troop("kite").ability = "whirl";
+        data.Troop("slower").ability = "party";
+        data.Troop("ufo").ability = "mothership";
+        data.Troop("ufo").range = 0;
+        data.Troop("float").ability = "wave";
+        data.Troop("float").wet = 0.5f;
+        data.Troop("float").wetTime = 5;
+        data.Troop("slower").range = 0;
+        var session = new GameSession(data, 1);
+        Troop kite = session.PlaceTroop(data.Troop("kite"), new Cell(16, 9)), party = session.PlaceTroop(data.Troop("slower"), new Cell(1, 8));
+        Troop ufo = session.PlaceTroop(data.Troop("ufo"), new Cell(15, 9)), wave = session.PlaceTroop(data.Troop("float"), new Cell(1, 10));
+        RunUntil(session, () => session.Enemies.Any(e => e.IsBoss && e.Distance > 2));
+
+        True(session.UseAbility(kite), "whirl");
+        Near(2f, session.HasteOf(kite), 0.001f, "its haste");
+        Near(0f, session.HasteOf(party), 0.001f, "that of the others");
+        session.Advance(3.1f);
+        Near(0f, session.HasteOf(kite), 0.001f, "afterwards");
+
+        Dictionary<Enemy, float> before = session.Enemies.ToDictionary(e => e, e => e.Distance);
+        True(session.UseAbility(party), "party");
+        session.Advance(1);
+        foreach (var enemy in before)
+            Near(enemy.Key.IsBoss ? enemy.Key.Speed / 2 : 0f, enemy.Key.Distance - enemy.Value, 0.05f, "how far it goes");
+        session.Advance(1.2f);
+
+        before = session.Enemies.ToDictionary(e => e, e => e.Distance);
+        Dictionary<Enemy, float> health = session.Enemies.ToDictionary(e => e, e => e.Health);
+        True(session.UseAbility(ufo), "mothership");
+        True(health.All(e => e.Key.Health == e.Value - 50), "damage to everyone");
+        True(session.Enemies.All(e => e.IsLifted == !e.IsBoss), "everyone but the boss");
+        session.Advance(1.05f);
+        foreach (var enemy in before.Where(e => !e.Key.IsBoss))
+            Near(Math.Max(0, enemy.Value - 3), enemy.Key.Distance, 0.2f, "farther back");
+
+        health = session.Enemies.ToDictionary(e => e, e => e.Health);
+        before = session.Enemies.ToDictionary(e => e, e => e.Distance);
+        True(session.UseAbility(wave), "wave");
+        RunUntil(session, () => session.Balls.Count == 0);
+        foreach (var enemy in before)
+        {
+            True(enemy.Key.IsWet && enemy.Key.Health <= health[enemy.Key] - 15, "wet and hurt");
+            True(enemy.Key.Distance < enemy.Value + (enemy.Key.IsBoss ? 0f : 0.1f), "pushed");
+        }
+    }
+
+    public static void TheNewUpgradesOnlyChangeWhatTheRulesKnow()
+    {
+        GameData data = Program.LoadWithNewCats();
+        foreach (TroopData type in data.troops)
+            foreach (string branch in type.upgrades.Select(u => u.branch).Where(b => b != "").Distinct())
+            {
+                UpgradeData[] way = type.upgrades.Where(u => u.branch == "" || u.branch == branch).OrderBy(u => u.tier).ToArray();
+                Equal("1 2 3 4 5", string.Join(" ", way.Select(u => u.tier)), type.id + " " + branch);
+                var troop = new Troop(type, new Cell(0, 0));
+                foreach (UpgradeData upgrade in way)
+                    troop.Add(upgrade);
+                data.AbilityOf(troop.Data);
+            }
+        Equal("abc", string.Concat(data.Troop("float_cat").upgrades.Select(u => u.branch).Distinct().OrderBy(b => b)), "branches of the float cat");
     }
 
     // ---- New cats: how the player finds them

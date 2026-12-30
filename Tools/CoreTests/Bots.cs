@@ -27,8 +27,9 @@ internal static class Bots
         public string Branches = "a";
         /// <summary>If set, the cats that slow down take this branch.</summary>
         public string SlowingBranch;
-        /// <summary>If set, the cats that are not among the first four take this branch.</summary>
+        /// <summary>If set, the cats of the type <see cref="NewCat"/> take this branch.</summary>
         public string NewCatBranch;
+        public string NewCat;
         /// <summary>The most cats that it takes to the last tier, among those that do damage. The others stay in <see cref="Rest"/>.</summary>
         public int MaxedCats = int.MaxValue;
         public int Rest = UpgradeData.MaxTier - 1;
@@ -197,16 +198,20 @@ internal static class Bots
     public static void ReportNewCats(Func<GameData> load, string filter, int runs)
     {
         var teams = new List<(string name, string[] buys, string branch)> { ("nobody", new string[0], null) };
-        foreach (string cat in new[] { "bowling_cat", "laser_cat", "music_cat" })
+        foreach (string branch in new[] { "a", "b", "c" })
+            teams.Add(("float_cat " + branch, new string[0], branch));
+        foreach (string cat in new[] { "bowling_cat", "laser_cat", "music_cat", "kite_cat", "surf_cat", "ufo_cat" })
             foreach (string branch in new[] { "a", "b", "c" })
                 teams.Add((cat + " " + branch, new[] { cat }, branch));
-        teams.Add(("everyone", new[] { "bowling_cat", "laser_cat", "music_cat" }, null));
+        teams.Add(("trio of 0.6.0", new[] { "bowling_cat", "laser_cat", "music_cat" }, null));
+        teams.Add(("trio of 0.6.5", new[] { "kite_cat", "surf_cat", "ufo_cat" }, null));
+        teams.Add(("all ten", new[] { "bowling_cat", "laser_cat", "music_cat", "kite_cat", "surf_cat", "ufo_cat" }, null));
         foreach (var team in teams.Where(t => t.name.Contains(filter)))
         {
             string line = $"{team.name,-15}";
             foreach (int choices in new[] { 5, 60 })
             {
-                var player = new Player { Buys = AllFour.Concat(team.buys).ToArray(), Choices = choices, Tier = UpgradeData.MaxTier, Branches = "abc", NewCatBranch = team.branch };
+                var player = new Player { Buys = AllFour.Concat(team.buys).ToArray(), Choices = choices, Tier = UpgradeData.MaxTier, Branches = "abc", NewCatBranch = team.branch, NewCat = team.name.Split(' ')[0] };
                 var results = new Result[runs];
                 Parallel.For(0, runs, seed => results[seed] = Play(load(), player, seed, null));
                 line += $"  {(choices == 5 ? "good" : "careless")} cells: wins {100f * results.Count(r => r.Won) / runs:0} %, reaches phase 4 {100f * results.Count(r => r.Phase == 3) / runs:0} %," +
@@ -261,12 +266,16 @@ internal static class Bots
     /// one run after another from zero, each starting with another branch. The ones that only repeat cats earn the
     /// same in every run, so a few are enough.
     /// </summary>
-    public static void ReportExperience(Func<GameData> load)
+    /// <param name="filter">Only the cats, among the new ones, whose id contains it.</param>
+    public static void ReportExperience(Func<GameData> load, string filter)
     {
         var basic = new[] { "basic_cat" };
-        ReportUnlocks(load, "All four, with upgrades", AllFour);
-            foreach (TroopData cat in load().troops.Skip(AllFour.Length))
-                ReportUnlocks(load, "All four and " + cat.id + ", with upgrades", AllFour.Append(cat.id).ToArray());
+        if (filter == "")
+            ReportUnlocks(load, "All four, with upgrades", AllFour);
+        foreach (TroopData cat in load().troops.Skip(AllFour.Length).Where(t => t.id.Contains(filter)))
+            ReportUnlocks(load, "All four and " + cat.id + ", with upgrades", AllFour.Append(cat.id).ToArray());
+        if (filter != "")
+            return;
         ReportUnlocks(load, "Only basic cats, with upgrades", basic);
         ReportRepeating(load, "All four, only repeating", AllFour);
         ReportRepeating(load, "Only basic cats, only repeating", basic);
@@ -434,7 +443,10 @@ internal static class Bots
                 distracted.Remove(troop);
                 List<Cell> cells = BestCells(data, session, troop.Type, player.Choices);
                 if (cells.Count > 0)
+                {
                     session.MoveTroop(troop, cells[random.Next(cells.Count)]);
+                    Center(data, session, troop, player, random);
+                }
             }
             if (player.MovesProps && session.CanMoveProps && session.State == SessionState.Fighting)
                 MoveProp(data, session);
@@ -534,7 +546,7 @@ internal static class Bots
             return null;
         string branch = troop.Type.slow > 0 && player.SlowingBranch != null
             ? player.SlowingBranch
-            : player.NewCatBranch != null && !AllFour.Contains(troop.Type.id) ? player.NewCatBranch
+            : player.NewCatBranch != null && troop.Type.id == player.NewCat ? player.NewCatBranch
             : player.Branches[index % player.Branches.Length].ToString();
         UpgradeData[] options = troop.Type.upgrades.Where(u => u.tier == troop.Level + 1 &&
             (troop.Branch == "" || u.branch == troop.Branch) && session.Progress.IsUnlocked(troop.Type, u)).ToArray();
@@ -558,12 +570,42 @@ internal static class Bots
     private static float Worth(GameSession session, TroopData type, Cell cell)
     {
         var from = new Point(cell.x, cell.y);
+        if (type.Moves)
+            return WorthOfWay(session, type, session.CircuitOf(type, cell, from));
         if (type.IsSupport)
             return session.Troops.Count(t => !t.Type.IsSupport && from.DistanceTo(t.Position) <= session.RangeOf(type));
         if (!type.rolls)
             return session.Route.Cells.Count(c => session.Covers(type, from, new Point(c.x, c.y)));
         var roll = session.RollOf(type, cell);
         return roll.to - roll.from;
+    }
+
+    /// <summary>The same for the ones that move: the mean along their way.</summary>
+    private static float WorthOfWay(GameSession session, TroopData type, Circuit way)
+    {
+        const int samples = 12;
+        float covered = 0;
+        for (int i = 0; i < samples; i++)
+        {
+            Point from = way.PositionAt(way.Length * i / samples);
+            covered += session.Route.Cells.Count(c => session.Covers(type, from, new Point(c.x, c.y)));
+        }
+        return covered / samples;
+    }
+
+    /// <summary>Takes the way of a cat that flies to one of the places where it reaches most road.</summary>
+    private static void Center(GameData data, GameSession session, Troop troop, Player player, Random random)
+    {
+        if (!session.CanCenter(troop))
+            return;
+        float leash = session.LeashOf(troop.Data);
+        List<Point> best = (from x in Enumerable.Range(0, data.run.gridWidth)
+                            from y in Enumerable.Range(0, data.run.gridHeight)
+                            let center = new Point(x, y)
+                            where center.DistanceTo(troop.Position) <= leash
+                            orderby WorthOfWay(session, troop.Data, session.CircuitOf(troop.Data, troop.Cell, center)) descending
+                            select center).Take(Math.Min(player.Choices, 10)).ToList();
+        session.CenterTroop(troop, best[random.Next(best.Count)]);
     }
 
     /// <summary>Moves the prop to the cell around it that lets its cats see most road, unless none improves it.</summary>
@@ -625,7 +667,8 @@ internal static class Bots
                 skipped++;
                 continue;
             }
-            session.PlaceTroop(type, best[random.Next(best.Count)]);
+            Troop placed = session.PlaceTroop(type, best[random.Next(best.Count)]);
+            Center(data, session, placed, player, random);
             return true;
         }
         return false;

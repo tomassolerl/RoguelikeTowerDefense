@@ -18,6 +18,7 @@
     "unlockChance": 0.02,
     "unlockEntries": 31,
     "bumpDistance": 0.4,
+    "circuitHeight": 0.7,
     "propMoveWaves": [3, 7],
     "generation": 6,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
