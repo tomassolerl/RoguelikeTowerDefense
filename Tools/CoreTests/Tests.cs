@@ -2255,6 +2255,7 @@ internal static class Tests
             Circuit way = session.CircuitOf(data.Troop("kite"), corner, new Point(corner.x, corner.y));
             True(Around(way).All(p => p.X >= -0.01f && p.X <= 19.01f && p.Y >= -0.01f && p.Y <= 11.01f), "it leaves the grid from " + corner);
             Near(4f, Around(way).Max(p => p.X) - Around(way).Min(p => p.X), 0.02f, "it is not smaller");
+            Near(corner.x == 0 ? 2f : 17f, way.Center.X, 0.01f, "its real centre");
         }
     }
 

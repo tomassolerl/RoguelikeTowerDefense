@@ -198,6 +198,8 @@ Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que prop
 - El OVNI solo hace daño a los jefes, sin levantarlos.
 - Provisional: el circuito de los voladores es una elipse, de altura 0,7 veces su anchura (`circuitHeight`). El Surfista va pegado a la orilla.
 - Provisional: al arrastrar la base a otra casilla, el centro de la ruta se mueve con ella.
+- Provisional: al seleccionar un volador se ven su circuito, con trazos blancos, y su centro, con un tirador redondo. El centro se cambia arrastrando el tirador, gratis y cuando se quiera; si se pulsa sin arrastrar, se selecciona lo que haya debajo. Falta que Tomás lo confirme.
+- Las bases, el hilo, el rayo, el chorro y las marcas del circuito son prefabs de `Prefabs/Board`. Los tres gatos ya tienen el suyo en `Prefabs/Cats`, pero entran en `Catalog` a la vez que en `balance.json`: una prueba exige que coincidan.
 - Provisional: entre oleadas siguen dando vueltas. Un Músico les ayuda si alcanza su base.
 - Provisional: el OVNI no vuelve a levantar al mismo enemigo hasta pasados unos segundos, ni lo echa atrás más de la mitad de lo que avanza entre dos veces, para que ninguno se quede para siempre en el camino.
 

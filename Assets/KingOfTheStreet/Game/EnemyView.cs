@@ -20,8 +20,13 @@ namespace KingOfTheStreet.Game
         [SerializeField] private SpriteRenderer dizzy;
         [SerializeField] private Color slowed = Color.white;
         [SerializeField] private Color burning = Color.white;
+        [SerializeField] private Color wet = Color.white;
         [SerializeField] private Color weakened = Color.white;
         [SerializeField] private float weakenedTime = 0.9f;
+        [Tooltip("Cells that it rises when a cat lifts it.")]
+        [SerializeField] private float liftHeight = 0.8f;
+        [Tooltip("Degrees that it leans to each side while it dances.")]
+        [SerializeField] private float danceLean = 16f;
 
         private Vector3 size;
         private Vector3 fullBar;
@@ -44,14 +49,18 @@ namespace KingOfTheStreet.Game
         }
 
         /// <param name="ahead">Where it goes: to the left if it is negative.</param>
-        public void Refresh(Enemy enemy, float ahead)
+        /// <param name="landing">Where it comes down, if it is in the air.</param>
+        public void Refresh(Enemy enemy, float ahead, Vector2 landing)
         {
             if (Mathf.Abs(ahead) > 0.01f)
                 body.flipX = ahead < 0f;
-            transform.localPosition = BoardView.ToVector(enemy.Position);
+            float lifted = enemy.LiftProgress;
+            transform.localPosition = Vector2.Lerp(BoardView.ToVector(enemy.Position), landing, Mathf.SmoothStep(0f, 1f, lifted)) +
+                Vector2.up * (liftHeight * Mathf.Sin(lifted * Mathf.PI));
+            transform.localRotation = Quaternion.Euler(0f, 0f, enemy.IsStopped ? danceLean * Mathf.Sin(Time.time * 9f) : 0f);
             transform.localScale = Vector3.Scale(size, new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f));
-            body.sortingOrder = enemy.FliesHigh ? BoardView.HighFlyerOrder : BoardView.OrderAt(enemy.Position.Y);
-            body.color = (enemy.IsSlowed ? slowed : Color.white) * (enemy.IsBurning ? burning : Color.white);
+            body.sortingOrder = enemy.FliesHigh || enemy.IsLifted ? BoardView.HighFlyerOrder : BoardView.OrderAt(enemy.Position.Y);
+            body.color = (enemy.IsSlowed ? slowed : Color.white) * (enemy.IsBurning ? burning : Color.white) * (enemy.IsWet ? wet : Color.white);
             if (enemy.IsMarked)
                 mark.gameObject.SetActive(true);
 

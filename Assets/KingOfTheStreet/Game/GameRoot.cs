@@ -51,6 +51,9 @@ namespace KingOfTheStreet.Game
         private Troop movedTroop;
         /// <summary>The prop that the player is dragging: its place in the map. Negative means none.</summary>
         private int movedProp = -1;
+        /// <summary>The cat that flies whose centre the player is dragging.</summary>
+        private Troop centeredTroop;
+        private Vector2 centerFrom;
         /// <summary>Whether what is being dragged has left its cell. Until then, it may be only a click.</summary>
         private bool leftItsCell;
         /// <summary>Whether this run has already explained what a distracted troop is. It does it only once.</summary>
@@ -192,6 +195,12 @@ namespace KingOfTheStreet.Game
                 return;
             }
 
+            if (centeredTroop != null)
+            {
+                ReadCenter(pointer, position, cell);
+                return;
+            }
+
             if (movedTroop != null || movedProp >= 0)
             {
                 ReadMove(pointer, position, cell, overInterface);
@@ -201,7 +210,7 @@ namespace KingOfTheStreet.Game
             if (dragged == null)
             {
                 if (pointer.press.wasPressedThisFrame && !overInterface)
-                    Press(cell);
+                    Press(cell, position);
                 return;
             }
 
@@ -223,8 +232,16 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>Selects the troop of the cell. If it can be moved, or there is a prop that can, dragging moves it.</summary>
-        private void Press(Cell cell)
+        private void Press(Cell cell, Vector2 position)
         {
+            // One that sleeps on its base has to be moved first.
+            if (board.IsOnCenter(position) && !board.Selected.IsDistracted)
+            {
+                centeredTroop = board.Selected;
+                centerFrom = position;
+                leftItsCell = false;
+                return;
+            }
             Troop troop = FindTroop(cell);
             board.Selected = troop;
             leftItsCell = false;
@@ -232,6 +249,32 @@ namespace KingOfTheStreet.Game
                 movedTroop = troop;
             else if (troop == null && session.CanMoveProps)
                 movedProp = FindProp(cell);
+        }
+
+        /// <summary>Dragging the centre changes the way of the cat. A click selects whatever stands there.</summary>
+        private void ReadCenter(Pointer pointer, Vector2 position, Cell cell)
+        {
+            const float click = 0.2f;
+            Troop troop = centeredTroop;
+            if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame || !session.CanCenter(troop))
+            {
+                StopActions();
+                return;
+            }
+            leftItsCell |= Vector2.Distance(position, centerFrom) > click;
+            if (pointer.press.isPressed)
+            {
+                if (leftItsCell)
+                    board.ShowCenter(troop, position);
+                return;
+            }
+            StopActions();
+            if (leftItsCell)
+                session.CenterTroop(troop, new Point(position.x, position.y));
+            else
+                Press(cell, new Vector2(float.MaxValue, 0f));
+            movedTroop = null;
+            movedProp = -1;
         }
 
         private void ReadMove(Pointer pointer, Vector2 position, Cell cell, bool overInterface)
@@ -316,6 +359,7 @@ namespace KingOfTheStreet.Game
             aiming = null;
             movedTroop = null;
             movedProp = -1;
+            centeredTroop = null;
         }
 
         private Troop FindTroop(Cell cell)

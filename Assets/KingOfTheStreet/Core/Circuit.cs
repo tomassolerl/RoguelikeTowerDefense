@@ -16,9 +16,12 @@ namespace KingOfTheStreet.Core
 
         /// <summary>In cells. Zero when there is no room to move.</summary>
         public float Length { get; }
+        /// <summary>What it goes round in the air, once it is inside the grid. On the water, its base.</summary>
+        public Point Center { get; }
 
-        private Circuit(List<Point> points)
+        private Circuit(List<Point> points, Point center)
         {
+            Center = center;
             points.Add(points[0]);
             this.points = points;
             starts = new float[points.Count];
@@ -39,7 +42,7 @@ namespace KingOfTheStreet.Core
                 double angle = -2 * Math.PI * i / EllipseSides;
                 points.Add(new Point(x + radius * (float)Math.Cos(angle), y + height * (float)Math.Sin(angle)));
             }
-            return new Circuit(points);
+            return new Circuit(points, new Point(x, y));
         }
 
         private static float Inside(float center, float radius, float last) =>
@@ -87,7 +90,7 @@ namespace KingOfTheStreet.Core
             }
             else
                 way.Add(start);
-            return new Circuit(WithoutCorners(way));
+            return new Circuit(WithoutCorners(way), new Point(from.x, from.y));
         }
 
         // Right, up, left and down.

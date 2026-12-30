@@ -653,6 +653,10 @@
       {
        "stat": "ability",
        "text": "big_wave"
+      },
+      {
+       "stat": "projectile",
+       "text": "big_wave"
       }
      ]
     }

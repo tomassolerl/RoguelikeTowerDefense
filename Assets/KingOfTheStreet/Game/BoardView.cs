@@ -65,6 +65,13 @@ namespace KingOfTheStreet.Game
         [Tooltip("What rises from the cats that play music.")]
         [SerializeField] private SpriteRenderer note;
 
+        [Tooltip("The jet of water that goes through several enemies. It stretches sideways.")]
+        [SerializeField] private SpriteRenderer jet;
+        [Tooltip("One of the strokes that draw the way of a cat that moves.")]
+        [SerializeField] private SpriteRenderer wayMark;
+        [Tooltip("What the player drags to choose what a cat that flies goes round.")]
+        [SerializeField] private SpriteRenderer wayCenter;
+
         [Header("Colours of the range")]
         [SerializeField] private Color allowed = Color.white;
         [SerializeField] private Color forbidden = Color.white;
@@ -78,6 +85,12 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float movableBeats = 1f;
         [Tooltip("Paints the cells where the one that is dragged can go.")]
         [SerializeField] private Color propPlace = Color.white;
+
+        [Header("Way of the cats that move")]
+        [Tooltip("Cells between two strokes.")]
+        [SerializeField] private float wayGap = 0.42f;
+        [Tooltip("Cells from its centre where the player can take it.")]
+        [SerializeField] private float centerGrip = 0.45f;
 
         [Header("Seconds")]
         [SerializeField] private float splashTime = 0.2f;
@@ -95,6 +108,8 @@ namespace KingOfTheStreet.Game
         /// <summary>They are used again and again. The ones left over are hidden.</summary>
         private readonly List<(SpriteRenderer beam, SpriteRenderer dot)> beams = new List<(SpriteRenderer, SpriteRenderer)>();
         private readonly List<SpriteRenderer> rolled = new List<SpriteRenderer>();
+        private readonly List<SpriteRenderer> way = new List<SpriteRenderer>();
+        private SpriteRenderer center;
         private float noteWait;
         /// <summary>In the order of the map, with the size of each one.</summary>
         private readonly List<(SpriteRenderer view, Vector3 size)> props = new List<(SpriteRenderer, Vector3)>();
@@ -149,6 +164,8 @@ namespace KingOfTheStreet.Game
             balls.Clear();
             beams.Clear();
             rolled.Clear();
+            way.Clear();
+            center = null;
             props.Clear();
             propPlaces.Clear();
             hidden.Clear();
@@ -180,28 +197,85 @@ namespace KingOfTheStreet.Game
             bool showRange = Selected != null;
             range.enabled = showRange;
             if (showRange)
-                PlaceRange(ToVector(Selected.Position), Selected.Data, session.RangeBonusOf(Selected), true);
+                PlaceRange(ToVector(Selected.Body), Selected.Data, session.RangeBonusOf(Selected), true);
             else
                 HideHidden();
+            ShowWay(Selected?.Circuit);
+            PlaceCenter(showRange && session.CanCenter(Selected) ? Selected.Circuit.Center : (Point?)null);
             preview.enabled = false;
         }
 
         /// <summary>Shows where a dragged troop would go. Call it after <see cref="Refresh"/>.</summary>
         public void ShowPreview(TroopData troop, Vector2 position, bool fits) =>
-            ShowPreview(troop, catalog.CatOf(troop.id).Plain, position, fits);
+            ShowPreview(troop, catalog.CatOf(troop.id).Stand ?? catalog.CatOf(troop.id).Plain, position, position, fits);
 
         /// <summary>The same for a troop of the map that the player moves.</summary>
         public void ShowPreview(Troop troop, Vector2 position, bool fits) =>
-            ShowPreview(troop.Data, catalog.CatOf(troop.Type.id).PictureOf(troop), position, fits);
+            ShowPreview(troop.Data, catalog.CatOf(troop.Type.id).Stand ?? catalog.CatOf(troop.Type.id).PictureOf(troop), position,
+                position + ToVector(troop.Center) - ToVector(troop.Position), fits);
 
-        private void ShowPreview(TroopData troop, Sprite picture, Vector2 position, bool fits)
+        /// <param name="around">What it would go round, if it flies.</param>
+        private void ShowPreview(TroopData troop, Sprite picture, Vector2 position, Vector2 around, bool fits)
         {
             preview.enabled = true;
             preview.sprite = picture;
             preview.color = fits ? Color.white : forbidden;
             preview.transform.localPosition = position;
             range.enabled = true;
-            PlaceRange(position, troop, 0f, fits);
+            Circuit circuit = fits && troop.Moves
+                ? session.CircuitOf(troop, new Cell(Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.y)), new Point(around.x, around.y))
+                : null;
+            ShowWay(circuit);
+            // What it reaches moves with it, so it shows from where it would start.
+            PlaceRange(circuit == null ? position : ToVector(circuit.PositionAt(circuit.NearestTo(new Point(position.x, position.y)))), troop, 0f, fits);
+        }
+
+        /// <summary>Whether the player is pointing at what the selected cat goes round.</summary>
+        public bool IsOnCenter(Vector2 position) =>
+            Selected != null && session.CanCenter(Selected) && Vector2.Distance(position, ToVector(Selected.Circuit.Center)) <= centerGrip;
+
+        /// <summary>Shows how the way of a cat would be round another point. Call it after <see cref="Refresh"/>.</summary>
+        public void ShowCenter(Troop troop, Vector2 position)
+        {
+            Point place = session.CenterFor(troop, new Point(position.x, position.y));
+            Circuit circuit = session.CircuitOf(troop.Data, troop.Cell, place);
+            ShowWay(circuit);
+            PlaceCenter(circuit.Center);
+            // How far the player can take it.
+            ShowAim(ToVector(troop.Position), session.LeashOf(troop.Data));
+            range.color = allowed;
+        }
+
+        private void PlaceCenter(Point? place)
+        {
+            if (center == null)
+            {
+                if (place == null)
+                    return;
+                center = Instantiate(wayCenter, map);
+            }
+            center.enabled = place != null;
+            if (place != null)
+                center.transform.localPosition = ToVector(place.Value);
+        }
+
+        /// <param name="circuit">Null hides it.</param>
+        private void ShowWay(Circuit circuit)
+        {
+            // At least a tenth of a cell apart, so that a wrong value in the scene cannot freeze the game.
+            int count = circuit == null ? 0 : Mathf.RoundToInt(circuit.Length / Mathf.Max(0.1f, wayGap));
+            for (int i = 0; i < count; i++)
+            {
+                if (i == way.Count)
+                    way.Add(Instantiate(wayMark, map));
+                float distance = circuit.Length * i / count;
+                Vector2 ahead = ToVector(circuit.PositionAt(distance + 0.05f)) - ToVector(circuit.PositionAt(distance - 0.05f));
+                way[i].enabled = true;
+                way[i].transform.localPosition = ToVector(circuit.PositionAt(distance));
+                way[i].transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(ahead.y, ahead.x) * Mathf.Rad2Deg);
+            }
+            for (int i = count; i < way.Count; i++)
+                way[i].enabled = false;
         }
 
         /// <summary>Shows a prop where the player drags it. Call it after <see cref="Refresh"/>.</summary>
@@ -249,7 +323,7 @@ namespace KingOfTheStreet.Game
             range.transform.localScale = Vector3.one * ((session.RangeOf(troop) + bonus) * 2f);
             range.color = fits ? allowed : forbidden;
             // Props do not stop a ball or the music.
-            if (troop.rolls || troop.IsSupport)
+            if (troop.rolls || troop.IsSupport || troop.flies)
                 HideHidden();
             else
                 ShowHidden(position, troop, bonus);
@@ -447,7 +521,8 @@ namespace KingOfTheStreet.Game
                     view.Init(enemy);
                 }
                 // It faces where it goes, also when a hit pushes it back.
-                view.Refresh(enemy, session.Route.PositionAt(enemy.Distance + 0.1f).X - enemy.Position.X);
+                view.Refresh(enemy, session.Route.PositionAt(enemy.Distance + 0.1f).X - enemy.Position.X,
+                    ToVector(session.Route.PositionAt(enemy.LandingDistance)));
             }
             RemoveUnseen(enemies);
         }
@@ -492,10 +567,15 @@ namespace KingOfTheStreet.Game
                     if (ball.IsAbility)
                         view.transform.localScale *= 1.6f;
                 }
-                // It turns as much as it rolls.
                 Vector2 step = position - (Vector2)view.transform.localPosition;
-                float turn = Mathf.Abs(step.x) > Mathf.Abs(step.y) ? -step.x : step.y;
-                view.transform.Rotate(0f, 0f, turn / (view.transform.localScale.x * 0.5f) * Mathf.Rad2Deg);
+                if (ball.Source.rolls)
+                {
+                    // It turns as much as it rolls.
+                    float turn = Mathf.Abs(step.x) > Mathf.Abs(step.y) ? -step.x : step.y;
+                    view.transform.Rotate(0f, 0f, turn / (view.transform.localScale.x * 0.5f) * Mathf.Rad2Deg);
+                }
+                else if (Mathf.Abs(step.x) > 0.001f)
+                    view.flipX = step.x < 0f;
                 view.transform.localPosition = position;
                 view.sortingOrder = OrderAt(position.y);
             }
@@ -617,6 +697,25 @@ namespace KingOfTheStreet.Game
         {
             if (troops.TryGetValue(troop, out TroopView view))
                 view.Attack();
+            if (troop.Data.jet > 0f)
+                StartCoroutine(ThrowJet(ToVector(troop.Body), ToVector(troop.JetEnd)));
+        }
+
+        private IEnumerator ThrowJet(Vector2 from, Vector2 to)
+        {
+            SpriteRenderer view = Instantiate(jet, units);
+            Vector2 whole = to - from;
+            view.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(whole.y, whole.x) * Mathf.Rad2Deg);
+            for (float t = 0f; t < splashTime; t += Time.deltaTime)
+            {
+                float progress = t / splashTime;
+                float length = Mathf.Clamp01(progress * 3f);
+                view.transform.localPosition = from + whole * (length / 2f);
+                view.transform.localScale = new Vector3(whole.magnitude * length, jet.transform.localScale.y, 1f);
+                SetAlpha(view, jet.color.a * Mathf.Clamp01(2f - 2f * progress));
+                yield return null;
+            }
+            Destroy(view.gameObject);
         }
 
         private void OnAbilityUsed(Troop troop, Point point)

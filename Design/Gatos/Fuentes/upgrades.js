@@ -84,3 +84,18 @@ SPRITES.music_note=D.note();
 // El rayo: el juego lo estira a lo largo, así que llega a los dos bordes.
 SPRITES.laser_beam=[["#FF5A4E",90,.28],["#FF5A4E",44,1],["#FFE1DD",15,1]].map(q=>`<rect x="0" y="${150-q[1]/2}" width="300" height="${q[1]}" fill="${q[0]}" opacity="${q[2]}"/>`).join("");
 SPRITES.laser_dot=el(150,150,110,110,'#FF5A4E',22)+el(150,150,46,46,'#FFE1DD',0);
+// Los gatos que se mueven (0.6.5), con su base. Se encogen para que quepan enteros.
+const fit=(s,k,y=0)=>`<g transform="translate(150,${150+y}) scale(${k}) translate(-150,-150)">${s}</g>`;
+SPRITES.kite_cat=fit(D.kite(),.6,-27);
+SPRITES.kite_base=D.kiteBase();
+SPRITES.surf_cat=fit(D.surf(),.86,-4);
+SPRITES.surf_base=D.surfBase();
+SPRITES.ufo_cat=fit(D.ufo(),.84,4);
+SPRITES.ufo_base=D.ufoBase();
+// El hilo y el chorro también se estiran a lo largo.
+SPRITES.kite_thread=`<rect x="0" y="100" width="300" height="100" fill="${K}"/><rect x="0" y="130" width="300" height="40" fill="#FFF3D6"/>`;
+SPRITES.water_jet=[["#2F9BD8",110,.45],["#5FC1E9",74,1],["#E4F7FF",24,1]].map(q=>`<rect x="0" y="${150-q[1]/2}" width="300" height="${q[1]}" fill="${q[0]}" opacity="${q[2]}"/>`).join('');
+SPRITES.ufo_beam=`<path d="M112 0 L188 0 L296 268 Q150 310 4 268 Z" fill="rgba(150,245,130,.75)" stroke="rgba(235,255,225,1)" stroke-width="6"/>`;
+SPRITES.big_wave=p('M14 262 C10 150 66 40 176 36 C250 34 286 82 276 122 C262 96 226 92 208 116 C186 146 214 198 288 262 Z','#3E9FD0')+p('M40 256 C44 160 92 78 166 66 C130 110 130 190 196 256 Z','#8ADCE8',0)+ln('M176 40 C240 36 282 78 274 118','#fff',16)+[[150,30,15],[206,24,12],[250,44,13],[284,84,11]].map(q=>el(q[0],q[1],q[2],q[2],'#fff',6)).join('')+ln('M30 262 L280 262','#fff',10);
+SPRITES.way_mark=`<rect x="20" y="105" width="260" height="90" rx="45" fill="${K}" opacity=".45"/><rect x="42" y="125" width="216" height="50" rx="25" fill="#fff"/>`;
+SPRITES.way_center=el(150,150,124,124,'#FFF3D6',18)+[0,90,180,270].map(a=>`<path transform="rotate(${a} 150 150)" d="M150 46 L184 90 L163 90 L163 150 L137 150 L137 90 L116 90 Z" fill="${K}"/>`).join('');

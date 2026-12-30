@@ -20,6 +20,10 @@ namespace KingOfTheStreet.Core
         public bool IsWet => wetLeft > 0f;
         /// <summary>Whether it is in the air. It does not move until it is left farther back.</summary>
         public bool IsLifted => liftLeft > 0f;
+        /// <summary>From 0 to 1: how much of the time in the air has gone by.</summary>
+        public float LiftProgress => IsLifted ? 1f - liftLeft / liftTime : 0f;
+        /// <summary>Cells from the start of the route where it comes down. The same as <see cref="Distance"/> on the ground.</summary>
+        public float LandingDistance => IsLifted ? Math.Max(0f, Distance - liftBack) : Distance;
         /// <summary>Whether an ability has stopped it or, if it is a boss, made it slower.</summary>
         public bool IsStopped => stopLeft > 0f;
         public float Health { get; internal set; }
@@ -51,6 +55,7 @@ namespace KingOfTheStreet.Core
         private float liftLeft;
         private float liftBack;
         private float liftWait;
+        private float liftTime;
         internal float PushWait;
 
         internal Enemy(Spawn spawn, Point position)
@@ -103,7 +108,7 @@ namespace KingOfTheStreet.Core
                 return;
             // At most half of what it walks until the next time, so that nobody stays on the road forever.
             liftBack = Math.Min(back, CurrentSpeed * interval / 2f);
-            liftLeft = seconds;
+            liftLeft = liftTime = seconds;
             liftWait = seconds + interval;
         }
 
@@ -162,6 +167,10 @@ namespace KingOfTheStreet.Core
         internal Point body;
         /// <summary>Cells from the start of its way.</summary>
         internal float Along;
+        /// <summary>Where its last jet went. Only for the ones that have it.</summary>
+        public Point JetEnd { get; internal set; }
+        /// <summary>Whether its own ability makes it faster now.</summary>
+        public bool IsHasty => HasteLeft > 0f;
         /// <summary>Whether it is on its way, and not going to it or to its base.</summary>
         internal bool OnCircuit;
         /// <summary>Seconds left of what its own ability gives it.</summary>
