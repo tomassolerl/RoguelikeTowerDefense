@@ -204,13 +204,17 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 
 - **Motor:** Unity 6.7 LTS con C#. Decidido por Tomás el 29/12/2026. La revisión exacta será la que figure en `ProjectSettings/ProjectVersion.txt` cuando exista el proyecto.
 - **Gráficos:** 2D inicialmente. Decidido por Tomás el 29/12/2026.
+  - El diseño de escenarios e interfaz lo aprobó Tomás el 30/12/2026. La guía y las capturas están en `Design/Graficos`. Los escenarios ya están en el juego; la interfaz irá en otro pull request, cuando Tomás haya probado los escenarios.
+  - El mapa se dibuja por capas. `MapPicture`, en C# puro, decide qué pieza va en cada sitio; `BoardView` solo la coloca. La decoración está en `scenery.json` y no cambia las reglas.
+  - La decoración tiene su propio azar, que sale del número del mapa: el mismo mapa se ve siempre igual, y cambiarla no obliga a subir `run.generation`.
+  - El comedero se dibuja en la última casilla de la cuadrícula, para que la tienda no lo tape. La meta sigue una casilla más allá.
 - **Textos:** idea de Tomás, cerrada el 29/12/2026.
   - Cada texto tiene un código único y legible, como `tienda.comprar`.
   - Un método propio recibe solo el código, `Texto("tienda.comprar")`, y lee por dentro la variable global de idioma.
   - Hay un archivo por idioma. Si falta una traducción, se muestra el código.
   - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
   - No se usa el paquete Localization de Unity.
-- **Escena:** `Main.unity` tiene la cámara, el tablero y el Canvas con todas las pantallas; los gatos, los enemigos, las casillas y las tarjetas son prefabs. Pedido por Tomás el 29/12/2026, para editarlo todo en el Inspector. Los tamaños, colores, posiciones y dibujos van en la escena y en los prefabs, no en el código. Por código solo se crea lo que depende de los datos o de la partida: casillas, unidades, tarjetas de la tienda, pestañas y botones de los diálogos. `Catalog` relaciona cada `id` de `balance.json` con su prefab.
+- **Escena:** `Main.unity` tiene la cámara, el tablero y el Canvas con todas las pantallas; los gatos, los enemigos, las casillas y las tarjetas son prefabs. Pedido por Tomás el 29/12/2026, para editarlo todo en el Inspector. Los tamaños, colores, posiciones y dibujos van en la escena y en los prefabs, no en el código. Por código solo se crea lo que depende de los datos o de la partida: piezas del mapa, unidades, tarjetas de la tienda, pestañas y botones de los diálogos. `Catalog` relaciona cada `id` de `balance.json` con su prefab.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
 - **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`.

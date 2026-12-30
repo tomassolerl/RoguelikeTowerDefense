@@ -15,11 +15,29 @@ namespace KingOfTheStreet.Game
         }
 
         [Serializable]
+        private sealed class NamedSprite
+        {
+            public string id;
+            public Sprite sprite;
+        }
+
+        [Serializable]
         private sealed class Ground
         {
             public string phase;
+            [Tooltip("It repeats over the whole screen.")]
             public Sprite floor;
-            public Sprite road;
+            [Tooltip("The strip along the top of the grid. It repeats sideways.")]
+            public Sprite top;
+            [Tooltip("Covers the screen, below the units. Empty for none.")]
+            public Sprite screenLight;
+            [Header("Road, by the sides through which it goes on")]
+            public Sprite horizontal;
+            public Sprite vertical;
+            public Sprite northEast;
+            public Sprite northWest;
+            public Sprite southEast;
+            public Sprite southWest;
         }
 
         [SerializeField] private TroopView[] cats;
@@ -27,6 +45,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Piece[] props;
         [SerializeField] private Piece[] projectiles;
         [SerializeField] private Ground[] grounds;
+        [Tooltip("The sprites that scenery.json names, and the bridges.")]
+        [SerializeField] private NamedSprite[] drawings;
 
         public TroopView CatOf(string id) => Find(cats, c => c.Id == id, id);
 
@@ -36,9 +56,30 @@ namespace KingOfTheStreet.Game
 
         public SpriteRenderer ProjectileOf(string id) => Find(projectiles, p => p.id == id, id).prefab;
 
-        public Sprite FloorOf(PhaseData phase) => Find(grounds, g => g.phase == phase.id, phase.id).floor;
+        public Sprite GroundOf(PhaseData phase) => Of(phase).floor;
 
-        public Sprite RoadOf(PhaseData phase) => Find(grounds, g => g.phase == phase.id, phase.id).road;
+        public Sprite TopOf(PhaseData phase) => Of(phase).top;
+
+        /// <summary>Null for none.</summary>
+        public Sprite ScreenLightOf(PhaseData phase) => Of(phase).screenLight;
+
+        public Sprite RoadOf(PhaseData phase, RoadShape shape)
+        {
+            Ground ground = Of(phase);
+            switch (shape)
+            {
+                case RoadShape.Horizontal: return ground.horizontal;
+                case RoadShape.Vertical: return ground.vertical;
+                case RoadShape.NorthEast: return ground.northEast;
+                case RoadShape.NorthWest: return ground.northWest;
+                case RoadShape.SouthEast: return ground.southEast;
+                default: return ground.southWest;
+            }
+        }
+
+        public Sprite DrawingOf(string id) => Find(drawings, d => d.id == id, id).sprite;
+
+        private Ground Of(PhaseData phase) => Find(grounds, g => g.phase == phase.id, phase.id);
 
         private static T Find<T>(T[] list, Predicate<T> match, string id) where T : class =>
             Array.Find(list, match) ?? throw new ArgumentException("Missing in the Catalog of the scene: " + id);

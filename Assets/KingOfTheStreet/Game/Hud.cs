@@ -10,8 +10,8 @@ namespace KingOfTheStreet.Game
     public sealed class Hud : MonoBehaviour
     {
         [Header("Heights, in canvas units, that the camera keeps clear")]
-        [SerializeField] private float topHeight = 90f;
-        [SerializeField] private float shopHeight = 200f;
+        [SerializeField] private float topHeight = 96f;
+        [SerializeField] private float shopHeight = 216f;
 
         [Header("Top bar")]
         [SerializeField] private Text speed;
