@@ -911,8 +911,7 @@ internal static class Tests
             True(placed.Data.projectileSpeed <= 0 || Program.HasSprite(placed.Data.projectile), "no picture of what it throws");
             AbilityData ability = session.AbilityOf(placed);
             True(ability == null || ability.cooldown > 0, "cooldown");
-            if (troop.id != "float_cat")
-                Equal(branch == "c", ability != null, $"ability in branch {branch} of {troop.id}");
+            Equal(branch == "c", ability != null, $"ability in branch {branch} of {troop.id}");
         }
     }
 
@@ -1968,8 +1967,8 @@ internal static class Tests
         foreach (TroopData troop in data.troops)
             foreach (UpgradeData upgrade in troop.upgrades)
             {
-                bool hasAbility = upgrade.changes.Any(c => c.stat == "ability");
-                Equal(hasAbility && upgrade.changes.Length == 1, upgrade.textKey == "", $"description of {upgrade.Id} of {troop.id}");
+                // The abilities describe themselves.
+                Equal(upgrade.changes.Any(c => c.stat == "ability") && upgrade.changes.All(c => !string.IsNullOrEmpty(c.text)), upgrade.textKey == "", $"description of {upgrade.Id} of {troop.id}");
                 // It fails if a text asks for more values than the upgrade changes.
                 spanish.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
                 english.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
@@ -2560,7 +2559,7 @@ internal static class Tests
     {
         GameData data = Program.LoadGame();
         Equal("basic_cat stone_cat sick_cat float_cat", string.Join(" ", data.troops.Where(t => new Progress().Has(t)).Select(t => t.id)), "from the start");
-        Equal("street: bowling_cat; park: music_cat laser_cat", string.Join("; ", data.phases
+        Equal("street: bowling_cat kite_cat; park: music_cat laser_cat surf_cat; countryside: ufo_cat", string.Join("; ", data.phases
             .Select(p => (p.id, cats: string.Join(" ", data.troops.Where(t => t.unlockPhase == p.id).Select(t => t.id))))
             .Where(p => p.cats != "").Select(p => p.id + ": " + p.cats)), "to find");
     }

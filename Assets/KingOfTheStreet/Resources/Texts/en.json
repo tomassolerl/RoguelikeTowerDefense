@@ -672,6 +672,106 @@
     {
       "key": "habilidad.concierto_detalle",
       "value": "Wakes up every cat, and they attack {5:0%} faster for {6} s. Cooldown: {1} s"
+    },
+    {
+      "key": "tropa.gato_cometa",
+      "value": "Kite cat"
+    },
+    {
+      "key": "tropa.gato_surfista",
+      "value": "Surfer cat"
+    },
+    {
+      "key": "tropa.gato_ovni",
+      "value": "UFO cat"
+    },
+    {
+      "key": "tropa.gato_cometa_detalle",
+      "value": "Flies in circles and scratches the enemies it passes. Select it and drag the centre to move its route."
+    },
+    {
+      "key": "tropa.gato_surfista_detalle",
+      "value": "Rides the water on its board and hits whoever passes along the shore. Its base goes on the water."
+    },
+    {
+      "key": "tropa.gato_ovni_detalle",
+      "value": "Lifts several enemies with its beam and drops them further back. Select it and drag the centre to move its route."
+    },
+    {
+      "key": "mejora.vuelo",
+      "value": "Attacks every {0} s and flies faster"
+    },
+    {
+      "key": "mejora.alcance_dano",
+      "value": "Range of {0} cells. Deals {1} damage"
+    },
+    {
+      "key": "mejora.resaca",
+      "value": "Slows by {0:0%} for {1} s"
+    },
+    {
+      "key": "mejora.resaca_fuerte",
+      "value": "Slows by {0:0%} for {1} s and deals {2} damage"
+    },
+    {
+      "key": "mejora.levanta",
+      "value": "Lifts {0} enemies at once"
+    },
+    {
+      "key": "mejora.levanta_dano",
+      "value": "Lifts {0} enemies at once and deals {1} damage"
+    },
+    {
+      "key": "mejora.levanta_alcance",
+      "value": "Lifts {0} enemies at once. Range of {1} cells. Deals {2} damage"
+    },
+    {
+      "key": "mejora.suelta_atras",
+      "value": "Drops them {0} cells further back and deals {1} damage"
+    },
+    {
+      "key": "mejora.pistola",
+      "value": "Water pistol: range of {0} cells. It reaches high birds"
+    },
+    {
+      "key": "mejora.chorro",
+      "value": "Pressure jet: goes through everyone in line and deals {1} damage"
+    },
+    {
+      "key": "mejora.moja",
+      "value": "Soaks for {1} s: the enemy takes {0:0%} more damage from every cat"
+    },
+    {
+      "key": "habilidad.torbellino",
+      "value": "Whirlwind"
+    },
+    {
+      "key": "habilidad.fiesta",
+      "value": "Beach party"
+    },
+    {
+      "key": "habilidad.nave_nodriza",
+      "value": "Mothership"
+    },
+    {
+      "key": "habilidad.gran_ola",
+      "value": "Big wave"
+    },
+    {
+      "key": "habilidad.torbellino_detalle",
+      "value": "Flies and attacks {5:0%} faster for {6} s. Cooldown: {1} s"
+    },
+    {
+      "key": "habilidad.fiesta_detalle",
+      "value": "Everyone stops to dance for {6} s. A boss only slows down. Cooldown: {1} s"
+    },
+    {
+      "key": "habilidad.nave_nodriza_detalle",
+      "value": "Lifts everyone: {0} damage and {3} cells back. A boss only takes the damage. Cooldown: {1} s"
+    },
+    {
+      "key": "habilidad.gran_ola_detalle",
+      "value": "Runs back along the road: deals {0} damage, soaks and pushes {3} cells, or {4} if it is a boss. Cooldown: {1} s"
     }
   ]
 }

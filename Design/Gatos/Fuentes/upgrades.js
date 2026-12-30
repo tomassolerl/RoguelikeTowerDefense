@@ -1,4 +1,4 @@
-// Aspecto de cada mejora de Bolos, Puntero Láser y Músico. Se carga después de cats.js, del que toma los dibujos.
+// Aspecto de cada mejora de los seis gatos nuevos y de las ramas B y C del flotador. Se carga después de cats.js, del que toma los dibujos.
 // Cada función recibe el gato inicial y devuelve el de la mejora. El color de la rama va también en los puntos de abajo.
 const R='#F25C54',B='#4F9BEA',G='#5CBF4A',Y='#F7C53F';
 const star=(x,y,r,f=Y,w=5)=>p([...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;return (i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join(' ')+' Z',f,w);
@@ -34,6 +34,42 @@ const waves=(x,y,d)=>ln(`M${x} ${y-14} q${10*d} 14 0 28 M${x+14*d} ${y-24} q${16
 const clock=(x,y,s,c=G)=>`<g transform="translate(${x},${y}) scale(${s})">${ln('M-20 26 L-28 38 M20 26 L28 38',K,9)}${el(-20,-27,13,10,Y,6)}${el(20,-27,13,10,Y,6)}${el(0,0,32,32,c,8)}${el(0,0,21,21,'#fff',4)}${ln('M0 -13 L0 0 L10 6',K,5)}</g>`;
 const ring=ln('M10 176 L0 164 M66 172 L76 160',K,13)+ln('M10 176 L0 164 M66 172 L76 160','#fff',6);
 const guitarStar=star(116,246,13,'#fff',4);
+
+// Los gatos que se mueven se encogen para que quepan enteros.
+const fit=(s,k,y=0)=>`<g transform="translate(150,${150+y}) scale(${k}) translate(-150,-150)">${s}</g>`;
+const both=(d,c,w)=>ln(d,K,w+8)+ln(d,c,w);
+const mirror=s=>s+`<g transform="translate(300,0) scale(-1,1)">${s}</g>`;
+const spin=(x,y,r,c='#fff',w=6)=>both(`M${x-r*.1} ${y+r*.35} q${r*.3} ${-r*.12} ${r*.12} ${r*.2} q${-r*.42} ${r*.24} ${-r*.55} ${-r*.16} q${r*.02} ${-r*.6} ${r*.66} ${-r*.5} q${r*.7} ${r*.3} ${r*.4} ${r*.9}`,c,w);
+const bolt=(x,y,k,c=Y)=>`<g transform="translate(${x},${y}) scale(${k})">${p('M8 -44 L-24 6 L-4 6 L-12 44 L26 -10 L4 -10 L18 -44 Z',c,8)}</g>`;
+const drop=(x,y,k,c='#8ADCE8')=>`<g transform="translate(${x},${y}) scale(${k})">${p('M0 -20 Q18 6 12 14 Q0 26 -12 14 Q-18 6 0 -20 Z',c,7)}</g>`;
+const crown=(x,y,k,c=Y)=>`<g transform="translate(${x},${y}) scale(${k})">${p('M-46 22 L-52 -22 L-24 -2 L0 -30 L24 -2 L52 -22 L46 22 Q0 10 -46 22 Z',c,8)}</g>`;
+// Cometa: cambian la cometa y sus cintas
+const sail=(a,b,c,deco='',k=1)=>s=>s.replace(/<g transform="translate\(150,72\)">.*?<\/g>/,`<g transform="translate(150,${72-(k-1)*70}) scale(${k})">${p('M0 -112 L122 -20 L0 82 L-122 -20 Z',a)}${p('M0 -112 L122 -20 L0 -20 Z',b,0)}${p('M0 82 L-122 -20 L0 -20 Z',c,0)}${p('M0 -112 L122 -20 L0 82 L-122 -20 Z M0 -112 L0 82 M-122 -20 L122 -20')}${deco}</g>`);
+const bow=(x,y,c)=>p(`M${x} ${y} l-15 -11 l0 22 Z M${x} ${y} l15 -11 l0 22 Z`,c,6);
+const ribbon=(n,c,x=28)=>mirror(ln(`M${x} 54 q-22 ${n*14} 0 ${n*28} q18 ${n*12} -4 ${n*26}`,K,7)+[...Array(n)].map((_,i)=>bow(x-(i%2?0:9),82+i*40,c)).join(''));
+const pilot=(c,g='#C6F0FF')=>ln('M66 246 Q150 206 234 246',K,20)+ln('M66 246 Q150 206 234 246',c,9)+el(118,226,25,22,g,8)+el(182,226,25,22,g,8)+ln('M106 222 L116 214 M170 222 L180 214','#fff',6);
+const gust=(x,y,k=1,c='#fff')=>mirror(both(`M${x} ${y} l${40*k} 0 q18 -2 14 -16 M${x-10} ${y+24} l${34*k} 0`,c,8));
+const kite=(sheet,after='',before='')=>s=>before+sheet(s)+after;
+// Surfista: la tabla, el agua y la fiesta
+const board=(a,b,deco='')=>s=>s.replace('Z" fill="#F7C53F"',`Z" fill="${a}"`).replace('Z" fill="#E8503F" ',`Z" fill="${b}" `).replace(/(<path d="M206 216 Q242)/,deco+'$1');
+const foam=k=>mirror(`<g transform="translate(28,262) scale(${k})">${p('M-34 20 C-40 -30 -4 -54 30 -40 C8 -34 2 -10 20 20 Z','#5FC1E9',8)}${ln('M-10 -34 Q10 -46 28 -40','#fff',9)}</g>`);
+const eddy=k=>mirror(`<g transform="translate(31,268) scale(${k})">${el(0,0,36,18,'#3E9FD0',8)}${ln('M-18 2 Q0 -14 16 0 Q4 10 -4 2','#fff',6)}</g>`);
+const maraca=(x,y,a,c)=>`<g transform="translate(${x},${y}) rotate(${a})">${ln('M0 0 L0 -34',K,15)}${ln('M0 0 L0 -34','#B5753F',7)}${el(0,-52,21,24,c)}${ln('M-13 -52 L13 -52','#fff',6)}</g>`;
+const trident=ln('M16 262 L16 96',K,18)+ln('M16 262 L16 96',Y,9)+both('M-10 74 L-10 100 Q16 124 42 100 L42 74 M16 112 L16 62',Y,9);
+const lights=c=>ln('M30 40 Q150 -24 270 40',K,6)+[[52,30],[98,12],[150,8],[202,12],[248,30]].map((q,i)=>el(q[0],q[1]+10,11,13,[Y,R,c,B,Y][i],6)).join('');
+// OVNI: el casco del platillo, el cañón y las luces
+const hull=(a,b,c)=>s=>s.replace('fill="#8E9AB8"',`fill="${a}"`).replace('fill="#C3CCE0"',`fill="${b}"`).replace('fill="#6A7596"',`fill="${c}"`);
+const beamer=(c,w)=>p(`M${150-w} 288 L${150+w} 288 L${150+w*.6} 308 L${150-w*.6} 308 Z`,c,7);
+const fins=c=>mirror(p('M2 210 L-14 158 L34 196 Z',c));
+const radar=(x,y,k,c)=>`<g transform="translate(${x},${y}) scale(${k}) rotate(-20)">${ln('M0 0 L0 40',K,14)}${ln('M0 0 L0 40','#C3CCE0',6)}${p('M-38 -14 Q0 40 38 -14 Z','#F1F3F8')}${el(0,-14,38,10,c,7)}${el(0,-38,8,8,Y,6)}</g>`;
+// Flotador: sus dibujos no tienen fuente en SVG. Se parte del de la mejora 2, sin los puntos de abajo.
+const PIC=n=>`<image href="../../../Assets/KingOfTheStreet/Resources/Sprites/${n}.png" width="300" height="300"/>`;
+const floater=`<clipPath id="up"><rect width="300" height="262"/></clipPath><clipPath id="down"><rect y="262" width="300" height="38"/></clipPath><g clip-path="url(#up)">${PIC('float_cat_2')}</g><g clip-path="url(#down)">${PIC('float_cat')}</g>`;
+const paw=el(103,194,19,18,'#F3EFE8',7);
+const squirt=(k,c,tank='')=>`<g transform="translate(74,186) scale(${k}) rotate(8)">${p('M34 4 L50 46 L26 50 L10 6 Z',c)}${tank}${p('M-46 -26 L44 -26 L48 8 L-46 8 Z',c)}${p('M-66 -20 L-46 -20 L-46 0 L-66 0 Z',Y,7)}${ln('M-30 -12 L24 -12','#CFE6FF',7)}</g>`;
+const tankOf=p('M-14 -30 C-34 -78 44 -78 28 -30 Z','#8ADCE8')+ln('M-4 -46 Q0 -60 10 -60','#fff',6);
+const spray=(n)=>[[14,150,.7],[4,184,.55],[20,118,.5]].slice(0,n).map(q=>drop(...q)).join('');
+const bucket=(k,c)=>`<g transform="translate(58,176) scale(${k}) rotate(-14)">${ln('M-34 -20 Q0 -66 34 -20',K,8)}${p('M-38 -22 L38 -22 L28 40 Q0 50 -28 40 Z',c)}${el(0,-22,38,12,'#8ADCE8')}${ln('M-20 -24 Q-8 -30 4 -24','#fff',5)}</g>`;
 
 const UPGRADES={
  bowling_cat:{base:'bowl',looks:{
@@ -71,31 +107,72 @@ const UPGRADES={
   '5b':s=>amp(36,236,.8,B)+amp(36,172,.7,B)+amp(268,240,.75,B)+s.split('#7B4FB0').join(B)+ln('M150 18 L150 2',K,9)+el(150,-1,9,9,R,6)+note(272,190,.2),
   '3c':s=>s+clock(38,206,.9),
   '4c':s=>s+clock(38,212,1)+ring+note(276,236,.24,'#A8E695',10),
-  '5c':s=>s.split('#7B4FB0').join(G)+clock(38,212,1)+ring+note(276,236,.24,'#A8E695',10)+star(150,20,26)+star(94,34,15)+star(206,34,15)}}};
+  '5c':s=>s.split('#7B4FB0').join(G)+clock(38,212,1)+ring+note(276,236,.24,'#A8E695',10)+star(150,20,26)+star(94,34,15)+star(206,34,15)}},
+ kite_cat:{draw:s=>fit(s,.56,-38),base:'kite',looks:{
+  1:kite(s=>s,ribbon(2,Y)),
+  2:kite(s=>s,ribbon(2,Y)+pilot('#B5753F')),
+  '3a':kite(sail('#E8503F','#FF8A7A','#C93A2E',ln('M-60 -20 L40 -74 M-60 -2 L62 -44','#fff',11)),pilot(R)),
+  '4a':kite(sail('#E8503F','#FF8A7A','#C93A2E',ln('M-60 -20 L40 -74 M-60 -2 L62 -44','#fff',11)),pilot(R)+gust(-40,196)),
+  '5a':kite(sail('#F2B32C','#FFE08A','#E8503F',bolt(0,-16,1.15,'#fff')),pilot(R,'#FFE08A')+gust(-46,190,1.2),mirror(p('M60 40 L-46 -16 L-28 24 L-58 30 L-22 58 L-40 78 L50 84 Z','#fff'))),
+  '3b':kite(sail('#4F9BEA','#A9D4F7','#2F6FC0'),ribbon(3,B)+pilot('#B5753F')),
+  '4b':kite(sail('#4F9BEA','#A9D4F7','#2F6FC0',star(0,-18,30)),ribbon(5,B)+pilot(B)),
+  '5b':kite(sail('#4F9BEA','#A9D4F7','#2F6FC0',star(0,-18,34)),ribbon(6,Y,14)+pilot(B,'#A9D4F7'),`<g transform="translate(150,64) rotate(45)">${p('M-104 -104 L104 -104 L104 104 L-104 104 Z','#2F6FC0')}${p('M-86 -86 L86 -86 L86 86 L-86 86 Z','#CFE6FF',0)}</g>`),
+  '3c':kite(sail('#5CBF4A','#A8E695','#3F9A3C',spin(0,-22,46)),ribbon(2,G)+pilot('#B5753F')),
+  '4c':kite(sail('#5CBF4A','#A8E695','#3F9A3C',spin(0,-22,56,Y)),ribbon(2,G)+pilot(G)+mirror(spin(-8,250,40))),
+  '5c':kite(sail('#5CBF4A','#F7C53F','#3F9A3C',spin(0,-22,58)),pilot(G,'#FFE08A')+mirror(spin(-14,190,40))+mirror(spin(-4,290,48,'#CFF5C4')),el(150,430,150,34,'#E9FFE2',8)+el(150,392,176,34,'#CFF5C4',8))}},
+ surf_cat:{draw:s=>fit(s,.86,-4),base:'surf',looks:{
+  1:s=>s+dash(-8,206,20)+dash(-14,232,0)+dash(284,178,-10),
+  2:s=>board('#F7C53F','#2F9BD8')(s)+star(60,264,13,'#fff',4)+star(240,262,13,'#fff',4)+dash(-8,206,20)+dash(-14,232,0),
+  '3a':s=>board('#E8503F','#FFE08A')(s)+foam(.8),
+  '4a':s=>board('#E8503F','#FFE08A')(s)+star(150,264,14,'#fff',4)+foam(1.15),
+  '5a':s=>`<g transform="translate(82,-24) scale(.82)">${SPRITES.big_wave}</g>`+board('#F2B32C','#E8503F')(s)+foam(1.15)+crown(150,24,.8),
+  '3b':s=>board('#4F9BEA','#CFE6FF')(s)+eddy(.9),
+  '4b':s=>board('#4F9BEA','#CFE6FF')(s)+star(150,264,14,Y,4)+eddy(1.25),
+  '5b':s=>board('#2F6FC0','#F7C53F')(s)+trident+el(26,190,19,17,C.surf.paw)+eddy(1.25)+crown(150,24,.8),
+  '3c':s=>board('#5CBF4A','#FFE08A')(s)+maraca(28,186,-18,R)+el(28,186,18,17,C.surf.paw),
+  '4c':s=>board('#5CBF4A','#FFE08A')(s)+maraca(28,186,-18,R)+el(28,186,18,17,C.surf.paw)+maraca(268,212,24,Y)+el(266,214,18,17,C.surf.paw)+note(12,96,.24,G),
+  '5c':s=>board('#5CBF4A','#FF7FA8')(s)+maraca(28,186,-18,R)+el(28,186,18,17,C.surf.paw)+maraca(268,212,24,Y)+el(266,214,18,17,C.surf.paw)+lights(G)+note(12,96,.24,G)+note(290,108,.24,R,12)}},
+ ufo_cat:{draw:s=>fit(s,.84,-14),base:'ufo',looks:{
+  1:s=>s+mirror(dash(-8,168,20)+dash(-10,274,-20)),
+  2:s=>fins('#FF6FA0')+s+mirror(dash(-10,274,-20)),
+  '3a':s=>hull('#E8503F','#FFB3A8','#A8362B')(s)+beamer(Y,34),
+  '4a':s=>fins(Y)+hull('#E8503F','#FFB3A8','#A8362B')(s)+beamer(Y,42)+mirror(bolt(14,112,.75)),
+  '5a':s=>fins('#E8503F')+hull('#F2B32C','#FFF0B8','#E8503F')(s)+beamer('#E8503F',48)+mirror(bolt(10,104,1.05,'#FF8350')),
+  '3b':s=>hull('#4F9BEA','#CFE6FF','#2F6FC0')(s)+mirror(el(14,150,17,17,'#7BE06A',7)+el(14,150,5,5,'#fff',0)),
+  '4b':s=>hull('#4F9BEA','#CFE6FF','#2F6FC0')(s)+mirror(el(14,150,17,17,'#7BE06A',7)+el(14,150,5,5,'#fff',0)+el(30,98,14,14,Y,7)+el(30,98,4,4,'#fff',0)),
+  '5b':s=>hull('#2F6FC0','#A9D4F7','#F2B32C')(s)+mini('ufo',14,96,.34,-10)+mini('ufo',286,96,.34,10)+beamer('#7BE06A',46),
+  '3c':s=>radar(34,142,.95,'#5CBF4A')+hull('#5CBF4A','#D3F5C8','#3F8F35')(s),
+  '4c':s=>mirror(radar(34,142,.95,'#5CBF4A'))+hull('#5CBF4A','#D3F5C8','#3F8F35')(s)+star(150,248,20),
+  '5c':s=>mirror(radar(30,142,.95,'#F7C53F'))+p('M26 250 Q150 216 274 250 L244 300 Q150 316 56 300 Z','#3F8F35')+[88,129,171,212].map(x=>el(x,288,9,8,Y,5)).join('')+hull('#5CBF4A','#D3F5C8','#3F8F35')(s)+star(150,246,20)+crown(150,18,.7)}},
+ float_cat:{looks:{
+  '3b':s=>s+squirt(.95,B)+paw+spray(1),
+  '4b':s=>s+squirt(1.1,B,tankOf)+paw+spray(2),
+  '5b':s=>s+p('M62 74 Q66 -4 150 -6 Q234 -4 238 74 Q150 38 62 74 Z',B)+star(150,26,17)+squirt(1.2,'#F2B32C',tankOf)+paw+ln('M4 156 L-10 153',K,26)+ln('M4 156 L-10 153','#5FC1E9',14),
+  '3c':s=>s+bucket(.9,G)+paw,
+  '4c':s=>s+bucket(1.08,Y)+paw+drop(12,120,.7)+drop(40,96,.55),
+  '5c':s=>`<g transform="translate(92,-8) scale(.7)">${SPRITES.big_wave}</g>`+s+bucket(1.08,Y)+paw+crown(150,24,.85)+drop(12,120,.7)}}};
 const COLOR={'':Y,a:R,b:B,c:G};
 // Todos los sprites: nombre del archivo y dibujo, en 300 x 300
 const SPRITES={};
+SPRITES.big_wave=p('M14 262 C10 150 66 40 176 36 C250 34 286 82 276 122 C262 96 226 92 208 116 C186 146 214 198 288 262 Z','#3E9FD0')+p('M40 256 C44 160 92 78 166 66 C130 110 130 190 196 256 Z','#8ADCE8',0)+ln('M176 40 C240 36 282 78 274 118','#fff',16)+[[150,30,15],[206,24,12],[250,44,13],[284,84,11]].map(q=>el(q[0],q[1],q[2],q[2],'#fff',6)).join('')+ln('M30 262 L280 262','#fff',10);
 for(const [id,cat] of Object.entries(UPGRADES)){
- SPRITES[id]=D[cat.base]();
- for(const [u,look] of Object.entries(cat.looks))SPRITES[id+'_'+u]=look(D[cat.base]())+dots(+u[0],COLOR[u.slice(1)]);
+ const draw=cat.draw||(s=>s),plain=cat.base?D[cat.base]():floater;
+ // El dibujo inicial del flotador ya está en el juego y no cambia.
+ if(cat.base)SPRITES[id]=draw(plain);
+ for(const [u,look] of Object.entries(cat.looks))SPRITES[id+'_'+u]=draw(look(plain))+dots(+u[0],COLOR[u.slice(1)]);
 }
 SPRITES.bowling_ball=D.ball();
 SPRITES.music_note=D.note();
 // El rayo: el juego lo estira a lo largo, así que llega a los dos bordes.
 SPRITES.laser_beam=[["#FF5A4E",90,.28],["#FF5A4E",44,1],["#FFE1DD",15,1]].map(q=>`<rect x="0" y="${150-q[1]/2}" width="300" height="${q[1]}" fill="${q[0]}" opacity="${q[2]}"/>`).join("");
 SPRITES.laser_dot=el(150,150,110,110,'#FF5A4E',22)+el(150,150,46,46,'#FFE1DD',0);
-// Los gatos que se mueven (0.6.5), con su base. Se encogen para que quepan enteros.
-const fit=(s,k,y=0)=>`<g transform="translate(150,${150+y}) scale(${k}) translate(-150,-150)">${s}</g>`;
-SPRITES.kite_cat=fit(D.kite(),.6,-27);
+// Las bases de los gatos que se mueven (0.6.5).
 SPRITES.kite_base=D.kiteBase();
-SPRITES.surf_cat=fit(D.surf(),.86,-4);
 SPRITES.surf_base=D.surfBase();
-SPRITES.ufo_cat=fit(D.ufo(),.84,4);
 SPRITES.ufo_base=D.ufoBase();
 // El hilo y el chorro también se estiran a lo largo.
 SPRITES.kite_thread=`<rect x="0" y="100" width="300" height="100" fill="${K}"/><rect x="0" y="130" width="300" height="40" fill="#FFF3D6"/>`;
 SPRITES.water_jet=[["#2F9BD8",110,.45],["#5FC1E9",74,1],["#E4F7FF",24,1]].map(q=>`<rect x="0" y="${150-q[1]/2}" width="300" height="${q[1]}" fill="${q[0]}" opacity="${q[2]}"/>`).join('');
 SPRITES.ufo_beam=`<path d="M112 0 L188 0 L296 268 Q150 310 4 268 Z" fill="rgba(150,245,130,.75)" stroke="rgba(235,255,225,1)" stroke-width="6"/>`;
-SPRITES.big_wave=p('M14 262 C10 150 66 40 176 36 C250 34 286 82 276 122 C262 96 226 92 208 116 C186 146 214 198 288 262 Z','#3E9FD0')+p('M40 256 C44 160 92 78 166 66 C130 110 130 190 196 256 Z','#8ADCE8',0)+ln('M176 40 C240 36 282 78 274 118','#fff',16)+[[150,30,15],[206,24,12],[250,44,13],[284,84,11]].map(q=>el(q[0],q[1],q[2],q[2],'#fff',6)).join('')+ln('M30 262 L280 262','#fff',10);
 SPRITES.way_mark=`<rect x="20" y="105" width="260" height="90" rx="45" fill="${K}" opacity=".45"/><rect x="42" y="125" width="216" height="50" rx="25" fill="#fff"/>`;
 SPRITES.way_center=el(150,150,124,124,'#FFF3D6',18)+[0,90,180,270].map(a=>`<path transform="rotate(${a} 150 150)" d="M150 46 L184 90 L163 90 L163 150 L137 150 L137 90 L116 90 Z" fill="${K}"/>`).join('');
