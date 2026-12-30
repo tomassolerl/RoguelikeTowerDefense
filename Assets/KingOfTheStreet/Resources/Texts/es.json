@@ -386,6 +386,14 @@
       "value": "Volver"
     },
     {
+      "key": "ajustes.musica",
+      "value": "Música"
+    },
+    {
+      "key": "ajustes.efectos",
+      "value": "Efectos"
+    },
+    {
       "key": "ajustes.pantalla_completa",
       "value": "Pantalla: completa"
     },

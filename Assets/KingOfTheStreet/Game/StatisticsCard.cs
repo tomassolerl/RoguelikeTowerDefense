@@ -34,6 +34,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Color plainPortrait = Color.white;
 
         private Sprite openCard;
+        private UnityAction press;
 
         private void Awake() => openCard = background.sprite;
 
@@ -45,7 +46,10 @@ namespace KingOfTheStreet.Game
             figure.Set("hud.cifra", times);
             caption.Set(captionCode);
             detail.text = detailText;
-            button.onClick.RemoveAllListeners();
+            // Only its own, because the button also has the one of its sound.
+            if (press != null)
+                button.onClick.RemoveListener(press);
+            press = onClick;
             button.enabled = onClick != null;
             if (onClick != null)
                 button.onClick.AddListener(onClick);

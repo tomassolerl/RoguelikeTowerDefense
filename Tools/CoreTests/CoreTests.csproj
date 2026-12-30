@@ -9,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(RepoRoot)Assets/KingOfTheStreet/Core/**/*.cs" />
+    <!-- The part of the sound that does not need Unity. -->
+    <Compile Include="$(RepoRoot)Assets/KingOfTheStreet/Game/SoundRules.cs" />
     <AssemblyMetadata Include="RepoRoot" Value="$(RepoRoot)" />
   </ItemGroup>
 </Project>

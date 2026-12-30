@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using KingOfTheStreet.Core;
+using KingOfTheStreet.Game;
 
 /// <summary>Every public method is a test.</summary>
 internal static class Tests
@@ -4875,5 +4876,91 @@ internal static class Tests
             True(older.HasDiscovered(mouse, null) && !older.HasDiscovered(mouse, tough), "enemies of version " + version);
             Equal(version < 6 ? "robot_vacuum" : "robot_vacuum wolf", string.Join(" ", data.Bosses().Where(older.HasDiscoveredBoss).Select(b => b.id)), "bosses of version " + version);
         }
+    }
+
+    private static string LayersOf(GameSession session) =>
+        string.Join(" ", Enum.GetValues(typeof(MusicLayer)).Cast<MusicLayer>().Where(l => SoundRules.Plays(l, session)));
+
+    public static void MusicLayersFollowTheRun()
+    {
+        Equal("Calm", LayersOf(null), "in the menu");
+        var session = new GameSession(Small(waves: 1, phases: 2), 1);
+        Equal("Calm", LayersOf(session), "while waiting");
+        RunUntil(session, () => session.State == SessionState.Fighting);
+        Equal("Calm Wave", LayersOf(session), "in a wave");
+        RunUntil(session, () => session.Enemies.Any(e => e.IsBoss));
+        Equal("Calm Wave Boss", LayersOf(session), "with a boss");
+        session.SkipPhase();
+        Equal("Calm", LayersOf(session), "after skipping the phase in the middle of the boss");
+        session.StartNextPhase();
+        Equal("Calm", LayersOf(session), "in the next phase");
+        RunUntil(session, () => session.State == SessionState.Lost);
+        Equal("Calm", LayersOf(session), "after losing, with the boss on the food");
+    }
+
+    public static void EachChangeOfTheRunHasItsEffect()
+    {
+        Equal(Effect.WaveStart, SoundRules.OfChange(SessionState.Waiting, SessionState.Fighting), "a wave starts");
+        Equal(Effect.WaveCleared, SoundRules.OfChange(SessionState.Fighting, SessionState.Waiting), "a wave ends");
+        Equal(Effect.PhaseCleared, SoundRules.OfChange(SessionState.Fighting, SessionState.PhaseCleared), "a phase ends");
+        Equal(Effect.PhaseCleared, SoundRules.OfChange(SessionState.Fighting, SessionState.Won), "the run is won");
+        Equal(Effect.Defeat, SoundRules.OfChange(SessionState.Fighting, SessionState.Lost), "the run is lost");
+        Equal(Effect.None, SoundRules.OfChange(SessionState.PhaseCleared, SessionState.Waiting), "the next phase starts");
+        Equal(Effect.None, SoundRules.OfChange(SessionState.Won, SessionState.Waiting), "the endless mode starts");
+        Equal(Effect.None, SoundRules.OfChange(SessionState.Waiting, SessionState.Waiting), "nothing changes");
+    }
+
+    public static void TheSameEffectWaitsALittle()
+    {
+        var limiter = new EffectLimiter(0.06f, 4, 16);
+        True(limiter.TryPlay(Effect.Scratch, 10, 0.02, false), "the first one");
+        True(!limiter.TryPlay(Effect.Scratch, 10.05, 0.02, false), "too soon, even if the first one has ended");
+        True(limiter.TryPlay(Effect.Throw, 10.05, 0.02, false), "another effect does not wait");
+        True(limiter.TryPlay(Effect.Scratch, 10.07, 0.02, false), "after the gap");
+    }
+
+    public static void EffectsHaveALimitButTheMomentsOfTheRunDoNot()
+    {
+        var limiter = new EffectLimiter(0.06f, 4, 6);
+        for (int i = 0; i < 4; i++)
+            True(limiter.TryPlay(Effect.Scratch, i * 0.1, 1, false), "scratch " + i);
+        True(!limiter.TryPlay(Effect.Scratch, 0.5, 1, false), "a fifth equal one");
+        True(limiter.TryPlay(Effect.Throw, 0.5, 1, false) && limiter.TryPlay(Effect.Laser, 0.5, 1, false), "others, up to six");
+        True(!limiter.TryPlay(Effect.Splash, 0.5, 1, false), "a seventh one");
+        True(limiter.TryPlay(Effect.Defeat, 0.5, 1, true) && limiter.TryPlay(Effect.Defeat, 0.5, 1, true), "a moment of the run");
+        True(limiter.TryPlay(Effect.Scratch, 2, 1, false), "once they have ended");
+    }
+
+    public static void VolumeGoesFromSilenceToAll()
+    {
+        Equal(0f, SoundRules.GainOf(0), "at 0");
+        Equal(1f, SoundRules.GainOf(100), "at 100");
+        for (int i = 1; i <= 100; i++)
+            True(SoundRules.GainOf(i) > SoundRules.GainOf(i - 1), "it grows at " + i);
+    }
+
+    public static void SceneHasEverySound()
+    {
+        GameData data = Program.LoadGame();
+        string scene = Program.SceneAndPrefabs();
+        string list = Regex.Match(scene, @"\n  sounds:\n((?:  - .*\n(?:    .*\n)*)+)").Groups[1].Value;
+        var sounds = Regex.Matches(list, @"- effect: (\d+)\n    clip: \{fileID: 8300000, guid: (\w+), type: 3\}")
+            .ToDictionary(m => (Effect)int.Parse(m.Groups[1].Value), m => m.Groups[2].Value);
+        foreach (Effect effect in Enum.GetValues(typeof(Effect)).Cast<Effect>().Where(e => e != Effect.None))
+        {
+            string file = Regex.Replace(effect.ToString(), "(?<!^)([A-Z])", "_$1").ToLowerInvariant();
+            True(sounds.TryGetValue(effect, out string guid) && guid == Program.GuidOfAudio("Effects/" + file), "the scene lacks the sound of " + effect);
+        }
+
+        HashSet<string> Ids(string field) => Regex.Matches(Regex.Match(scene, @"\n  " + field + @":\n((?:  - id: .*\n    effect: .*\n)+)").Groups[1].Value, @"id: (\w+)")
+            .Select(m => m.Groups[1].Value).ToHashSet();
+        // The one that helps the others does not attack, so it makes no sound.
+        Equal(string.Join(" ", data.troops.Where(t => !t.IsSupport).Select(t => t.id).OrderBy(i => i)), string.Join(" ", Ids("attacks").OrderBy(i => i)), "cats with a sound");
+        var bosses = data.Bosses().Select(b => b.id).ToHashSet();
+        Equal(string.Join(" ", data.enemies.Select(e => e.id).Where(i => !bosses.Contains(i)).OrderBy(i => i)), string.Join(" ", Ids("weakened").OrderBy(i => i)), "common enemies with a sound");
+
+        foreach (PhaseData phase in data.phases.Append(data.endless.phase))
+            foreach (string track in SoundRules.Tracks)
+                True(Program.GuidOfAudio("Music/" + phase.id + track) != "", "no music of " + phase.id + track);
     }
 }

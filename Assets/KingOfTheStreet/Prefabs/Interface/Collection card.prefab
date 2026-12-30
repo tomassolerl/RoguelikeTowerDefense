@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 460735977440038731}
   - component: {fileID: 755171796949609409}
   - component: {fileID: 55272084315421757}
+  - component: {fileID: 865378853403664413}
   - component: {fileID: 989565764633202465}
   m_Layer: 5
   m_Name: Collection card
@@ -125,6 +126,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &865378853403664413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 773191727691675599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d626ed65f7d131455d329ce87bb168d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.ButtonSound
 --- !u!114 &989565764633202465
 MonoBehaviour:
   m_ObjectHideFlags: 0
