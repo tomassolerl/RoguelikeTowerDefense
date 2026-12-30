@@ -16,9 +16,11 @@ namespace KingOfTheStreet.Core
         public bool FliesHigh => Variant != null && Variant.fliesHigh;
         public bool IsSlowed => slowLeft > 0f;
         internal float CurrentSpeed => IsLifted ? 0f : Speed * (IsDashing ? Data.dashSpeed : 1f) *
-            (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
+            (HasUmbrella ? 1f - Data.umbrellaSlow : 1f) * (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
         /// <summary>Whether it is running, as some bosses do. What slows it down also slows its run.</summary>
         public bool IsDashing => dashLeft > 0f;
+        /// <summary>Whether its umbrella is open. Then it goes slower, and some of the usual attacks bounce off it.</summary>
+        public bool HasUmbrella => umbrellaLeft > 0f;
         /// <summary>Whether any troop hurts it more than usual.</summary>
         public bool IsWet => wetLeft > 0f;
         /// <summary>Whether it is in the air. It does not move until it is left farther back.</summary>
@@ -63,6 +65,7 @@ namespace KingOfTheStreet.Core
         /// <summary>What it does along the road, if it is a boss that does something.</summary>
         internal readonly BossPlan Plan;
         private float dashLeft;
+        private float umbrellaLeft;
 
         /// <param name="plan">Null for one that only walks.</param>
         internal Enemy(Spawn spawn, Point position, BossPlan plan = null)
@@ -79,6 +82,11 @@ namespace KingOfTheStreet.Core
         }
 
         internal void Dash() => dashLeft = Data.dashTime;
+
+        internal void OpenUmbrella() => umbrellaLeft = Data.umbrellaTime;
+
+        /// <summary>Whether a usual attack that lands now does nothing to it. Each attack asks once.</summary>
+        internal bool Deflects() => HasUmbrella && Plan != null && Plan.Random.NextDouble() < Data.umbrellaBounce;
 
         /// <summary>Slowness does not add up: the strongest one stays, and each hit starts the time again.</summary>
         internal void Slow(float amount, float seconds, float damagePerSecond, int level)
@@ -145,6 +153,7 @@ namespace KingOfTheStreet.Core
             wetLeft = Math.Max(0f, wetLeft - seconds);
             stopLeft = Math.Max(0f, stopLeft - seconds);
             dashLeft = Math.Max(0f, dashLeft - seconds);
+            umbrellaLeft = Math.Max(0f, umbrellaLeft - seconds);
             liftWait = Math.Max(0f, liftWait - seconds);
             if (IsLifted)
             {
@@ -309,13 +318,52 @@ namespace KingOfTheStreet.Core
         public Enemy Target { get; }
         public Point Position { get; internal set; }
         internal bool LeavesStain { get; }
+        /// <summary>Whether it comes from an ability, which nothing deflects.</summary>
+        internal bool IsAbility { get; }
 
-        internal Projectile(Troop source, Enemy target, bool leavesStain)
+        internal Projectile(Troop source, Enemy target, bool leavesStain, bool isAbility)
         {
+            IsAbility = isAbility;
             Source = source.Data;
             Target = target;
             Position = source.Body;
             LeavesStain = leavesStain;
+        }
+    }
+
+    /// <summary>What a boss drops on the road. Common enemies come out of it, one after another, where it fell.</summary>
+    public sealed class Bag
+    {
+        public Point Position { get; }
+        /// <summary>Enemies that are still inside.</summary>
+        public int Left { get; internal set; }
+        /// <summary>Cells from the start of the road.</summary>
+        internal readonly float Distance;
+        internal readonly EnemyData Boss;
+        internal float Wait;
+
+        internal Bag(EnemyData boss, float distance, Point position, int size)
+        {
+            Boss = boss;
+            Distance = distance;
+            Position = position;
+            Left = size;
+            Wait = boss.bagGap;
+        }
+    }
+
+    /// <summary>What a boss leaves beside the road. While it lasts, it takes up its cell and hides the road, as a prop.</summary>
+    public sealed class Parcel
+    {
+        public Cell Cell { get; }
+        public float TimeLeft { get; internal set; }
+        internal readonly Enemy Boss;
+
+        internal Parcel(Enemy boss, Cell cell)
+        {
+            Boss = boss;
+            Cell = cell;
+            TimeLeft = boss.Data.parcelTime;
         }
     }
 

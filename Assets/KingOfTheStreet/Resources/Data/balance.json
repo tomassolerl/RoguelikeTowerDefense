@@ -20,7 +20,7 @@
     "bumpDistance": 0.4,
     "circuitHeight": 0.7,
     "propMoveWaves": [3, 7],
-    "generation": 7,
+    "generation": 8,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -411,6 +411,57 @@
       "detailKey": "jefe.coche_teledirigido",
       "sleepShare": 0.5,
       "sleepCats": 2
+    },
+    {
+      "id": "garbage_truck",
+      "nameKey": "enemigo.camion_basura",
+      "health": 60,
+      "speed": 0.65,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.camion_basura",
+      "bagEvery": 10,
+      "bagEnemy": "mouse",
+      "minBag": 2,
+      "maxBag": 3,
+      "bagGap": 0.4
+    },
+    {
+      "id": "courier",
+      "nameKey": "enemigo.repartidor",
+      "health": 42,
+      "speed": 1,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.repartidor",
+      "parcelEvery": 6,
+      "parcelTime": 8,
+      "maxParcels": 3
+    },
+    {
+      "id": "loud_car",
+      "nameKey": "enemigo.coche_musica",
+      "health": 45,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.coche_musica",
+      "noiseRange": 2,
+      "noise": 0.4
+    },
+    {
+      "id": "pedestrian",
+      "nameKey": "enemigo.peaton",
+      "health": 56,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.peaton",
+      "umbrellas": 3,
+      "umbrellaTime": 3,
+      "umbrellaFree": 5,
+      "umbrellaSlow": 0.15,
+      "umbrellaBounce": 0.5
     }
   ],
   "variants": [
@@ -520,7 +571,10 @@
         { "enemy": "mouse", "weight": 100 }
       ],
       "bosses": [
-        "robot_vacuum"
+        "garbage_truck",
+        "courier",
+        "loud_car",
+        "pedestrian"
       ],
       "boostLevel": 3,
       "distraction": { "minWaves": 2, "maxWaves": 3, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 1 },

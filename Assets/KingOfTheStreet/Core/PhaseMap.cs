@@ -9,6 +9,8 @@ namespace KingOfTheStreet.Core
         private readonly RunData run;
         private readonly HashSet<Cell> water;
         private readonly HashSet<Cell> props = new HashSet<Cell>();
+        /// <summary>What a boss leaves for a while. They hide the road as the props do.</summary>
+        private readonly HashSet<Cell> parcels = new HashSet<Cell>();
 
         public Route Route { get; }
         /// <summary>It can include cells of the road, which crosses it on a bridge.</summary>
@@ -99,12 +101,17 @@ namespace KingOfTheStreet.Core
             IsInside(cell) &&
             !Route.Contains(cell) &&
             !props.Contains(cell) &&
+            !parcels.Contains(cell) &&
             water.Contains(cell) == troop.onWater &&
             (!troop.rolls || Route.Beside(cell) != null);
 
         /// <summary>Whether a prop fits in the cell, whatever troop stands there.</summary>
         internal bool AllowsProp(Cell cell) =>
-            IsInside(cell) && !Route.Contains(cell) && !props.Contains(cell) && !water.Contains(cell);
+            IsInside(cell) && !Route.Contains(cell) && !props.Contains(cell) && !parcels.Contains(cell) && !water.Contains(cell);
+
+        internal void AddParcel(Cell cell) => parcels.Add(cell);
+
+        internal void RemoveParcel(Cell cell) => parcels.Remove(cell);
 
         /// <summary>The prop keeps its place in <see cref="Props"/>.</summary>
         internal void MoveProp(int index, Cell cell)
@@ -120,13 +127,15 @@ namespace KingOfTheStreet.Core
         /// <summary>Whether the map has the kind of ground that the troop needs.</summary>
         public bool Suits(TroopData troop) => !troop.onWater || water.Count > 0;
 
-        /// <summary>Whether no prop stands in the straight line between both points.</summary>
-        public bool CanSee(Point from, Point to)
+        /// <summary>Whether no prop or parcel stands in the straight line between both points.</summary>
+        public bool CanSee(Point from, Point to) => !AnyHides(props, from, to) && !AnyHides(parcels, from, to);
+
+        private bool AnyHides(HashSet<Cell> cells, Point from, Point to)
         {
-            foreach (Cell prop in props)
+            foreach (Cell prop in cells)
                 if (DistanceToSegment(new Point(prop.x, prop.y), from, to) < run.propRadius)
-                    return false;
-            return true;
+                    return true;
+            return false;
         }
 
         private static float DistanceToSegment(Point point, Point from, Point to)

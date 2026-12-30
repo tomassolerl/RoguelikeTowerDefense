@@ -878,6 +878,22 @@
       "value": "Coche teledirigido"
     },
     {
+      "key": "enemigo.camion_basura",
+      "value": "Camión de la basura"
+    },
+    {
+      "key": "enemigo.repartidor",
+      "value": "Repartidor"
+    },
+    {
+      "key": "enemigo.coche_musica",
+      "value": "Coche con música"
+    },
+    {
+      "key": "enemigo.peaton",
+      "value": "Peatón con paraguas"
+    },
+    {
       "key": "jefe.robot_aspirador",
       "value": "Es el más lento y el que más aguanta."
     },
@@ -892,6 +908,22 @@
     {
       "key": "jefe.coche_teledirigido",
       "value": "Mientras recorre el camino, puede dormir hasta a la mitad de tus gatos."
+    },
+    {
+      "key": "jefe.camion_basura",
+      "value": "Es lento y resistente. Se le caen bolsas, y de ellas salen ratones."
+    },
+    {
+      "key": "jefe.repartidor",
+      "value": "Es rápido. Deja paquetes que tapan la visión de tus gatos durante unos segundos."
+    },
+    {
+      "key": "jefe.coche_musica",
+      "value": "Los gatos que tiene cerca atacan más despacio mientras pasa. El Gato Músico lo evita."
+    },
+    {
+      "key": "jefe.peaton",
+      "value": "A ratos abre el paraguas: va algo más lento, pero la mitad de los ataques rebotan. El Puntero Láser y las habilidades siempre le dan."
     },
     {
       "key": "jefe.titulo",

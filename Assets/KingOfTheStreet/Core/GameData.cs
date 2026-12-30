@@ -436,6 +436,39 @@ namespace KingOfTheStreet.Core
         public float sleepShare;
         /// <summary>Most cats that it puts to sleep at the same moment.</summary>
         public int sleepCats;
+
+        /// <summary>In cells: it drops a bag each time that it covers this. See <see cref="Bag"/>.</summary>
+        public float bagEvery;
+        /// <summary>The common enemy that comes out of the bags, never as a variant.</summary>
+        public string bagEnemy;
+        /// <summary>Fewest and most enemies in each bag.</summary>
+        public int minBag;
+        public int maxBag;
+        /// <summary>Seconds until the first one comes out of the bag, and between one and the next.</summary>
+        public float bagGap;
+
+        /// <summary>In cells: it leaves a parcel beside the road each time that it covers this. See <see cref="Parcel"/>.</summary>
+        public float parcelEvery;
+        /// <summary>Seconds that each parcel lasts.</summary>
+        public float parcelTime;
+        /// <summary>Most parcels at once.</summary>
+        public int maxParcels;
+
+        /// <summary>In cells: the troops this close to it attack more slowly, unless a cat that plays music helps them.</summary>
+        public float noiseRange;
+        /// <summary>With 0.4, they attack 40 % more slowly.</summary>
+        public float noise;
+
+        /// <summary>Times that it opens its umbrella, one in each equal part of the road, at a point that comes from the seed.</summary>
+        public int umbrellas;
+        /// <summary>Seconds that it stays open each time.</summary>
+        public float umbrellaTime;
+        /// <summary>In cells: the last stretch of the road, in which it is never open.</summary>
+        public float umbrellaFree;
+        /// <summary>From 0 to 1: the speed that it loses while it is open.</summary>
+        public float umbrellaSlow;
+        /// <summary>From 0 to 1: how likely each usual attack is to bounce off it while it is open. Abilities and lasers never do.</summary>
+        public float umbrellaBounce;
     }
 
     /// <summary>

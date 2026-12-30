@@ -232,6 +232,14 @@ MonoBehaviour:
     color: {r: 0.662745, g: 0.866667, b: 0.909804, a: 1}
   - id: toy_car
     color: {r: 0.662745, g: 0.788235, b: 0.949020, a: 1}
+  - id: garbage_truck
+    color: {r: 0.662745, g: 0.866667, b: 0.721569, a: 1}
+  - id: courier
+    color: {r: 0.827451, g: 0.741176, b: 0.941176, a: 1}
+  - id: loud_car
+    color: {r: 0.952941, g: 0.725490, b: 0.862745, a: 1}
+  - id: pedestrian
+    color: {r: 0.964706, g: 0.866667, b: 0.603922, a: 1}
   catPlaces: 10
   enemies:
   - {fileID: 7465262579315601476, guid: 1a2e5231ccc223e4785fa860ede90b1e, type: 3}
@@ -240,6 +248,10 @@ MonoBehaviour:
   - {fileID: 4959429120661994978, guid: 077e1303648b36243557a98259e019a4, type: 3}
   - {fileID: 5978895575855149273, guid: 239d8d7a4ba2d73b1923cd4e3fdea9bb, type: 3}
   - {fileID: 5356729606877665822, guid: 9809afee90cd26bdc56aee447e7090a1, type: 3}
+  - {fileID: 6582511664919787931, guid: 9df6cd6b354e90263c3197d5d99eb398, type: 3}
+  - {fileID: 5962365447919018870, guid: 0a33b8dbe29526d00d4cd6c950ddde7d, type: 3}
+  - {fileID: 6443079133853675540, guid: 13d029aceda5e937f8662f474dbf3692, type: 3}
+  - {fileID: 6819790717631187569, guid: 981bc65663fdb44929b75fa3688f6fee, type: 3}
   props:
   - id: container
     prefab: {fileID: 5285854366321587585, guid: 03c0fbfb53971da4e89ef5651b3dbedc, type: 3}
@@ -663,6 +675,8 @@ MonoBehaviour:
   wayMark: {fileID: 3403438365983348019, guid: 39c2824e777dfe658d07ef41b02e9a39, type: 3}
   wayCenter: {fileID: 4485915897399480245, guid: dd2382294c6d55156d4fbdc171a25b5f, type: 3}
   entrance: {fileID: 4485915897399480353, guid: e58d2a917f3b4c06b1d47a90c86f253b, type: 3}
+  bag: {fileID: 366585156551598129, guid: 32b6df20255780b6c3b13f29c417e70d, type: 3}
+  parcel: {fileID: 1116356628967773268, guid: fc54b30744c289e4487966c109e4afd7, type: 3}
   allowed: {r: 1, g: 1, b: 1, a: 0.6}
   forbidden: {r: 1, g: 0.25, b: 0.2, a: 0.6}
   aim: {r: 1, g: 0.45, b: 0.2, a: 0.9}
