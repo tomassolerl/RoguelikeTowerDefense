@@ -204,6 +204,49 @@ internal static class Bots
         }
     }
 
+    /// <summary>
+    /// How hard each phase is, with cats up to the upgrade that it asks for and up to one less: how many runs clear it, among
+    /// the ones that get there, and what escapes. Also what its waves bring and pay.
+    /// </summary>
+    public static void ReportPhases(Func<GameData> load, int runs, int only)
+    {
+        GameData all = load();
+        for (int phase = 1; phase <= all.phases.Length; phase++)
+        {
+            if (only > 0 && only != phase)
+                continue;
+            PhaseData there = all.phases[phase - 1];
+            Console.WriteLine(there.id + ", mean of each wave, as enemies / with a variant / flying high / money: " + string.Join("  ", Enumerable.Range(0, there.waves.Length).Select(wave =>
+            {
+                List<Spawn>[] waves = Enumerable.Range(1, 200).Select(seed => WaveGenerator.Create(all, there, wave, new SeededRandom(seed), new SeededRandom(seed)).Where(s => !s.IsBoss).ToList()).ToArray();
+                return $"{waves.Average(w => w.Count):0.0}/{waves.Average(w => w.Count(s => s.Variant != null)):0.0}/{waves.Average(w => w.Count(s => s.Variant?.fliesHigh == true)):0.0}/{waves.Average(w => w.Sum(s => PaysWithAll(all, s.Enemy))):0}";
+            })));
+            foreach (int tier in new[] { phase + 1, phase })
+                foreach (int choices in new[] { 5, 60 })
+                {
+                    var player = new Player { Buys = AllFour, Choices = choices, Tier = tier, Branches = "abc", LastPhase = phase };
+                    var results = new Result[runs];
+                    int number = phase;
+                    Parallel.For(0, runs, seed =>
+                    {
+                        // Only this phase can end the run, so that every run gets to it.
+                        GameData data = load();
+                        foreach (PhaseData before in data.phases.Take(number - 1))
+                            foreach (WaveData wave in before.waves)
+                                wave.health = 0.01f;
+                        results[seed] = Play(data, player, seed, null);
+                    });
+                    Console.WriteLine($"  upgrades up to {tier}, {(choices == 5 ? "good" : "careless")} cells: clears {100f * results.Count(r => r.Won) / runs:0} %, " +
+                        $"boss escapes {100f * results.Count(r => r.BossEscaped) / runs:0} %, {results.Average(r => r.Escaped[number - 1]):0.0} escape, lost in " +
+                        string.Join(" ", results.Where(r => !r.Won).GroupBy(r => r.Wave + 1).OrderBy(g => g.Key).Select(g => g.Key + "x" + g.Count())));
+                }
+        }
+    }
+
+    /// <summary>What an enemy pays with all that comes out of it.</summary>
+    private static int PaysWithAll(GameData data, EnemyData enemy) => enemy.reward +
+        (enemy.inside > 0 ? enemy.inside * data.Enemy(enemy.insideEnemy).reward : 0) +
+        (string.IsNullOrEmpty(enemy.eggEnemy) ? 0 : data.Enemy(enemy.eggEnemy).reward);
     /// <summary>What each new cat changes when it joins the usual four, all of them with every upgrade.</summary>
     /// <param name="filter">Only the teams whose name contains it.</param>
     public static void ReportNewCats(Func<GameData> load, string filter, int runs)
@@ -478,7 +521,7 @@ internal static class Bots
         int lost = 0;
         bool resell = false;
         var escaped = new int[data.phases.Length];
-        session.EnemyEscaped += _ => escaped[Math.Min(session.PhaseIndex, escaped.Length - 1)]++;
+        session.EnemyEscaped += e => escaped[Math.Min(session.PhaseIndex, escaped.Length - 1)] += e.Data.escapeCount;
         var result = new Result { Escaped = escaped };
         session.EnemyEscaped += _ =>
         {

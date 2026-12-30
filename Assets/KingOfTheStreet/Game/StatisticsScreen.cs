@@ -107,7 +107,7 @@ namespace KingOfTheStreet.Game
                 if (progress.Has(type))
                     ShowCat(all[i], type, () => ShowUpgrades(type));
                 else
-                    all[i].ShowLocked(Texts.Get("coleccion.bloqueado"));
+                    all[i].ShowLocked(Texts.Get("estadisticas.por_descubrir"));
             }
         }
 
@@ -135,10 +135,11 @@ namespace KingOfTheStreet.Game
         public void ShowBosses() => ShowWeakened(3, "estadisticas.total_jefes",
             data.Bosses().Select(b => (b, (VariantData)null)).ToArray(), true);
 
-        /// <param name="withVariants">Counts all the kinds of an enemy together.</param>
-        private void ShowWeakened(int part, string totalCode, (EnemyData enemy, VariantData variant)[] kinds, bool withVariants = false)
+        /// <summary>The ones that the player has not discovered do not say who they are.</summary>
+        /// <param name="areBosses">It counts all the kinds of each one together, and seeing it is enough to discover it.</param>
+        private void ShowWeakened(int part, string totalCode, (EnemyData enemy, VariantData variant)[] kinds, bool areBosses = false)
         {
-            int CountOf(EnemyData enemy, VariantData variant) => withVariants ? Counts.WeakenedOf(enemy) : Counts.WeakenedOf(enemy, variant);
+            int CountOf(EnemyData enemy, VariantData variant) => areBosses ? Counts.WeakenedOf(enemy) : Counts.WeakenedOf(enemy, variant);
 
             ShowPart(part, scroll.transform);
             summary.Set(totalCode, kinds.Sum(k => CountOf(k.enemy, k.variant)));
@@ -146,8 +147,14 @@ namespace KingOfTheStreet.Game
             for (int i = 0; i < kinds.Length; i++)
             {
                 (EnemyData enemy, VariantData variant) = kinds[i];
+                Sprite picture = catalog.EnemyOf(enemy.id).PictureOf(variant);
+                if (!(areBosses ? progress.HasDiscoveredBoss(enemy) : progress.HasDiscovered(enemy, variant)))
+                {
+                    all[i].ShowLocked(Texts.Get("estadisticas.por_descubrir"), picture);
+                    continue;
+                }
                 string enemyName = Texts.Get(enemy.nameKey);
-                all[i].Show(catalog.EnemyOf(enemy.id).PictureOf(variant), null, variant == null ? enemyName : Texts.Get(variant.nameKey, enemyName),
+                all[i].Show(picture, null, variant == null ? enemyName : Texts.Get(variant.nameKey, enemyName),
                     "estadisticas.debilitado", CountOf(enemy, variant));
             }
         }

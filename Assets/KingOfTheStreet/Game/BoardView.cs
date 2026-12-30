@@ -83,6 +83,14 @@ namespace KingOfTheStreet.Game
         [SerializeField] private SpriteRenderer honeyPot;
         [Tooltip("Over the cats that cannot use their ability because of a boss.")]
         [SerializeField] private SpriteRenderer abilityBlocked;
+        [Tooltip("What a hen lays on the road.")]
+        [SerializeField] private SpriteRenderer egg;
+        [Tooltip("The same egg, just before it opens.")]
+        [SerializeField] private Sprite crackedEgg;
+        [Tooltip("The earth where a vole goes in and comes out.")]
+        [SerializeField] private SpriteRenderer mound;
+        [Tooltip("One of the drops that jump off an enemy that nothing slows down.")]
+        [SerializeField] private SpriteRenderer waterDrop;
 
         [Header("Colours of the range")]
         [SerializeField] private Color allowed = Color.white;
@@ -169,12 +177,29 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float bounceRadius = 0.45f;
         [SerializeField] private float bounceHeight = 0.55f;
 
+        [Header("What the common enemies do")]
+        [Tooltip("Last seconds of an egg, in which it cracks and shakes, and degrees that it leans.")]
+        [SerializeField] private float hatchTime = 1f;
+        [SerializeField] private float hatchLean = 12f;
+        [Tooltip("Cells and seconds that the egg of a hen in the air falls.")]
+        [SerializeField] private float eggHeight = 0.9f;
+        [SerializeField] private float eggFall = 0.35f;
+        [Tooltip("Seconds that the earth stays where a vole went in or came out, and those that it takes to fade.")]
+        [SerializeField] private float moundTime = 2.5f;
+        [SerializeField] private float moundFade = 0.5f;
+        [Tooltip("How many drops jump at once, their seconds in the air, how far and how high they go, in cells, and the seconds until more can jump.")]
+        [SerializeField] private int dropCount = 3;
+        [SerializeField] private float dropFlight = 0.45f;
+        [SerializeField] private Vector2 dropReach = new Vector2(0.55f, 0.5f);
+        [SerializeField] private float dropWait = 0.5f;
+
         private readonly Dictionary<Enemy, EnemyView> enemies = new Dictionary<Enemy, EnemyView>();
         private readonly Dictionary<Troop, TroopView> troops = new Dictionary<Troop, TroopView>();
         private readonly Dictionary<Projectile, SpriteRenderer> projectiles = new Dictionary<Projectile, SpriteRenderer>();
         private readonly Dictionary<Stain, SpriteRenderer> stains = new Dictionary<Stain, SpriteRenderer>();
         private readonly Dictionary<Ball, SpriteRenderer> balls = new Dictionary<Ball, SpriteRenderer>();
         private readonly Dictionary<Bag, SpriteRenderer> bags = new Dictionary<Bag, SpriteRenderer>();
+        private readonly Dictionary<Egg, SpriteRenderer> eggs = new Dictionary<Egg, SpriteRenderer>();
         private readonly Dictionary<Parcel, SpriteRenderer> parcels = new Dictionary<Parcel, SpriteRenderer>();
         /// <summary>When each bag and each parcel appeared.</summary>
         private readonly Dictionary<object, float> dropped = new Dictionary<object, float>();
@@ -222,6 +247,9 @@ namespace KingOfTheStreet.Game
             session.TroopFreed += OnTroopFreed;
             session.AttackBounced += OnAttackBounced;
             session.ParcelsChanged += HideHidden;
+            session.EnemyBurrowed += OnEnemyCrossedGround;
+            session.EnemySurfaced += OnEnemyCrossedGround;
+            session.EnemyShruggedOff += OnEnemyShruggedOff;
             BuildMap(data.run);
         }
 
@@ -244,6 +272,9 @@ namespace KingOfTheStreet.Game
                 session.TroopFreed -= OnTroopFreed;
                 session.AttackBounced -= OnAttackBounced;
                 session.ParcelsChanged -= HideHidden;
+                session.EnemyBurrowed -= OnEnemyCrossedGround;
+                session.EnemySurfaced -= OnEnemyCrossedGround;
+                session.EnemyShruggedOff -= OnEnemyShruggedOff;
             }
             StopAllCoroutines();
             foreach (Transform child in map)
@@ -256,6 +287,7 @@ namespace KingOfTheStreet.Game
             stains.Clear();
             balls.Clear();
             bags.Clear();
+            eggs.Clear();
             parcels.Clear();
             dropped.Clear();
             clouds.Clear();
@@ -646,7 +678,7 @@ namespace KingOfTheStreet.Game
                     ToVector(session.Route.PositionAt(enemy.LandingDistance)));
                 if (enemy.IsDashing)
                     LeaveGhosts(view);
-                if (!enemy.IsStanding && (enemy.IsGreeting || enemy.IsHurried || enemy.HasLostPot || enemy.Rage > strokeRage))
+                if (!enemy.IsStanding && !enemy.IsUnderground && (enemy.IsGreeting || enemy.IsHurried || enemy.HasLostPot || enemy.Rage > strokeRage))
                     LeaveStrokes(enemy, view);
             }
             RemoveUnseen(enemies);
@@ -797,6 +829,7 @@ namespace KingOfTheStreet.Game
             foreach (Bag drop in session.Bags)
                 Show(bags, drop, bag, ToVector(drop.Position), 1f);
             RemoveUnseen(bags);
+            RefreshEggs();
             seen.Clear();
             foreach (Parcel drop in session.Parcels)
             {
@@ -804,6 +837,66 @@ namespace KingOfTheStreet.Game
                 Show(parcels, drop, parcel, new Vector2(drop.Cell.x, drop.Cell.y), dims ? 0.5f : 1f);
             }
             RemoveUnseen(parcels);
+        }
+
+        private void RefreshEggs()
+        {
+            seen.Clear();
+            foreach (Egg laid in session.Eggs)
+            {
+                Vector2 place = ToVector(laid.Position);
+                Show(eggs, laid, egg, place, 1f);
+                SpriteRenderer view = eggs[laid];
+                float fallen = laid.Falls ? Mathf.Clamp01((Time.time - dropped[laid]) / eggFall) : 1f;
+                view.transform.localPosition = place + Vector2.up * (eggHeight * (1f - fallen * fallen));
+                bool opens = laid.TimeLeft < hatchTime;
+                view.sprite = opens ? crackedEgg : egg.sprite;
+                view.transform.localRotation = Quaternion.Euler(0f, 0f, opens ? hatchLean * Mathf.Sin(laid.TimeLeft * 22f) : 0f);
+            }
+            RemoveUnseen(eggs);
+        }
+
+        /// <summary>It leaves earth where it goes in and where it comes out.</summary>
+        private void OnEnemyCrossedGround(Enemy enemy) => StartCoroutine(ShowMound(ToVector(enemy.Position)));
+
+        private IEnumerator ShowMound(Vector2 place)
+        {
+            SpriteRenderer view = Instantiate(mound, units);
+            view.transform.localPosition = place;
+            view.sortingOrder = OrderAt(place.y) - 1;
+            for (float t = 0f; t < moundTime + moundFade; t += Time.deltaTime)
+            {
+                view.transform.localScale = mound.transform.localScale * Mathf.SmoothStep(0.3f, 1f, t / dropTime);
+                SetAlpha(view, mound.color.a * Mathf.Clamp01((moundTime + moundFade - t) / moundFade));
+                yield return null;
+            }
+            Destroy(view.gameObject);
+        }
+
+        // A stain tries at every step, so not every time counts.
+        private void OnEnemyShruggedOff(Enemy enemy)
+        {
+            if (!enemies.TryGetValue(enemy, out EnemyView view) || Time.time - view.ShrugTime < dropWait)
+                return;
+            view.ShrugTime = Time.time;
+            for (int i = 0; i < dropCount; i++)
+                StartCoroutine(ThrowDrop(ToVector(enemy.Position), dropCount == 1 ? 0f : 2f * i / (dropCount - 1) - 1f));
+        }
+
+        /// <param name="side">From -1, to the left, to 1.</param>
+        private IEnumerator ThrowDrop(Vector2 from, float side)
+        {
+            SpriteRenderer view = Instantiate(waterDrop, units);
+            view.sortingOrder = HighFlyerOrder;
+            view.transform.localRotation = Quaternion.Euler(0f, 0f, -40f * side);
+            for (float t = 0f; t < dropFlight; t += Time.deltaTime)
+            {
+                float progress = t / dropFlight;
+                view.transform.localPosition = from + new Vector2(dropReach.x * side * progress, 0.3f + dropReach.y * Mathf.Sin(progress * Mathf.PI));
+                SetAlpha(view, waterDrop.color.a * Mathf.Clamp01(2f - 2f * progress));
+                yield return null;
+            }
+            Destroy(view.gameObject);
         }
 
         /// <summary>It grows when it appears.</summary>

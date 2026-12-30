@@ -71,6 +71,26 @@ namespace KingOfTheStreet.Game
         [Tooltip("The same, once it has dropped its pot.")]
         [SerializeField] private Picture[] angry;
 
+        [Header("Only for the ones that come in a flock")]
+        [Tooltip("In cells from the road, one for each of the flock, over and over, so that they do not cover each other.")]
+        [SerializeField] private Vector2[] flockPlaces;
+
+        [Header("Only for the one inside a ball")]
+        [Tooltip("How it looks without the marks of the ball, as plain and as each variant. Empty for the others.")]
+        [SerializeField] private Picture[] inside;
+        [Tooltip("Only the marks, with the centre of the ball in the middle.")]
+        [SerializeField] private Picture[] shells;
+        [Tooltip("What turns, over the enemy and as large as its picture.")]
+        [SerializeField] private SpriteRenderer shell;
+        [Tooltip("In cells.")]
+        [SerializeField] private float ballRadius = 0.4f;
+
+        [Header("Only for the one that goes underground")]
+        [Tooltip("The earth that moves over it. Empty for the others.")]
+        [SerializeField] private Sprite earth;
+        [Tooltip("Size of the earth, out of that of the enemy.")]
+        [SerializeField] private float earthSize = 0.6f;
+
         /// <summary>For the marks that it leaves behind when it runs.</summary>
         public SpriteRenderer Body => body;
 
@@ -87,6 +107,10 @@ namespace KingOfTheStreet.Game
         private Sprite howlingPicture;
         private Sprite eatingPicture;
         private Sprite angryPicture;
+        private SpriteRenderer shellView;
+        private Vector2 flockPlace;
+        /// <summary>How many of a flock have come out, whatever the flock.</summary>
+        private static int flockCount;
         private SpriteRenderer shadowView;
         private SpriteRenderer captiveView;
         private SpriteRenderer netView;
@@ -95,6 +119,8 @@ namespace KingOfTheStreet.Game
 
         /// <summary>Seconds until the next stroke behind it, while it hurries.</summary>
         internal float StrokeWait;
+        /// <summary>When water last jumped off it.</summary>
+        internal float ShrugTime = float.MinValue;
 
         /// <summary>Whether it came to play, so nothing that looks like a hit is drawn on it.</summary>
         public bool IsHappy => tiredPicture != null;
@@ -129,6 +155,14 @@ namespace KingOfTheStreet.Game
                 eatingPicture = OtherPicture(eating, enemy);
             if (angry != null && angry.Length > 0)
                 angryPicture = OtherPicture(angry, enemy);
+            if (inside != null && inside.Length > 0)
+            {
+                body.sprite = OtherPicture(inside, enemy);
+                shellView = Instantiate(shell, transform);
+                shellView.sprite = OtherPicture(shells, enemy);
+            }
+            if (flockPlaces != null && flockPlaces.Length > 0)
+                flockPlace = flockPlaces[flockCount++ % flockPlaces.Length];
             if (shadow != null)
             {
                 // Beside it, and not inside, because it stays on the road.
@@ -178,24 +212,29 @@ namespace KingOfTheStreet.Game
                 body.sprite = enemy.IsHowling ? howlingPicture : openPicture;
             if (eatingPicture != null)
                 body.sprite = enemy.IsEating ? eatingPicture : enemy.HasLostPot ? angryPicture : openPicture;
+            if (earth != null)
+                body.sprite = enemy.IsUnderground ? earth : openPicture;
             rise = Mathf.MoveTowards(rise, enemy.IsFlying ? 1f : 0f, Time.deltaTime / takeOffTime);
             joltLeft = Mathf.Max(0f, joltLeft - Time.deltaTime);
             if (Mathf.Abs(ahead) > 0.01f)
                 body.flipX = ahead < 0f;
             float lifted = enemy.LiftProgress;
             transform.localPosition = Vector2.Lerp(BoardView.ToVector(enemy.Position), landing, Mathf.SmoothStep(0f, 1f, lifted)) +
-                Vector2.up * (liftHeight * Mathf.Sin(lifted * Mathf.PI) + Height);
+                flockPlace + Vector2.up * (liftHeight * Mathf.Sin(lifted * Mathf.PI) + Height);
             transform.localRotation = Quaternion.Euler(0f, 0f, enemy.IsStopped ? danceLean * Mathf.Sin(Time.time * 9f) : 0f);
             transform.localScale = Vector3.Scale(size, new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f)) *
-                (1f + joltGrowth * Mathf.Sin(joltLeft / joltTime * Mathf.PI)) * (1f + rageGrowth * enemy.Rage);
-            body.sortingOrder = enemy.FliesHigh || rise > 0f || enemy.IsLifted ? BoardView.HighFlyerOrder : BoardView.OrderAt(enemy.Position.Y);
+                (1f + joltGrowth * Mathf.Sin(joltLeft / joltTime * Mathf.PI)) * (1f + rageGrowth * enemy.Rage) *
+                (enemy.IsUnderground ? earthSize : 1f);
+            body.sortingOrder = enemy.FliesHigh || rise > 0f || enemy.IsLifted ? BoardView.HighFlyerOrder : BoardView.OrderAt(enemy.Position.Y + flockPlace.y);
             body.color = (enemy.IsSlowed ? slowed : Color.white) * (enemy.IsBurning && !IsHappy ? burning : Color.white) * (enemy.IsWet ? wet : Color.white);
+            if (enemy.IsUnderground)
+                body.color = Color.white;
             if (enemy.IsMarked && !IsHappy)
-                mark.gameObject.SetActive(true);
+                mark.gameObject.SetActive(!enemy.IsUnderground);
             PlaceParts(enemy);
 
             float health = enemy.Health / enemy.MaxHealth;
-            bool hurt = health < 1f;
+            bool hurt = health < 1f && !enemy.IsUnderground;
             barBack.enabled = hurt;
             bar.enabled = hurt;
             // It empties towards the left.
@@ -203,9 +242,17 @@ namespace KingOfTheStreet.Game
             bar.transform.localPosition = barPlace + Vector3.left * (fullBar.x * (1f - health) / 2f);
         }
 
-        /// <summary>The shadow and what is in the net.</summary>
+        /// <summary>The marks of the ball, the shadow and what is in the net.</summary>
         private void PlaceParts(Enemy enemy)
         {
+            if (shellView != null)
+            {
+                // It turns as much as it moves, so the faster it goes, the faster it turns.
+                float turn = enemy.Distance / ballRadius * Mathf.Rad2Deg;
+                shellView.transform.localRotation = Quaternion.Euler(0f, 0f, body.flipX ? turn : -turn);
+                shellView.sortingOrder = body.sortingOrder + 1;
+                shellView.color = body.color;
+            }
             if (shadowView != null)
             {
                 shadowView.enabled = rise > 0f;
@@ -227,6 +274,14 @@ namespace KingOfTheStreet.Game
             if (shadowView != null)
                 shadowView.enabled = false;
             Carry(null);
+            if (shellView != null)
+            {
+                shellView.enabled = false;
+                body.sprite = openPicture;
+            }
+            // Under the ground, what it already had can still weaken it. Then it comes up.
+            if (earth != null)
+                body.sprite = openPicture;
             StartCoroutine(IsHappy ? GoHome() : FadeWeakened());
         }
 

@@ -46,6 +46,13 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--phases"))
+        {
+            Bots.ReportPhases(LoadGame, int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "200"),
+                int.Parse(args.SkipWhile(a => a != "--phase").Skip(1).FirstOrDefault() ?? "0"));
+            return 0;
+        }
+
         if (args.Contains("--endless"))
         {
             Bots.ReportEndless(LoadGame, 100);

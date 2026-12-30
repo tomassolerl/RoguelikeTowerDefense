@@ -150,6 +150,7 @@ MonoBehaviour:
   padlock: {fileID: 1741160833865197795}
   lockedCard: {fileID: 21300000, guid: a0849fa460995a34d3b5bd274833523f, type: 3}
   lockedPicture: {fileID: 21300000, guid: a86b21de1bf0b2e3efad08ae00f14d7f, type: 3}
+  silhouette: {r: 0, g: 0, b: 0, a: 0.55}
   lockedPortrait: {r: 0.847059, g: 0.796078, b: 0.721569, a: 1}
   plainPortrait: {r: 1, g: 0.952941, b: 0.839216, a: 1}
 --- !u!1 &7944479354869726927

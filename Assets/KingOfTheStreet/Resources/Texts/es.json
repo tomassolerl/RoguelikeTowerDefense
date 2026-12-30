@@ -870,6 +870,10 @@
       "value": "Veces comprada"
     },
     {
+      "key": "estadisticas.por_descubrir",
+      "value": "Por descubrir"
+    },
+    {
       "key": "estadisticas.debilitado",
       "value": "Veces debilitado"
     },
@@ -880,6 +884,38 @@
     {
       "key": "enemigo.pajaro",
       "value": "Pájaro"
+    },
+    {
+      "key": "enemigo.gabardina",
+      "value": "Ratones con gabardina"
+    },
+    {
+      "key": "enemigo.raton_gabardina",
+      "value": "Ratón de gabardina"
+    },
+    {
+      "key": "enemigo.palomas",
+      "value": "Palomas"
+    },
+    {
+      "key": "enemigo.hamster",
+      "value": "Hámster en su bola"
+    },
+    {
+      "key": "enemigo.pato",
+      "value": "Pato"
+    },
+    {
+      "key": "enemigo.topillo",
+      "value": "Topillo"
+    },
+    {
+      "key": "enemigo.gallina",
+      "value": "Gallina"
+    },
+    {
+      "key": "enemigo.pollito",
+      "value": "Pollito"
     },
     {
       "key": "enemigo.robot_aspirador",
@@ -1012,6 +1048,42 @@
     {
       "key": "jefe.titulo",
       "value": "¡Llega un jefe!"
+    },
+    {
+      "key": "enemigonuevo.titulo",
+      "value": "Enemigo nuevo"
+    },
+    {
+      "key": "nuevo.raton",
+      "value": "Va directo a tu comida. No tiene ningún truco."
+    },
+    {
+      "key": "nuevo.pajaro",
+      "value": "Aguanta lo mismo que el ratón y va igual de rápido."
+    },
+    {
+      "key": "nuevo.gabardina",
+      "value": "Son tres ratones, uno encima de otro. Al debilitarlos, salen los tres corriendo."
+    },
+    {
+      "key": "nuevo.palomas",
+      "value": "Van en bandada, muy juntas. Cada una tiene poca vida."
+    },
+    {
+      "key": "nuevo.hamster",
+      "value": "Rueda cada vez más rápido. Con cada golpe se frena y vuelve a empezar."
+    },
+    {
+      "key": "nuevo.pato",
+      "value": "Todo le resbala: no se le puede ralentizar ni mojar."
+    },
+    {
+      "key": "nuevo.topillo",
+      "value": "Una vez se mete bajo tierra y sale un poco más adelante. Mientras tanto, no se le puede atacar."
+    },
+    {
+      "key": "nuevo.gallina",
+      "value": "Deja un huevo en el camino, y de él sale un pollito. Si la debilitas antes, no lo pone."
     },
     {
       "key": "enemigo.con_sarten",
