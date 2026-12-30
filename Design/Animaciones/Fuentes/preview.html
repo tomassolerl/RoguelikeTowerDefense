@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c"></canvas><script>
+// Dibuja los sprites con las mallas que calcula el código del juego. Lo usa preview.js.
+const c=document.getElementById('c'),gl=c.getContext('webgl',{preserveDrawingBuffer:true,antialias:true,premultipliedAlpha:false});
+const sh=(t,s)=>{const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);return q};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p,t;varying vec2 v;uniform vec4 o;void main(){v=t;gl_Position=vec4((p*o.zw+o.xy),0.,1.);}'));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,v);}'));
+gl.linkProgram(pr);gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+const pb=gl.createBuffer(),tb=gl.createBuffer(),ib=gl.createBuffer(),A=n=>gl.getAttribLocation(pr,n),tex={};let N,count,cells,cols,size;
+function setup(side,w,s,n){cols=w;size=s;c.width=w*s;c.height=Math.ceil(n/w)*s;gl.viewport(0,0,c.width,c.height);N=side;const t=[],ix=[];
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){t.push(i/(N-1),j/(N-1));if(i<N-1&&j<N-1){const a=j*N+i;ix.push(a,a+1,a+N,a+1,a+N+1,a+N)}}
+ count=ix.length;gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(t),gl.STATIC_DRAW);gl.enableVertexAttribArray(A('t'));gl.vertexAttribPointer(A('t'),2,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW)}
+async function load(name,url){const i=new Image();i.src=url;await i.decode();const t=tex[name]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
+function frame(list){gl.clearColor(.66,.78,.58,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ list.forEach(([name,pose],k)=>{const p=new Float32Array(N*N*2);for(let i=0;i<N*N;i++){p[2*i]=pose[i];p[2*i+1]=pose[N*N+i]}
+  gl.bindTexture(gl.TEXTURE_2D,tex[name]);gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,p,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(A('p'));gl.vertexAttribPointer(A('p'),2,gl.FLOAT,false,0,0);
+  const X=(k%cols+.5)*size,Y=(Math.floor(k/cols)+.5)*size;gl.uniform4f(gl.getUniformLocation(pr,'o'),X/c.width*2-1,1-Y/c.height*2,size*.88/c.width*2,size*.88/c.height*2);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)})}
+</script>

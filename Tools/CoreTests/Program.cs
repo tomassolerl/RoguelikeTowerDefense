@@ -71,6 +71,12 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--motion"))
+        {
+            MotionPreview.Write(args.SkipWhile(a => a != "--motion").Skip(1).First());
+            return 0;
+        }
+
         int failed = 0;
         MethodInfo[] tests = typeof(Tests).GetMethods(BindingFlags.Static | BindingFlags.Public)
             .Where(m => m.Name.Contains(args.SkipWhile(a => a != "--only").Skip(1).FirstOrDefault() ?? "")).ToArray();
@@ -105,6 +111,9 @@ internal static class Program
 
     /// <summary>How the maps look, also as the game ships it.</summary>
     public static SceneryLooks LoadLooks() => Load<SceneryLooks>("Resources/Data/scenery.json");
+
+    /// <summary>How the drawings bend, also as the game ships it.</summary>
+    public static Movements LoadMovements() => Load<Movements>("Resources/Data/movement.json");
 
     public static T Load<T>(string path) => JsonSerializer.Deserialize<T>(
         File.ReadAllText(Path.Combine(Assets, path)), new JsonSerializerOptions { IncludeFields = true });
