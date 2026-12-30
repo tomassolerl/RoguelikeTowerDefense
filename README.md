@@ -680,7 +680,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 |---|---|
 | 0.8.5 | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. También el inicio, el candado que se rompe y el gato dormido |
 | 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
-| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos |
+| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos. Además, cada fase empezará en pausa y arrancará sola, a velocidad lenta, cuando haya al menos un gato y el jugador lleve 5 segundos sin tocar nada, o cuando pulse el botón de velocidad |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
 **La historia,** idea original de Tomás: el jugador es un gato que se escapa de una casa, va por la calle y el parque, y llega al campo. Las escenas de la 0.8.5 contarán ese viaje en cada cambio de fase. Tomás definirá los detalles antes de esa versión.
