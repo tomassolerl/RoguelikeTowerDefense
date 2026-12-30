@@ -4903,7 +4903,7 @@ internal static class Tests
         Equal(Effect.WaveStart, SoundRules.OfChange(SessionState.Waiting, SessionState.Fighting), "a wave starts");
         Equal(Effect.WaveCleared, SoundRules.OfChange(SessionState.Fighting, SessionState.Waiting), "a wave ends");
         Equal(Effect.PhaseCleared, SoundRules.OfChange(SessionState.Fighting, SessionState.PhaseCleared), "a phase ends");
-        Equal(Effect.PhaseCleared, SoundRules.OfChange(SessionState.Fighting, SessionState.Won), "the run is won");
+        Equal(Effect.Victory, SoundRules.OfChange(SessionState.Fighting, SessionState.Won), "the run is won");
         Equal(Effect.Defeat, SoundRules.OfChange(SessionState.Fighting, SessionState.Lost), "the run is lost");
         Equal(Effect.None, SoundRules.OfChange(SessionState.PhaseCleared, SessionState.Waiting), "the next phase starts");
         Equal(Effect.None, SoundRules.OfChange(SessionState.Won, SessionState.Waiting), "the endless mode starts");
@@ -4917,6 +4917,9 @@ internal static class Tests
         True(!limiter.TryPlay(Effect.Scratch, 10.05, 0.02, false), "too soon, even if the first one has ended");
         True(limiter.TryPlay(Effect.Throw, 10.05, 0.02, false), "another effect does not wait");
         True(limiter.TryPlay(Effect.Scratch, 10.07, 0.02, false), "after the gap");
+        True(limiter.TryPlay(Effect.DuckQuack, 11, 0.02, false, 2), "one with a gap of its own");
+        True(!limiter.TryPlay(Effect.DuckQuack, 12.9, 0.02, false, 2) && limiter.TryPlay(Effect.Scratch, 12.9, 0.02, false), "too soon only for it");
+        True(limiter.TryPlay(Effect.DuckQuack, 13.1, 0.02, false, 2), "after its own gap");
     }
 
     public static void EffectsHaveALimitButTheMomentsOfTheRunDoNot()
@@ -4959,8 +4962,272 @@ internal static class Tests
         var bosses = data.Bosses().Select(b => b.id).ToHashSet();
         Equal(string.Join(" ", data.enemies.Select(e => e.id).Where(i => !bosses.Contains(i)).OrderBy(i => i)), string.Join(" ", Ids("weakened").OrderBy(i => i)), "common enemies with a sound");
 
+        Equal(string.Join(" ", data.abilities.Select(a => a.id).OrderBy(i => i)), string.Join(" ", Ids("abilities").OrderBy(i => i)), "abilities with a sound");
+        foreach (string id in Ids("hits"))
+            True(data.troops.Any(t => t.id == id), "no cat " + id);
+        foreach (string field in new[] { "appeared", "shruggedOff", "shoves" })
+            foreach (string id in Ids(field))
+                True(data.enemies.Any(e => e.id == id), "no enemy " + id);
+
+        var loops = Regex.Matches(scene, @"- id: (\w+)\n    clip: \{fileID: 8300000, guid: (\w+), type: 3\}").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
+        foreach ((string id, string file) in new[] { ("robot_vacuum", "vacuum_hum"), ("loud_car", "loud_car_beat"), ("tractor", "tractor_engine"), ("hamster", "hamster_roll") })
+            True(data.Enemy(id) != null && loops[id] == Program.GuidOfAudio("Effects/" + file), "the scene lacks the sound of " + id);
+
         foreach (PhaseData phase in data.phases.Append(data.endless.phase))
+        {
             foreach (string track in SoundRules.Tracks)
                 True(Program.GuidOfAudio("Music/" + phase.id + track) != "", "no music of " + phase.id + track);
+            True(Program.GuidOfAudio("Ambient/ambient_" + phase.id) != "", "no ambience of " + phase.id);
+            True(Regex.IsMatch(scene, @"- id: " + phase.id + @"\n    beatsPerMinute: \d+\n"), "no beats of " + phase.id);
+        }
+    }
+
+    /// <summary>What the watch finds until the run ends, as a list of effects. It looks once every few steps, as a frame does.</summary>
+    private static List<Effect> Watched(GameSession session, Func<bool> done = null, SoundWatch watch = null)
+    {
+        watch ??= new SoundWatch(0.8f, 8);
+        var heard = new List<Effect>(watch.Refresh(session, 0));
+        RunUntil(session, () =>
+        {
+            heard.AddRange(watch.Refresh(session, GameSession.Step));
+            return session.IsOver || done != null && done();
+        });
+        return heard;
+    }
+
+    private static int Count(List<Effect> heard, Effect effect) => heard.Count(e => e == effect);
+
+    public static void WhatABossDoesSoundsOnceEachTime()
+    {
+        foreach ((EnemyData boss, Effect effect, int times) in new[]
+        {
+            (Poodle(), Effect.PoodleDash, 2), (Crow(), Effect.CrowFly, 3), (Bear(), Effect.BearEat, 3),
+            (new EnemyData { umbrellas = 3, umbrellaTime = 3, umbrellaFree = 5 }, Effect.UmbrellaOpen, 3)
+        })
+            Equal(times, Count(Watched(new GameSession(Alone(WithBoss(boss)), 1)), effect), effect.ToString());
+    }
+
+    public static void TheBulldogBarksAtEachQuarterOfItsHealth()
+    {
+        var session = new GameSession(Alone(WithBoss(Bulldog())), 1);
+        var watch = new SoundWatch(0.8f, 8);
+        Enemy boss = WaitForBoss(session);
+        int BarksAt(float health)
+        {
+            boss.Health = boss.MaxHealth * health;
+            return Count(watch.Refresh(session, 0.1f).ToList(), Effect.BulldogBark);
+        }
+        Equal("0 0 1 0 1 0 1 0", string.Join(" ", new[] { 1f, 0.76f, 0.75f, 0.6f, 0.4f, 0.3f, 0.2f, 0.01f }.Select(BarksAt)), "barks");
+        // A single hit goes through the three.
+        var other = new GameSession(Alone(WithBoss(Bulldog())), 1);
+        boss = WaitForBoss(other);
+        session = other;
+        Equal(1, BarksAt(0.1f), "after a hard hit");
+    }
+
+    public static void WhatIsLeftOnTheRoadSoundsWhenItFalls()
+    {
+        GameData data = Program.LoadGame();
+        foreach ((string id, Effect effect) in new[] { ("garbage_truck", Effect.TruckBag), ("courier", Effect.ParcelDrop) })
+        {
+            data.Enemy(id).health = 1e9f;
+            var session = new GameSession(data, 3) { OnlyBoss = id };
+            session.SkipPhase();
+            session.StartNextPhase();
+            session.SkipToBossWave();
+            var left = new HashSet<object>();
+            List<Effect> heard = Watched(session, () =>
+            {
+                left.UnionWith(session.Bags);
+                left.UnionWith(session.Parcels);
+                return false;
+            });
+            True(left.Count > 1, id + " leaves too few");
+            Equal(left.Count, Count(heard, effect), id);
+        }
+        Equal(1, Count(Watched(new GameSession(WithCommon(Hen()), 1)), Effect.EggLaid), "eggs");
+    }
+
+    public static void TheScarecrowWhispersWhenItReachesACatAndEverySoOften()
+    {
+        GameData data = Alone(WithBoss(Scarecrow()));
+        data.run.startingMoney = 1000;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("melee"), new Cell(8, 4));
+        var watch = new SoundWatch(0.8f, 2);
+        var times = new List<float>();
+        float time = 0f, silenced = 0f;
+        RunUntil(session, () =>
+        {
+            time += GameSession.Step;
+            silenced += session.IsSilenced(session.Troops[0]) ? GameSession.Step : 0f;
+            if (watch.Refresh(session, GameSession.Step).Contains(Effect.ScarecrowWhisper))
+                times.Add(time);
+            // The time of a pause does not count.
+            True(!watch.Refresh(session, 0).Contains(Effect.ScarecrowWhisper), "a whisper in a pause");
+            return session.IsOver;
+        });
+        Equal((int)Math.Ceiling(silenced / 2), times.Count, "whispers");
+        for (int i = 1; i < times.Count; i++)
+            Near(2, times[i] - times[i - 1], 0.05f, "between whispers");
+    }
+
+    public static void TheLastThreeSecondsOfTheWaitSound()
+    {
+        var session = new GameSession(Small(waves: 2), 1);
+        Equal(3, Count(Watched(session, () => session.State == SessionState.Fighting), Effect.Countdown), "a wait");
+        var watch = new SoundWatch(0.8f, 8);
+        Equal(3, Count(Watched(session, () => session.WaveIndex == 1 && session.State == SessionState.Fighting, watch), Effect.Countdown), "the next one");
+
+        GameData data = Small();
+        var early = new GameSession(data, 1);
+        Equal(1, Count(Watched(early, () => early.WaitTime < 2.5f), Effect.Countdown), "up to 2.5 seconds");
+        early = new GameSession(data, 1);
+        watch.Refresh(early, 0);
+        early.PlaceTroop(data.Troop("melee"), new Cell(8, 4));
+        Equal(0, Count(Watched(early, () => early.State == SessionState.Fighting, watch), Effect.Countdown), "a wave that comes early");
+    }
+
+    public static void DangerSoundsOnceInARun()
+    {
+        var watch = new SoundWatch(0.8f, 8);
+        for (int run = 0; run < 2; run++)
+        {
+            var session = new GameSession(WithoutBoss(Small(enemies: 20, waves: 2, maxEscaped: 10)), 1);
+            int escaped = -1;
+            RunUntil(session, () =>
+            {
+                if (!watch.Refresh(session, GameSession.Step).Contains(Effect.Danger))
+                    return session.IsOver;
+                Equal(-1, escaped, "danger twice");
+                escaped = session.Escaped;
+                return false;
+            });
+            Equal(8, escaped, "escaped, in run " + run);
+        }
+        var lost = new GameSession(Alone(WithBoss(Poodle())), 1);
+        Equal(0, Count(Watched(lost), Effect.Danger), "when the boss loses the run");
+    }
+
+    public static void TheEndOfThePhaseWaitsForTheBoss()
+    {
+        string At(SoundQueue queue, GameSession session, double time) => string.Join(" ", queue.Refresh(session, time));
+        var session = new GameSession(Small(), 1);
+        foreach ((SessionState end, string effect) in new[] { (SessionState.PhaseCleared, "PhaseCleared"), (SessionState.Won, "Victory") })
+        {
+            var queue = new SoundQueue(1.2f, 1.5f);
+            At(queue, session, 1);
+            queue.BossWeakened(10);
+            queue.Change(SessionState.Fighting, end, false, 10);
+            Equal("", At(queue, session, 10) + At(queue, session, 11.1), "at first");
+            Equal(effect, At(queue, session, 11.3), "later");
+            Equal("", At(queue, session, 12), "only once");
+            queue.Change(SessionState.Fighting, end, false, 20);
+            Equal(effect, At(queue, session, 20), "without a boss");
+        }
+
+        var endless = new SoundQueue(1.2f, 1.5f);
+        At(endless, session, 1);
+        endless.BossWeakened(10);
+        endless.Change(SessionState.Fighting, SessionState.Waiting, false, 10);
+        Equal("", At(endless, session, 10) + At(endless, session, 13), "in the endless mode");
+        endless.Change(SessionState.Fighting, SessionState.Waiting, false, 20);
+        Equal("WaveCleared", At(endless, session, 20), "a wave without a boss");
+        endless.Change(SessionState.Fighting, SessionState.Lost, true, 30);
+        Equal("Defeat", At(endless, session, 30), "the defeat");
+        Equal("Record", At(endless, session, 31.6), "the record");
+    }
+
+    public static void NothingSoundsAfterLeavingTheRunOrTheMap()
+    {
+        foreach (string way in new[] { "menu", "run", "map", "phase" })
+        {
+            var session = new GameSession(Small(), 1);
+            var queue = new SoundQueue(1.2f, 1.5f);
+            queue.Refresh(session, 1);
+            queue.BossWeakened(10);
+            queue.Change(SessionState.Fighting, SessionState.PhaseCleared, false, 10);
+            queue.Refresh(session, 10.5);
+            GameSession next = way == "menu" ? null : way == "run" ? new GameSession(Small(), 2) : session;
+            if (way == "map")
+                session.ChangeMap();
+            if (way == "phase")
+            {
+                session.SkipPhase();
+                session.StartNextPhase();
+            }
+            Equal(0, queue.Refresh(next, 10.6).Count + queue.Refresh(next, 20).Count, way);
+        }
+    }
+
+    public static void ASoundGoesOnWhileItsEnemyIsOnTheMap()
+    {
+        True(!SoundRules.Goes("new", LoopChange.None, null, out _), "in the menu");
+        GameData data = WithCommon(Hamster(), 2);
+        var session = new GameSession(data, 1);
+        True(!SoundRules.Goes("new", LoopChange.None, session, out _), "before the wave");
+        Enemy first = WaitForOne(session);
+        RunUntil(session, () => session.Enemies.Count == 2);
+        session.Advance(1);
+        True(SoundRules.Goes("new", LoopChange.HigherWithTheRoll, session, out float roll) && !SoundRules.Goes("mouse", LoopChange.None, session, out _), "only its own");
+        Near(first.Roll, roll, 0.001f, "the fastest");
+        True(roll > session.Enemies[1].Roll, "one of them rolls faster");
+        SoundRules.Goes("new", LoopChange.LouderAlongTheRoad, session, out float road);
+        Near(first.Distance / session.Route.Goal, road, 0.001f, "the road");
+        session.SkipPhase();
+        True(!SoundRules.Goes("new", LoopChange.None, session, out _), "after skipping the phase");
+    }
+
+    public static void TheCarStartsOnABeat()
+    {
+        double beat = 60.0 / 104;
+        foreach (double position in new[] { 0, 0.3, beat, 5.55, 18.4 })
+            foreach (double pitch in new[] { 1, 1.06 })
+            {
+                double wait = SoundRules.TimeToBeat(position, 104, pitch, 0.1);
+                True(wait >= 0.0999 && wait < 0.1001 + beat / pitch, "wait of " + wait);
+                double beats = (position + wait * pitch) / beat;
+                True(Math.Abs(beats - Math.Round(beats)) < 1e-6, "out of time: " + beats);
+            }
+    }
+
+    public static void AnAttackLandsOnceHoweverManyItReaches()
+    {
+        GameData data = WithoutBoss(Small(enemies: 3, health: 1000, waves: 1, phases: 1));
+        data.phases[0].waves[0].spawnInterval = 0.1f;
+        data.troops[1].splashRadius = 1;
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("thrower"), new Cell(8, 4));
+        int thrown = 0, landed = 0, splashes = 0;
+        session.TroopAttacked += t => thrown++;
+        session.Splashed += (p, r) => splashes++;
+        session.AttackLanded += (e, t) =>
+        {
+            Equal("thrower", t.id, "who");
+            landed++;
+        };
+        RunUntil(session, () => thrown == 5 && session.Projectiles.Count == 0);
+        Equal(5, landed, "landed");
+        Equal(5, splashes, "splashes");
+    }
+
+    public static void ABallTouchesEachEnemyOnce()
+    {
+        GameData data = Program.LoadWithNewCats();
+        var session = new GameSession(data, 1);
+        session.SkipPhase();
+        session.StartNextPhase();
+        session.AddMoney(100000);
+        TroopData bowling = data.Troop("bowling_cat");
+        for (int x = 0; x < 20; x++)
+            for (int y = 0; y < 12; y++)
+                session.PlaceTroop(bowling, new Cell(x, y));
+        var touched = new HashSet<(Enemy, Ball)>();
+        session.BallTouched += (enemy, ball) =>
+        {
+            Equal("bowling_cat", ball.Source.id, "whose");
+            True(touched.Add((enemy, ball)), "twice");
+        };
+        RunUntil(session, () => touched.Count > 20);
     }
 }
