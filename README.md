@@ -518,6 +518,7 @@ Todo está en `Assets/KingOfTheStreet`:
 - `Resources/Data/scenery.json`: cómo se decora el mapa de cada fase. No cambia las reglas.
 - `Resources/Texts`: un archivo por idioma. El código pide cada texto con `Texts.Get("menu.jugar")`.
 - `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery` y los de la interfaz, en `Interface`. Sus originales en SVG están en `Design/Graficos/Fuentes`.
+- `Resources/Audio`: la música de cada fase, en tres capas, y los efectos. Se generan con el código de `Design/Sonido`. El juego todavía no los usa.
 - `Fonts`: las tipografías, con su licencia. Son los únicos recursos de terceros.
 
 ## Editar la escena y los prefabs
@@ -547,6 +548,8 @@ El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Cad
 | Nunito ExtraBold (`Nunito-ExtraBold.ttf`) | The Nunito Project Authors | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/Nunito-OFL.txt) |
 
 Vienen de [Google Fonts](https://github.com/google/fonts). Nunito se publica como fuente variable, que el texto de Unity no admite: este archivo es su peso 800. La licencia permite el uso comercial dentro del juego, pero no vender las fuentes por separado, y su texto debe acompañarlas.
+
+La música y los efectos de `Resources/Audio` están hechos para este proyecto, por código y sin muestras de terceros.
 
 ## Ajustar las tropas y los mapas
 

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Opciones de sonido</title>
+<meta name="claude:search" content="Página para escuchar y comparar opciones de música y efectos de sonido de un tower defense de gatos. Tiene músicas para cada fase, con capas para la calma, la oleada y el jefe, tres versiones de cada efecto, una oleada de prueba y una lista de bancos de sonido gratuitos. Se marcan los favoritos y se copia la selección.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2B1D1B;--paper:#FFF3D6;--sky:#8FC7E8;--red:#C93A2E;--yellow:#F7C53F;--green:#2E7D46;--lilac:#C9A6DC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:700 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(34px,6vw,52px);margin:0}h2{font-size:clamp(28px,4.5vw,40px);margin:0 0 8px}h3{font-size:22px;margin:0}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1180px;margin-inline:auto}
+.sky{background:var(--sky)}.green{background:var(--green);color:#fff}.lilac{background:var(--lilac)}
+button{font-size:17px;min-height:44px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:4px solid #1d4f91;outline-offset:2px}
+.red{background:var(--red);color:#fff}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:14px;margin-block:22px}
+.track{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 5px 0 var(--ink)}
+.track img{height:104px;align-self:center;margin-top:12px}
+.track p{font-size:15px;line-height:1.4}.opt{display:flex;flex-direction:column;gap:6px;padding:12px 14px;margin-inline:-14px;border-top:2px solid #2b1d1b33;flex:1}.opt:last-child{margin-bottom:-14px;border-radius:0 0 16px 16px}.opt .big{font-size:19px}.opt .row{margin-top:auto;padding-top:4px}.opt button{font-size:16px;padding-inline:6px}
+.opt.on{background:var(--yellow)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>button.grow{flex:1}
+[aria-pressed=true]{background:var(--yellow)}.opt.on [aria-pressed=true]{background:#fff}
+.pick[aria-pressed=true]{background:var(--green)!important;color:#fff}
+.bar{position:sticky;bottom:10px;z-index:2;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 16px;gap:12px 22px}
+label{display:flex;align-items:center;gap:10px}input[type=range]{width:130px;min-height:44px;accent-color:var(--red)}
+.head{display:flex;align-items:center;gap:12px;margin:30px 0 6px}.head img{height:44px}
+.s{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center;padding:10px 0;border-top:2px solid #2b1d1b33}
+.o{display:flex}.o button:first-child{flex:1;border-radius:14px 0 0 14px;padding-inline:6px}.o button:last-child{border-left:0;border-radius:0 14px 14px 0;width:46px;padding:0;font-family:Nunito,sans-serif;font-size:20px}
+@media(max-width:640px){.s{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.s>span{grid-column:1/-1}.o{flex-direction:column}.o button:first-child{border-radius:14px 14px 0 0;font-size:15px}.o button:last-child{width:auto;border:3px solid var(--ink);border-top:0;border-radius:0 0 14px 14px}}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin-top:20px}
+.src a{color:var(--ink);font:400 22px "Lilita One",sans-serif}.src p+p{margin-top:4px}
+#sum{white-space:pre-wrap;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:14px;margin:16px auto;font:700 15px/1.5 Nunito,sans-serif;user-select:all}
+</style></head><body>
+
+<section class="band sky">
+<div class="row" style="justify-content:space-between"><h1>¿A qué suena la calle?</h1></div>
+<p style="margin-block:8px 0">Una música por fase. En cada una puedes elegir la versión de la familia de «Patio de vecinos», que repite el mismo motivo toda la partida, o una canción distinta. Cambia el momento para oírla en oleada y con jefe.</p>
+<div class="row" style="margin-top:18px"><button class="red" id="tour">Oír las cinco fases seguidas</button><button id="fam0">Elegir toda la familia Patio</button><button id="fam1">Elegir una distinta por fase</button></div>
+<div class="tracks" id="tracks"></div>
+<div class="row bar">
+<div class="row" id="moods" role="group" aria-label="Momento de la partida"></div>
+<label for="vm">Música <input type="range" id="vm" min="0" max="100" value="60"></label>
+<label for="vs">Efectos <input type="range" id="vs" min="0" max="100" value="70"></label>
+<button id="stop">Parar todo</button>
+<span id="now" role="status">Nada sonando</span>
+</div>
+</section>
+
+<section class="band">
+<h2>Efectos, en tres estilos</h2>
+<p>Juguete es redondo y de dibujos animados. Casero imita golpes, roces y objetos reales. Arcade es de consola antigua. Pulsa el nombre para oírlo y la marca ✓ para elegirlo; puedes mezclar estilos.</p>
+<div class="row" id="fams" style="margin-top:16px"></div>
+<div id="sfx"></div>
+</section>
+
+<section class="band green">
+<h2>Oleada de prueba</h2>
+<p>Un efecto bonito puede cansar al oírlo cien veces. Esto son 25 segundos de partida con tu selección, la música que esté sonando, o la de la Calle, y varios gatos atacando a la vez. Lo que no hayas elegido suena en estilo Juguete.</p>
+<div class="row" style="margin-top:18px"><button class="red" id="sim">Jugar la oleada</button><label for="vary"><input type="checkbox" id="vary" checked style="width:24px;height:24px;accent-color:#F7C53F"> Variar un poco el tono cada vez</label><span id="simt" role="status"></span></div>
+</section>
+
+<section class="band lilac">
+<h2>Tu selección</h2>
+<p>Se guarda en este navegador. Cópiala y pégala en el chat.</p>
+<div id="sum"></div>
+<div class="row"><button id="copy">Copiar la selección</button><button id="clear">Borrar la selección</button></div>
+</section>
+
+<section class="band">
+<h2>Si prefieres sonidos grabados</h2>
+<p>Todos son gratuitos y permiten usarlos en un juego, también comercial, publicado en Itch.io. Lo de esta página está generado desde cero para el juego y no usa nada de ellos.</p>
+<div class="src" id="src"></div>
+</section>
+
+<script src="audio.js"></script>
+<script>{
+const $ = i => document.getElementById(i), KEY = 'kots-sonido-1';
+let st = { p: { calle: 'patio' }, s: {}, vm: 60, vs: 70 };
+try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const MOODS = [['calm', 'Entre oleadas'], ['wave', 'En oleada'], ['boss', 'Con jefe']];
+let ac, gm, gs, mood = 'calm', cur = null, ask = 0, timers = [];
+const tracks = {}, sounds = {}, live = new Set();
+const vol = v => (v / 100) ** 1.6 * 1.3;
+function audio() {
+  if (!ac) {
+    ac = new AudioContext(); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 8; lim.connect(ac.destination);
+    gm = ac.createGain(); gs = ac.createGain(); gm.connect(lim); gs.connect(lim); gm.gain.value = vol(st.vm); gs.gain.value = vol(st.vs);
+  }
+  if (ac.state !== 'running') ac.resume();
+}
+const buf = (x, r) => { const b = ac.createBuffer(1, x.length, r); b.copyToChannel(x, 0); return b; };
+const levels = () => ({ calm: 1, beat: mood === 'calm' ? 0 : 1, boss: mood === 'boss' ? 1 : 0 });
+function setMood(m) {
+  mood = m; [...$('moods').children].forEach((b, i) => b.setAttribute('aria-pressed', MOODS[i][0] === m));
+  if (cur) { const l = levels(); for (const p in cur.n) { cur.n[p].g.gain.setTargetAtTime(l[p], ac.currentTime, 0.25); cur.n[p].s.playbackRate.setTargetAtTime(m === 'boss' ? 1.06 : 1, ac.currentTime, 0.3); } }
+  label();
+}
+function label(t) {
+  $('now').textContent = t || (cur ? `Suena ${cur.t.name}` : 'Nada sonando');
+  TRACKS.forEach(t => { const on = cur?.t === t; $('t-' + t.id).classList.toggle('on', on); $('p-' + t.id).textContent = on ? 'Parar' : 'Escuchar'; const k = $('k-' + t.id), y = Object.values(st.p).includes(t.id); k.setAttribute('aria-pressed', y); k.textContent = y ? 'Elegida' : 'Elegir'; });
+}
+let touring = false;
+function stopMusic() { ask++; if (cur) for (const p in cur.n) { cur.n[p].g.gain.setTargetAtTime(0, ac.currentTime, 0.08); cur.n[p].s.stop(ac.currentTime + 0.5); } cur = null; label(); }
+async function playMusic(t) {
+  audio(); if (!tracks[t.id] || !touring) stopMusic(); const me = ask;
+  if (!tracks[t.id]) { label(`Preparando ${t.name}…`); await new Promise(r => setTimeout(r, 30)); tracks[t.id] = await renderTrack(t); }
+  if (me !== ask) return;
+  if (cur) stopMusic();
+  const n = {}, l = levels(), at = ac.currentTime + 0.05;
+  for (const p in l) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf(tracks[t.id][p], RATE); s.loop = true; s.playbackRate.value = mood === 'boss' ? 1.06 : 1; g.gain.value = l[p]; s.connect(g).connect(gm); s.start(at); n[p] = { s, g }; }
+  cur = { t, n }; label();
+}
+async function playSfx(id, fam, vary) {
+  audio(); const key = id + fam;
+  if (!sounds[key]) sounds[key] = buf(await renderSound(id, fam), 44100);
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = sounds[key]; g.gain.value = SOUNDS[id].v; if (vary) s.playbackRate.value = 0.93 + Math.random() * 0.14;
+  s.connect(g).connect(gs); s.start(); live.add(s); s.onended = () => live.delete(s);
+}
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+function halt() { timers.forEach(clearTimeout); timers = []; live.forEach(s => s.stop()); $('sim').textContent = 'Jugar la oleada'; $('simt').textContent = ''; simOn = false; }
+let simOn = false;
+
+const T = id => TRACKS.find(t => t.id === id), chosen = i => T(st.p[PHASES[i][0]] || PHASES[i][3][0]);
+$('tracks').innerHTML = PHASES.map(([, n, img, l]) => `<div class="track"><img src="img/${img}.png" alt=""><h3 style="text-align:center">${n}</h3>${l.map(T).map(t => `<div class="opt" id="t-${t.id}"><span class="big">${t.name}</span><p>${t.style}.</p><p>${t.note}</p><div class="row"><button class="grow" id="p-${t.id}">Escuchar</button><button class="grow pick" id="k-${t.id}">Elegir</button></div></div>`).join('')}</div>`).join('');
+$('moods').innerHTML = MOODS.map(([m, n]) => `<button data-m="${m}">${n}</button>`).join('');
+$('fams').innerHTML = FAMILIES.map((f, i) => `<button data-all="${i}">Elegir todo ${f}</button>`).join('');
+$('sfx').innerHTML = GROUPS.map(([g, img, l]) => `<div class="head"><img src="img/${img}.png" alt=""><h3>${g}</h3></div>` + l.map(([id, n]) => `<div class="s"><span>${n}</span>${FAMILIES.map((f, i) => `<div class="o"><button data-s="${id}" data-f="${i}" aria-label="Oír ${n}, ${f}">${f}</button><button class="pick" data-k="${id}" data-f="${i}" aria-label="Elegir ${f} para ${n}">✓</button></div>`).join('')}</div>`).join('')).join('');
+$('src').innerHTML = [
+  ['Kenney', 'https://kenney.nl/assets/category:Audio', 'Botones, golpes y melodías cortas de victoria. Es por donde empezaría.', 'CC0: sin citar al autor.'],
+  ['Freesound', 'https://freesound.org', 'Maullidos, ratones, pájaros, agua y ambientes reales. Filtra por licencia.', 'CC0 sin citar; CC BY, citando. La CC BY-NC no permite uso comercial: mejor descartarla.'],
+  ['Sonniss GDC', 'https://sonniss.com/gameaudiogdc', 'Grabaciones profesionales, en paquetes de varios gigas.', 'Licencia propia: sin citar. No se pueden repartir los archivos sueltos, y nuestro repositorio es público: habría que dejarlos fuera de él.'],
+  ['Pixabay', 'https://pixabay.com/music/', 'Mucha música tranquila y lo-fi, y también efectos.', 'Licencia propia: sin citar. Tampoco permite repartir los archivos sueltos. Alguna canción puede dar avisos de derechos en vídeos de YouTube.'],
+  ['Incompetech', 'https://incompetech.com/music/royalty-free/music.html', 'Música de Kevin MacLeod, con mucho jazz travieso y de comedia.', 'CC BY 4.0: hay que citarlo en los créditos del juego.']
+].map(([n, u, w, l]) => `<div><a href="${u}" target="_blank" rel="noopener">${n}</a><p>${w}</p><p>${l}</p></div>`).join('');
+
+function text() {
+  const all = Object.entries(SOUNDS);
+  return `Música: ${PHASES.map(([p, n]) => `${n}, ${st.p[p] ? T(st.p[p]).name : 'sin elegir'}`).join('; ')}\n` + FAMILIES.map((f, i) => { const l = all.filter(([id]) => st.s[id] === i).map(([, s]) => s.name); return l.length ? `${f}: ${l.join(', ')}\n` : ''; }).join('') + (() => { const l = all.filter(([id]) => st.s[id] == null); return l.length === all.length ? 'Efectos: sin elegir' : l.length ? `Sin elegir: ${l.map(([, s]) => s.name).join(', ')}` : ''; })();
+}
+function draw() { document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', st.s[b.dataset.k] === +b.dataset.f)); $('sum').textContent = text().trim(); label(); save(); }
+
+PHASES.forEach(([p, , , l]) => l.map(T).forEach(t => { $('p-' + t.id).onclick = () => { endTour(); cur?.t === t ? stopMusic() : playMusic(t); }; $('k-' + t.id).onclick = () => { if (st.p[p] === t.id) delete st.p[p]; else st.p[p] = t.id; draw(); }; }));
+[0, 1].forEach(i => $('fam' + i).onclick = () => { PHASES.forEach(([p, , , l]) => st.p[p] = l[i] || l[0]); draw(); });
+let tourId = 0;
+function endTour() { tourId++; touring = false; $('tour').textContent = 'Oír las cinco fases seguidas'; }
+$('tour').onclick = async () => {
+  if (touring) { endTour(); stopMusic(); return; }
+  halt(); stopMusic(); touring = true; const me = ++tourId; $('tour').textContent = 'Parar'; setMood('wave');
+  for (let i = 0; i < 5; i++) { await playMusic(chosen(i)); if (me !== tourId) return; label(`${PHASES[i][1]}: ${chosen(i).name}`); await new Promise(r => setTimeout(r, 13000)); if (me !== tourId) return; }
+  endTour(); stopMusic();
+};
+$('moods').onclick = e => { const b = e.target.closest('button'); if (b) setMood(b.dataset.m); };
+$('fams').onclick = e => { const b = e.target.closest('button'); if (b) { for (const id in SOUNDS) st.s[id] = +b.dataset.all; draw(); } };
+$('sfx').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.s) playSfx(d.s, +d.f); else { st.s[d.k] = st.s[d.k] === +d.f ? undefined : +d.f; draw(); } };
+$('vm').value = st.vm; $('vs').value = st.vs;
+$('vm').oninput = e => { st.vm = +e.target.value; if (gm) gm.gain.value = vol(st.vm); save(); };
+$('vs').oninput = e => { st.vs = +e.target.value; if (gs) gs.gain.value = vol(st.vs); save(); };
+$('stop').onclick = () => { endTour(); halt(); stopMusic(); };
+$('clear').onclick = () => { st.p = {}; st.s = {}; draw(); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(text().trim()); $('copy').textContent = 'Copiada'; } catch { $('copy').textContent = 'Selecciona el texto y cópialo'; } setTimeout(() => $('copy').textContent = 'Copiar la selección', 2500); };
+$('sim').onclick = async () => {
+  if (simOn) { halt(); stopMusic(); return; }
+  endTour(); halt(); simOn = true; $('sim').textContent = 'Parar'; $('simt').textContent = 'Preparando…'; audio(); setMood('calm');
+  await Promise.all(Object.keys(SOUNDS).map(async id => { const f = st.s[id] ?? 0; if (!sounds[id + f]) sounds[id + f] = buf(await renderSound(id, f), 44100); }));
+  await playMusic(cur?.t || chosen(1));
+  if (!simOn) return;
+  const p = id => playSfx(id, st.s[id] ?? 0, $('vary').checked), say = t => $('simt').textContent = t;
+  say('Colocando gatos'); [300, 1300, 2300].forEach(t => { later(t, () => p('place')); later(t + 150, () => p('meow')); });
+  later(3300, () => p('upgrade'));
+  later(4300, () => { say('Oleada'); setMood('wave'); p('wave'); });
+  [['scratch', 350], ['scratch', 420], ['cork', 850], ['sick', 1900], ['water', 700], ['ball', 2500], ['laser', 520]].forEach(([id, gap], i) => { for (let t = 5600 + i * 170; t < 23000; t += gap * (0.9 + Math.random() * 0.2)) later(t, () => p(id)); });
+  for (let t = 6800; t < 23000; t += 500 + Math.random() * 700) later(t, () => p(Math.random() < 0.65 ? 'mouse' : 'bird'));
+  [9500, 17000].forEach(t => later(t, () => p('escape')));
+  later(11500, () => p('sleep'));
+  later(14000, () => { say('Jefe'); setMood('boss'); p('boss'); });
+  later(19500, () => p('active'));
+  later(23600, () => { say('Oleada superada'); setMood('calm'); p('clear'); });
+  later(26500, () => { halt(); });
+};
+setMood('calm'); draw();
+}</script>
+</body></html>
