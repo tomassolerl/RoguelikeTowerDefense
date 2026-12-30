@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.7.0, que ya está en `main`. La siguiente es la 0.7.1, que está en [lo que viene](#lo-que-viene).
+**Situación a 30/12/2026:** la última versión terminada es la 0.7.1, que ya está en `main`. La siguiente es la 0.7.2, que está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -20,12 +20,14 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo) | Gatos Bolos, Músico y Puntero Láser, tienda nueva y desbloqueo de gatos | [16](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/16), [17](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/17), [18](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/18) y [19](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/19) | 118 | En `main`, 30/12/2026 |
 | [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador) | Gatos Cometa, Surfista y OVNI, y ramas B y C del flotador | [20](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/20), [21](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/21), [23](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/23), [24](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/24) y [26](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/26) | 134 | En `main`, 30/12/2026 |
 | [0.7.0](#070-estadísticas) | Pantalla de estadísticas | [27](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/27) | 139 | En `main`, 30/12/2026 |
+| [0.7.1](#071-jefes-de-la-casa) | Los 4 jefes de la Casa | [29](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/29) | 152 | En `main`, 30/12/2026 |
 
 ### Qué tiene el juego hoy
 
 - **Partida:** Casa, Calle, Parque y Campo. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
 - **Gatos:** básico, lanza piedras, enfermo y flotador desde el principio. Bolos, Músico, Puntero Láser, Cometa, Surfista y OVNI se encuentran jugando. Cada uno admite hasta 5 mejoras y tiene 3 ramas.
-- **Enemigos:** ratón, pájaro y robot aspirador, que es el jefe de las 4 fases. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
+- **Enemigos:** ratón y pájaro. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
+- **Jefes:** en la Casa sale uno al azar entre el robot aspirador, el caniche, la fregona y el coche teledirigido, cada uno con su efecto. En las demás fases, de momento, sale el robot aspirador.
 - **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre. La colección reúne los gatos y sus ramas.
 - **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
 - **Estadísticas:** partidas, fases superadas, gatos colocados, mejoras compradas, y enemigos y jefes debilitados a lo largo de todas las partidas.
@@ -52,7 +54,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras) y [oleadas](#ajustar-las-oleadas)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -459,9 +461,39 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 **Comprobado:** 139 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la dio por buena el 30/12/2026.
 
+### 0.7.1: jefes de la Casa
+
+[PR 29](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/29), 30/12/2026.
+
+**Añadido.** Tres jefes nuevos, que se suman al robot aspirador. En la última oleada de la Casa sale uno de los cuatro, según la seed:
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Robot aspirador | 65 | 0,65 | Ninguno más: es el más lento y el que tiene más vida |
+| Caniche | 46 | 0,8 | Da 2 acelerones cortos, uno en cada mitad del camino |
+| Fregona | 49 | 0,8 | Mueve de sitio, con un 25 % de probabilidad, a cada gato pegado al camino |
+| Coche teledirigido | 48 | 0,8 | Duerme a la mitad de los gatos como mucho, de 1 en 1 o de 2 en 2 |
+
+![Los cuatro jefes de la Casa y sus variantes con más vida y con más velocidad](Design/Jefes/variantes.png)
+
+- **Aviso:** la primera vez que sale cada jefe, la partida se pausa y un aviso cuenta lo que hace.
+- **Modo infinito:** los cuatro entran en el sorteo. Solo ahí pueden salir con más vida o con más velocidad.
+- **Gatos dormidos:** en las 4 fases, un gato se duerme una vez por oleada como mucho. En el modo infinito pasan al menos 60 segundos desde que se despierta.
+- **Desarrollo:** un botón amarillo, «Jefe», elige cuál sale.
+
+**Progreso guardado.** Pasa a la versión 6, que añade los jefes ya vistos, y conserva todo lo anterior. Las seeds empiezan por `7-`; las anteriores ya no sirven.
+
+**Cambios durante el desarrollo**
+
+- La vida provisional de los tres jefes nuevos era 52. En el caso más ajustado de las simulaciones se superaba la Casa el 68 % de las veces con el caniche y el 97 % con el robot. Con las cifras actuales, el 85 % con el caniche y entre el 88 y el 97 % con los demás.
+- La 0.7.1 iba a traer también los jefes de las otras fases y enemigos comunes nuevos. Los de la Calle pasan a la 0.7.2 y los demás quedan para más adelante.
+
+**Comprobado:** 152 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la dio por buena el 30/12/2026. En las simulaciones, ninguna partida del modo infinito llegó a la oleada 20, así que las variantes de los jefes no se han medido.
+
 ### Lo que viene
 
-- **0.7.1:** jefes nuevos, con un efecto propio cada uno, y enemigos comunes nuevos. Los 4 jefes de la Casa ya están: caniche, fregona y coche teledirigido se suman al robot aspirador. Sus reglas están en «Jefes», en [CLAUDE.md](CLAUDE.md).
+- **0.7.2:** los 4 jefes de la Calle.
+- **Más adelante:** los jefes del Parque y del Campo y los enemigos comunes nuevos, que definirá Tomás.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
 
 Los diseños de los seis gatos nuevos están en [Design/Gatos](Design/Gatos), y sus reglas, en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md):
