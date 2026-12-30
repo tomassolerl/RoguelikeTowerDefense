@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0 y la 0.4.1 están terminadas y en `main`. La siguiente es la 0.5.0, sin empezar. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0 y la 0.4.1 están terminadas y en `main`. En curso, la 0.5.0: costes por rama, colección y modo libre. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -116,8 +116,25 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
   - La curva es provisional: en `balance.json`, el campo `experience` de cada mejora son los puntos por ataque, que suben con el tier y suben más en las ramas que atacan menos. Con 2 gatos cada uno gana el 60 %; con 3, el 58 %; con 10, el 46 %; con 50, el 12 %; nunca menos del 2 %.
   - Cada rama pide entre 30 y 50 partidas, la primera y las siguientes por igual. Decidido por Tomás el 29/12/2026; sustituye a los totales del GDD (11⁵ a 14⁵). Los totales se ajustan con `dotnet run -c Release --project Tools/CoreTests -- --experience`.
   - El coste de cada tier está en `experienceCosts`, en `balance.json`, y es provisional.
+  - Las ramas más fuertes cuestan más y las más flojas, menos: `branchCosts` multiplica los tiers 3, 4 y 5 de una rama. Básico: B −15 %, C +10 %. Lanza piedras: B +15 %, C −20 %. Enfermo: A +15 %, C −15 %. Las demás, igual. Salen de 200 partidas simuladas por rama; Tomás los aceptó el 30/12/2026, para depurarlos jugando.
+  - Además, el tier 3 del lanza piedras cuesta un 15 % menos y el del enfermo, un 15 % más, en todas sus ramas. Decidido por Tomás el 30/12/2026, también para probarlo.
 - **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
 - **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
+
+### Modo libre (0.5.0, decidido por Tomás el 30/12/2026; sin programar)
+
+- Al ganar la fase 4 la victoria queda guardada y el jugador elige entre terminar o seguir, en el Campo de noche. Si sigue, recupera lo gastado en gatos, y empieza en pausa para que se prepare a su ritmo.
+- Las presas escapadas no vuelven a 0.
+- No hay tope de enemigos: cada oleada trae más, y poco a poco con más vida.
+- Jefe cada 10 oleadas hasta la 50 y, desde ahí, cada 5. Sale al azar entre todos los de todas las fases, con la vida adaptada a la oleada.
+- Pueden llegar a estar dormidos a la vez el 75 % de los gatos, pero no se duermen de golpe: a ratos caen 2 juntos, unos segundos después 1, y luego pasan un minuto o dos sin que caiga ninguno.
+- El récord es la oleada en la que se pierde.
+- No se gana experiencia, igual que al jugar con una seed.
+
+### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
+
+- Sustituye al botón «Mejoras» del menú principal y del de pausa. Muestra una tarjeta por gato, y cada una abre sus ramas. En una partida también se abren desde el propio gato.
+- Seis huecos con una silueta y un candado anuncian los gatos que faltan, aunque todavía no existen. Son `Locked Cats`, en `Collection`: al añadir un gato hay que restar uno.
 
 ### Mapa y medidas (§9)
 
@@ -193,7 +210,7 @@ También son provisionales estas lecturas:
 ### Pantallas (§7, §8)
 
 - **Hecho en la 0.3.0:** inicio, carga, menú principal, ajustes (idioma y pantalla completa), mejoras y panel de la tropa. Abrir las mejoras o los ajustes pausa la partida.
-- **Flujo:** inicio (logo) → carga → menú principal → juego → modo libre. Ajustes y mejoras se abren desde el menú, el juego y el modo libre, y al cerrarse devuelven a la pantalla anterior.
+- **Flujo:** inicio (logo) → carga → menú principal → juego → modo libre. Ajustes y colección se abren desde el menú, el juego y el modo libre, y al cerrarse devuelven a la pantalla anterior.
 - **HUD:** pausa arriba a la izquierda; fase, oleada, vida y dinero arriba a la derecha.
 
 ### Tutorial (§9.1)
@@ -213,7 +230,7 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | 0.3.0 | Todas las interfaces y mejora individual de tropas | 4 semanas |
 | 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
 | **0.4.1** | Gatos que se distraen y obstáculos que se mueven. Añadida por Tomás el 30/12/2026 | Sin definir |
-| 0.5.0 | Modo libre. El resto, sin definir | Sin definir |
+| **0.5.0** | Coste de cada rama según su fuerza, colección de gatos y modo libre. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 

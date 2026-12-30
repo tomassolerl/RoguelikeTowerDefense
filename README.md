@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 4 tipos de gato con mejoras, progreso que se conserva entre partidas y mapas distintos cada vez.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.4.1, que ya está en `main`. La siguiente es la 0.5.0, con el modo libre, que está sin empezar.
+**Situación a 30/12/2026:** la última versión terminada es la 0.4.1, que ya está en `main`. La 0.5.0 está en curso: costes por rama, colección de gatos y modo libre.
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.3.0](#030-mejoras-e-interfaces) | Mejoras por ramas, experiencia guardada, menús y escena editable | [5](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/5) y [6](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/6) | 58 | En `main`, 29/12/2026 |
 | [0.4.0](#040-mapas-al-azar-seed-y-equilibrio) | Mapas al azar, seed, equilibrio, escenarios e interfaz nuevos | [7](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/7), [8](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/8) y [9](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/9) | 78 | En `main`, 30/12/2026 |
 | [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) | Gatos que se distraen y obstáculos que se mueven | [10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10) | 85 | En `main`, 30/12/2026 |
-| [0.5.0](#lo-que-viene) | Modo libre | — | — | Sin empezar |
+| [0.5.0](#lo-que-viene) | Costes por rama, colección y modo libre | — | — | En curso |
 
 ### Qué tiene el juego hoy
 
@@ -281,7 +281,7 @@ Colocando sin fijarse, se gana el 30 % con y sin distracciones. La primera victo
 
 ### Lo que viene
 
-- **0.5.0:** modo libre, con oleadas infinitas en el Campo de noche. El resto de la versión está sin definir.
+- **0.5.0, en curso:** coste de cada rama según su fuerza, colección de gatos y modo libre, con oleadas infinitas en el Campo de noche.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
 - **Por diseñar:** más gatos, enemigos y jefes, y las ramas B y C del flotador.
 
@@ -337,7 +337,7 @@ Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el j
 
 - **Pantallas:** están dentro de `Canvas`. Casi todas se guardan desactivadas: marca la casilla que hay junto a su nombre para verlas y editarlas, y desmarca `Menu` si las tapa. No importa cómo las dejes, porque el juego siempre empieza por el logo y el menú.
 - **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab. El ovillo y las tres zetas del gato dormido son `Yarn` y `Sleep`, dentro de `Cat`; los dos se guardan desactivados.
-- **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las pestañas de las mejoras, una por tropa de `balance.json`. Las tarjetas del árbol de mejoras sí están en la escena.
+- **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las de la colección, una por tropa de `balance.json`. Los huecos con candado de la colección son `Locked Cats`, en `Collection`, dentro de `Canvas`. Las tarjetas del árbol de mejoras sí están en la escena.
   - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura.
   - Los dibujos de `Sprites/Interface` van en modo **Sliced** con `Pixels Per Unit Multiplier` 1. La sombra está dentro del dibujo, así que el recuadro mide unas unidades más que lo que se ve.
   - El color de detrás de cada gato se elige en `Card Colors`, en `Catalog`.
@@ -406,6 +406,7 @@ En `balance.json`, dentro de cada tropa:
 - `experiencePerAttack`: puntos por ataque de un gato sin mejoras. En cada mejora, `experience` son los puntos por ataque desde que se compra.
 - `experienceWithTwo`, `experienceWithMore` y `experienceFloor`: parte de esos puntos que gana cada gato cuando hay dos en el mapa, lo que se multiplica por cada gato más y el mínimo.
 - `experienceCosts`: puntos que cuesta canjear una mejora de cada tier, del 1 al 5.
+- `branchCosts`: ramas que cuestan más o menos que eso. `share` multiplica el coste de sus mejoras: con 0,85 cuestan un 15 % menos.
 - `upgrades`: cada mejora tiene su `tier`, su `branch` (`a`, `b`, `c` o vacío en los tiers 1 y 2), su precio (`cost`) y los valores que cambia (`changes`). `textKey` es el código de su descripción, que recibe esos valores en orden. Su dibujo se asigna en el prefab del gato, en `Upgrades`, con el tier y la rama como `id` (`3a`).
 
 Una rama sin mejoras sale en el juego como «Próximamente». Las habilidades activas están en `abilities`, y `run.sellShare` es la parte del gasto que devuelve una venta.

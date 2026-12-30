@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using KingOfTheStreet.Core;
 using UnityEngine;
@@ -8,8 +7,8 @@ using UnityEngine.UI;
 namespace KingOfTheStreet.Game
 {
     /// <summary>
-    /// The tree of upgrades. It shows each type of troop, where experience unlocks upgrades for good, or the tree of
-    /// one troop of a run, where the unlocked ones are also bought for it.
+    /// The tree of upgrades of a type of troop, where experience unlocks them for good. When it opens from one troop of
+    /// a run, the unlocked ones are also bought for it.
     /// </summary>
     public sealed class UpgradesScreen : MonoBehaviour
     {
@@ -41,9 +40,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private GameObject moneyCard;
         [SerializeField] private LocalizedText money;
         [SerializeField] private LocalizedText experience;
-        [Tooltip("The tabs are created inside, one for each troop of balance.json.")]
-        [SerializeField] private Transform tabs;
-        [SerializeField] private UpgradeTab tabPrefab;
+        [Tooltip("Whose upgrades they are.")]
+        [SerializeField] private UpgradeTab tab;
         [SerializeField] private UpgradeCard[] cards;
         [SerializeField] private Branch[] branches;
 
@@ -57,7 +55,6 @@ namespace KingOfTheStreet.Game
         [SerializeField] private GameObject devButtons;
         [SerializeField] private ExperienceButton[] experienceButtons;
 
-        private readonly List<UpgradeTab> tabList = new List<UpgradeTab>();
         private GameData data;
         private Catalog catalog;
         private Progress progress;
@@ -75,17 +72,6 @@ namespace KingOfTheStreet.Game
             save = newSave;
             data = newData;
             catalog = newCatalog;
-            type = data.troops[0];
-            foreach (TroopData item in data.troops)
-            {
-                UpgradeTab tab = Instantiate(tabPrefab, tabs);
-                tab.Init(item, catalog.CatOf(item.id).Plain, catalog.CardColorOf(item.id), () =>
-                {
-                    type = item;
-                    Refresh();
-                });
-                tabList.Add(tab);
-            }
             foreach (UpgradeCard card in cards)
                 card.Button.onClick.AddListener(() => Click(UpgradeOf(card)));
 
@@ -97,12 +83,13 @@ namespace KingOfTheStreet.Game
             }
         }
 
-        /// <summary>Every type of troop.</summary>
-        public void Open(Progress currentProgress)
+        /// <summary>A type of troop, outside a run.</summary>
+        public void Open(Progress currentProgress, TroopData chosen)
         {
             progress = currentProgress;
             session = null;
             troop = null;
+            type = chosen;
             Refresh();
             gameObject.SetActive(true);
         }
@@ -147,13 +134,8 @@ namespace KingOfTheStreet.Game
         private void Refresh(UpgradeData toConfirm = null)
         {
             confirming = toConfirm;
-            title.Set(troop == null ? "menu.mejoras" : type.nameKey);
-            foreach (UpgradeTab tab in tabList)
-            {
-                tab.IsChosen = tab.Type == type;
-                // With one troop of a run, only its type stays.
-                tab.gameObject.SetActive(troop == null || tab.Type == type);
-            }
+            title.Set("menu.mejoras");
+            tab.Show(type, catalog.CatOf(type.id).Plain, catalog.CardColorOf(type.id));
             moneyCard.SetActive(troop != null);
             if (troop != null)
                 money.Set("hud.cifra", session.Money);
@@ -167,7 +149,7 @@ namespace KingOfTheStreet.Game
                     continue;
                 (UpgradeLook look, string text) = LookOf(upgrade);
                 card.Show(catalog.CatOf(type.id).PictureOf(upgrade), catalog.CardColorOf(type.id), UpgradeTexts.Describe(data, upgrade),
-                    look, text, (float)progress.ExperienceOf(type.id) / type.ExperienceFor(upgrade.tier), confirming == upgrade);
+                    look, text, (float)progress.ExperienceOf(type.id) / type.ExperienceFor(upgrade), confirming == upgrade);
             }
             foreach (Line line in lines)
             {
@@ -198,7 +180,7 @@ namespace KingOfTheStreet.Game
 
         private (UpgradeLook look, string text) LookOf(UpgradeData upgrade)
         {
-            int experienceCost = type.ExperienceFor(upgrade.tier);
+            int experienceCost = type.ExperienceFor(upgrade);
             if (CanUnlock(upgrade))
                 return (UpgradeLook.Action, Texts.Get(confirming == upgrade ? "mejora.confirmar" : "mejora.canjear", experienceCost));
             switch (StateOf(upgrade))

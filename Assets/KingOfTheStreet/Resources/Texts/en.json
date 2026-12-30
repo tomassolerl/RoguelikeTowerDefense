@@ -502,6 +502,18 @@
       "value": "New run"
     },
     {
+      "key": "menu.coleccion",
+      "value": "Collection"
+    },
+    {
+      "key": "coleccion.bloqueado",
+      "value": "Not unlocked yet"
+    },
+    {
+      "key": "coleccion.mejoras",
+      "value": "{0} of {1} upgrades"
+    },
+    {
       "key": "desarrollo.mapa",
       "value": "Difficulty {0} ({1} to {2})\nRoad: {3} cells\nHidden: {4}%\nTurns: {5}%"
     }

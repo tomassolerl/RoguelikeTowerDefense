@@ -169,12 +169,23 @@ namespace KingOfTheStreet.Core
         public string ability;
         /// <summary>Points of experience that its type spends to unlock one upgrade of each tier, in one branch.</summary>
         public int[] experienceCosts;
+        /// <summary>The branches that cost more or less than <see cref="experienceCosts"/>. The others cost just that.</summary>
+        public BranchCost[] branchCosts;
         public UpgradeData[] upgrades;
 
         /// <summary>How many upgrades it has. See <see cref="PhaseData.boostLevel"/>.</summary>
         [NonSerialized] internal int Level;
 
+        /// <summary>Before what its branch changes.</summary>
         public int ExperienceFor(int tier) => experienceCosts[tier - 1];
+
+        public int ExperienceFor(UpgradeData upgrade)
+        {
+            foreach (BranchCost cost in branchCosts ?? new BranchCost[0])
+                if (cost.branch == upgrade.branch)
+                    return (int)Math.Round(ExperienceFor(upgrade.tier) * (double)cost.share);
+            return ExperienceFor(upgrade.tier);
+        }
 
         internal TroopData Copy() => (TroopData)MemberwiseClone();
 
@@ -204,6 +215,15 @@ namespace KingOfTheStreet.Core
                 default: throw new ArgumentException("Unknown stat: " + change.stat);
             }
         }
+    }
+
+    /// <summary>How much experience the upgrades of one branch cost, compared with the usual.</summary>
+    [Serializable]
+    public sealed class BranchCost
+    {
+        public string branch;
+        /// <summary>With 0.85, they cost 15 % less.</summary>
+        public float share;
     }
 
     /// <summary>

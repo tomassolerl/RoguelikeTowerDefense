@@ -79,7 +79,8 @@ Los sprites de `Interface` tienen los bordes puestos: úsalos en modo Sliced con
 | `selection` | Marco amarillo de lo elegido, 6 unidades por fuera |
 | `bar_frame`, `bar_fill` | Barra de progreso. El relleno es blanco: tíñelo de `#E8A21C` |
 | `dot` | Oleadas, 10 en fila. Verde `#2E7D46` superada, amarillo `#F7C53F` en curso, `#FFF3D6` pendiente y rojo `#C93A2E` el jefe, que es más grande |
-| `fish_pattern` | Fondo de Mejoras, en modo Tiled |
+| `fish_pattern` | Fondo de Mejoras y de Colección, en modo Tiled |
+| `cat_silhouette`, `Icons/lock` | Gatos por desbloquear, en Colección. Añadidos en la 0.5.0 |
 | `menu_background`, `crown` | Menú principal. Los gatos, los enemigos y el comedero son los sprites del juego |
 | `Icons/` | Moneda, pausa, velocidades y datos de la tropa |
 
