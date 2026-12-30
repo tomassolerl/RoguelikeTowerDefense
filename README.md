@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.7.5, que ya está en `main`. La 0.8.0 está programada, a falta de que Tomás la pruebe. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 30/12/2026:** la última versión terminada es la 0.8.0, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.7.3](#073-jefes-del-parque) | Los 4 jefes del Parque | [32](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/32) | 179 | En `main`, 30/12/2026 |
 | [0.7.4](#074-jefes-del-campo) | Los 4 jefes del Campo | [33](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/33) | 193 | En `main`, 30/12/2026 |
 | [0.7.5](#075-enemigos-comunes-nuevos) | 6 enemigos comunes nuevos, aparición por fases y «Por descubrir» en las estadísticas | [36](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/36) | 213 | En `main`, 30/12/2026 |
-| [0.8.0](#080-música-y-sonido) | Música por capas, 23 efectos y dos volúmenes | [37](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/37) | 219 | En pruebas |
+| [0.8.0](#080-música-y-sonido) | Música por capas, 23 efectos y dos volúmenes | [37](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/37) | 219 | En `main`, 30/12/2026 |
 
 ### Qué tiene el juego hoy
 
@@ -610,7 +610,7 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 ### 0.8.0: música y sonido
 
-[PR 37](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/37), en pruebas.
+[PR 37](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/37), 30/12/2026.
 
 **Añadido**
 
@@ -618,9 +618,27 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 - **Efectos:** 23, para los ataques, los enemigos debilitados, las presas que escapan, los momentos de la partida y los botones. Los que se repiten cambian un poco de tono cada vez y tienen un límite, para que muchos gatos a la vez no cansen.
 - **Ajustes:** un volumen para la música y otro para los efectos, de 0 a 100. Se oyen al moverlos, también en pausa, y se conservan al cerrar el juego.
 
+- **Desarrollo:** la tecla C oculta y vuelve a mostrar los botones amarillos. No existe en la versión final.
+
 Las pistas las eligió Tomás y las generó Claude: ver [Sonidos](#sonidos).
 
-**Comprobado:** 219 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Se ha calculado la mezcla de 15 gatos a velocidad rápida: los efectos quedan unos 5 dB por encima de la música y nada satura con los volúmenes iniciales. Nadie lo ha oído todavía dentro del juego.
+**Valores, provisionales**
+
+| Qué | Valor |
+|---|---|
+| Volumen inicial | Música, 60; efectos, 70 |
+| Fundidos | 0,5 segundos entre capas y 1 entre fases |
+| Con jefe | La música va un 6 % más rápida y aguda |
+| Partida parada | La música baja al 50 % |
+| Tono de los efectos que se repiten | Al azar, entre 0,93 y 1,07 |
+| Límite de efectos | 4 iguales y 16 en total; el mismo, cada 0,06 segundos como mínimo |
+
+**Cambios durante el desarrollo**
+
+- Los gatos y enemigos sin efecto propio usan el de otro parecido: el Surfista, el del flotador; el Cometa, el del básico; el OVNI, el del Puntero Láser, y los enemigos nuevos, el del ratón o el del pájaro. El Músico y los efectos de los jefes no suenan.
+- La tecla C la pidió Tomás mientras probaba la versión.
+
+**Comprobado:** 219 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Se ha calculado la mezcla de 15 gatos a velocidad rápida: los efectos quedan unos 5 dB por encima de la música y nada satura con los volúmenes iniciales.
 
 ### Lo que viene
 
@@ -628,6 +646,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 
 | Versión | Qué traerá |
 |---|---|
+| 0.8.1 | 56 sonidos nuevos |
 | 0.8.5 | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. También el inicio, el candado que se rompe y el gato dormido |
 | 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
 | 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA |
