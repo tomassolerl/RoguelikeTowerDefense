@@ -711,9 +711,9 @@ Vienen de [Google Fonts](https://github.com/google/fonts). Nunito se publica com
 
 ### Sonidos
 
-Las 15 pistas de música y los 23 efectos de `Assets/KingOfTheStreet/Resources/Audio` son propios. **Ninguno usa grabaciones, muestras ni melodías de terceros, así que no dependen de ninguna licencia externa.**
+Las 15 pistas de música, los 73 efectos y los 5 ambientes de `Assets/KingOfTheStreet/Resources/Audio` son propios. **Ninguno usa grabaciones, muestras ni melodías de terceros, así que no dependen de ninguna licencia externa.**
 
-- **Autoría:** los generó Claude, una IA, con el código de [Design/Sonido/audio.js](Design/Sonido/audio.js), y los eligió Tomás.
+- **Autoría:** los generó Claude, una IA, con el código de [audio.js](Design/Sonido/audio.js) y [extra.js](Design/Sonido/extra.js), y los eligió Tomás.
 - **Uso comercial:** se pueden usar y distribuir con el juego, también en itch.io, sin pagar ni citar a nadie. Al publicarlo hay que declarar el uso de IA.
 - **Uso por otras personas:** el repositorio no tiene una licencia que lo autorice, tampoco para los sonidos.
 
@@ -750,6 +750,66 @@ Las 15 pistas de música y los 23 efectos de `Assets/KingOfTheStreet/Resources/A
 | `new_cat.wav` | Gato nuevo | Propia, sin licencia de terceros |
 | `phase_cleared.wav` | Fase superada | Propia, sin licencia de terceros |
 | `defeat.wav` | Derrota | Propia, sin licencia de terceros |
+| `kite_attack.wav` | Ataque del Cometa | Propia, sin licencia de terceros |
+| `surf_attack.wav` | Ataque del Surfista | Propia, sin licencia de terceros |
+| `ufo_attack.wav` | Ataque del OVNI | Propia, sin licencia de terceros |
+| `stone_hit.wav` | Golpe de la piedra o el corcho | Propia, sin licencia de terceros |
+| `ball_hit.wav` | Choque de la bola de Bolos | Propia, sin licencia de terceros |
+| `boss_weakened.wav` | Jefe debilitado | Propia, sin licencia de terceros |
+| `wolf_howl.wav` | Aullido del lobo | Propia, sin licencia de terceros |
+| `crow_fly.wav` | Vuelo del cuervo | Propia, sin licencia de terceros |
+| `umbrella_open.wav` | Paraguas que se abre | Propia, sin licencia de terceros |
+| `net_catch.wav` | Red de la perrera | Propia, sin licencia de terceros |
+| `toy_car_horn.wav` | Claxon del coche teledirigido | Propia, sin licencia de terceros |
+| `danger.wav` | Alarma de derrota cercana | Propia, sin licencia de terceros |
+| `countdown.wav` | Cuenta atrás de la oleada | Propia, sin licencia de terceros |
+| `victory.wav` | Victoria final | Propia, sin licencia de terceros |
+| `ability_hunt.wav` | Caza | Propia, sin licencia de terceros |
+| `ability_bombardment.wav` | Bombardeo | Propia, sin licencia de terceros |
+| `ability_bile.wav` | Bilis | Propia, sin licencia de terceros |
+| `ability_big_wave.wav` | Gran ola | Propia, sin licencia de terceros |
+| `ability_strike.wav` | Pleno | Propia, sin licencia de terceros |
+| `ability_red_dot.wav` | Punto rojo | Propia, sin licencia de terceros |
+| `ability_concert.wav` | Concierto | Propia, sin licencia de terceros |
+| `ability_whirl.wav` | Torbellino | Propia, sin licencia de terceros |
+| `ability_party.wav` | Fiesta en la playa | Propia, sin licencia de terceros |
+| `ability_mothership.wav` | Nave nodriza | Propia, sin licencia de terceros |
+| `vacuum_hum.wav` | Zumbido del robot aspirador | Propia, sin licencia de terceros |
+| `poodle_dash.wav` | Acelerón del caniche | Propia, sin licencia de terceros |
+| `mop_push.wav` | Fregona que mueve a un gato | Propia, sin licencia de terceros |
+| `truck_bag.wav` | Bolsa del camión de la basura | Propia, sin licencia de terceros |
+| `parcel_drop.wav` | Paquete del repartidor | Propia, sin licencia de terceros |
+| `loud_car_beat.wav` | Ritmo del coche con música | Propia, sin licencia de terceros |
+| `kid_laugh.wav` | Risa del niño | Propia, sin licencia de terceros |
+| `bulldog_bark.wav` | Ladrido del bulldog | Propia, sin licencia de terceros |
+| `scarecrow_whisper.wav` | Susurro del espantapájaros | Propia, sin licencia de terceros |
+| `tractor_engine.wav` | Motor del tractor | Propia, sin licencia de terceros |
+| `bear_eat.wav` | Oso que come | Propia, sin licencia de terceros |
+| `bear_drops_pot.wav` | Oso que pierde el tarro | Propia, sin licencia de terceros |
+| `coat_open.wav` | Gabardina que se abre | Propia, sin licencia de terceros |
+| `pigeon_coo.wav` | Arrullo de las palomas | Propia, sin licencia de terceros |
+| `hamster_roll.wav` | Bola del hámster rodando | Propia, sin licencia de terceros |
+| `duck_quack.wav` | Graznido del pato | Propia, sin licencia de terceros |
+| `vole_dig.wav` | Topillo que se entierra | Propia, sin licencia de terceros |
+| `vole_surface.wav` | Topillo que sale | Propia, sin licencia de terceros |
+| `egg_laid.wav` | Huevo que se pone | Propia, sin licencia de terceros |
+| `egg_hatch.wav` | Huevo que se abre | Propia, sin licencia de terceros |
+| `enemy_new.wav` | Enemigo nuevo | Propia, sin licencia de terceros |
+| `prop_move.wav` | Mover un obstáculo | Propia, sin licencia de terceros |
+| `shop_open.wav` | Abrir la tienda | Propia, sin licencia de terceros |
+| `shop_close.wav` | Cerrar la tienda | Propia, sin licencia de terceros |
+| `upgrade_ready.wav` | Mejora lista para canjear | Propia, sin licencia de terceros |
+| `record.wav` | Récord nuevo | Propia, sin licencia de terceros |
+
+Los 50 últimos, desde `kite_attack.wav`, y los ambientes son para la 0.8.1.
+
+| Ambiente (`Audio/Ambient`) | Fase y contenido | Licencia |
+|---|---|---|
+| `ambient_house.wav` | Casa: reloj y nevera | Propia, sin licencia de terceros |
+| `ambient_street.wav` | Calle: tráfico lejano | Propia, sin licencia de terceros |
+| `ambient_park.wav` | Parque: agua y hojas | Propia, sin licencia de terceros |
+| `ambient_countryside.wav` | Campo: viento | Propia, sin licencia de terceros |
+| `ambient_night.wav` | Campo de noche: búhos y grillos | Propia, sin licencia de terceros |
 
 Si se añade un sonido de terceros, su autoría, su origen y su licencia se anotan aquí. Debe ser gratuito y permitir el uso comercial.
 

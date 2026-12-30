@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Los sonidos que faltan</title>
+<meta name="claude:search" content="Página para escuchar y elegir 56 efectos de sonido más de un tower defense de gatos: ataques, avisos de jefes, habilidades, enemigos, interfaz y ambiente. Cada efecto tiene dos versiones y se puede oír sobre la música de cada fase. Se marcan los favoritos y se copia la selección.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2B1D1B;--paper:#FFF3D6;--sky:#8FC7E8;--red:#C93A2E;--yellow:#F7C53F;--green:#2E7D46;--lilac:#C9A6DC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:700 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,select{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(34px,6vw,52px);margin:0}h2{font-size:clamp(26px,4vw,36px);margin:0}
+p{margin:6px 0 0;max-width:68ch}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}.band>*{max-width:1180px;margin-inline:auto}
+.sky,#groups .band:nth-child(4){background:var(--sky)}#groups .band:nth-child(2){background:var(--yellow)}#groups .band:nth-child(5){background:var(--lilac)}#groups .band:nth-child(6){background:#F9DDB0}
+#end{background:var(--green);color:#fff}
+button,select{font-size:17px;min-height:44px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+:focus-visible{outline:4px solid #1d4f91;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top{justify-content:space-between;margin-bottom:12px}
+.bar{position:sticky;top:0;z-index:3;background:#fff;border-bottom:3px solid var(--ink);padding:10px max(5vw,16px)}
+label{display:flex;align-items:center;gap:8px}input[type=range]{width:110px;min-height:44px;accent-color:var(--red)}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px}
+.s{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;background:#FFFBF0;border:3px solid var(--ink);border-radius:18px;padding:12px}
+.s img{width:64px;height:64px;object-fit:contain}.s.no{grid-template-columns:minmax(0,1fr)}
+.s b{font:400 19px/1.15 "Lilita One",sans-serif;display:block}.s small{font-size:14px;display:block}
+.v{grid-column:1/-1;display:flex;gap:8px;margin-top:auto}.o{display:flex;flex:1}.o button{box-shadow:none;font-size:16px}
+.o button:first-child{flex:1;border-radius:14px 0 0 14px;padding-inline:4px}.o button:last-child{border-left:0;border-radius:0 14px 14px 0;width:44px;padding:0;font-family:Nunito,sans-serif;font-size:20px}
+.none{box-shadow:none;font-size:16px;padding-inline:10px}
+.on{background:var(--yellow)!important}
+[data-k][aria-pressed=true]{background:var(--green);color:#fff}.none[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:700px){.bar{position:static}}@media(max-width:480px){.v{gap:6px}.o button:last-child{width:36px}.o button:first-child,.none{font-size:15px}.none{padding-inline:6px}}
+#sum{white-space:pre-wrap;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:14px;margin-block:16px;user-select:all}
+</style></head><body>
+<div class="bar row">
+<label for="bg">Música de fondo <select id="bg"></select></label>
+<label for="mood"><input type="checkbox" id="mood" style="width:24px;height:24px;accent-color:var(--red)"> Con jefe</label>
+<label for="vm">Música <input type="range" id="vm" min="0" max="100" value="45"></label>
+<label for="vs">Efectos <input type="range" id="vs" min="0" max="100" value="70"></label>
+<button id="stop">Parar todo</button><span id="now" role="status"></span>
+</div>
+<section class="band sky">
+<h1>Los sonidos que faltan</h1>
+<p>Son 56 más. Los efectos tienen dos versiones: Juguete, redondo y de dibujos animados, y Casero, de golpes, roces y voces. El ambiente tiene una por zona. Pulsa el nombre para oírlo, ✓ para elegirlo y «Ninguno» si prefieres que ahí no suene nada.</p>
+<p>Los que suenan a menudo se oyen 5 veces, al ritmo de la partida. Los continuos siguen hasta que los vuelves a pulsar. Pon música de fondo para comprobar que no se tapan.</p>
+<div class="row" style="margin-top:16px"><button id="best">Usar la propuesta de Claude</button><button data-all="0">Todo Juguete</button><button data-all="1">Todo Casero</button></div>
+</section>
+<div id="groups" style="display:contents"></div>
+<section class="band" id="end">
+<h2>Tu selección</h2>
+<p id="count"></p>
+<div id="sum"></div>
+<div class="row"><button id="copy">Copiar la selección</button><button id="clear">Borrar la selección</button></div>
+<p>Se guarda en este navegador. Cópiala y pégala en el chat.</p>
+</section>
+<script src="audio.js"></script><script src="extra.js"></script>
+<script>{
+const $ = i => document.getElementById(i), KEY = 'kots-sonido-2', ALL = Object.keys(MORE), wait = ms => new Promise(r => setTimeout(r, ms));
+let st = { s: {}, vm: 45, vs: 70 };
+try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const vol = v => (v / 100) ** 1.6 * 1.3, bufs = {}, tracks = {}, live = new Map(), loops = new Map();
+let ac, gm, gs, song = null, ask = 0, run = 0;
+function audio() {
+  if (!ac) { ac = new AudioContext(); const l = ac.createDynamicsCompressor(); l.threshold.value = -8; l.ratio.value = 8; l.connect(ac.destination); gm = ac.createGain(); gs = ac.createGain(); gm.connect(l); gs.connect(l); gm.gain.value = vol(st.vm); gs.gain.value = vol(st.vs); }
+  if (ac.state !== 'running') ac.resume();
+}
+const buf = (x, r) => { const b = ac.createBuffer(1, x.length, r); b.copyToChannel(x, 0); return b; };
+const load = async (id, i) => bufs[id + i] ||= buf(await renderExtra(id, i), 44100);
+const btn = (id, i) => document.querySelector(`[data-s="${id}"][data-f="${i}"]`);
+function shot(b, v, vary) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = v; if (vary) s.playbackRate.value = 0.93 + Math.random() * 0.14; s.connect(g).connect(gs); s.start(); live.set(s, 1); s.onended = () => live.delete(s); return s; }
+function offLoop(key) { const l = loops.get(key); if (!l) return false; l.g.gain.setTargetAtTime(0, ac.currentTime, 0.08); l.s.stop(ac.currentTime + 0.5); loops.delete(key); l.el.classList.remove('on'); return true; }
+async function play(id, i) {
+  audio(); const key = id + i, m = MORE[id], el = btn(id, i);
+  if (offLoop(key)) return 0;
+  const b = await load(id, i);
+  if (m.make[i].L) {
+    for (const k of [...loops.keys()]) if (k.startsWith(id)) offLoop(k);
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(m.v, ac.currentTime, 0.15); s.connect(g).connect(gs); s.start(); loops.set(key, { s, g, el }); el.classList.add('on'); return 3500;
+  }
+  const n = m.rep ? 5 : 1, me = run; el.classList.add('on');
+  (async () => { for (let k = 0; k < n && me === run; k++) { shot(b, m.v, n > 1 && id !== 'countdown'); if (n > 1) await wait(m.rep * 1000); } if (n === 1) await wait(b.duration * 1000); el.classList.remove('on'); })();
+  return n > 1 ? n * m.rep * 1000 : b.duration * 1000;
+}
+function endSong() { ask++; if (song) song.forEach(({ s, g }) => { g.gain.setTargetAtTime(0, ac.currentTime, 0.08); s.stop(ac.currentTime + 0.5); }); song = null; $('now').textContent = ''; }
+async function sing() {
+  audio(); endSong(); const id = $('bg').value, me = ask; if (!id) return;
+  const t = TRACKS.find(t => t.id === id); $('now').textContent = 'Preparando la música…'; await wait(30);
+  tracks[id] ||= await renderTrack(t); if (me !== ask) return;
+  const at = ac.currentTime + 0.05, boss = $('mood').checked;
+  song = ['calm', 'beat', 'boss'].map(p => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf(tracks[id][p], RATE); s.loop = true; s.playbackRate.value = boss ? 1.06 : 1; g.gain.value = p === 'boss' && !boss ? 0 : 1; s.connect(g).connect(gm); s.start(at); return { s, g, p }; });
+  $('now').textContent = `Suena ${t.name}`;
+}
+function halt() { run++; [...loops.keys()].forEach(offLoop); live.forEach((_, s) => s.stop()); document.querySelectorAll('[data-run]').forEach(b => b.textContent = 'Oír todos'); document.querySelectorAll('.on').forEach(b => b.classList.remove('on')); }
+
+$('bg').innerHTML = '<option value="">Ninguna</option>' + [['patio-casa', 'Casa'], ['patio', 'Calle'], ['patio-parque', 'Parque'], ['patio-campo', 'Campo'], ['patio-noche', 'Modo infinito']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+$('groups').innerHTML = EXTRA.map(([g, note, l], gi) => `<section class="band"><div class="row top"><div><h2>${g}</h2>${note ? `<p>${note}</p>` : ''}</div><button data-run="${gi}">Oír todos</button></div><div class="list">${l.map(([id, n, when, img, , , make]) => `<div class="s${img ? '' : ' no'}">${img ? `<img src="img/${img}.png" alt="">` : ''}<div><b>${n}</b>${when ? `<small>${when}</small>` : ''}</div><div class="v">${make.map((_, i) => { const f = make.length > 1 ? STYLES[i] : 'Escuchar'; return `<div class="o"><button data-s="${id}" data-f="${i}" aria-label="Oír ${n}, ${f}">${f}</button><button data-k="${id}" data-f="${i}" aria-label="Elegir ${f} para ${n}">✓</button></div>`; }).join('')}<button class="none" data-k="${id}" data-f="-1">Ninguno</button></div></div>`).join('')}</div></section>`).join('');
+
+function text() {
+  const names = f => ALL.filter(f).map(id => MORE[id].name + (id.startsWith('ambient') ? ' (ambiente)' : '')).join(', '), one = id => MORE[id].make.length === 1;
+  return [['Juguete', id => !one(id) && st.s[id] === 0], ['Casero', id => st.s[id] === 1], ['Ambiente', id => one(id) && st.s[id] === 0], ['Ninguno', id => st.s[id] === -1], ['Sin elegir', id => st.s[id] == null]].map(([t, f]) => [t, names(f)]).filter(([, n]) => n).map(([t, n]) => `${t}: ${n}`).join('\n');
+}
+function draw() { document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', st.s[b.dataset.k] === +b.dataset.f)); $('sum').textContent = text(); $('count').textContent = `Has decidido ${ALL.filter(id => st.s[id] != null).length} de ${ALL.length}.`; save(); }
+const setAll = f => { ALL.forEach(id => st.s[id] = f(id)); draw(); };
+document.body.addEventListener('click', async e => {
+  const b = e.target.closest('button'), d = b?.dataset; if (!d) return;
+  if (d.s) play(d.s, +d.f);
+  else if (d.k) { if (st.s[d.k] === +d.f) delete st.s[d.k]; else st.s[d.k] = +d.f; draw(); }
+  else if (d.all) setAll(id => MORE[id].make.length > 1 ? +d.all : 0);
+  else if (d.run) {
+    const was = b.textContent === 'Parar'; halt(); if (was) return;
+    b.textContent = 'Parar'; const me = run;
+    for (const [id] of EXTRA[d.run][2]) { const f = st.s[id] >= 0 ? st.s[id] : MORE[id].best; btn(id, f).closest('.s').scrollIntoView({ block: 'nearest' }); const ms = await play(id, f); if (me !== run) { offLoop(id + f); return; } await wait(ms + 350); if (me !== run) return; offLoop(id + f); }
+    b.textContent = 'Oír todos';
+  }
+});
+$('best').onclick = () => setAll(id => MORE[id].best);
+$('clear').onclick = () => { st.s = {}; draw(); };
+$('stop').onclick = () => { halt(); endSong(); $('bg').value = ''; };
+$('bg').onchange = sing;
+$('mood').onchange = () => { if (song) song.forEach(({ s, g, p }) => { const on = $('mood').checked; s.playbackRate.setTargetAtTime(on ? 1.06 : 1, ac.currentTime, 0.3); if (p === 'boss') g.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, 0.25); }); };
+$('vm').value = st.vm; $('vs').value = st.vs;
+$('vm').oninput = e => { st.vm = +e.target.value; if (gm) gm.gain.value = vol(st.vm); save(); };
+$('vs').oninput = e => { st.vs = +e.target.value; if (gs) gs.gain.value = vol(st.vs); save(); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(text()); $('copy').textContent = 'Copiada'; } catch { $('copy').textContent = 'Selecciona el texto y cópialo'; } setTimeout(() => $('copy').textContent = 'Copiar la selección', 2500); };
+draw();
+}</script>
+</body></html>

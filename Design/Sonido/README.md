@@ -57,3 +57,18 @@ Están en `Audio/Effects`, en WAV mono de 44,1 kHz. Todos se han grabado con una
 | `new_cat` | Gato nuevo | Arcade | 0,9 |
 | `phase_cleared` | Fase superada | Casero | 0,9 |
 | `defeat` | Derrota | Juguete | 0,8 |
+
+## Sonidos de la 0.8.1
+
+Son 55 más, que eligió Tomás el 30/12/2026 y todavía no usa el juego. El encargo para integrarlos, con el momento y el volumen de cada uno, está en [PROMPT-0.8.1.md](PROMPT-0.8.1.md).
+
+- **Escucharlos:** `faltan.html`. Los genera `extra.js`, que usa las piezas de `audio.js`.
+- **Grabarlos otra vez:** `exportar.py`, con `http://127.0.0.1:8792/#nuevos` para no tocar los demás.
+- **Formato:** 50 en `Audio/Effects`, en WAV mono de 44,1 kHz sin comprimir, y 5 en `Audio/Ambient`, que Unity comprime.
+- **Se repiten sin corte:** `vacuum_hum`, `loud_car_beat`, `tractor_engine`, `hamster_roll` y los cinco ambientes.
+- **Descartado:** «Gato que se despierta».
+
+| Estilo | Archivos |
+|---|---|
+| Juguete | `kite_attack`, `ufo_attack`, `ball_hit`, `toy_car_horn`, `danger`, `countdown`, `ability_bile`, `ability_strike`, `ability_concert`, `truck_bag`, `kid_laugh`, `bulldog_bark`, `scarecrow_whisper`, `hamster_roll`, `egg_hatch`, `prop_move`, `shop_open`, `shop_close` |
+| Casero | `surf_attack`, `stone_hit`, `boss_weakened`, `wolf_howl`, `crow_fly`, `umbrella_open`, `net_catch`, `victory`, `ability_hunt`, `ability_bombardment`, `ability_big_wave`, `ability_red_dot`, `ability_whirl`, `ability_party`, `ability_mothership`, `vacuum_hum`, `poodle_dash`, `mop_push`, `parcel_drop`, `loud_car_beat`, `tractor_engine`, `bear_eat`, `bear_drops_pot`, `coat_open`, `pigeon_coo`, `duck_quack`, `vole_dig`, `vole_surface`, `egg_laid`, `enemy_new`, `upgrade_ready`, `record` |
