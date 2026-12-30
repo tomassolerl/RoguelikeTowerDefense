@@ -44,17 +44,39 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public static class WaveGenerator
     {
-        public static List<Spawn> Create(GameData data, PhaseData phase, int waveIndex, Random random)
+        /// <param name="bossRandom">Only for the boss, so that nothing about it changes the enemies before it.</param>
+        /// <param name="onlyBoss">Only for development: this one comes, whatever the numbers say.</param>
+        public static List<Spawn> Create(GameData data, PhaseData phase, int waveIndex, Random random, Random bossRandom, string onlyBoss = null)
         {
-            bool isLast = waveIndex == phase.waves.Length - 1;
-            return Create(data, phase, phase.waves[waveIndex], isLast ? phase.bosses : new string[0], 1f, random);
+            WaveData wave = phase.waves[waveIndex];
+            List<Spawn> spawns = Create(data, phase, wave, random, out float delay);
+            if (waveIndex == phase.waves.Length - 1 && phase.bosses.Length > 0)
+                spawns.Add(new Spawn(PickBoss(data, phase.bosses, bossRandom, onlyBoss), null, wave, phase.boostLevel, delay, true));
+            return spawns;
         }
 
         /// <param name="waveIndex">Starts at zero, and has no end.</param>
-        public static List<Spawn> CreateEndless(GameData data, int waveIndex, Random random)
+        /// <param name="bossRandom">Only for the boss.</param>
+        public static List<Spawn> CreateEndless(GameData data, int waveIndex, Random random, Random bossRandom, string onlyBoss = null)
         {
-            string[] bosses = data.endless.HasBoss(waveIndex) ? AllBosses(data) : new string[0];
-            return Create(data, data.endless.phase, data.endless.WaveAt(waveIndex), bosses, data.endless.bossHealth, random);
+            EndlessData endless = data.endless;
+            WaveData wave = endless.WaveAt(waveIndex);
+            List<Spawn> spawns = Create(data, endless.phase, wave, random, out float delay);
+            string[] bosses = AllBosses(data);
+            if (endless.HasBoss(waveIndex) && bosses.Length > 0)
+            {
+                EnemyData boss = PickBoss(data, bosses, bossRandom, onlyBoss);
+                VariantData variant = PickVariant(data.BossVariants(), endless.BossVariantChanceAt(waveIndex), bossRandom);
+                spawns.Add(new Spawn(boss, variant, wave, endless.phase.boostLevel, delay, true, endless.bossHealth));
+            }
+            return spawns;
+        }
+
+        // It always takes a number, so that what comes after does not change with the boss that development asks for.
+        private static EnemyData PickBoss(GameData data, string[] bosses, Random random, string only)
+        {
+            string picked = bosses[random.Next(bosses.Length)];
+            return data.Enemy(only ?? picked);
         }
 
         private static string[] AllBosses(GameData data)
@@ -67,13 +89,13 @@ namespace KingOfTheStreet.Core
             return bosses.ToArray();
         }
 
-        /// <param name="bosses">One of them, chosen at random, closes the wave. Empty for none.</param>
-        private static List<Spawn> Create(GameData data, PhaseData phase, WaveData wave, string[] bosses, float bossHealth, Random random)
+        /// <param name="delay">Seconds before a boss would come out.</param>
+        private static List<Spawn> Create(GameData data, PhaseData phase, WaveData wave, Random random, out float delay)
         {
             var spawns = new List<Spawn>();
             int points = wave.points;
             int last = -1;
-            float delay = 0f;
+            delay = 0f;
             while (points > 0)
             {
                 last = NextPattern(data.patterns.Length, last, random);
@@ -95,12 +117,6 @@ namespace KingOfTheStreet.Core
                     delay = pattern.gap * wave.spawnInterval;
                 }
                 delay = pattern.pause * wave.spawnInterval;
-            }
-
-            if (bosses.Length > 0)
-            {
-                EnemyData boss = data.Enemy(bosses[random.Next(bosses.Length)]);
-                spawns.Add(new Spawn(boss, null, wave, phase.boostLevel, delay, true, bossHealth));
             }
             return spawns;
         }

@@ -15,7 +15,10 @@ namespace KingOfTheStreet.Core
         public float Speed { get; }
         public bool FliesHigh => Variant != null && Variant.fliesHigh;
         public bool IsSlowed => slowLeft > 0f;
-        internal float CurrentSpeed => IsLifted ? 0f : Speed * (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
+        internal float CurrentSpeed => IsLifted ? 0f : Speed * (IsDashing ? Data.dashSpeed : 1f) *
+            (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
+        /// <summary>Whether it is running, as some bosses do. What slows it down also slows its run.</summary>
+        public bool IsDashing => dashLeft > 0f;
         /// <summary>Whether any troop hurts it more than usual.</summary>
         public bool IsWet => wetLeft > 0f;
         /// <summary>Whether it is in the air. It does not move until it is left farther back.</summary>
@@ -57,9 +60,14 @@ namespace KingOfTheStreet.Core
         private float liftWait;
         private float liftTime;
         internal float PushWait;
+        /// <summary>What it does along the road, if it is a boss that does something.</summary>
+        internal readonly BossPlan Plan;
+        private float dashLeft;
 
-        internal Enemy(Spawn spawn, Point position)
+        /// <param name="plan">Null for one that only walks.</param>
+        internal Enemy(Spawn spawn, Point position, BossPlan plan = null)
         {
+            Plan = plan;
             Data = spawn.Enemy;
             Variant = spawn.Variant;
             IsBoss = spawn.IsBoss;
@@ -69,6 +77,8 @@ namespace KingOfTheStreet.Core
             Speed = spawn.Speed;
             Position = position;
         }
+
+        internal void Dash() => dashLeft = Data.dashTime;
 
         /// <summary>Slowness does not add up: the strongest one stays, and each hit starts the time again.</summary>
         internal void Slow(float amount, float seconds, float damagePerSecond, int level)
@@ -134,6 +144,7 @@ namespace KingOfTheStreet.Core
             PushWait = Math.Max(0f, PushWait - seconds);
             wetLeft = Math.Max(0f, wetLeft - seconds);
             stopLeft = Math.Max(0f, stopLeft - seconds);
+            dashLeft = Math.Max(0f, dashLeft - seconds);
             liftWait = Math.Max(0f, liftWait - seconds);
             if (IsLifted)
             {
@@ -155,7 +166,11 @@ namespace KingOfTheStreet.Core
         public TroopData Data { get; private set; }
         public Cell Cell { get; internal set; }
         /// <summary>It does not attack until the player moves it.</summary>
-        public bool IsDistracted { get; internal set; }
+        public bool IsDistracted { get; private set; }
+        /// <summary>The last wave of the phase in which it fell asleep. Negative for none.</summary>
+        internal int SleptInWave { get; private set; } = -1;
+        /// <summary>Seconds before it can fall asleep again, in the endless mode.</summary>
+        internal float RestLeft;
         /// <summary>Where it was placed. The ones that move have their base there.</summary>
         public Point Position => new Point(Cell.x, Cell.y);
         /// <summary>Where the cat is now, and where it attacks from.</summary>
@@ -212,6 +227,24 @@ namespace KingOfTheStreet.Core
             Cell = cell;
             Center = body = Position;
             Spent = type.cost;
+        }
+
+        internal void FallAsleep(int wave)
+        {
+            IsDistracted = true;
+            SleptInWave = wave;
+            ShotsLeft = 0;
+            Beams.Clear();
+        }
+
+        /// <param name="rest">Seconds before it can fall asleep again.</param>
+        internal void WakeUp(float rest)
+        {
+            if (!IsDistracted)
+                return;
+            IsDistracted = false;
+            RestLeft = rest;
+            Beams.Clear();
         }
 
         internal void Add(UpgradeData upgrade)

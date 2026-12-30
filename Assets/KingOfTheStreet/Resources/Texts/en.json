@@ -226,6 +226,14 @@
       "value": "Go to wave {0}"
     },
     {
+      "key": "desarrollo.jefe",
+      "value": "Boss: {0}"
+    },
+    {
+      "key": "desarrollo.jefe_azar",
+      "value": "random"
+    },
+    {
       "key": "desarrollo.saltar_fase",
       "value": "Skip phase"
     },
@@ -856,6 +864,38 @@
     {
       "key": "enemigo.robot_aspirador",
       "value": "Robot vacuum"
+    },
+    {
+      "key": "enemigo.caniche",
+      "value": "Poodle"
+    },
+    {
+      "key": "enemigo.fregona",
+      "value": "Mop"
+    },
+    {
+      "key": "enemigo.coche_teledirigido",
+      "value": "Remote-control car"
+    },
+    {
+      "key": "jefe.robot_aspirador",
+      "value": "It is the slowest and the toughest."
+    },
+    {
+      "key": "jefe.caniche",
+      "value": "It sprints at two points of the road."
+    },
+    {
+      "key": "jefe.fregona",
+      "value": "As it goes by, it can push the cats beside it to another cell next to the road."
+    },
+    {
+      "key": "jefe.coche_teledirigido",
+      "value": "Along the road, it can put up to half of your cats to sleep."
+    },
+    {
+      "key": "jefe.titulo",
+      "value": "A boss is coming!"
     },
     {
       "key": "enemigo.con_sarten",

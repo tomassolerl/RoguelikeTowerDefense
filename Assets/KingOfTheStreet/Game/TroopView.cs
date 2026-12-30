@@ -17,6 +17,8 @@ namespace KingOfTheStreet.Game
         [Tooltip("How much it grows when it attacks.")]
         [SerializeField] private float attackGrowth = 0.18f;
         [SerializeField] private float leapTime = 0.45f;
+        [Tooltip("Seconds that it takes to slide to another cell when a boss moves it.")]
+        [SerializeField] private float slideTime = 0.35f;
 
         [Header("Only for the cats that move")]
         [Tooltip("What stays where the cat was placed. The player selects the cat there.")]
@@ -52,6 +54,8 @@ namespace KingOfTheStreet.Game
         private float attackLeft;
         private float leapLeft;
         private Vector2 leapTo;
+        private float slideLeft;
+        private Vector2 slideFrom;
         private float beamLeft;
         private float beamAlpha;
         /// <summary>Copies of the prefabs of the same name.</summary>
@@ -112,6 +116,13 @@ namespace KingOfTheStreet.Game
             leapTo = point;
         }
 
+        /// <summary>It slides to its cell from another one.</summary>
+        public void SlideFrom(Vector2 point)
+        {
+            slideLeft = slideTime;
+            slideFrom = point;
+        }
+
         public void Refresh(Troop troop)
         {
             if (level != troop.Level)
@@ -119,14 +130,17 @@ namespace KingOfTheStreet.Game
                 level = troop.Level;
                 body.sprite = PictureOf(troop);
             }
-            Vector2 home = BoardView.ToVector(troop.Body);
+            slideLeft = Mathf.Max(0f, slideLeft - Time.deltaTime);
+            Vector2 slide = (slideFrom - BoardView.ToVector(troop.Position)) * Mathf.SmoothStep(0f, 1f, slideLeft / slideTime);
+            // The ones that are flying do it by themselves. Only their base slides.
+            Vector2 home = BoardView.ToVector(troop.Body) + (troop.Data.flies && !troop.IsDistracted ? Vector2.zero : slide);
             leapLeft = Mathf.Max(0f, leapLeft - Time.deltaTime);
             float away = Mathf.Sin(leapLeft / leapTime * Mathf.PI);
             transform.localPosition = Vector2.Lerp(home, leapTo, away);
             body.sortingOrder = leapLeft > 0f || troop.Data.flies && !troop.IsDistracted
                 ? BoardView.HighFlyerOrder + 10
                 : BoardView.OrderAt(home.y);
-            PlaceStand(troop, home);
+            PlaceStand(troop, home, slide);
             attackLeft = Mathf.Max(0f, attackLeft - Time.deltaTime);
             float swing = Mathf.Sin(attackLeft / attackTime * Mathf.PI);
             transform.localScale = size * (1f + attackGrowth * swing);
@@ -136,11 +150,11 @@ namespace KingOfTheStreet.Game
             ShowBeam(troop);
         }
 
-        private void PlaceStand(Troop troop, Vector2 home)
+        private void PlaceStand(Troop troop, Vector2 home, Vector2 slide)
         {
             if (standView == null)
                 return;
-            Vector2 place = BoardView.ToVector(troop.Position);
+            Vector2 place = BoardView.ToVector(troop.Position) + slide;
             standView.transform.localPosition = place;
             standView.sortingOrder = BoardView.OrderAt(place.y) - 1;
             if (threadView == null)

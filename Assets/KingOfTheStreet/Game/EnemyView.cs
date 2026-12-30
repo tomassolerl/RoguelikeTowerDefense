@@ -28,6 +28,9 @@ namespace KingOfTheStreet.Game
         [Tooltip("Degrees that it leans to each side while it dances.")]
         [SerializeField] private float danceLean = 16f;
 
+        /// <summary>For the marks that it leaves behind when it runs.</summary>
+        public SpriteRenderer Body => body;
+
         private Vector3 size;
         private Vector3 fullBar;
         private Vector3 barPlace;

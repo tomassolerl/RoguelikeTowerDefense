@@ -20,7 +20,7 @@
     "bumpDistance": 0.4,
     "circuitHeight": 0.7,
     "propMoveWaves": [3, 7],
-    "generation": 6,
+    "generation": 7,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -375,7 +375,42 @@
       "health": 65,
       "speed": 0.65,
       "reward": 10,
-      "escapeCount": 1
+      "escapeCount": 1,
+      "detailKey": "jefe.robot_aspirador"
+    },
+    {
+      "id": "poodle",
+      "nameKey": "enemigo.caniche",
+      "health": 46,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.caniche",
+      "dashes": 2,
+      "dashSpeed": 6,
+      "dashTime": 0.5,
+      "dashFree": 5
+    },
+    {
+      "id": "mop",
+      "nameKey": "enemigo.fregona",
+      "health": 49,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.fregona",
+      "shoveChance": 0.25
+    },
+    {
+      "id": "toy_car",
+      "nameKey": "enemigo.coche_teledirigido",
+      "health": 48,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.coche_teledirigido",
+      "sleepShare": 0.5,
+      "sleepCats": 2
     }
   ],
   "variants": [
@@ -453,7 +488,10 @@
         { "enemy": "mouse", "weight": 100 }
       ],
       "bosses": [
-        "robot_vacuum"
+        "robot_vacuum",
+        "poodle",
+        "mop",
+        "toy_car"
       ],
       "boostLevel": 2,
       "distraction": { "minWaves": 1, "maxWaves": 2, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 1 },
@@ -586,7 +624,10 @@
     "lateBossFrom": 50,
     "lateBossEvery": 5,
     "bossHealth": 2,
+    "bossVariantChance": 0.2,
+    "moreBossVariants": 0.1,
+    "maxBossVariants": 0.6,
     "escapeFactor": 5,
-    "naps": { "maxShare": 0.75, "maxCats": 2, "minMoments": 2, "maxMoments": 3, "wavesPerMoment": 10, "minGap": 3, "maxGap": 8, "minRest": 60, "maxRest": 120 }
+    "naps": { "catRest": 60, "maxShare": 0.75, "maxCats": 2, "minMoments": 2, "maxMoments": 3, "wavesPerMoment": 10, "minGap": 3, "maxGap": 8, "minRest": 60, "maxRest": 120 }
   }
 }

@@ -133,19 +133,22 @@ namespace KingOfTheStreet.Game
             data.CommonEnemies().SelectMany(e => data.VariantsOf(e).Prepend(null).Select(v => (e, v))).ToArray());
 
         public void ShowBosses() => ShowWeakened(3, "estadisticas.total_jefes",
-            data.Bosses().Select(b => (b, (VariantData)null)).ToArray());
+            data.Bosses().Select(b => (b, (VariantData)null)).ToArray(), true);
 
-        private void ShowWeakened(int part, string totalCode, (EnemyData enemy, VariantData variant)[] kinds)
+        /// <param name="withVariants">Counts all the kinds of an enemy together.</param>
+        private void ShowWeakened(int part, string totalCode, (EnemyData enemy, VariantData variant)[] kinds, bool withVariants = false)
         {
+            int CountOf(EnemyData enemy, VariantData variant) => withVariants ? Counts.WeakenedOf(enemy) : Counts.WeakenedOf(enemy, variant);
+
             ShowPart(part, scroll.transform);
-            summary.Set(totalCode, kinds.Sum(k => Counts.WeakenedOf(k.enemy, k.variant)));
+            summary.Set(totalCode, kinds.Sum(k => CountOf(k.enemy, k.variant)));
             StatisticsCard[] all = Cards(cardList, cards, kinds.Length);
             for (int i = 0; i < kinds.Length; i++)
             {
                 (EnemyData enemy, VariantData variant) = kinds[i];
                 string enemyName = Texts.Get(enemy.nameKey);
                 all[i].Show(catalog.EnemyOf(enemy.id).PictureOf(variant), null, variant == null ? enemyName : Texts.Get(variant.nameKey, enemyName),
-                    "estadisticas.debilitado", Counts.WeakenedOf(enemy, variant));
+                    "estadisticas.debilitado", CountOf(enemy, variant));
             }
         }
 
