@@ -128,6 +128,13 @@ namespace KingOfTheStreet.Core
             }
         }
 
+        /// <summary>From 0 to 1: how much its damage on one of them has grown, out of the most that it can.</summary>
+        public float RampOn(Enemy enemy)
+        {
+            Beam beam = Beams.Find(b => b.Target == enemy);
+            return beam == null || Data.rampMax <= 0f ? 0f : Math.Min(1f, Data.ramp * beam.Time / Data.rampMax);
+        }
+
         internal Troop(TroopData type, Cell cell)
         {
             Type = Data = type;

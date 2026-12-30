@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using KingOfTheStreet.Core;
 
 /// <summary>Every public method is a test.</summary>
@@ -331,7 +332,7 @@ internal static class Tests
         True(data.variants.All(v => v.points > 0), "points of the variants");
         foreach (TroopData troop in data.troops)
         {
-            True(new[] { TroopData.TargetAll, TroopData.TargetFirst, TroopData.TargetNearest }.Contains(troop.target), "target of " + troop.id);
+            True(new[] { TroopData.TargetAll, TroopData.TargetFirst, TroopData.TargetNearest, TroopData.TargetStrongest }.Contains(troop.target), "target of " + troop.id);
             True(Program.HasSprite(troop.id), "no picture of " + troop.id);
             True(troop.projectileSpeed <= 0 || Program.HasSprite(troop.projectile), "no picture of what " + troop.id + " throws");
             True(troop.slow >= 0 && troop.slow < 1 && (troop.slow == 0 || troop.slowTime > 0), "slowness of " + troop.id);
@@ -892,12 +893,12 @@ internal static class Tests
         foreach (string branch in branches)
         {
             // Buying the whole branch also proves that every stat has a known name.
-            GameData copy = Program.LoadGame();
+            GameData copy = Program.LoadWithNewCats();
             copy.phases[0].route = new[] { new Cell(-1, 5), new Cell(20, 5) };
             copy.phases[0].water = troop.onWater ? new[] { new Area { x = 0, y = 0, width = 1, height = 1 } } : null;
             var session = new GameSession(copy, 1) { AllUnlocked = true };
             session.AddMoney(10000);
-            Troop placed = session.PlaceTroop(copy.Troop(troop.id), new Cell(0, 0));
+            Troop placed = session.PlaceTroop(copy.Troop(troop.id), new Cell(0, troop.rolls ? 4 : 0));
             for (int tier = 1; tier <= 5; tier++)
             {
                 UpgradeData upgrade = placed.Type.upgrades.Single(u => u.tier == tier && (tier < 3 || u.branch == branch));
@@ -1175,7 +1176,8 @@ internal static class Tests
             float share = run.ExperienceShare(troops);
             True(share > 0 && share >= run.ExperienceShare(troops + 1), "with " + troops);
         }
-        foreach (TroopData type in data.troops)
+        // The ones that help others earn a share of what those do, whatever their own upgrades.
+        foreach (TroopData type in data.troops.Where(t => !t.IsSupport))
             foreach (UpgradeData upgrade in type.upgrades)
             {
                 float before = upgrade.tier == 1 ? run.experiencePerAttack : type.upgrades
@@ -1958,6 +1960,7 @@ internal static class Tests
             .Concat(Program.TextKeysInScene())
             .Concat(data.phases.Append(data.endless.phase).Select(p => p.nameKey))
             .Concat(data.troops.Select(t => t.nameKey))
+            .Concat(data.troops.Where(t => !string.IsNullOrEmpty(t.unlockPhase)).Select(t => t.detailKey))
             .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))
             .Concat(data.abilities.SelectMany(a => new[] { a.nameKey, a.textKey })));
         Equal("", string.Join(" ", needed.Except(spanish.Keys)), "texts without translation");
@@ -1966,7 +1969,7 @@ internal static class Tests
             foreach (UpgradeData upgrade in troop.upgrades)
             {
                 bool hasAbility = upgrade.changes.Any(c => c.stat == "ability");
-                Equal(hasAbility, upgrade.textKey == "", $"description of {upgrade.Id} of {troop.id}");
+                Equal(hasAbility && upgrade.changes.Length == 1, upgrade.textKey == "", $"description of {upgrade.Id} of {troop.id}");
                 // It fails if a text asks for more values than the upgrade changes.
                 spanish.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
                 english.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
@@ -2244,6 +2247,25 @@ internal static class Tests
         True(session.CanBuy(cat) && session.PlaceTroop(cat, new Cell(4, 4)) != null, "not bought");
         True(Progress.FromFile(progress.ToFile(), data.troops).Has(cat), "not kept");
         True(new Progress().Has(data.troops[0]), "the first cats are always there");
+    }
+
+    public static void TheCatsToFindAreInTheirPhase()
+    {
+        GameData data = Program.LoadGame();
+        Equal("basic_cat stone_cat sick_cat float_cat", string.Join(" ", data.troops.Where(t => new Progress().Has(t)).Select(t => t.id)), "from the start");
+        Equal("street: bowling_cat; park: music_cat laser_cat", string.Join("; ", data.phases
+            .Select(p => (p.id, cats: string.Join(" ", data.troops.Where(t => t.unlockPhase == p.id).Select(t => t.id))))
+            .Where(p => p.cats != "").Select(p => p.id + ": " + p.cats)), "to find");
+    }
+
+    public static void TheSceneHasEveryCat()
+    {
+        GameData data = Program.LoadGame();
+        Equal(data.troops.Length, Program.ListInScene("cats").Length, "prefabs in the Catalog");
+        Equal(string.Join(" ", data.troops.Select(t => "id: " + t.id)), string.Join(" ", Program.ListInScene("cardColors")), "colours in the Catalog");
+        foreach (TroopData troop in data.troops)
+            True(Regex.IsMatch(Program.SceneAndPrefabs(), "propertyPath: id\\s+value: " + troop.id + "\\s"), "no prefab of " + troop.id);
+        True(Program.ListInScene("projectiles").Contains("id: " + data.Troop("bowling_cat").projectile), "no prefab of the ball");
     }
 
     public static void DevelopmentCanFindAndLoseCats()

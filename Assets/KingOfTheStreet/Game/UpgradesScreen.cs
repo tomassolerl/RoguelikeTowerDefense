@@ -206,12 +206,13 @@ namespace KingOfTheStreet.Game
         public static string Describe(GameData data, UpgradeData upgrade)
         {
             StatChange ability = Array.Find(upgrade.changes, c => c.stat == nameof(TroopData.ability));
-            if (ability != null)
-                return Describe(Array.Find(data.abilities, a => a.id == ability.text));
-            return Texts.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
+            string values = string.IsNullOrEmpty(upgrade.textKey) ? "" : Texts.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
+            if (ability == null)
+                return values;
+            return (values == "" ? "" : values + ". ") + Describe(Array.Find(data.abilities, a => a.id == ability.text));
         }
 
         private static string Describe(AbilityData ability) => Texts.Get(ability.nameKey) + ". " +
-            Texts.Get(ability.textKey, ability.damage, ability.cooldown, ability.markBonus);
+            Texts.Get(ability.textKey, ability.damage, ability.cooldown, ability.markBonus, ability.back, ability.bossBack, ability.haste, ability.duration);
     }
 }

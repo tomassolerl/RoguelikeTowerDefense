@@ -375,6 +375,10 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 | T o botón de tienda | Mostrar u ocultar la tienda |
 | Escape o botón de pausa | Menú de pausa |
 
+### Dibujos de los gatos nuevos
+
+Los de Bolos, Músico y Puntero Láser salen de `Design/Gatos/Fuentes`: `cats.js` tiene el aspecto inicial y `upgrades.js`, el de cada mejora. `node export.js` vuelve a crear los sprites en la carpeta del juego; necesita Playwright.
+
 ### Botones de desarrollo
 
 A la izquierda hay diez botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, saltar de fase, sumar 10000 Felipesos y borrar el récord guardado. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
@@ -523,4 +527,4 @@ dotnet run -c Release --project Tools/CoreTests -- --new-cats
 dotnet run -c Release --project Tools/CoreTests -- --experience --with-new-cats
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El séptimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos usan los gatos de `Tools/CoreTests/new-cats.json`, que son una propuesta y no están en el juego: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El séptimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos cuentan con que el jugador ya ha encontrado los gatos nuevos: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.

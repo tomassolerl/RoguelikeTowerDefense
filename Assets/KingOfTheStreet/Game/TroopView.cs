@@ -11,6 +11,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private SpriteRenderer body;
         [Tooltip("One for each upgrade. The cat shows that of the last one it took.")]
         [SerializeField] private Picture[] upgrades;
+        [Tooltip("Where each of its laser beams starts, in cells from the centre. Empty for the cats without them.")]
+        [SerializeField] private Vector2[] muzzles;
         [SerializeField] private float attackTime = 0.18f;
         [Tooltip("How much it grows when it attacks.")]
         [SerializeField] private float attackGrowth = 0.18f;
@@ -50,6 +52,10 @@ namespace KingOfTheStreet.Game
             yarnPlace = yarn.transform.localPosition;
             sleepPlace = sleep.transform.localPosition;
         }
+
+        /// <summary>Where one of its beams starts.</summary>
+        public Vector2 MuzzleOf(int beam) =>
+            (Vector2)transform.localPosition + (muzzles.Length == 0 ? Vector2.zero : muzzles[beam % muzzles.Length]);
 
         public void Attack() => attackLeft = attackTime;
 

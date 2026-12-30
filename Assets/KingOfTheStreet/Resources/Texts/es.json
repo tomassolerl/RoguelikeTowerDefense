@@ -568,6 +568,110 @@
     {
       "key": "desarrollo.perder_gatos",
       "value": "Perder los gatos"
+    },
+    {
+      "key": "tropa.gato_bolos",
+      "value": "Gato Bolos"
+    },
+    {
+      "key": "tropa.gato_musico",
+      "value": "Gato Músico"
+    },
+    {
+      "key": "tropa.gato_puntero_laser",
+      "value": "Gato Puntero Láser"
+    },
+    {
+      "key": "tropa.gato_bolos_detalle",
+      "value": "Lanza una bola que rueda por el camino y golpea a todos los que encuentra. Va pegado al camino."
+    },
+    {
+      "key": "tropa.gato_musico_detalle",
+      "value": "No ataca: su guitarra hace que los gatos cercanos ataquen más rápido."
+    },
+    {
+      "key": "tropa.gato_puntero_laser_detalle",
+      "value": "Su daño sube mientras no cambie de objetivo. Es el especialista en jefes."
+    },
+    {
+      "key": "tropa.dano_sube",
+      "value": "Daño: de {0} a {1}"
+    },
+    {
+      "key": "tropa.recorrido",
+      "value": "Recorrido: {0}"
+    },
+    {
+      "key": "tropa.ritmo",
+      "value": "Los demás: +{0:0 %}"
+    },
+    {
+      "key": "mejora.mareo",
+      "value": "La bola ralentiza un {0:0 %} durante {1} s"
+    },
+    {
+      "key": "mejora.mareo_fuerte",
+      "value": "La bola ralentiza un {0:0 %} durante {1} s y hace {2} de daño"
+    },
+    {
+      "key": "mejora.bolas",
+      "value": "Lanza {0} bolas seguidas"
+    },
+    {
+      "key": "mejora.recorrido",
+      "value": "La bola rueda {0} casillas"
+    },
+    {
+      "key": "mejora.subida",
+      "value": "Su daño sube un {0:0 %} cada segundo, hasta un {1:0 %} más"
+    },
+    {
+      "key": "mejora.subida_maxima",
+      "value": "Su daño puede subir hasta un {0:0 %} más"
+    },
+    {
+      "key": "mejora.punteros",
+      "value": "Apunta a {0} enemigos a la vez"
+    },
+    {
+      "key": "mejora.ritmo",
+      "value": "Los gatos a su alcance atacan un {0:0 %} más rápido"
+    },
+    {
+      "key": "mejora.alcance_otros",
+      "value": "Los gatos a su alcance llegan {0} casillas más lejos"
+    },
+    {
+      "key": "mejora.alcance_ritmo",
+      "value": "Los gatos a su alcance llegan {0} casillas más lejos y atacan un {1:0 %} más rápido"
+    },
+    {
+      "key": "mejora.despierta",
+      "value": "Los gatos a su alcance no se duermen"
+    },
+    {
+      "key": "habilidad.pleno",
+      "value": "Pleno"
+    },
+    {
+      "key": "habilidad.punto_rojo",
+      "value": "Punto rojo"
+    },
+    {
+      "key": "habilidad.concierto",
+      "value": "Concierto"
+    },
+    {
+      "key": "habilidad.pleno_detalle",
+      "value": "Una bola recorre todo el camino y hace {0} de daño a cada enemigo. Recarga: {1} s"
+    },
+    {
+      "key": "habilidad.punto_rojo_detalle",
+      "value": "El enemigo más adelantado retrocede {3} casillas, o {4} si es un jefe. Recarga: {1} s"
+    },
+    {
+      "key": "habilidad.concierto_detalle",
+      "value": "Despierta a todos los gatos, que atacan un {5:0 %} más rápido durante {6} s. Recarga: {1} s"
     }
   ]
 }
