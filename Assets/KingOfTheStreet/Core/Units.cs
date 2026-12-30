@@ -117,6 +117,16 @@ namespace KingOfTheStreet.Core
         internal float Cooldown;
         internal int ShotsLeft;
         internal float ShotWait;
+        internal readonly List<Beam> Beams = new List<Beam>();
+        /// <summary>The enemies that it is pointing at, if its damage grows while it does not change.</summary>
+        public IEnumerable<Enemy> PointedAt
+        {
+            get
+            {
+                foreach (Beam beam in Beams)
+                    yield return beam.Target;
+            }
+        }
 
         internal Troop(TroopData type, Cell cell)
         {
@@ -136,6 +146,42 @@ namespace KingOfTheStreet.Core
             Spent += upgrade.cost;
             Cooldown = Math.Min(Cooldown, Data.attackInterval);
         }
+    }
+
+    internal sealed class Beam
+    {
+        internal Enemy Target;
+        /// <summary>Seconds on it.</summary>
+        internal float Time;
+    }
+
+    /// <summary>It rolls along the road, against the enemies, and hits each of them once.</summary>
+    public sealed class Ball
+    {
+        private readonly HashSet<Enemy> touched = new HashSet<Enemy>();
+
+        /// <summary>The values of the troop when it threw it.</summary>
+        public TroopData Source { get; }
+        public Point Position { get; internal set; }
+        /// <summary>Whether it comes from an ability.</summary>
+        public bool IsAbility => Damage > 0f;
+        /// <summary>Cells from the start of the road.</summary>
+        internal float Distance;
+        /// <summary>Where it stops.</summary>
+        internal readonly float End;
+        /// <summary>Instead of the hit of the troop. Zero for that one.</summary>
+        internal readonly float Damage;
+
+        internal Ball(TroopData source, float distance, float end, float damage = 0f)
+        {
+            Source = source;
+            Distance = distance;
+            End = end;
+            Damage = damage;
+        }
+
+        internal bool Touches(Enemy enemy, float radius) =>
+            Math.Abs(enemy.Distance - Distance) <= radius && touched.Add(enemy);
     }
 
     /// <summary>A thrown object that follows its target until it lands.</summary>

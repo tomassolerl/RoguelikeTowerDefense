@@ -99,7 +99,8 @@ namespace KingOfTheStreet.Core
             IsInside(cell) &&
             !Route.Contains(cell) &&
             !props.Contains(cell) &&
-            water.Contains(cell) == troop.onWater;
+            water.Contains(cell) == troop.onWater &&
+            (!troop.rolls || Route.Beside(cell) != null);
 
         /// <summary>Whether a prop fits in the cell, whatever troop stands there.</summary>
         internal bool AllowsProp(Cell cell) =>

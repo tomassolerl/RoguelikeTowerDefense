@@ -1974,4 +1974,322 @@ internal static class Tests
         True(spanish.Get("mejora.velocidad", 0.35f).Contains("0,35") && english.Get("mejora.velocidad", 0.35f).Contains("0.35"), "decimals");
         Equal("missing.key", spanish.Get("missing.key"), "fallback");
     }
+
+    // ---- New cats: how they work
+
+    private static TroopData Bowling() => new TroopData
+    {
+        id = "bowling", cost = 10, damage = 2, attackInterval = 2, range = 5, target = "first", projectileSpeed = 6, rolls = true
+    };
+
+    private static TroopData Laser() => new TroopData
+    {
+        id = "laser", cost = 10, damage = 1, attackInterval = 0.5f, range = 3, target = "strongest", ramp = 0.5f, rampMax = 2, reachesHigh = true
+    };
+
+    private static TroopData Music() => new TroopData { id = "music", cost = 10, attackInterval = 1, range = 2, target = "first", haste = 0.25f };
+
+    private static GameData With(GameData data, params TroopData[] more)
+    {
+        data.troops = data.troops.Concat(more).ToArray();
+        return data;
+    }
+
+    public static void TheBowlingCatOnlyFitsBesideTheRoad()
+    {
+        var session = new GameSession(With(Small(), Bowling()), 1);
+        TroopData cat = Bowling();
+        True(session.CanPlace(cat, new Cell(8, 6)) && session.CanPlace(cat, new Cell(8, 4)), "beside the road");
+        True(!session.CanPlace(cat, new Cell(8, 7)), "two cells away");
+        True(!session.CanPlace(cat, new Cell(8, 5)), "on the road");
+        var turn = new PhaseMap(Small().run, new Route(new[] { new Cell(-1, 5), new Cell(4, 5), new Cell(4, 12) }), new Cell[0], null);
+        True(!turn.Allows(cat, new Cell(5, 4)), "it touches only a corner");
+        Equal(9f, turn.Route.Beside(new Cell(3, 9)).Value, "the cell of the road beside it");
+        Equal(9f, turn.Route.DistanceOf(new Cell(4, 9)), "distance after a turn");
+    }
+
+    public static void TheBallHitsEveryoneOnceAndStops()
+    {
+        GameData data = WithoutBoss(With(Small(enemies: 4, health: 1000), Bowling()));
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("bowling"), new Cell(10, 6));
+        (float from, float to) = session.RollOf(cat.Data, cat.Cell);
+        Equal(6f, from, "where it stops");
+        Equal(11f, to, "where it starts");
+        RunUntil(session, () => session.Balls.Count > 0);
+        True(session.Enemies.Max(e => e.Distance) >= from, "it threw the ball with nobody in its stretch");
+        RunUntil(session, () => session.Balls.Count == 0);
+        True(session.Enemies.All(e => e.Health == 1000 || e.Health == 998), "someone was hit twice by one ball");
+        RunUntil(session, () => session.Enemies.Count(e => e.Health < 1000) == 4);
+    }
+
+    public static void TheLaserHurtsMoreWhileItDoesNotChange()
+    {
+        GameData data = WithoutBoss(With(Small(health: 1000), Laser()));
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("laser"), new Cell(10, 6));
+        var hits = new List<float>();
+        float before = 1000;
+        RunUntil(session, () =>
+        {
+            Enemy enemy = session.Enemies.FirstOrDefault();
+            if (enemy != null && enemy.Health < before)
+            {
+                hits.Add(before - enemy.Health);
+                before = enemy.Health;
+            }
+            return enemy != null && enemy.Distance > 18;
+        });
+        Near(1f, hits[0], 0.05f, "first hit");
+        Near(1.25f, hits[1], 0.05f, "after half a second");
+        Near(3f, hits.Last(), 0.05f, "the most");
+        True(hits.Zip(hits.Skip(1), (a, b) => b >= a - 0.001f).All(ok => ok), "it went down on the same enemy");
+    }
+
+    public static void TheLaserChoosesTheStrongestAndKeepsIt()
+    {
+        GameData data = With(Small(enemies: 6, health: 200, waves: 1), Laser());
+        data.enemies[1].health = 5000;
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("laser"), new Cell(10, 6));
+        Enemy last = null;
+        RunUntil(session, () =>
+        {
+            Enemy now = cat.PointedAt.FirstOrDefault();
+            if (last != null && now != last && last.IsActive)
+                True(cat.Position.DistanceTo(last.Position) > session.RangeOf(cat) - 0.1f, "it let go of an enemy within range");
+            last = now;
+            return now != null && now.IsBoss;
+        });
+    }
+
+    public static void MusicMakesTheOthersFasterAndDoesNotAddUp()
+    {
+        int Attacks(int musicians, bool asleep = false)
+        {
+            GameData data = WithoutBoss(With(Small(enemies: 30, health: 100000), Music()));
+            var session = new GameSession(data, 1);
+            Troop cat = session.PlaceTroop(data.Troop("melee"), new Cell(10, 6));
+            for (int i = 0; i < musicians; i++)
+                session.PlaceTroop(data.Troop("music"), new Cell(9 + i, 7));
+            Near(musicians == 0 ? 0f : 0.25f, session.HasteOf(cat), 0.001f, "haste");
+            int attacks = 0;
+            session.TroopAttacked += t =>
+            {
+                Equal("melee", t.Type.id, "who attacks");
+                attacks++;
+            };
+            RunUntil(session, () => attacks > 0);
+            for (int i = 0; asleep && i < 50 && session.Troops.Any(t => !t.IsDistracted && t.Type.IsSupport); i++)
+                session.DistractOne();
+            if (asleep)
+            {
+                session.MoveTroop(cat, new Cell(11, 6));
+                Equal(0f, session.HasteOf(cat), "haste while the musician sleeps");
+                return 0;
+            }
+            session.Advance(10);
+            return attacks;
+        }
+        int alone = Attacks(0), one = Attacks(1);
+        Near(1.25f, (float)one / alone, 0.08f, "attacks with music");
+        Equal(one, Attacks(2), "attacks with two musicians");
+        Attacks(1, true);
+    }
+
+    public static void TheMusicianEarnsTheSameWhateverTheNumberOfCats()
+    {
+        float Share(int cats)
+        {
+            GameData data = WithoutBoss(With(Small(enemies: 60, health: 100000), Music()));
+            data.run.experienceWithTwo = data.run.experienceWithMore = 1;
+            data.run.startingMoney = 10000;
+            data.Troop("music").range = 30;
+            var session = new GameSession(data, 1);
+            session.PlaceTroop(data.Troop("music"), new Cell(10, 9));
+            for (int i = 0; i < cats; i++)
+                session.PlaceTroop(data.Troop("melee"), new Cell(4 + i, 6));
+            session.Advance(60);
+            int others = session.Progress.ExperienceOf("melee");
+            True(others > 50, "the others attacked");
+            return session.Progress.ExperienceOf("music") / ((float)others / cats);
+        }
+        foreach (int cats in new[] { 1, 2, 3, 5, 6, 10 })
+            Near(1f, Share(cats), 0.05f, "with " + cats + " cats, compared with one of them");
+    }
+
+    public static void CatsNearTheAlarmClockDoNotSleep()
+    {
+        GameData data = With(Small(), Music());
+        data.Troop("music").keepsAwake = true;
+        var session = new GameSession(data, 1);
+        Troop near = session.PlaceTroop(data.Troop("melee"), new Cell(9, 7)), music = session.PlaceTroop(data.Troop("music"), new Cell(10, 7));
+        for (int i = 0; i < 20; i++)
+            session.DistractOne();
+        True(!near.IsDistracted && !music.IsDistracted, "they sleep");
+        Troop far = session.PlaceTroop(data.Troop("melee"), new Cell(1, 7));
+        session.DistractOne();
+        True(far.IsDistracted, "the one far away does not sleep");
+    }
+
+    public static void TheNewAbilitiesWork()
+    {
+        GameData data = With(Small(enemies: 5, health: 1000, waves: 1), Bowling(), Laser(), Music());
+        data.abilities = new[]
+        {
+            new AbilityData { id = "strike", aim = "road", cooldown = 10, damage = 60 },
+            new AbilityData { id = "dot", aim = "first", cooldown = 10, back = 4, bossBack = 1 },
+            new AbilityData { id = "concert", aim = "troops", cooldown = 10, haste = 0.6f, duration = 2 }
+        };
+        data.Troop("bowling").ability = "strike";
+        data.Troop("laser").ability = "dot";
+        data.Troop("music").ability = "concert";
+        var session = new GameSession(data, 1);
+        Troop music = session.PlaceTroop(data.Troop("music"), new Cell(1, 10)), laser = session.PlaceTroop(data.Troop("laser"), new Cell(1, 11));
+        Troop bowling = session.PlaceTroop(data.Troop("bowling"), new Cell(18, 6)), sleeper = session.PlaceTroop(data.Troop("melee"), new Cell(19, 11));
+        RunUntil(session, () => session.Enemies.Count > 2);
+        Enemy first = session.Enemies.OrderByDescending(e => e.Distance).First();
+        float distance = first.Distance;
+        True(session.UseAbility(laser), "red dot");
+        Near(Math.Max(0, distance - 4), first.Distance, 0.01f, "where it goes back to");
+        True(!session.UseAbility(laser), "it is not ready again");
+
+        for (int i = 0; i < 50 && !sleeper.IsDistracted; i++)
+            session.DistractOne();
+        if (music.IsDistracted)
+            session.MoveTroop(music, new Cell(2, 10));
+        True(session.UseAbility(music), "concert");
+        True(session.Troops.All(t => !t.IsDistracted), "someone still sleeps");
+        Near(0.6f, session.HasteOf(sleeper), 0.001f, "haste in the concert");
+        session.Advance(2.1f);
+        Near(0f, session.HasteOf(sleeper), 0.001f, "haste after it");
+
+        var before = session.Enemies.ToDictionary(e => e, e => e.Health);
+        True(session.UseAbility(bowling), "strike");
+        RunUntil(session, () => !session.Balls.Any(b => b.IsAbility));
+        True(before.All(e => e.Key.Health <= e.Value - 60), "the ball missed someone");
+    }
+
+    // ---- New cats: how the player finds them
+
+    private static GameData WithCatsToFind()
+    {
+        GameData data = Small(phases: 4);
+        data.run.unlockChance = 0.02f;
+        data.run.unlockEntries = 31;
+        return With(data,
+            new TroopData { id = "one", unlockPhase = "phase1", cost = 10, range = 1, attackInterval = 1, target = "first" },
+            new TroopData { id = "two", unlockPhase = "phase2", cost = 10, range = 1, attackInterval = 1, target = "first" },
+            new TroopData { id = "three", unlockPhase = "phase2", cost = 10, range = 1, attackInterval = 1, target = "first" });
+    }
+
+    private sealed class FixedLuck : Random
+    {
+        private readonly double value;
+        public FixedLuck(double value) => this.value = value;
+        public override double NextDouble() => value;
+        public override int Next(int max) => 0;
+    }
+
+    public static void ACatIsFoundForCertainInEntry31()
+    {
+        GameData data = WithCatsToFind();
+        var progress = new Progress();
+        var unlucky = new FixedLuck(0.99);
+        for (int cat = 0; cat < 2; cat++)
+        {
+            for (int i = 1; i <= 30; i++)
+                True(progress.EnterPhase("phase2", data, unlucky) == null, "found in entry " + i);
+            True(progress.EnterPhase("phase2", data, unlucky) != null, "not found in entry 31");
+            Equal(0, progress.EntriesTo("phase2"), "the count starts again");
+        }
+        True(progress.Has(data.Troop("two")) && progress.Has(data.Troop("three")), "both found");
+        Equal(0, progress.EntriesTo("phase1"), "each phase has its own count");
+        for (int i = 0; i < 40; i++)
+            True(progress.EnterPhase("phase2", data, new FixedLuck(0)) == null, "found when there was none left");
+        Equal(0, progress.EntriesTo("phase2"), "entries with none left do not count");
+        True(progress.EnterPhase("phase3", data, unlucky) == null, "found in a phase without cats");
+        Equal(0, progress.EntriesTo("phase3"), "entries to a phase without cats");
+    }
+
+    public static void TheChanceOfFindingACatIsOneIn50()
+    {
+        GameData data = WithCatsToFind();
+        data.run.unlockEntries = int.MaxValue;
+        var random = new Random(4);
+        const int tries = 100000;
+        int found = 0;
+        for (int i = 0; i < tries; i++)
+            if (new Progress().EnterPhase("phase1", data, random) != null)
+                found++;
+        Near(0.02f, (float)found / tries, 0.002f, "share");
+        Near(0.02f, Program.LoadGame().run.unlockChance, 0.00001f, "chance in the game");
+        Equal(31, Program.LoadGame().run.unlockEntries, "entries in the game");
+    }
+
+    public static void AFoundCatCanBeBoughtAtOnceAndIsKept()
+    {
+        GameData data = WithCatsToFind();
+        var progress = new Progress();
+        var session = new GameSession(data, 1, progress, false, new FixedLuck(0));
+        TroopData cat = data.Troop("one"), found = null;
+        session.CatFound += c => found = c;
+        bool savedInTime = false;
+        session.StateChanged += state => savedInTime |= state == SessionState.Waiting && progress.ToFile().cats.Contains("one");
+        True(!session.CanBuy(cat) && session.PlaceTroop(cat, new Cell(4, 4)) == null, "bought before finding it");
+        session.SkipPhase();
+        session.StartNextPhase();
+        Equal(cat, found, "the cat found");
+        True(savedInTime, "it was not there when the progress is saved");
+        True(session.CanBuy(cat) && session.PlaceTroop(cat, new Cell(4, 4)) != null, "not bought");
+        True(Progress.FromFile(progress.ToFile(), data.troops).Has(cat), "not kept");
+        True(new Progress().Has(data.troops[0]), "the first cats are always there");
+    }
+
+    public static void ChosenSeedsNeitherFindCatsNorCount()
+    {
+        GameData data = WithCatsToFind();
+        var progress = new Progress();
+        progress.EnterPhase("phase2", data, new FixedLuck(0));
+        progress.EnterPhase("phase1", data, new FixedLuck(0.99));
+        ProgressFile before = progress.ToFile();
+        var session = new GameSession(data, 1, progress, true, new FixedLuck(0));
+        session.CatFound += c => throw new Exception("found " + c.id);
+        for (int i = 0; i < 3; i++)
+        {
+            session.SkipPhase();
+            session.StartNextPhase();
+        }
+        ProgressFile after = progress.ToFile();
+        Equal(string.Join(" ", before.cats), string.Join(" ", after.cats), "cats");
+        Equal(string.Join(" ", before.entries.Select(e => e.phase + e.count)), string.Join(" ", after.entries.Select(e => e.phase + e.count)), "entries");
+        True(session.Has(data.Troop("two")) && !session.Has(data.Troop("one")), "the cats that it can use");
+    }
+
+    public static void FindingCatsDoesNotChangeTheRun()
+    {
+        string Run(double luck)
+        {
+            GameData data = Program.LoadGame();
+            data.troops[3].unlockPhase = "street";
+            var session = new GameSession(data, 9, null, false, new FixedLuck(luck));
+            session.SkipPhase();
+            session.StartNextPhase();
+            session.PlaceTroop(data.troops[0], new Cell(0, 0));
+            session.Advance(60);
+            return Describe(session.Map) + string.Join(" ", session.Enemies.Select(e => $"{e.Data.id}/{e.Variant?.id}/{e.MaxHealth}/{e.Distance}"));
+        }
+        Equal(Run(0), Run(0.99), "the run");
+    }
+
+    public static void ProgressOfVersion3IsKeptWithoutNewCats()
+    {
+        GameData data = WithCatsToFind();
+        var old = new ProgressFile { version = 3, wins = 2, record = 14, troops = new[] { new TroopProgress { id = "melee", experience = 55, upgrades = new[] { "1" } } } };
+        Progress read = Progress.FromFile(old, data.troops);
+        Equal(55, read.ExperienceOf("melee"), "experience");
+        Equal("2 14", read.Wins + " " + read.Record, "wins and record");
+        True(read.Has(data.troops[0]) && !read.Has(data.Troop("one")), "cats");
+        Equal(0, read.EntriesTo("phase1"), "entries");
+    }
 }
