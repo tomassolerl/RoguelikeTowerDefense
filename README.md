@@ -29,7 +29,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Partida:** Casa, Calle, Parque y Campo. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
 - **Gatos:** básico, lanza piedras, enfermo y flotador desde el principio. Bolos, Músico, Puntero Láser, Cometa, Surfista y OVNI se encuentran jugando. Cada uno admite hasta 5 mejoras y tiene 3 ramas.
 - **Enemigos:** ratón y pájaro. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
-- **Jefes:** en la Casa sale uno al azar entre el robot aspirador, el caniche, la fregona y el coche teledirigido, cada uno con su efecto. En la Calle, entre el camión de la basura, el repartidor, el coche con música y el peatón con paraguas. En el Parque, entre el cuervo, el niño, el bulldog y el señor de la perrera. En el Campo, de momento, sale el robot aspirador.
+- **Jefes:** en la Casa sale uno al azar entre el robot aspirador, el caniche, la fregona y el coche teledirigido, cada uno con su efecto. En la Calle, entre el camión de la basura, el repartidor, el coche con música y el peatón con paraguas. En el Parque, entre el cuervo, el niño, el bulldog y el señor de la perrera. En el Campo, entre el lobo, el espantapájaros, el tractor y el oso goloso.
 - **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre. La colección reúne los gatos y sus ramas.
 - **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
 - **Estadísticas:** partidas, fases superadas, gatos colocados, mejoras compradas, y enemigos y jefes debilitados a lo largo de todas las partidas.
@@ -51,6 +51,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | Presas escapadas en el modo infinito | — | Cada enemigo que llega suma 5 |
 | Gatos que alcanzan a los pájaros altos | — | Lanza piedras, Puntero Láser, Cometa, OVNI y el flotador con su rama B |
 | Desniveles del mapa | Sí | Fuera, de momento |
+| Cazador como jefe del Campo | De ejemplo | Fuera, por PEGI 7 |
 
 Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este documento cuenta cómo se llegó hasta ellas.
 
@@ -706,6 +707,11 @@ Cada oleada se genera al empezar, con la semilla de la partida. Todo se configur
   - `greetings`, `greetFrom`, `greetFree` y `greetSkips`: a cuántos gatos saluda como mucho, a qué distancia empieza la carrerilla, las últimas casillas en las que no saluda y los gatos que no le interesan, además de los de agua. La velocidad de la carrerilla es `dashSpeed`.
   - `rageSpeed`: velocidad que alcanza cuando casi no le queda vida.
   - `catches` y `catchTime`: a cuántos gatos se lleva en la red y los segundos que pasa cada uno en ella.
+  - `howls`, `howlTime`, `howlFree`, `howlHaste` y `howlHasteTime`: cuántas veces se para a aullar, sus segundos, las últimas casillas en las que no aúlla, cuánto corren más los demás (con 0,3, un 30 %) y durante cuántos segundos.
+  - `silenceRange`: a qué distancia bloquea las habilidades de los gatos, en casillas.
+  - `dustRadius`, `dustTime`, `dustLoss`, `dustLeast` y `dustFar`: hasta dónde llega el polvo a cada lado de por donde pasa, sus segundos, las casillas de alcance que resta, el alcance que deja como mínimo y el que les queda a los gatos que alcanzan todo el mapa.
+  - `meals`, `mealTime`, `mealFree` y `mealHealth`: cuántas veces se para a comer, sus segundos, las últimas casillas en las que no come y la parte de su vida que recupera cada vez.
+  - `potDamage` y `potHaste`: la parte de su vida que hay que quitarle en una comida para que pierda el tarro, y cuánto corre más sin él.
 - `variants`: tipos especiales de enemigo, con su nombre (`nameKey`), que recibe el del enemigo, y multiplicadores de vida (`health`), velocidad (`speed`) y tamaño (`size`). Su dibujo se asigna en el prefab del enemigo, en `Variants`. Con `enemy`, solo la tiene ese enemigo; con `fliesHigh`, vuela alto.
 - `patterns`: formas de salir de un grupo, con su tamaño, el tiempo entre enemigos (`gap`) y la pausa posterior (`pause`).
 - `enemies` de cada fase: qué enemigos comunes salen y con qué frecuencia.

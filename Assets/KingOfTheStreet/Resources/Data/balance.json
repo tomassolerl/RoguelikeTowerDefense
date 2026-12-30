@@ -513,7 +513,7 @@
     {
       "id": "wolf",
       "nameKey": "enemigo.lobo",
-      "health": 48,
+      "health": 52,
       "speed": 0.85,
       "reward": 10,
       "escapeCount": 1,
@@ -527,7 +527,7 @@
     {
       "id": "scarecrow",
       "nameKey": "enemigo.espantapajaros",
-      "health": 48,
+      "health": 41,
       "speed": 0.8,
       "reward": 10,
       "escapeCount": 1,
@@ -537,7 +537,7 @@
     {
       "id": "tractor",
       "nameKey": "enemigo.tractor",
-      "health": 60,
+      "health": 69,
       "speed": 0.65,
       "reward": 10,
       "escapeCount": 1,
@@ -551,7 +551,7 @@
     {
       "id": "bear",
       "nameKey": "enemigo.oso",
-      "health": 50,
+      "health": 54,
       "speed": 0.75,
       "reward": 10,
       "escapeCount": 1,

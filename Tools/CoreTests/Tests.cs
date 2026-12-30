@@ -650,7 +650,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("10 29d2c1c1d45edea3", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("10 19da7c0eec4ad177", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -1964,7 +1964,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("10 10c35907223eed74", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
+        Equal("10 ac2771dfa65dddc9", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()
