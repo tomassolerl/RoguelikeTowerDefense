@@ -18,7 +18,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) | Gatos que se distraen y obstáculos que se mueven | [10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10) | 85 | En `main`, 30/12/2026 |
 | [0.5.0](#050-modo-infinito-colección-y-costes-por-rama) | Modo infinito, colección de gatos y costes por rama | [12](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/12), [13](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/13), [14](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/14) y [15](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/15) | 101 | En `main`, 30/12/2026 |
 | [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo) | Gatos Bolos, Músico y Puntero Láser, tienda nueva y desbloqueo de gatos | [16](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/16), [17](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/17), [18](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/18) y [19](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/19) | 118 | En `main`, 30/12/2026 |
-| [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador) | Gatos Cometa, Surfista y OVNI, y ramas B y C del flotador | [20](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/20), [21](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/21), [23](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/23) y [24](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/24) | 133 | En `main`, 30/12/2026 |
+| [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador) | Gatos Cometa, Surfista y OVNI, y ramas B y C del flotador | [20](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/20), [21](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/21), [23](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/23), [24](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/24) y [26](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/26) | 134 | En `main`, 30/12/2026 |
 
 ### Qué tiene el juego hoy
 
@@ -398,7 +398,7 @@ Con los siete, el dinero se reparte demasiado. La primera rama de cada gato nuev
 
 ### 0.6.5: gatos que se mueven y ramas del flotador
 
-[PR 20](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/20), [PR 21](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/21), [PR 23](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/23) y [PR 24](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/24), 30/12/2026.
+[PR 20](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/20), [PR 21](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/21), [PR 23](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/23), [PR 24](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/24) y [PR 26](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/26), 30/12/2026.
 
 **Los gatos (PR 20, 21 y 23).** Las cifras y las mejoras las propuso Claude y las aprobó Tomás. La tabla completa está en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md).
 
@@ -428,7 +428,9 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 **Equilibrio.** Con Cometa, Surfista y OVNI juntos y bien colocados se gana el 96 % de las partidas simuladas, y el 19 % sin fijarse. Tomás lo dejó así de momento, porque desbloquearlos premia el esfuerzo. Al adelantar la meta una casilla, con los cuatro gatos de siempre se pasa del 67 al 64 % colocando bien y del 33 al 28 % sin fijarse. Estas dos cifras son de 100 partidas de cada tipo.
 
-**Comprobado:** 133 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la probó en el editor y la dio por buena el 30/12/2026.
+**Para desarrollar (PR 26).** Botón nuevo, «Reiniciar todo», que deja el progreso guardado como el de alguien que nunca ha jugado.
+
+**Comprobado:** 134 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la probó en el editor y la dio por buena el 30/12/2026.
 
 ### Lo que viene
 
