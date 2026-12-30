@@ -128,6 +128,8 @@ namespace KingOfTheStreet.Core
         public string id;
         /// <summary>Code of its name in Resources/Texts.</summary>
         public string nameKey;
+        /// <summary>Code of a line that says what it does. Only the cats that the player has to find need it.</summary>
+        public string detailKey;
         /// <summary>The phase where the player finds it. Empty for the ones that they have from the start.</summary>
         public string unlockPhase;
         public int cost;

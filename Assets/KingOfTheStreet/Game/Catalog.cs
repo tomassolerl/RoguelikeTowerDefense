@@ -50,12 +50,17 @@ namespace KingOfTheStreet.Game
         [SerializeField] private TroopView[] cats;
         [Tooltip("What goes behind each cat in the shop, its panel and the upgrades.")]
         [SerializeField] private CardColor[] cardColors;
+        [Tooltip("Places for cats in the shop and in the collection. The ones that balance.json does not fill say that a cat is coming.")]
+        [SerializeField, Min(0)] private int catPlaces = 10;
         [SerializeField] private EnemyView[] enemies;
         [SerializeField] private Piece[] props;
         [SerializeField] private Piece[] projectiles;
         [SerializeField] private Ground[] grounds;
         [Tooltip("The sprites that scenery.json names, and the bridges.")]
         [SerializeField] private NamedSprite[] drawings;
+
+        /// <summary>How many cats the game announces but does not have yet.</summary>
+        public int CatsToCome(GameData data) => Mathf.Max(0, catPlaces - data.troops.Length);
 
         public TroopView CatOf(string id) => Find(cats, c => c.Id == id, id);
 

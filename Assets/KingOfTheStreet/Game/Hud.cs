@@ -45,7 +45,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Color bossWave = Color.white;
 
         [Header("Shop")]
-        [Tooltip("The cards are created inside, one for each troop of balance.json.")]
+        [Tooltip("The cards are created inside, one for each troop of balance.json and then the ones to come, up to the places of the Catalog.")]
         [SerializeField] private RectTransform shop;
         [SerializeField] private ShopCard cardPrefab;
         [SerializeField] private RectTransform shopTab;
@@ -81,8 +81,20 @@ namespace KingOfTheStreet.Game
                 card.Init(troop, catalog.CatOf(troop.id).Plain, catalog.CardColorOf(troop.id), pickTroop);
                 cards.Add(card);
             }
+            for (int i = catalog.CatsToCome(data); i > 0; i--)
+                Instantiate(cardPrefab, shop).InitToCome();
             troopPanel.Init(catalog);
         }
+
+        /// <summary>Shows a padlock over the cats that the player lacks. Call it when a run starts.</summary>
+        public void LockCards(Progress progress)
+        {
+            foreach (ShopCard card in cards)
+                card.SetLocked(!progress.Has(card.Troop));
+        }
+
+        /// <summary>The player already knows that they have found the cat, so its card takes the place of the padlock.</summary>
+        public void BreakPadlock(TroopData cat) => cards.Find(c => c.Troop == cat).BreakPadlock();
 
         public void ToggleShop()
         {

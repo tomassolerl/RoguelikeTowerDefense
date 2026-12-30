@@ -133,6 +133,22 @@ namespace KingOfTheStreet.Core
             return found;
         }
 
+        /// <summary>Only for development: the next cat that the player lacks, found right now. Null if there is none.</summary>
+        public TroopData FindNext(GameData data)
+        {
+            TroopData found = Array.Find(data.troops, t => !Has(t));
+            if (found != null)
+                AddCat(found.id);
+            return found;
+        }
+
+        /// <summary>Only for development: loses the cats found, and starts counting the entries again.</summary>
+        public void ResetCats()
+        {
+            cats.Clear();
+            entries.Clear();
+        }
+
         private void AddCat(string id)
         {
             if (!cats.Contains(id))
