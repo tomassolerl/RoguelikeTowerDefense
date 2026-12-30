@@ -329,7 +329,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
   | 6 bien colocados | 41 % | 39, 62, 38 y 34 % | 32, 46, 27 y 27 % |
   | 9 sin fijarse | 81 % | 92, 94, 96 y 93 % | 91, 92, 94 y 91 % |
   | 9 sin fijarse, ninguno alcanza a los pájaros altos | — | 69, 75, 65 y 68 % | 61, 66, 64 y 65 % |
-  | 9 pegados al camino: solo lanza piedras y enfermo | — | 96, 89, 97 y 87 % | 96, 86, 96 y 86 % |
+  | 9 pegados al camino: solo lanza piedras y enfermo | 81 % | 96, 89, 97 y 87 % | 96, 86, 96 y 86 % |
 
 - Son más difíciles que los de la Calle, salvo con 9 gatos: con los que pide cada fase, 9 de nivel 4 rinden más en el Parque que 9 de nivel 3 en la Calle. El robot aspirador se superaba entre el 98 y el 100 % de las veces en las cuatro primeras filas.
 - **Cuervo:** alza el vuelo una vez en cada tercio del camino, nunca en las 5 últimas casillas. Lo que ya tenía encima, como una quemadura, sigue. Las habilidades activas le dan solo si su gato alcanza a los pájaros altos. Lo que ya iba por el aire cuando despega tampoco le da, salvo que venga de uno de esos gatos. Su sombra se queda en el camino.
@@ -338,7 +338,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **Bulldog:** acelera poco a poco, en proporción a la vida perdida. Crece un poco y deja líneas de velocidad.
 - **Perrera:** una captura en cada tercio del camino, al azar entre los gatos que tiene al lado en ese momento. Si no hay ninguno, espera al siguiente. No atrapa a los de agua, a los voladores ni a los dormidos, y nunca dos veces al mismo. El gato no ataca, no ayuda, no se duerme y no se puede mejorar ni vender hasta que vuelve. Su casilla queda reservada. Si se debilita al jefe, vuelve al momento.
 - Lo que ralentiza frena también la carrerilla del niño y la aceleración del bulldog.
-- **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa.
+- **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes: la mitad de quienes colocan bien pierde hacia la oleada 10. Ninguna partida pasó de la 16, así que sus variantes no se han podido medir.
 - En partidas completas simuladas, llega al Campo el 91 % colocando bien y el 71 % sin fijarse; con el robot aspirador, el 98 y el 83 %. Las victorias pasan del 65 al 60 % y del 28 al 27 %.
 - Los diseños son de Tomás. La sartén y la cinta de las variantes y el bostezo del niño los dibujó Claude en `Fuentes/park-variants.js`; `variantes-parque.png` los muestra. Pendientes de que Tomás los acepte.
 
