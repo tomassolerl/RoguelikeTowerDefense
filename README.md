@@ -573,18 +573,12 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 ### Lo que viene
 
-<<<<<<< HEAD
-- **0.7.1:** jefes nuevos, con un efecto propio cada uno, y enemigos comunes nuevos. Los 4 jefes de la Casa ya están: caniche, fregona y coche teledirigido se suman al robot aspirador. Sus reglas están en «Jefes», en [CLAUDE.md](CLAUDE.md).
-- **0.7.2 y siguientes:** por definir. Van antes de la 0.8.0.
-- **0.8.0:** música y efectos de sonido. Las pistas ya están en `Resources/Audio`. Empieza cuando lo diga Tomás.
-- **Sin versión asignada:** tutorial y animaciones.
-=======
 Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminada.
 
 | Versión | Qué traerá |
 |---|---|
 | 0.7.5 | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases |
-| 0.8.0 | Música y efectos de sonido |
+| 0.8.0 | Música y efectos de sonido. Las pistas ya están en `Resources/Audio` |
 | 0.8.5 | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. También el inicio, el candado que se rompe y el gato dormido |
 | 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
 | 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA |
@@ -593,7 +587,6 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 **La historia,** idea original de Tomás: el jugador es un gato que se escapa de una casa, va por la calle y el parque, y llega al campo. Las escenas de la 0.8.5 contarán ese viaje en cada cambio de fase. Tomás definirá los detalles antes de esa versión.
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
->>>>>>> origin/main
 
 Los diseños de los seis gatos nuevos están en [Design/Gatos](Design/Gatos), y sus reglas, en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md):
 
@@ -673,6 +666,8 @@ El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Cad
 
 ## Licencias
 
+### Tipografías
+
 | Recurso | Autoría | Licencia |
 |---|---|---|
 | Lilita One (`LilitaOne-Regular.ttf`) | Juan Montoreano | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/LilitaOne-OFL.txt) |
@@ -680,7 +675,49 @@ El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Cad
 
 Vienen de [Google Fonts](https://github.com/google/fonts). Nunito se publica como fuente variable, que el texto de Unity no admite: este archivo es su peso 800. La licencia permite el uso comercial dentro del juego, pero no vender las fuentes por separado, y su texto debe acompañarlas.
 
-La música y los efectos de `Resources/Audio` están hechos para este proyecto, por código y sin muestras de terceros.
+### Sonidos
+
+Las 15 pistas de música y los 23 efectos de `Assets/KingOfTheStreet/Resources/Audio` son propios. **Ninguno usa grabaciones, muestras ni melodías de terceros, así que no dependen de ninguna licencia externa.**
+
+- **Autoría:** los generó Claude, una IA, con el código de [Design/Sonido/audio.js](Design/Sonido/audio.js), y los eligió Tomás.
+- **Uso comercial:** se pueden usar y distribuir con el juego, también en itch.io, sin pagar ni citar a nadie. Al publicarlo hay que declarar el uso de IA.
+- **Uso por otras personas:** el repositorio no tiene una licencia que lo autorice, tampoco para los sonidos.
+
+| Música (`Audio/Music`) | Nombre y fase | Licencia |
+|---|---|---|
+| `house_calm.wav`, `house_wave.wav` y `house_boss.wav` | Patio en casa: Casa | Propia, sin licencia de terceros |
+| `street_calm.wav`, `street_wave.wav` y `street_boss.wav` | Patio de vecinos: Calle | Propia, sin licencia de terceros |
+| `park_calm.wav`, `park_wave.wav` y `park_boss.wav` | Patio en el parque: Parque | Propia, sin licencia de terceros |
+| `countryside_calm.wav`, `countryside_wave.wav` y `countryside_boss.wav` | Patio al atardecer: Campo | Propia, sin licencia de terceros |
+| `night_calm.wav`, `night_wave.wav` y `night_boss.wav` | Patio de noche: Modo infinito | Propia, sin licencia de terceros |
+
+| Efecto (`Audio/Effects`) | Cuándo suena | Licencia |
+|---|---|---|
+| `button.wav` | Pulsar un botón | Propia, sin licencia de terceros |
+| `place_cat.wav` | Colocar un gato | Propia, sin licencia de terceros |
+| `upgrade.wav` | Mejorar | Propia, sin licencia de terceros |
+| `sell.wav` | Vender | Propia, sin licencia de terceros |
+| `denied.wav` | No se puede | Propia, sin licencia de terceros |
+| `meow.wav` | Maullido al colocarlo | Propia, sin licencia de terceros |
+| `scratch.wav` | Zarpazo del básico | Propia, sin licencia de terceros |
+| `throw.wav` | Piedra o corcho | Propia, sin licencia de terceros |
+| `stain.wav` | Mancha del enfermo | Propia, sin licencia de terceros |
+| `splash.wav` | Salpicadura del flotador | Propia, sin licencia de terceros |
+| `bowling_ball.wav` | Bola del Bolos | Propia, sin licencia de terceros |
+| `laser.wav` | Puntero Láser | Propia, sin licencia de terceros |
+| `mouse_weakened.wav` | Ratón debilitado | Propia, sin licencia de terceros |
+| `bird_weakened.wav` | Pájaro debilitado | Propia, sin licencia de terceros |
+| `enemy_escaped.wav` | Una presa llega a la comida | Propia, sin licencia de terceros |
+| `wave_start.wav` | Empieza la oleada | Propia, sin licencia de terceros |
+| `wave_cleared.wav` | Oleada superada | Propia, sin licencia de terceros |
+| `boss.wav` | Aparece el jefe | Propia, sin licencia de terceros |
+| `ability.wav` | Habilidad activa | Propia, sin licencia de terceros |
+| `cat_asleep.wav` | Un gato se duerme | Propia, sin licencia de terceros |
+| `new_cat.wav` | Gato nuevo | Propia, sin licencia de terceros |
+| `phase_cleared.wav` | Fase superada | Propia, sin licencia de terceros |
+| `defeat.wav` | Derrota | Propia, sin licencia de terceros |
+
+Si se añade un sonido de terceros, su autoría, su origen y su licencia se anotan aquí. Debe ser gratuito y permitir el uso comercial.
 
 ## Ajustar las tropas y los mapas
 
