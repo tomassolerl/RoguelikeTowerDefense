@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 4 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.5.0, que ya está en `main`. El contenido de la 0.6.0 está por decidir.
+**Situación a 30/12/2026:** la última versión terminada es la 0.5.0, que ya está en `main`. La siguiente es la 0.6.0, ya decidida y sin empezar: está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -346,10 +346,14 @@ Con estos valores, ninguna partida simulada pasó de la oleada 28, así que no s
 
 ### Lo que viene
 
-- **0.6.0:** por decidir.
+- **0.6.0:** gatos Bolos, Músico y Puntero Láser, una tienda a todo el ancho con candados, el desbloqueo de gatos y el aviso de gato nuevo.
+- **0.6.5:** gatos Surfista, Cometa y OVNI, y las ramas B y C del flotador.
 - **0.7.0:** enemigos y jefes nuevos, y una pestaña de estadísticas.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
-- **Por diseñar, sin versión asignada:** los 6 gatos que faltan, y las ramas B y C del flotador.
+
+Los diseños de los seis gatos están en [Design/Gatos](Design/Gatos), y sus reglas, en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md):
+
+![Los seis gatos nuevos](Design/Gatos/los-seis.png)
 
 Los puntos abiertos están en «Pendiente de decidir», en [CLAUDE.md](CLAUDE.md).
 
