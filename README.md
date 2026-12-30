@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 4 tipos de gato con mejoras, progreso que se conserva entre partidas y mapas distintos cada vez.
 
-**Situación a 30/12/2026:** `main` contiene la 0.4.0 terminada, con los escenarios y la interfaz nuevos. La 0.4.1 está en pruebas, en el [PR 10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10), y todavía no forma parte de `main`.
+**Situación a 30/12/2026:** la última versión terminada es la 0.4.1, que ya está en `main`. La siguiente es la 0.5.0, con el modo libre, que está sin empezar.
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.2.0](#020-clases-de-gatos-y-entorno) | Gato enfermo y flotador, agua, obstáculos y dificultad progresiva | [4](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/4) | 33 | En `main`, 29/12/2026 |
 | [0.3.0](#030-mejoras-e-interfaces) | Mejoras por ramas, experiencia guardada, menús y escena editable | [5](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/5) y [6](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/6) | 58 | En `main`, 29/12/2026 |
 | [0.4.0](#040-mapas-al-azar-seed-y-equilibrio) | Mapas al azar, seed, equilibrio, escenarios e interfaz nuevos | [7](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/7), [8](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/8) y [9](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/9) | 78 | En `main`, 30/12/2026 |
-| [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) | Gatos que se distraen y obstáculos que se mueven | [10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10) | 85 | En pruebas |
+| [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) | Gatos que se distraen y obstáculos que se mueven | [10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10) | 85 | En `main`, 30/12/2026 |
 | [0.5.0](#lo-que-viene) | Modo libre | — | — | Sin empezar |
 
 ### Qué tiene el juego hoy
@@ -25,6 +25,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Enemigos:** ratón, pájaro y robot aspirador, que es el jefe de las 4 fases. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
 - **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre.
 - **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed permite repetirlos.
+- **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
 - **Idiomas:** español de España e inglés, con cambio sin reiniciar.
 
 ### Qué ha cambiado respecto al GDD
@@ -235,7 +236,7 @@ Sin ningún gato al máximo no se gana. Empezando de cero, la primera victoria l
 
 ### 0.4.1: gatos que se distraen y obstáculos que se mueven
 
-[PR 10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10). **En pruebas: no está en `main` y puede cambiar.**
+[PR 10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10), 30/12/2026. Tomás la añadió a la hoja de ruta al cerrar la 0.4.0.
 
 **Gatos que se distraen**
 
@@ -252,7 +253,7 @@ Sin ningún gato al máximo no se gana. Empezando de cero, la primera victoria l
 
 ![Gatos dormidos, con un ovillo y tres zetas](Design/Historia/0.4.1-gatos-dormidos.jpg)
 
-**Obstáculos que se mueven.** En las oleadas 3 y 7 de cada fase, la partida se para hasta que el jugador arrastra un obstáculo a una de las 8 casillas de alrededor o pulsa «Omitir». El aviso ocupa la zona de la tienda. El camino de los enemigos no cambia.
+**Obstáculos que se mueven.** En las oleadas 3 y 7 de cada fase, la partida se para hasta que el jugador arrastra un obstáculo a una de las 8 casillas de alrededor o pulsa «Omitir». El aviso ocupa la zona de la tienda, y el botón de velocidad no reanuda la partida. Si ningún obstáculo tiene sitio, no hay aviso. El camino de los enemigos no cambia.
 
 **Seeds.** Las nuevas empiezan por `6-`, y las de la 0.4.0 dejan de valer.
 
@@ -265,7 +266,18 @@ Sin ningún gato al máximo no se gana. Empezando de cero, la primera victoria l
 | Tarda unos 15 segundos | 48 % |
 | No lo mueve nunca | 2 % |
 
-**Comprobado:** 85 pruebas de las reglas y compilación con las librerías de Unity. Falta comprobarlo en el editor.
+Colocando sin fijarse, se gana el 30 % con y sin distracciones. La primera victoria llega entre las partidas 42 y 47. Mover también los obstáculos apenas cambia los resultados.
+
+**Cambios durante el desarrollo**
+
+- El gato distraído jugaba con un ovillo y tenía una nube de pensamiento. Tomás pidió tres zetas encima, y el ovillo se quedó.
+- Tras recolocar al gato, la partida iba a seguir en «Lento». Ahora recupera la velocidad que tenía.
+- Los obstáculos se podían llevar a cualquier casilla libre, sin aviso. Tomás lo limitó a las de al lado y pidió la pausa.
+- El aviso de los obstáculos era un diálogo con «Mover uno» y «Omitir». Pasó a la zona de la tienda, para dejar el mapa a la vista.
+
+**Para desarrollar:** botón nuevo, «Dormir a un gato».
+
+**Comprobado:** 85 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la probó en el editor y la dio por buena el 30/12/2026. El reparto de oleadas con distracciones sigue siendo provisional.
 
 ### Lo que viene
 
