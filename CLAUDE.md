@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3 y la 0.7.4 están terminadas y en `main`. Los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3 y la 0.7.4 están terminadas y en `main`. Lo siguiente es la 0.7.5, con los 6 enemigos comunes nuevos que ya ha definido Tomás. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -48,9 +48,15 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
 - La dificultad de una fase arranca donde terminó la anterior.
-- Hay una animación al inicio y otra en cada cambio de fase.
+- Hay una animación al inicio y otra en cada cambio de fase. Llegan en la 0.8.5, y las de cambio de fase cuentan la historia, como explica «Historia».
 - Al empezar cada fase, y el modo infinito, se señala por dónde van a salir los enemigos. Pedido por Tomás el 30/12/2026. Provisional: es una flecha roja que se mueve en la primera casilla del camino, apunta hacia donde van y desaparece al empezar la primera oleada.
 - Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». Los desniveles de §2.1 quedan fuera, de momento. Decidido por Tomás el 29/12/2026.
+
+### Historia (idea original de Tomás, 30/12/2026)
+
+- El jugador es un gato que se escapa de una casa, va por la calle y el parque, y llega al campo.
+- El cambio de fase tiene que contar ese viaje, no ser solo un cambio de escena.
+- Las escenas llegan en la 0.8.5. Los detalles los definirá Tomás antes de esa versión: no se inventan.
 
 ### Dificultad (decidida por Tomás el 29/12/2026)
 
@@ -83,7 +89,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Gatos que se distraen (0.4.1, decidido por Tomás el 29 y el 30/12/2026)
 
 - De vez en cuando, al azar, un gato se distrae y deja de atacar hasta que el jugador lo arrastra a otra casilla libre donde quepa, la que sea. También se puede mover en mitad de una oleada. Los demás gatos no se pueden mover.
-- El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído. Decidido por Tomás el 30/12/2026.
+- El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído, prevista para la 0.8.5. Decidido por Tomás el 30/12/2026.
 - El primero de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola a la velocidad que tenía antes. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
 - Pasa en 1 a 6 oleadas por fase, y más en cada fase. A la vez pueden estar distraídos 1 gato en la Casa y la Calle, 2 en el Parque y 3 en el Campo. En el modo libre, cada vez más según el tiempo o la puntuación.
 - Provisional: Casa de 1 a 2 oleadas, Calle de 2 a 3, Parque de 3 a 5 y Campo de 4 a 6. Nunca en la primera oleada de la fase, y siempre cuando ha salido entre el 10 y el 70 % de los enemigos.
@@ -242,7 +248,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 
 - Cuando la tirada desbloquea un gato, un aviso lo anuncia. Se cierra haciendo clic en cualquier sitio.
 - Al cerrarlo, el candado de ese gato en la tienda se rompe y aparece su tarjeta. El gato queda en la tienda para siempre y se puede comprar ya en esa partida. En la Colección también aparece desbloqueado.
-- La animación del candado llegará más adelante. Hasta entonces se cambia por la tarjeta sin animación, y el código queda preparado para añadirla.
+- La animación del candado llegará en la 0.8.5. Hasta entonces se cambia por la tarjeta sin animación, y el código queda preparado para añadirla.
 - Provisional: sale al entrar en la zona, después de la animación de cambio de fase y antes de la primera oleada.
 - Provisional: la partida se pausa mientras está abierto y después sigue a la velocidad que tenía, como con el aviso del primer gato dormido.
 - Provisional: contiene el título «¡Nuevo gato!», el dibujo del gato, su nombre, una frase sobre lo que hace y, en pequeño, «Haz clic para continuar». Usa las piezas de interfaz que ya existen.
@@ -272,7 +278,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 
 - Cada fase tiene 4 jefes, 16 en total, con un efecto propio cada uno. El robot aspirador solo sale en la Casa.
 - El cazador que el GDD pone como ejemplo queda fuera, por PEGI 7. Decidido por Tomás el 30/12/2026.
-- También habrá al menos 6 enemigos comunes nuevos, con las mismas variantes que los ratones y los pájaros. Los definirá Tomás.
+- Los 6 enemigos comunes nuevos llegan en la 0.7.5, como explica «Enemigos».
 - Los diseños están en `Design/Jefes`. `Fuentes/bosses.js` tiene los dibujos en SVG, y `Fuentes/variants.js`, la sartén y la cinta de sus variantes, que dibujó Claude y Tomás aceptó el 30/12/2026; `variantes.png` las muestra. No son código del juego. El dibujo normal del robot aspirador no cambia.
 
 | Jefe | Vida de base | Velocidad | Efecto |
@@ -441,6 +447,10 @@ También son provisionales estas lecturas:
 
 - **Ratón:** enemigo base. Sus variantes tienen más velocidad, más vida o ambas.
 - **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). El lanza piedras sí los alcanza. Hasta la 0.5.0, también el enfermo y su mancha.
+- **Enemigos comunes nuevos:** son 6 y llegan en la 0.7.5; todavía no están en el juego. Definidos por Tomás el 30/12/2026.
+  - Ratones con gabardina y palomas en la Calle, hámster en su bola y pato en el Parque, y topillo y gallina en el Campo.
+  - Todos tienen las variantes de más vida y de más velocidad, y los pájaros, también la de vuelo alto.
+  - Con ellos llega una regla de aparición por fases. Sus cifras y sus reglas se añaden aquí con esa versión. Los dibujos están en la rama `disenos-enemigos`.
 - **Jefes:** los explica «Jefes».
 - Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase. Por decisión de Tomás del 29/12/2026, los de más vida son más lentos y los más rápidos tienen menos vida; crece solo lo que ganan.
 - El sprite de un enemigo cambia cada 5 puntos de vida. El de una tropa, con cada mejora.
@@ -465,11 +475,13 @@ También son provisionales estas lecturas:
 
 ### Tutorial (§9.1)
 
+Llega en la 0.9.0. Es necesario: en una prueba con otra persona, iba perdida al principio. Decidido por Tomás el 30/12/2026.
+
 Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad variada y 20 con velocidad y vida variadas. Empieza en pausa hasta colocar la primera tropa, y se pausa para explicar las mejoras y cada tipo de modificador.
 
 ### Sonido (§2.8)
 
-Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
+Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Llegan en la 0.8.0.
 
 ## Hoja de ruta (§2.9)
 
@@ -488,8 +500,14 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | **0.7.2** | Los 4 jefes de la Calle. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.3** | Los 4 jefes del Parque. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.4** | Los 4 jefes del Campo. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.5** | Pendiente. Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.0** | Pendiente. Música y efectos de sonido. Tomás ya los tiene localizados y dará su propio encargo. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
-Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
+Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 
 ## Técnica
 
@@ -548,8 +566,11 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 - Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos».
 
+**Antes de la 0.8.5**
+
+- Los detalles de la historia y de las escenas entre fases. Los definirá Tomás.
+
 **Sin fecha**
 
 - Nombre del juego y de la moneda.
 - Si §6 dice «contrapicado» por error: §2.5 dice «picado».
-- En qué versión entran el tutorial, las animaciones y el sonido.
