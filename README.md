@@ -2,6 +2,291 @@
 
 Tower defense con elementos roguelike: gatos que defienden su comida de ratones y pájaros. Proyecto de Unity 6.7 LTS en 2D.
 
+## Resumen del desarrollo
+
+El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 4 tipos de gato con mejoras, progreso que se conserva entre partidas y mapas distintos cada vez.
+
+**Situación a 30/12/2026:** la última versión terminada es la 0.4.1, que ya está en `main`. La siguiente es la 0.5.0, con el modo libre, que está sin empezar.
+
+| Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
+|---|---|---|---|---|
+| [Preparación](#preparación-reglas-del-proyecto) | Líneas rojas e información del proyecto | [1](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/1) | — | En `main`, 29/12/2026 |
+| [0.1.0](#010-base-jugable) | Partida completa con 2 gatos, 3 enemigos y 4 mapas fijos | [2](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/2) y [3](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/3) | 23 | En `main`, 29/12/2026 |
+| [0.2.0](#020-clases-de-gatos-y-entorno) | Gato enfermo y flotador, agua, obstáculos y dificultad progresiva | [4](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/4) | 33 | En `main`, 29/12/2026 |
+| [0.3.0](#030-mejoras-e-interfaces) | Mejoras por ramas, experiencia guardada, menús y escena editable | [5](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/5) y [6](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/6) | 58 | En `main`, 29/12/2026 |
+| [0.4.0](#040-mapas-al-azar-seed-y-equilibrio) | Mapas al azar, seed, equilibrio, escenarios e interfaz nuevos | [7](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/7), [8](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/8) y [9](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/9) | 78 | En `main`, 30/12/2026 |
+| [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) | Gatos que se distraen y obstáculos que se mueven | [10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10) | 85 | En `main`, 30/12/2026 |
+| [0.5.0](#lo-que-viene) | Modo libre | — | — | Sin empezar |
+
+### Qué tiene el juego hoy
+
+- **Partida:** Casa, Calle, Parque y Campo. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
+- **Gatos:** básico, lanza piedras, enfermo y flotador. Cada uno admite hasta 5 mejoras. Los tres primeros tienen 3 ramas; el flotador, una.
+- **Enemigos:** ratón, pájaro y robot aspirador, que es el jefe de las 4 fases. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
+- **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre.
+- **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed permite repetirlos.
+- **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
+- **Idiomas:** español de España e inglés, con cambio sin reiniciar.
+
+### Qué ha cambiado respecto al GDD
+
+| Punto | GDD | Juego |
+|---|---|---|
+| Golpe del gato básico | A todos los que estén a su alcance | Al más adelantado y a los que tiene muy cerca, hasta 3 |
+| Mejora 3B del básico | Golpea a 2 enemigos | Golpea a 4 |
+| Mejora 3C del enfermo | Alcance largo | Alcance muy largo |
+| Mejora 3A del flotador | «1 por segundo» | El límite se aplica al empujón; además, ataca cada 0,30 s |
+| Experiencia por rama | De 11⁵ a 14⁵ puntos | La que pida entre 30 y 50 partidas |
+| Jefe que llega a la meta | — | Se pierde la partida al momento |
+| Daño de Caza y Bombardeo | 15 y 10 | 100 y 150, provisionales |
+| Desniveles del mapa | Sí | Fuera, de momento |
+
+Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este documento cuenta cómo se llegó hasta ellas.
+
+### Índice
+
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) y [lo que viene](#lo-que-viene)
+- **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
+- **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras) y [oleadas](#ajustar-las-oleadas)
+- **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
+
+## Historia de las versiones
+
+Cada apartado describe la versión **tal como se cerró**. Si algo cambió después, se indica en la versión que lo cambió. Los resultados de equilibrio salen de partidas simuladas, no de jugadores reales.
+
+Las imágenes se montaron fuera de Unity con los dibujos del juego: no son capturas del editor.
+
+### Preparación: reglas del proyecto
+
+[PR 1](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/1), 29/12/2026.
+
+- `CLAUDE.md` recoge el GDD y 16 líneas rojas, que son las normas que no se cruzan sin permiso de Tomás.
+- Tomás eligió Unity 6.7 LTS y un juego en 2D.
+- Tomás decidió que los enemigos no mueren: se debilitan, al estilo de Pokémon.
+- Los textos se piden por un código, como `menu.jugar`, y hay un archivo por idioma. Fue idea de Tomás, en lugar de usar el paquete de traducción de Unity.
+
+### 0.1.0: base jugable
+
+[PR 2](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/2) y [PR 3](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/3), 29/12/2026.
+
+**Primera parte: el juego funciona (PR 2)**
+
+- Los enemigos recorren el mapa, los gatos los debilitan y la partida avanza por 4 fases de 10 oleadas.
+- **Gatos:** básico y lanza piedras, sin mejoras.
+- **Enemigos:** ratón, pájaro desde la fase 3 y robot aspirador como jefe.
+- **Mapas:** 4 fijos, uno por fase, en una cuadrícula de 20 × 12.
+- **Interfaz:** menú principal, marcadores, tienda, pausa y pantallas de fin, en español e inglés.
+- **Al cambiar de fase** se devuelve lo gastado en gatos, y se conservan el dinero y las presas escapadas.
+
+**Segunda parte: combate y oleadas (PR 3)**
+
+- **Oleadas al azar:** los enemigos salen en grupos con cuatro patrones: goteo, columna, horda y parejas. Un límite de puntos evita que la suerte haga una oleada mucho más fácil o difícil.
+- **Variantes:** suponen el 15 % de los enemigos en la primera oleada y hasta el 60 % en la última.
+
+  | Variante | Vida | Velocidad | Aspecto |
+  |---|---|---|---|
+  | Resistente | × 2 | × 0,65 | Más grande, con un cazo de casco |
+  | Rápida | × 0,5 | × 1,6 | Más pequeña, con una cinta roja |
+
+- **Gato básico:** deja de golpear a todos. Ataca al más adelantado y a los que tiene muy cerca, hasta 3.
+- **Botones de desarrollo:** ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
+
+![Ratón y pájaro en sus versiones normal, resistente y rápida](Design/Historia/0.1.0-variantes-de-enemigos.jpg)
+
+**Por qué hizo falta la segunda parte.** Con los primeros valores, 4 gatos ganaban la partida entera en las simulaciones, porque el básico golpeaba a todos a la vez y añadir enemigos apenas subía la dificultad.
+
+| Valor | PR 2 | PR 3 |
+|---|---|---|
+| Dinero inicial | 150 | 300 |
+| Precio del gato básico | 50 | 150 |
+| Precio del lanza piedras | 80 | 60 |
+| Vida del ratón y el pájaro | 30 siempre | De 12 a 426, según la oleada |
+| Vida del robot aspirador | 600 siempre | De 1178 en la fase 1 a 8525 en la 4 |
+
+**Comprobado:** 23 pruebas de las reglas. Tomás jugó la primera parte en el editor y la dio por buena como primera versión.
+
+### 0.2.0: clases de gatos y entorno
+
+[PR 4](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/4), 29/12/2026.
+
+- **Gato enfermo:** no hace daño. Ralentiza un 50 % durante 3 segundos y deja una mancha que afecta a los 4 enemigos siguientes. Cuesta 80.
+- **Gato flotador:** solo se coloca en el agua y golpea al enemigo más cercano. Cuesta 80.
+- **Obstáculos:** contenedores en la Calle y árboles en el Campo. Ocupan su casilla y tapan la visión. El camino que un gato no ve se pinta de rojo.
+- **Agua:** lagos en el Parque, y un lago y un río en el Campo, con el camino por encima.
+- **Pájaros que vuelan alto:** solo los alcanzan el lanza piedras y el enfermo.
+- **Dificultad progresiva:** lo que gana cada variante crece hasta un 40 % en la última oleada.
+
+![Mapas de la Calle, el Parque y el Campo en la 0.2.0](Design/Historia/0.2.0-mapas.jpg)
+
+**Equilibrio.** Con los pájaros altos y los obstáculos, ninguna forma de jugar simulada ganaba. Por eso la vida de los enemigos de las fases 3 y 4 bajó poco a poco, hasta un 25 % en la última oleada.
+
+| 20 partidas simuladas de cada forma | Ganadas |
+|---|---|
+| Los cuatro gatos, en las mejores casillas | 20 |
+| Los cuatro gatos, colocados con descuido | 17 |
+| Básico y lanza piedras, con descuido | 11 |
+| Solo lanza piedras | 0 |
+
+**Comprobado:** 33 pruebas de las reglas. Tomás probó en el editor lo que pedía el pull request y lo dio por bueno.
+
+### 0.3.0: mejoras e interfaces
+
+[PR 5](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/5) y [PR 6](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/6), 29/12/2026.
+
+**Mejoras de los gatos (PR 5)**
+
+- Cada gato admite 5 mejoras. Las dos primeras son comunes y en la tercera se elige una rama, que cierra las otras dos para ese gato.
+- Cada mejora tiene su dibujo.
+- Tres habilidades activas, al final de la rama C: **Caza** (básico), **Bombardeo** (lanza piedras) y **Bilis** (enfermo).
+- Las ramas B y C del flotador salen como «Próximamente», hasta que Tomás las diseñe.
+- Los gatos se pueden vender por el 70 % de lo gastado.
+
+![Dibujos de las mejoras de los cuatro gatos](Design/Historia/0.3.0-dibujos-de-mejoras.jpg)
+
+**Experiencia y progreso (PR 5)**
+
+- Cada ataque suma experiencia a su tipo de gato, más cuantas más mejoras tiene el que ataca.
+- Cada gato en el mapa reduce lo que ganan todos, para que mejorar compense más que repetir gatos.
+- La experiencia se gasta: cada canje abre una sola mejora, para siempre. Completar una rama pide entre 30 y 50 partidas.
+- El progreso se guarda en `progress.json`, con copia de seguridad y conversión de los archivos anteriores.
+
+**Pantallas (PR 5):** inicio, carga, menú, ajustes de idioma y pantalla completa, mejoras y panel del gato elegido. Teclas nuevas: U para las mejoras y D para vender.
+
+![Pantallas de la 0.3.0 durante su desarrollo](Design/Historia/0.3.0-pantallas.jpg)
+
+*La imagen es de mitad del desarrollo: los costes de experiencia y el daño de Caza cambiaron antes de cerrar la versión.*
+
+**Escena de Unity (PR 6).** El juego se creaba entero por código al arrancar. Tomás pidió pasarlo a la estructura habitual de Unity: `Main.unity` tiene la cámara, el tablero y las pantallas, y los gatos, enemigos y tarjetas son prefabs. Así, los tamaños, colores y dibujos se cambian en el Inspector.
+
+**Cambios durante el desarrollo**
+
+- La experiencia empezó abriendo mejoras al acumularse y pasó a gastarse en canjes.
+- Los costes de experiencia del GDD se sustituyeron por el objetivo de 30 a 50 partidas por rama.
+- Se añadieron cuatro botones de prueba: desbloquear mejoras, sumar 1000 o 500.000 de experiencia y reiniciarla.
+
+**Comprobado:** 58 pruebas de las reglas y una partida automática en el editor de Unity, sin errores del juego. Tomás probó los dos pull requests y los dio por listos.
+
+### 0.4.0: mapas al azar, seed y equilibrio
+
+[PR 7](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/7), [PR 8](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/8) y [PR 9](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/9), 30/12/2026.
+
+**Mapas al azar (PR 7)**
+
+- El camino, el agua y los obstáculos cambian en cada partida. El camino no se cruza ni se toca consigo mismo.
+- Cada mapa tiene una dificultad, que sale de la longitud del camino, la parte que tapan los obstáculos y las vueltas que da. Si se sale del rango de su fase, se genera otro. La fórmula está en [Dificultad de un mapa](#dificultad-de-un-mapa).
+- La Casa estrena obstáculos, un sillón y una planta, y el Parque, árboles.
+
+| Fase | Dificultad | Longitud del camino, en casillas | Obstáculos |
+|---|---|---|---|
+| Casa | 28 a 36 | 44 a 56 | 2 a 4 |
+| Calle | 37 a 45 | 38 a 52 | 8 a 14 |
+| Parque | 46 a 54 | 32 a 46 | 4 a 7 |
+| Campo | 55 a 63 | 26 a 42 | 8 a 14 |
+
+![Ejemplos de mapas al azar de las cuatro fases, con su dificultad](Design/Historia/0.4.0-mapas-al-azar.jpg)
+
+*Los mapas de la imagen son anteriores a los árboles del Parque y a los escenarios nuevos.*
+
+**Seed (PR 7)**
+
+- Cada partida tiene una seed, que se ve y se copia en la pausa y al terminar.
+- «Jugar con una seed» repite los mapas y los enemigos de las 4 fases. Es una práctica: los gatos no ganan experiencia.
+- La seed lleva su versión delante. Las de la 0.4.0 empiezan por `5-`.
+
+**Equilibrio (PR 7)**
+
+- Cada fase pide un nivel de mejora: 2 en la Casa, 3 en la Calle, 4 en el Parque y varios gatos al máximo en el Campo.
+- Los enemigos tienen más vida, y los gatos con el nivel que pide la fase les hacen más daño.
+- Si el jefe llega a la comida, se pierde la partida. Para que se le pueda parar, su vida base baja de 240 a 65.
+- Las mejoras altas cuestan más Felipesos, y las oleadas 5 a 9 del Campo dan entre 1900 y 2400.
+
+| Precio en Felipesos | Mejora 3 | Mejora 4 | Mejora 5 |
+|---|---|---|---|
+| Básico | 180 | 420 | 3600 (3960 en la rama A) |
+| Lanza piedras | 150 | 350 | 3000 |
+| Enfermo y flotador | 140 | 320 | 2700 |
+
+| Gestión del dinero, 300 partidas simuladas por caso | Gana sin fijarse al colocar | Gana colocando bien |
+|---|---|---|
+| Planifica y ahorra | 29 % | 74 % |
+| Llena el mapa antes de ahorrar | 13 % | 38 % |
+| Vende y recompra a menudo | 7 % | 41 % |
+| Nunca ahorra | 13 % | 30 % |
+| Compra un gato al máximo al entrar en el Campo | 3 % | 9 % |
+
+Sin ningún gato al máximo no se gana. Empezando de cero, la primera victoria llega entre las partidas 39 y 49.
+
+**Escenarios (PR 8).** Las 4 fases se dibujan por capas: suelo, detalles, agua, camino con curvas, puentes, adornos y, en el Campo, atardecer. La decoración está en `scenery.json` y no cambia las reglas.
+
+![Las cuatro fases con los escenarios nuevos](Design/Historia/0.4.0-escenarios.jpg)
+
+**Interfaz (PR 9).** Partida, tienda, panel del gato, menús y mejoras estrenan aspecto, con las tipografías Lilita One y Nunito. La oleada se ve también con 10 puntos, y las mejoras se canjean o compran con un botón verde.
+
+![Pantallas con la interfaz nueva](Design/Historia/0.4.0-interfaz.jpg)
+
+*El fondo gris es el lugar del mapa. Los textos y las cifras son de muestra.*
+
+**Cambios durante el desarrollo**
+
+- **El escudo oculto se quitó.** Para premiar las mejoras, los enemigos llevaban un escudo que absorbía los golpes. Al probarlo, Tomás notó ataques que no hacían nada y pidió que todo golpe quitara vida. Lo sustituyen la vida extra y el daño por nivel.
+- **Las vueltas del camino se añadieron a la dificultad.** La fórmula inicial solo contaba la longitud y los obstáculos. Con las vueltas explica el 86 % de la dificultad simulada, en vez del 71 %.
+- **La economía del Campo se rehízo** para que los gatos al máximo lleguen en las últimas oleadas y no antes.
+
+**Comprobado:** 78 pruebas de las reglas, contando las de los gráficos, y compilación con las librerías de Unity 6000.7.1f1. Tomás probó la 0.4.0 y la dio por finalizada el 30/12/2026. Sus valores de equilibrio siguen siendo provisionales.
+
+### 0.4.1: gatos que se distraen y obstáculos que se mueven
+
+[PR 10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10), 30/12/2026. Tomás la añadió a la hoja de ruta al cerrar la 0.4.0.
+
+**Gatos que se distraen**
+
+- De vez en cuando, un gato se duerme y no ataca ni usa su habilidad hasta que el jugador lo arrastra a otra casilla libre. Moverlo es gratis.
+- El primero de cada partida la pone en pausa y muestra un aviso que lo explica. Al recolocarlo, la partida sigue a la velocidad que tenía.
+- Nunca pasa en la primera oleada de una fase.
+
+| Fase | Oleadas con distracciones, provisional | Gatos a la vez, como mucho |
+|---|---|---|
+| Casa | 1 a 2 | 1 |
+| Calle | 2 a 3 | 1 |
+| Parque | 3 a 5 | 2 |
+| Campo | 4 a 6 | 3 |
+
+![Gatos dormidos, con un ovillo y tres zetas](Design/Historia/0.4.1-gatos-dormidos.jpg)
+
+**Obstáculos que se mueven.** En las oleadas 3 y 7 de cada fase, la partida se para hasta que el jugador arrastra un obstáculo a una de las 8 casillas de alrededor o pulsa «Omitir». El aviso ocupa la zona de la tienda, y el botón de velocidad no reanuda la partida. Si ningún obstáculo tiene sitio, no hay aviso. El camino de los enemigos no cambia.
+
+**Seeds.** Las nuevas empiezan por `6-`, y las de la 0.4.0 dejan de valer.
+
+**Equilibrio.** Son 200 partidas simuladas de cada tipo, colocando bien los gatos.
+
+| Forma de jugar | Ganadas |
+|---|---|
+| Sin distracciones, como en la 0.4.0 | 79 % |
+| Mueve al gato en unos 3 segundos | 69 % |
+| Tarda unos 15 segundos | 48 % |
+| No lo mueve nunca | 2 % |
+
+Colocando sin fijarse, se gana el 30 % con y sin distracciones. La primera victoria llega entre las partidas 42 y 47. Mover también los obstáculos apenas cambia los resultados.
+
+**Cambios durante el desarrollo**
+
+- El gato distraído jugaba con un ovillo y tenía una nube de pensamiento. Tomás pidió tres zetas encima, y el ovillo se quedó.
+- Tras recolocar al gato, la partida iba a seguir en «Lento». Ahora recupera la velocidad que tenía.
+- Los obstáculos se podían llevar a cualquier casilla libre, sin aviso. Tomás lo limitó a las de al lado y pidió la pausa.
+- El aviso de los obstáculos era un diálogo con «Mover uno» y «Omitir». Pasó a la zona de la tienda, para dejar el mapa a la vista.
+
+**Para desarrollar:** botón nuevo, «Dormir a un gato».
+
+**Comprobado:** 85 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la probó en el editor y la dio por buena el 30/12/2026. El reparto de oleadas con distracciones sigue siendo provisional.
+
+### Lo que viene
+
+- **0.5.0:** modo libre, con oleadas infinitas en el Campo de noche. El resto de la versión está sin definir.
+- **Sin versión asignada:** tutorial, animaciones y sonido.
+- **Por diseñar:** más gatos, enemigos y jefes, y las ramas B y C del flotador.
+
+Los puntos abiertos están en «Pendiente de decidir», en [CLAUDE.md](CLAUDE.md).
+
 ## Jugar en el editor
 
 Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
