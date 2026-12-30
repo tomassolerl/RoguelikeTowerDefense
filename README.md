@@ -462,7 +462,8 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 ### Lo que viene
 
 - **0.7.1:** jefes nuevos, con un efecto propio cada uno, y enemigos comunes nuevos. Los 4 jefes de la Casa ya están: caniche, fregona y coche teledirigido se suman al robot aspirador. Sus reglas están en «Jefes», en [CLAUDE.md](CLAUDE.md).
-- **0.8.0:** música y efectos de sonido. Las pistas ya están en `Resources/Audio`, y el encargo para integrarlas, en [Design/Sonido/PROMPT.md](Design/Sonido/PROMPT.md).
+- **0.7.2 y siguientes:** por definir. Van antes de la 0.8.0.
+- **0.8.0:** música y efectos de sonido. Las pistas ya están en `Resources/Audio`. Empieza cuando lo diga Tomás.
 - **Sin versión asignada:** tutorial y animaciones.
 
 Los diseños de los seis gatos nuevos están en [Design/Gatos](Design/Gatos), y sus reglas, en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md):

@@ -393,7 +393,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 - Una música por fase, 5 en total con la del modo infinito, todas de la familia de «Patio de vecinos». Decidido por Tomás el 30/12/2026.
 - Cada música tiene tres capas que suenan a la vez: calma, oleada y jefe.
 - Los 23 efectos los eligió Tomás el 30/12/2026, entre los que propuso Claude.
-- Las pistas están en `Resources/Audio`, pero el juego todavía no las usa: el sonido entra en la 0.8.0. `Design/Sonido` tiene la lista, el código que las genera y el encargo para integrarlas, en `PROMPT.md`.
+- Las pistas están en `Resources/Audio`, pero el juego todavía no las usa: el sonido entra en la 0.8.0. `Design/Sonido` tiene la lista y el código que las genera.
+- **Hasta que Tomás diga que se pasa a la 0.8.0, no se tiene en cuenta `Design/Sonido/PROMPT.md`:** ni se sigue, ni se prepara código para el sonido, ni se le pregunta por lo que deja abierto. Cerrar la 0.7.1 u otra versión anterior no basta. Decidido por Tomás el 30/12/2026.
 - Todo recurso de sonido debe ser gratuito y permitir el uso comercial. El juego se distribuirá al menos en Itch.io, sin buscar beneficio. Decidido por Tomás el 30/12/2026.
 
 ## Hoja de ruta (§2.9)
@@ -410,6 +411,7 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | **0.6.5** | Gatos Surfista, Cometa y OVNI, y ramas B y C del flotador. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.0** | Pantalla de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.1** | Jefes nuevos, empezando por los de la Casa, y enemigos comunes nuevos. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.2 y siguientes** | Las decide Tomás. Van antes de la 0.8.0 | Sin definir |
 | **0.8.0** | Música y efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
@@ -476,4 +478,3 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Nombre del juego y de la moneda.
 - Si §6 dice «contrapicado» por error: §2.5 dice «picado».
 - En qué versión entran el tutorial y las animaciones.
-- Qué suena en el menú principal, y al atacar con el Surfista, el Cometa y el OVNI. Claude propone una respuesta en `Design/Sonido/PROMPT.md`.
