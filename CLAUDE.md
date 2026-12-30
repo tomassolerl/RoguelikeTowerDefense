@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0 y la 0.7.1 están terminadas y en `main`. La siguiente es la 0.7.2, con los jefes de la Calle. Los del Parque y del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0 y la 0.7.1 están terminadas y en `main`. La 0.7.2, con los jefes de la Calle, está en marcha. Los del Parque y del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -41,8 +41,8 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 | Fase | Zona | Novedad del mapa | Jefes (se elige uno al azar) |
 |---|---|---|---|
 | 1 | Casa | Plano, pocos obstáculos | Robot aspirador, caniche, fregona, coche teledirigido |
-| 2 | Calle | Decoración que tapa la visión | De momento, el robot aspirador. Ejemplos del GDD: coche, persona andando |
-| 3 | Parque | Elementos naturales, como agua, y algunos obstáculos | Igual. Ejemplos: perro, niño jugando |
+| 2 | Calle | Decoración que tapa la visión | Camión de la basura, repartidor, coche con música, peatón con paraguas |
+| 3 | Parque | Elementos naturales, como agua, y algunos obstáculos | De momento, el robot aspirador. Ejemplos del GDD: perro, niño jugando |
 | 4 | Campo | Decoración y elementos naturales | Igual. Ejemplos: lobo, cazador |
 | Libre | Campo de noche | Mapa nuevo, oleadas infinitas | Sin definir |
 
@@ -103,7 +103,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - El jefe de cada fase y los momentos de su efecto también dependen de la seed, con su propia secuencia. A qué gatos afecta depende también de los que haya en el mapa.
-- La seed lleva su versión delante, como `7-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `8-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -268,9 +268,9 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión, de 1 casilla de ancho y 12 de daño, que atraviesa a todos los que estén en línea.
 - **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, hace 60 de daño, moja a todos y los empuja 4 casillas, o 1 al jefe, cada 40 s. No alcanza a los pájaros altos.
 
-### Jefes (0.7.1, decididos por Tomás el 30/12/2026)
+### Jefes (0.7.1 y 0.7.2, decididos por Tomás el 30/12/2026)
 
-- Cada fase tendrá 4 jefes, 16 en total, con un efecto propio cada uno. Están los 4 de la Casa. Los de las otras fases los definirá Tomás, y hasta entonces sale en ellas el robot aspirador.
+- Cada fase tendrá 4 jefes, 16 en total, con un efecto propio cada uno. Están los 4 de la Casa y los 4 de la Calle. Los del Parque y el Campo los definirá Tomás, y hasta entonces sale en ellas el robot aspirador.
 - También habrá al menos 6 enemigos comunes nuevos, con las mismas variantes que los ratones y los pájaros. Los definirá Tomás.
 - Los diseños están en `Design/Jefes`. `Fuentes/bosses.js` tiene los dibujos en SVG, y `Fuentes/variants.js`, la sartén y la cinta de sus variantes, que dibujó Claude y Tomás aceptó el 30/12/2026; `variantes.png` las muestra. No son código del juego. El dibujo normal del robot aspirador no cambia.
 
@@ -291,6 +291,25 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **Aviso:** la primera vez que el jugador ve a cada jefe, un aviso con su dibujo, su nombre y lo que hace pausa la partida. Se cierra con un clic y no vuelve a salir. Usa el mismo panel que el de gato nuevo. También sale en las partidas con una seed introducida.
 - Las cifras están en `enemies` y `endless`, en `balance.json`. `BossPlan` calcula dónde actúa cada uno.
 - En las simulaciones, el modo infinito dura lo mismo que antes de estos cambios colocando bien, y algo menos colocando sin fijarse, con muy pocas partidas. Ninguna llegó a la oleada 20, así que los jefes con variante no se han podido medir.
+
+**Jefes de la Calle (0.7.2, decididos por Tomás el 30/12/2026).** Sale uno de los cuatro, según la seed; el robot aspirador ya no sale en la Calle. Lo marcado como «Provisional» lo propuso Claude.
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Camión de la basura | 60 | 0,65 | Cada 10 casillas suelta una bolsa, de la que salen 2 o 3 ratones |
+| Repartidor | 42 | 1 | Cada 6 casillas deja un paquete junto al camino, que tapa la visión 8 segundos |
+| Coche con música | 45 | 0,8 | Los gatos a 2 casillas o menos atacan un 40 % más lento |
+| Peatón con paraguas | 56 | 0,8 | Abre el paraguas 3 veces, 3 segundos cada una: rebotan la mitad de los ataques |
+
+- **Cifras provisionales, por confirmar:** en el encargo de Tomás, el camión iba a 0,7, el coche tenía 52 de vida y el peatón, 48. Con ellas, colocando 6 gatos de nivel 3 en buenas casillas, se superaba la Calle el 13 % de las veces con el camión, el 40 % con el repartidor, el 20 % con el coche y el 70 % con el peatón. Con las de la tabla, el 34, 39, 47 y 50 %. Con 9 gatos colocados sin fijarse, el 84, 82, 79 y 84 %, y sin límite de gatos, alrededor del 95 % con los cuatro.
+- El robot aspirador, en esos mismos casos, se superaba el 92, 99 y 100 % de las veces, así que los cuatro son más difíciles que los de la Casa. Las simulaciones de cada jefe usan solo los cuatro gatos iniciales, sin Puntero Láser ni Músico, que son los que mejor responden al peatón y al coche.
+- **Camión:** los ratones tienen la vida normal de la oleada, dan Felipesos y cuentan como presas escapadas normales. Nunca llevan variante. La oleada no termina mientras quede una bolsa por abrirse.
+- **Repartidor:** hay 3 paquetes como mucho. Cada uno cae en una casilla de tierra libre pegada al camino por un lado; si no la hay, no lo deja. Mientras está, no se puede colocar ni arrastrar allí un gato, tampoco uno dormido, y el camino que tapa se pinta de rojo. A los voladores no les tapa la visión. Al debilitar al jefe, sus paquetes desaparecen al momento.
+- **Coche:** el alcance se mide desde la casilla del gato. En los que se mueven cuenta su base, no por dónde vayan. El Músico anula el efecto en los gatos a los que ayuda, y su ayuda se mantiene; «Concierto» lo anula en todos.
+- **Peatón:** abre el paraguas una vez en cada tercio del camino, nunca en las 5 últimas casillas, y mientras tanto va un 15 % más lento. Un ataque que rebota no hace daño, ni quema, ralentiza, moja o empuja, pero sí da experiencia. Las habilidades activas impactan siempre. El Puntero Láser también: es el gato pensado contra el paraguas.
+- **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes, y ninguna partida llegó a la oleada 20, así que sus variantes no se han podido medir.
+- En partidas completas simuladas, las victorias quedan igual: del 66 al 65 % colocando bien, y el 29 % sin fijarse. Colocando sin fijarse, llega al Campo el 85 %; antes, el 93 %.
+- Los diseños son de Tomás. La sartén y la cinta de sus variantes, y el paraguas cerrado con ellas, los dibujó Claude en `Fuentes/street-variants.js`; `variantes-calle.png` las muestra. Falta que Tomás las apruebe.
 
 ### Estadísticas (0.7.0, decididas por Tomás el 30/12/2026)
 
@@ -404,6 +423,7 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | **0.6.5** | Gatos Surfista, Cometa y OVNI, y ramas B y C del flotador. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.0** | Pantalla de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.1** | Los 4 jefes de la Casa. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.2** | Los 4 jefes de la Calle. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 
@@ -463,6 +483,10 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 **De la 0.6.0 y la 0.6.5**
 
 - Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos».
+
+**De la 0.7.2**
+
+- Las cifras de los jefes de la Calle que cambió Claude y los dibujos de sus variantes, como explica «Jefes».
 
 **Sin fecha**
 

@@ -27,7 +27,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Partida:** Casa, Calle, Parque y Campo. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
 - **Gatos:** básico, lanza piedras, enfermo y flotador desde el principio. Bolos, Músico, Puntero Láser, Cometa, Surfista y OVNI se encuentran jugando. Cada uno admite hasta 5 mejoras y tiene 3 ramas.
 - **Enemigos:** ratón y pájaro. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
-- **Jefes:** en la Casa sale uno al azar entre el robot aspirador, el caniche, la fregona y el coche teledirigido, cada uno con su efecto. En las demás fases, de momento, sale el robot aspirador.
+- **Jefes:** en la Casa sale uno al azar entre el robot aspirador, el caniche, la fregona y el coche teledirigido, cada uno con su efecto. En la Calle, entre el camión de la basura, el repartidor, el coche con música y el peatón con paraguas. En el Parque y el Campo, de momento, sale el robot aspirador.
 - **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre. La colección reúne los gatos y sus ramas.
 - **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
 - **Estadísticas:** partidas, fases superadas, gatos colocados, mejoras compradas, y enemigos y jefes debilitados a lo largo de todas las partidas.
@@ -492,7 +492,7 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 ### Lo que viene
 
-- **0.7.2:** los 4 jefes de la Calle.
+- **0.7.2:** los 4 jefes de la Calle, ya programados y pendientes de que Tomás los pruebe: camión de la basura, repartidor, coche con música y peatón con paraguas. Sus reglas están en «Jefes», en [CLAUDE.md](CLAUDE.md). Las seeds empiezan por `8-`; las anteriores ya no sirven.
 - **Más adelante:** los jefes del Parque y del Campo y los enemigos comunes nuevos, que definirá Tomás.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
 
@@ -645,6 +645,10 @@ Cada oleada se genera al empezar, con la semilla de la partida. Todo se configur
   - `dashes`, `dashSpeed`, `dashTime` y `dashFree`: cuántos acelerones da un jefe, por cuánto multiplican su velocidad, sus segundos y las últimas casillas del camino en las que no da ninguno.
   - `shoveChance`: probabilidad de que mueva a cada gato pegado al camino.
   - `sleepShare` y `sleepCats`: parte de los gatos que duerme como mucho, y cuántos a la vez.
+  - `bagEvery`, `bagEnemy`, `minBag`, `maxBag` y `bagGap`: cada cuántas casillas suelta una bolsa, qué enemigo sale de ella, cuántos y con qué segundos entre ellos.
+  - `parcelEvery`, `parcelTime` y `maxParcels`: cada cuántas casillas deja un paquete, sus segundos y cuántos puede haber a la vez.
+  - `noiseRange` y `noise`: a qué distancia frena a los gatos, en casillas, y cuánto: con 0,4 atacan un 40 % más lento.
+  - `umbrellas`, `umbrellaTime`, `umbrellaFree`, `umbrellaSlow` y `umbrellaBounce`: cuántas veces abre el paraguas, sus segundos, las últimas casillas en las que no lo abre, cuánto frena al jefe y la probabilidad de que rebote un ataque.
 - `variants`: tipos especiales de enemigo, con su nombre (`nameKey`), que recibe el del enemigo, y multiplicadores de vida (`health`), velocidad (`speed`) y tamaño (`size`). Su dibujo se asigna en el prefab del enemigo, en `Variants`. Con `enemy`, solo la tiene ese enemigo; con `fliesHigh`, vuela alto.
 - `patterns`: formas de salir de un grupo, con su tamaño, el tiempo entre enemigos (`gap`) y la pausa posterior (`pause`).
 - `enemies` de cada fase: qué enemigos comunes salen y con qué frecuencia.
@@ -675,10 +679,11 @@ dotnet run -c Release --project Tools/CoreTests -- --balance "All four"
 dotnet run -c Release --project Tools/CoreTests -- --experience
 dotnet run -c Release --project Tools/CoreTests -- --maps
 dotnet run -c Release --project Tools/CoreTests -- --bosses
+dotnet run -c Release --project Tools/CoreTests -- --bosses --phase 2 --runs 100
 dotnet run -c Release --project Tools/CoreTests -- --career
 dotnet run -c Release --project Tools/CoreTests -- --endless
 dotnet run -c Release --project Tools/CoreTests -- --new-cats
 dotnet run -c Release --project Tools/CoreTests -- --experience --with-new-cats
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El octavo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos cuentan con que el jugador ya ha encontrado los gatos nuevos: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo hace lo mismo con otra fase y otro número de partidas. El octavo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El noveno dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos cuentan con que el jugador ya ha encontrado los gatos nuevos: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.
