@@ -36,12 +36,12 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float noticeTime = 5f;
 
         [Header("Dots of the waves")]
-        [Tooltip("One for each wave, in order. The last one is the boss.")]
+        [Tooltip("One for each wave, in order. In the endless mode, the current ten.")]
         [SerializeField] private Image[] waveDots;
         [SerializeField] private Color clearedWave = Color.white;
         [SerializeField] private Color currentWave = Color.white;
         [SerializeField] private Color pendingWave = Color.white;
-        [Tooltip("The last wave, until it is cleared.")]
+        [Tooltip("A wave with a boss, until it is cleared.")]
         [SerializeField] private Color bossWave = Color.white;
 
         [Header("Shop")]
@@ -109,23 +109,28 @@ namespace KingOfTheStreet.Game
             troopPanel.Refresh(session, selected);
             speed.text = Texts.Get(speedCode);
             speedIcon.sprite = Array.Find(speedIcons, i => i.code == speedCode).sprite;
-            phase.text = Texts.Get("hud.fase", session.PhaseIndex + 1, Texts.Get(session.Phase.nameKey));
-            wave.text = Texts.Get("hud.oleada", session.WaveIndex + 1, session.Phase.waves.Length);
+            string phaseName = Texts.Get(session.Phase.nameKey);
+            phase.text = session.IsEndless ? phaseName : Texts.Get("hud.fase", session.PhaseIndex + 1, phaseName);
+            wave.text = session.IsEndless
+                ? Texts.Get("hud.oleada_infinita", session.WaveIndex + 1)
+                : Texts.Get("hud.oleada", session.WaveIndex + 1, session.Phase.waves.Length);
             escaped.text = Texts.Get("hud.escapados_cifra", session.Escaped, session.MaxEscaped);
             money.text = Texts.Get("hud.cifra", session.Money);
-            message.text = MessageOf(session, isAiming);
+            message.text = MessageOf(session, speedCode, isAiming);
             messageBox.SetActive(message.text != "");
 
+            // The endless mode has more waves than dots, so they show the current ten.
+            int first = session.IsEndless ? session.WaveIndex / waveDots.Length * waveDots.Length : 0;
             for (int i = 0; i < waveDots.Length; i++)
             {
-                waveDots[i].gameObject.SetActive(i < session.Phase.waves.Length);
-                waveDots[i].color = WaveColor(session, i);
+                waveDots[i].gameObject.SetActive(session.IsEndless || i < session.Phase.waves.Length);
+                waveDots[i].color = WaveColor(session, first + i);
             }
             foreach (ShopCard card in cards)
                 card.Refresh(session, dragged);
         }
 
-        private string MessageOf(GameSession session, bool isAiming)
+        private string MessageOf(GameSession session, string speedCode, bool isAiming)
         {
             if (isAiming)
                 return Texts.Get("habilidad.elegir");
@@ -134,6 +139,8 @@ namespace KingOfTheStreet.Game
             foreach (Troop troop in session.Troops)
                 if (troop.IsDistracted)
                     return Texts.Get("hud.gato_distraido");
+            if (session.IsEndless && session.State == SessionState.Waiting && session.WaveIndex == 0 && speedCode == "velocidad.parado")
+                return Texts.Get("infinito.preparacion");
             if (session.State == SessionState.Waiting)
                 return session.Troops.Count == 0
                     ? Texts.Get("tienda.ayuda")
@@ -145,7 +152,7 @@ namespace KingOfTheStreet.Game
         {
             if (wave < session.WaveIndex || session.State is SessionState.PhaseCleared or SessionState.Won)
                 return clearedWave;
-            if (wave == session.Phase.waves.Length - 1)
+            if (session.HasBoss(wave))
                 return bossWave;
             return wave == session.WaveIndex ? currentWave : pendingWave;
         }

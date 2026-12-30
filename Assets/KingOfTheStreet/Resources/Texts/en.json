@@ -38,6 +38,10 @@
       "value": "Wave {0}/{1}"
     },
     {
+      "key": "hud.oleada_infinita",
+      "value": "Wave {0}"
+    },
+    {
       "key": "hud.escapados",
       "value": "Escaped"
     },
@@ -70,6 +74,10 @@
       "value": "Countryside"
     },
     {
+      "key": "fase.infinito",
+      "value": "Endless mode"
+    },
+    {
       "key": "tienda.titulo",
       "value": "Shop"
     },
@@ -100,6 +108,10 @@
     {
       "key": "hud.siguiente_oleada",
       "value": "Next wave in {0}"
+    },
+    {
+      "key": "infinito.preparacion",
+      "value": "Place your cats, then unpause to start"
     },
     {
       "key": "hud.gato_distraido",
@@ -175,7 +187,11 @@
     },
     {
       "key": "fin.victoria_detalle",
-      "value": "You cleared all {0} phases."
+      "value": "You cleared all {0} phases. If you go on, you get back what your cats cost, but the escaped prey still counts and you earn no experience."
+    },
+    {
+      "key": "fin.seguir",
+      "value": "Go on in endless mode"
     },
     {
       "key": "fin.derrota_titulo",
@@ -188,6 +204,10 @@
     {
       "key": "fin.derrota_detalle",
       "value": "You reached phase {0}, wave {1}."
+    },
+    {
+      "key": "fin.infinito_detalle",
+      "value": "You reached wave {0} of the endless mode."
     },
     {
       "key": "desarrollo.ultima_oleada",

@@ -45,6 +45,8 @@ namespace KingOfTheStreet.Core
         private float spawnTimer;
         private List<Distraction> distractions;
         private int waveSize;
+        /// <summary>Null outside the endless mode.</summary>
+        private Naps naps;
         /// <summary>The last wave of this phase in which the player moved a prop, or chose not to. Negative if there is none.</summary>
         private int propMoveWave;
 
@@ -74,11 +76,16 @@ namespace KingOfTheStreet.Core
         public bool BossEscaped { get; private set; }
         public int PhaseIndex { get; private set; }
         public int PhaseCount => data.phases.Length;
-        public PhaseData Phase => data.phases[PhaseIndex];
+        /// <summary>In the endless mode, which comes after all of them, it is its own.</summary>
+        public PhaseData Phase => IsEndless ? data.endless.phase : data.phases[PhaseIndex];
+        /// <summary>Whether the player went on after winning. The run can no longer be won, and the cats earn no experience.</summary>
+        public bool IsEndless { get; private set; }
         /// <summary>The wave being fought or, while waiting, the next one. Starts at zero.</summary>
         public int WaveIndex { get; private set; }
         /// <summary>Seconds left until the next wave.</summary>
         public float WaitTime { get; private set; }
+        /// <summary>Whether a boss closes a wave of this phase. The index starts at zero.</summary>
+        public bool HasBoss(int wave) => IsEndless ? data.endless.HasBoss(wave) : wave == Phase.waves.Length - 1;
         public PhaseMap Map { get; private set; }
         /// <summary>The number that the map of this phase comes from. The same phase and number give the same map.</summary>
         public int MapSeed { get; private set; }
@@ -294,6 +301,21 @@ namespace KingOfTheStreet.Core
             SetState(SessionState.Waiting);
         }
 
+        /// <summary>
+        /// Goes on after the victory, on another map and until the run is lost. What was spent on the troops is returned, and
+        /// the enemies that escaped still count.
+        /// </summary>
+        public void StartEndless()
+        {
+            if (State != SessionState.Won)
+                throw new InvalidOperationException("The run is not won.");
+
+            IsEndless = true;
+            PhaseIndex++;
+            PreparePhase(PhaseMapSeed());
+            SetState(SessionState.Waiting);
+        }
+
         /// <summary>Only for development: starts the phase again on another map.</summary>
         /// <param name="mapSeed">Null for a new one.</param>
         public void ChangeMap(int? mapSeed = null)
@@ -322,24 +344,38 @@ namespace KingOfTheStreet.Core
             WaitTime = data.run.phaseDelay;
             propMoveWave = -1;
             // The waves count from 1, so the zero is free.
-            distractions = Distraction.Plan(Phase, new SeededRandom(Seed, PhaseIndex, 0));
+            var random = new SeededRandom(Seed, PhaseIndex, 0);
+            distractions = IsEndless ? new List<Distraction>() : Distraction.Plan(Phase, random);
+            naps = IsEndless ? new Naps(data.endless.naps, random) : null;
         }
 
-        /// <summary>Only for development: leaves the current wave and gets ready for the last one of the phase.</summary>
-        public void SkipToLastWave()
+        /// <summary>Only for development: leaves the current wave and gets ready for the next one with a boss.</summary>
+        public void SkipToBossWave()
         {
             if (!IsPlaying)
                 return;
             ClearEnemies();
-            WaveIndex = Phase.waves.Length - 1;
+            WaveIndex = NextBossWave;
             WaitTime = data.run.waveDelay;
             SetState(SessionState.Waiting);
         }
 
-        /// <summary>Only for development: ends the phase as if it were cleared, but pays no reward.</summary>
+        /// <summary>The next wave with a boss, or this one while it has not started. Starts at zero.</summary>
+        public int NextBossWave
+        {
+            get
+            {
+                int wave = IsEndless && State == SessionState.Fighting ? WaveIndex + 1 : WaveIndex;
+                while (!HasBoss(wave))
+                    wave++;
+                return wave;
+            }
+        }
+
+        /// <summary>Only for development: ends the phase as if it were cleared, but pays no reward. The endless mode has no end.</summary>
         public void SkipPhase()
         {
-            if (!IsPlaying)
+            if (!IsPlaying || IsEndless)
                 return;
             ClearEnemies();
             EndPhase();
@@ -383,6 +419,7 @@ namespace KingOfTheStreet.Core
             }
 
             SpawnEnemies();
+            TakeNaps();
             MoveEnemies();
             if (State == SessionState.Lost)
                 return;
@@ -398,7 +435,10 @@ namespace KingOfTheStreet.Core
         {
             // Each wave has its own random numbers, so that skipping one does not change the next.
             var random = new SeededRandom(Seed, PhaseIndex, WaveIndex + 1);
-            foreach (Spawn spawn in WaveGenerator.Create(data, Phase, WaveIndex, random))
+            List<Spawn> spawns = IsEndless
+                ? WaveGenerator.CreateEndless(data, WaveIndex, random)
+                : WaveGenerator.Create(data, Phase, WaveIndex, random);
+            foreach (Spawn spawn in spawns)
                 spawnQueue.Enqueue(spawn);
             waveSize = spawnQueue.Count;
             spawnTimer = 0f;
@@ -427,6 +467,17 @@ namespace KingOfTheStreet.Core
                 return;
             int room = Phase.distraction.maxCats - troops.FindAll(t => t.IsDistracted).Count;
             Distract(Math.Min(now.Cats, room), new SeededRandom(Seed, PhaseIndex, -1 - WaveIndex));
+        }
+
+        private void TakeNaps()
+        {
+            if (naps == null)
+                return;
+            int cats = naps.Advance(Step, WaveIndex);
+            if (cats == 0)
+                return;
+            int room = (int)(troops.Count * data.endless.naps.maxShare) - troops.FindAll(t => t.IsDistracted).Count;
+            Distract(Math.Min(cats, room), naps.Random);
         }
 
         private void Distract(int count, Random random)
@@ -570,7 +621,7 @@ namespace KingOfTheStreet.Core
 
         private void EarnExperience(Troop troop)
         {
-            if (IsPractice)
+            if (IsPractice || IsEndless)
                 return;
             TroopData type = troop.Type;
             partialExperience.TryGetValue(type.id, out float points);
@@ -696,8 +747,8 @@ namespace KingOfTheStreet.Core
         {
             projectiles.Clear();
             stains.Clear();
-            Money += Phase.waves[WaveIndex].reward;
-            if (WaveIndex < Phase.waves.Length - 1)
+            Money += IsEndless ? data.endless.WaveAt(WaveIndex).reward : Phase.waves[WaveIndex].reward;
+            if (IsEndless || WaveIndex < Phase.waves.Length - 1)
             {
                 WaveIndex++;
                 WaitTime = data.run.waveDelay;

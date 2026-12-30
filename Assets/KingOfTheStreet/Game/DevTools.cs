@@ -17,6 +17,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private LocalizedText mapDetails;
 
         private int shownMap = -1;
+        private int shownWave = -1;
         private PhaseMap measuredMap;
 
         public bool Visible
@@ -24,9 +25,8 @@ namespace KingOfTheStreet.Game
             set => gameObject.SetActive(value && Debug.isDebugBuild);
         }
 
-        public void Init(int lastWave)
+        public void Init()
         {
-            lastWaveButton.SetText("desarrollo.ultima_oleada", lastWave);
             moneyButton.SetText("desarrollo.dinero", Money);
         }
 
@@ -42,6 +42,12 @@ namespace KingOfTheStreet.Game
                 mapDetails.Set("desarrollo.mapa", Mathf.RoundToInt(current.Difficulty), session.Phase.minDifficulty,
                     session.Phase.maxDifficulty, current.Route.Length, Mathf.RoundToInt(current.Hidden * 100f),
                     Mathf.RoundToInt(current.Fold * 100f));
+            }
+            int wave = session.NextBossWave;
+            if (wave != shownWave)
+            {
+                shownWave = wave;
+                lastWaveButton.SetText("desarrollo.ultima_oleada", wave + 1);
             }
             int map = MapToRepeat(session);
             if (map == shownMap)

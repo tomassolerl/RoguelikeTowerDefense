@@ -38,6 +38,10 @@
       "value": "Oleada {0}/{1}"
     },
     {
+      "key": "hud.oleada_infinita",
+      "value": "Oleada {0}"
+    },
+    {
       "key": "hud.escapados",
       "value": "Escapados"
     },
@@ -70,6 +74,10 @@
       "value": "Campo"
     },
     {
+      "key": "fase.infinito",
+      "value": "Modo infinito"
+    },
+    {
       "key": "tienda.titulo",
       "value": "Tienda"
     },
@@ -100,6 +108,10 @@
     {
       "key": "hud.siguiente_oleada",
       "value": "Siguiente oleada en {0}"
+    },
+    {
+      "key": "infinito.preparacion",
+      "value": "Coloca tus gatos y quita la pausa para empezar"
     },
     {
       "key": "hud.gato_distraido",
@@ -175,7 +187,11 @@
     },
     {
       "key": "fin.victoria_detalle",
-      "value": "Has superado las {0} fases."
+      "value": "Has superado las {0} fases. Si sigues, recuperas lo que costaron tus gatos, pero las presas escapadas se quedan y no ganas experiencia."
+    },
+    {
+      "key": "fin.seguir",
+      "value": "Seguir en modo infinito"
     },
     {
       "key": "fin.derrota_titulo",
@@ -188,6 +204,10 @@
     {
       "key": "fin.derrota_detalle",
       "value": "Has llegado a la fase {0}, oleada {1}."
+    },
+    {
+      "key": "fin.infinito_detalle",
+      "value": "Has llegado a la oleada {0} del modo infinito."
     },
     {
       "key": "desarrollo.ultima_oleada",

@@ -567,7 +567,7 @@ internal static class Tests
         GameData data = Program.LoadGame();
         string idle = DescribeRun(data, 77, s => { });
         Equal(idle, DescribeRun(data, 77, s => s.Advance(40)), "after some waves");
-        Equal(idle, DescribeRun(data, 77, s => { s.ChangeMap(); s.SkipToLastWave(); s.Advance(10); }), "after the development buttons");
+        Equal(idle, DescribeRun(data, 77, s => { s.ChangeMap(); s.SkipToBossWave(); s.Advance(10); }), "after the development buttons");
         True(idle != DescribeRun(data, 78, s => { }), "two seeds give the same run");
     }
 
@@ -583,7 +583,7 @@ internal static class Tests
                     for (int y = 0; y < 12; y++)
                         session.PlaceTroop(data.Troop("stone_cat"), new Cell(x, y));
             if (skip)
-                session.SkipToLastWave();
+                session.SkipToBossWave();
             var seen = new List<Enemy>();
             RunUntil(session, () =>
             {
@@ -1533,7 +1533,7 @@ internal static class Tests
                     session.PlaceTroop(data.Troop("melee"), new Cell(x, 0));
                 for (int i = 0; i < before; i++)
                     session.DistractOne();
-                session.SkipToLastWave();
+                session.SkipToBossWave();
                 RunUntil(session, () => session.Enemies.Count == 3);
                 int count = session.Troops.Count(t => t.IsDistracted);
                 Equal(Math.Min(2, before + session.Distractions[0].Cats), count, "distracted");
@@ -1637,7 +1637,7 @@ internal static class Tests
         session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
         RunUntil(session, () => session.Enemies.Count > 0);
 
-        session.SkipToLastWave();
+        session.SkipToBossWave();
         Equal(2, session.WaveIndex, "last wave");
         Equal(0, session.Enemies.Count, "enemies left");
         Equal(1, session.Troops.Count, "troops stay");
@@ -1647,13 +1647,200 @@ internal static class Tests
         session.SkipPhase();
         Equal(SessionState.PhaseCleared, session.State, "first phase");
         Equal(money, session.Money, "skipping pays nothing");
-        session.SkipToLastWave();
+        session.SkipToBossWave();
         Equal(SessionState.PhaseCleared, session.State, "no jump between phases");
         session.StartNextPhase();
         session.SkipPhase();
         Equal(SessionState.Won, session.State, "last phase");
         session.SkipPhase();
         Equal(SessionState.Won, session.State, "after the end");
+    }
+
+    /// <summary>A run that has just gone on after winning. Boss every 2 waves until the fourth, and then in every one.</summary>
+    private static GameSession StartEndless(GameData data, Progress progress = null)
+    {
+        data.endless = new EndlessData
+        {
+            phase = data.phases[0],
+            firstWave = new WaveData { points = 3, spawnInterval = 1, health = 1, boost = 1, variantPower = 1, reward = 40 },
+            morePoints = 2, healthGrowth = 2, intervalGrowth = 0.5f, bossEvery = 2, lateBossFrom = 4, lateBossEvery = 1, bossHealth = 3,
+            naps = new NapData { maxShare = 0.75f, maxCats = 2, minMoments = 2, maxMoments = 2, wavesPerMoment = 10, minGap = 3, maxGap = 8, minRest = 60, maxRest = 120 }
+        };
+        var session = new GameSession(data, 1, progress);
+        while (session.State != SessionState.Won)
+        {
+            session.SkipPhase();
+            if (session.State == SessionState.PhaseCleared)
+                session.StartNextPhase();
+        }
+        session.StartEndless();
+        return session;
+    }
+
+    public static void GoingOnReturnsTheTroopsAndKeepsTheEscaped()
+    {
+        GameData data = WithoutBoss(Small(phases: 1, waves: 1, enemies: 3));
+        StartEndless(data);
+        var session = new GameSession(data, 1);
+        try
+        {
+            session.StartEndless();
+        }
+        catch (InvalidOperationException)
+        {
+            RunUntil(session, () => session.State == SessionState.Won);
+            session.AddMoney(1000 - session.Money);
+            Equal(3, session.Escaped, "escaped");
+            session.StartEndless();
+            True(session.IsEndless && session.State == SessionState.Waiting && session.WaveIndex == 0, "it does not start");
+            Equal(3, session.Escaped, "escaped, after going on");
+            session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
+            session.ChangeMap();
+            Equal(1000, session.Money, "money");
+            session.SkipPhase();
+            Equal(SessionState.Waiting, session.State, "it has no end");
+            return;
+        }
+        throw new Exception("it goes on without winning");
+    }
+
+    public static void GoingOnAfterWinningReturnsWhatWasSpent()
+    {
+        GameData data = Small(phases: 1);
+        StartEndless(data);
+        var session = new GameSession(data, 1);
+        int money = session.Money;
+        session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
+        session.SkipPhase();
+        session.StartEndless();
+        Equal(money, session.Money, "money");
+        Equal(0, session.Troops.Count, "troops");
+    }
+
+    public static void EndlessWavesGrowWithoutLimit()
+    {
+        GameData data = Small();
+        StartEndless(data);
+        List<Spawn> Wave(int index) => WaveGenerator.CreateEndless(data, index, new SeededRandom(1, index));
+        for (int i = 0; i < 6; i++)
+        {
+            Equal(3 + 2 * i, Wave(i).Count(s => !s.IsBoss), "enemies of wave " + (i + 1));
+            Near(5 * (float)Math.Pow(2, i), Wave(i)[0].Health, 0.01f, "health in wave " + (i + 1));
+        }
+        Near(0.25f, Wave(2)[1].Delay, 0.001f, "time between enemies");
+        Equal("2 4 5 6 7", string.Join(" ", Enumerable.Range(0, 7).Where(i => Wave(i).Any(s => s.IsBoss)).Select(i => i + 1)), "waves with a boss");
+        Near(5 * 2 * 3, Wave(1).Last().Health, 0.01f, "health of the boss");
+        Equal(2003, Wave(1000).Count(s => !s.IsBoss), "enemies of a very late wave");
+    }
+
+    public static void AnyBossOfTheRunComesInTheEndlessMode()
+    {
+        GameData data = Small(phases: 2);
+        data.enemies = data.enemies.Append(new EnemyData { id = "other", health = 5, speed = 1, reward = 10, escapeCount = 1 }).ToArray();
+        data.phases[1].bosses = new[] { "boss", "other" };
+        StartEndless(data);
+        var seen = Enumerable.Range(1, 50).Select(seed => WaveGenerator.CreateEndless(data, 1, new SeededRandom(seed)).Last().Enemy.id);
+        Equal("boss other", string.Join(" ", seen.Distinct().OrderBy(id => id)), "bosses");
+    }
+
+    public static void TheEndlessModeGivesNoExperienceAndEndsLikeTheRest()
+    {
+        GameData data = Small(health: 1000);
+        var progress = new Progress();
+        GameSession session = StartEndless(data, progress);
+        int attacks = 0;
+        session.TroopAttacked += t => attacks++;
+        session.PlaceTroop(data.Troop("thrower"), new Cell(5, 6));
+        RunUntil(session, () => attacks > 5);
+        Equal(0, progress.ExperienceOf("thrower"), "experience");
+        RunUntil(session, () => session.IsOver);
+        Equal(SessionState.Lost, session.State, "end");
+        True(session.BossEscaped, "not because of the boss");
+        Equal(1, session.WaveIndex, "wave of the first boss");
+    }
+
+    public static void EndlessWavesPayAndGoOn()
+    {
+        GameData data = WithoutBoss(Small());
+        GameSession session = StartEndless(data);
+        int money = session.Money;
+        RunUntil(session, () => session.WaveIndex == 4, 2000);
+        Equal(money + 4 * 40, session.Money, "money");
+        Equal(3 + 5 + 7 + 9, session.Escaped, "escaped");
+        Equal(4, session.NextBossWave, "next wave with a boss");
+        RunUntil(session, () => session.State == SessionState.Fighting);
+        session.SkipToBossWave();
+        Equal(5, session.WaveIndex, "the button of development");
+    }
+
+    public static void CatsFallAsleepInRowsWithLongRests()
+    {
+        NapData data = Program.LoadGame().endless.naps;
+        List<(float time, int cats)> Naps(int seed, int wave)
+        {
+            var naps = new Naps(data, new SeededRandom(seed));
+            var seen = new List<(float, int)>();
+            for (int i = 0; i < 3600 * 60; i++)
+            {
+                int cats = naps.Advance(GameSession.Step, wave);
+                if (cats > 0)
+                    seen.Add((i * GameSession.Step, cats));
+            }
+            return seen;
+        }
+        var early = Naps(1, 0);
+        Equal(string.Join(" ", early), string.Join(" ", Naps(1, 0)), "the same seed");
+        True(string.Join(" ", early) != string.Join(" ", Naps(2, 0)), "another seed gives the same");
+        Equal("1 2", string.Join(" ", early.Select(n => n.cats).Distinct().OrderBy(n => n)), "cats at the same moment");
+        True(early[0].time >= data.minRest - 0.1f, "too soon");
+        int rests = 0;
+        for (int i = 1; i < early.Count; i++)
+        {
+            float gap = early[i].time - early[i - 1].time;
+            bool isRest = gap >= data.minRest - 0.1f && gap <= data.maxRest + 0.1f;
+            True(isRest || gap >= data.minGap - 0.1f && gap <= data.maxGap + 0.1f, "gap of " + gap);
+            rests += isRest ? 1 : 0;
+        }
+        True(rests > 20 && early.Count > 2 * rests, "rests: " + rests + " of " + early.Count);
+        True(Naps(1, 40).Count > 1.5f * early.Count, "they do not grow");
+    }
+
+    public static void NoMoreThanTheirShareOfCatsSleepAtOnce()
+    {
+        GameData data = WithoutBoss(Small(maxEscaped: 1000000));
+        GameSession session = StartEndless(data);
+        session.AddMoney(10000);
+        for (int x = 0; x < 9; x++)
+            session.PlaceTroop(data.Troop("melee"), new Cell(x, 0));
+        int most = 0;
+        // Nobody wakes them up.
+        data.endless.intervalGrowth = 1;
+        for (int i = 0; i < 1500; i++)
+        {
+            session.Advance(1);
+            most = Math.Max(most, session.Troops.Count(t => t.IsDistracted));
+        }
+        Equal(6, most, "asleep, of 9");
+    }
+
+    public static void ShippedEndlessModeFollowsTheDesign()
+    {
+        GameData data = Program.LoadGame();
+        EndlessData endless = data.endless;
+        Equal("10 20 30 40 50 55 60 65 70", string.Join(" ", Enumerable.Range(1, 70).Where(w => endless.HasBoss(w - 1))), "waves with a boss");
+        Near(0.75f, endless.naps.maxShare, 0.001f, "share of cats asleep");
+        for (int i = 1; i < 200; i++)
+        {
+            WaveData wave = endless.WaveAt(i), before = endless.WaveAt(i - 1);
+            True(wave.points > before.points && wave.health > before.health && wave.spawnInterval > 0f, "wave " + (i + 1) + " is not harder");
+        }
+        // Raise "generation" when they change, as with the rest of the run.
+        string run = Describe(MapGenerator.Create(data.run, endless.phase, 5)) + string.Concat(
+            Enumerable.Range(0, 60).Select(w => Describe(WaveGenerator.CreateEndless(data, w, new SeededRandom(1, 4, w + 1)))));
+        ulong hash = 14695981039346656037;
+        foreach (char c in run)
+            hash = unchecked((hash ^ c) * 1099511628211);
+        Equal("6 743ecff145dcea4f", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()
@@ -1693,7 +1880,7 @@ internal static class Tests
         True(new HashSet<string>(spanish.Keys).SetEquals(english.Keys), "the languages have different texts");
         var needed = new HashSet<string>(Program.TextKeysInCode()
             .Concat(Program.TextKeysInScene())
-            .Concat(data.phases.Select(p => p.nameKey))
+            .Concat(data.phases.Append(data.endless.phase).Select(p => p.nameKey))
             .Concat(data.troops.Select(t => t.nameKey))
             .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))
             .Concat(data.abilities.SelectMany(a => new[] { a.nameKey, a.textKey })));

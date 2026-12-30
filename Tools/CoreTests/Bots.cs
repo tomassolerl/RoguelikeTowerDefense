@@ -46,6 +46,8 @@ internal static class Bots
         public bool MovesProps;
         /// <summary>If set, it spends its experience on whole branches, in this order.</summary>
         public string UnlockOrder;
+        /// <summary>After winning, it goes on with the endless mode until it loses.</summary>
+        public bool GoesOn;
     }
 
     private sealed class Result
@@ -57,6 +59,9 @@ internal static class Bots
         public int[] Escaped;
         public int Troops;
         public float Minutes;
+        /// <summary>Of those, the ones in the endless mode.</summary>
+        public float EndlessMinutes;
+        public int MostEnemies;
         public string Attacks;
         /// <summary>Cats at the last tier when each wave of the last phase starts, and at the end. Shorter if the run ends before.</summary>
         public readonly List<int> Maxed = new List<int>();
@@ -176,6 +181,35 @@ internal static class Bots
                     Console.WriteLine($"  {(wave > 10 ? "after the last wave" : "4-" + wave)}: {there.Average(r => r.Maxed[wave - 1]):0.0} cats at the last tier " +
                         $"({there.Min(r => r.Maxed[wave - 1])} to {there.Max(r => r.Maxed[wave - 1])}), {there.Average(r => r.Earned[wave - 1]):0} earned, in {there.Length} runs");
             }
+        }
+    }
+
+    /// <summary>How far the runs that win get in the endless mode, and how long it lasts.</summary>
+    /// <param name="runs">Of each way of playing, counting the ones that never get there.</param>
+    public static void ReportEndless(Func<GameData> load, int runs)
+    {
+        foreach ((string name, int choices, float reaction) in new[]
+        {
+            ("Good cells", 5, 3f), ("Good cells, moves cats after 15 s", 5, 15f), ("Careless cells", 60, 3f)
+        })
+        {
+            var player = new Player { Buys = AllFour, Choices = choices, Tier = 5, Branches = "abc", Reaction = reaction, GoesOn = true };
+            var results = new Result[runs];
+            Parallel.For(0, runs, seed => results[seed] = Play(load(), player, seed, null));
+            Result[] there = results.Where(r => r.Phase == load().phases.Length).ToArray();
+            string Spread(Func<Result, float> value)
+            {
+                float[] sorted = there.Select(value).OrderBy(v => v).ToArray();
+                return string.Join(" / ", new[] { 0.1f, 0.25f, 0.5f, 0.75f, 0.9f, 1f }.Select(p => sorted[(int)(p * (sorted.Length - 1))].ToString("0")));
+            }
+            Console.WriteLine($"{name}: {there.Length} of {runs} get there. 10 / 25 / 50 / 75 / 90 / 100 %:");
+            if (there.Length == 0)
+                continue;
+            Console.WriteLine("  wave where they lose: " + Spread(r => r.Wave + 1));
+            Console.WriteLine("  minutes: " + Spread(r => r.EndlessMinutes));
+            Console.WriteLine("  most cats: " + Spread(r => r.Troops));
+            Console.WriteLine("  most enemies at once: " + Spread(r => r.MostEnemies));
+            Console.WriteLine($"  lost because the boss escaped: {there.Count(r => r.BossEscaped)}");
         }
     }
 
@@ -312,11 +346,11 @@ internal static class Bots
         int lost = 0;
         bool resell = false;
         var escaped = new int[data.phases.Length];
-        session.EnemyEscaped += _ => escaped[session.PhaseIndex]++;
+        session.EnemyEscaped += _ => escaped[Math.Min(session.PhaseIndex, escaped.Length - 1)]++;
         var result = new Result { Escaped = escaped };
         void Note()
         {
-            if (session.PhaseIndex < data.phases.Length - 1)
+            if (session.PhaseIndex != data.phases.Length - 1)
                 return;
             result.Maxed.Add(session.Troops.Count(t => t.Level == UpgradeData.MaxTier));
             result.Earned.Add(session.Money + session.Troops.Sum(t => t.Spent) + lost);
@@ -330,8 +364,10 @@ internal static class Bots
         };
         int turn = 0;
         var distracted = new Dictionary<Troop, float>();
-        while (!session.IsOver)
+        while (!session.IsOver || player.GoesOn && session.State == SessionState.Won)
         {
+            if (session.IsOver)
+                session.StartEndless();
             foreach (Troop troop in session.Troops.Where(t => t.IsDistracted))
             {
                 distracted.TryGetValue(troop, out float time);
@@ -364,6 +400,9 @@ internal static class Bots
             result.Troops = Math.Max(result.Troops, session.Troops.Count);
             session.Advance(0.5f);
             result.Minutes += 0.5f / 60;
+            if (session.IsEndless)
+                result.EndlessMinutes += 0.5f / 60;
+            result.MostEnemies = Math.Max(result.MostEnemies, session.Enemies.Count);
         }
         result.Won = session.State == SessionState.Won;
         result.BossEscaped = session.BossEscaped;
@@ -403,7 +442,7 @@ internal static class Bots
                 session.Upgrade(now.troop, now.upgrade);
                 continue;
             }
-            bool isLast = session.PhaseIndex == 3;
+            bool isLast = session.PhaseIndex >= 3;
             int needed = isLast && !player.Rushes ? UpgradeData.MaxTier - 1 : session.Phase.boostLevel;
             var next = options.FirstOrDefault(n => n.troop.Level < needed);
             if (next.upgrade == null && session.Troops.Count >= (isLast ? 8 : 5 + session.PhaseIndex + session.WaveIndex / 2))

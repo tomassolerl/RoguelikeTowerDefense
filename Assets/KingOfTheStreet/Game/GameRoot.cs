@@ -67,7 +67,7 @@ namespace KingOfTheStreet.Game
             board.Init(JsonUtility.FromJson<SceneryLooks>(Resources.Load<TextAsset>("Data/scenery").text));
             boardCamera.Init(data.run.gridWidth, data.run.gridHeight);
             hud.Init(data, catalog, PickTroop);
-            devTools.Init(data.phases[0].waves.Length);
+            devTools.Init();
             collection.Init(data, catalog, progress, type => upgrades.Open(progress, type));
             upgrades.Init(data, catalog, () =>
             {
@@ -360,13 +360,15 @@ namespace KingOfTheStreet.Game
             waitsForProp = false;
         }
 
+        private static int StoppedSpeed => Array.FindIndex(Speeds, s => s.scale == 0f);
+
         /// <summary>Stops the run until the player does something. Then it goes on at the speed that it had.</summary>
         private void StopToWait()
         {
             StopActions();
             if (!waitsForTroop && !waitsForProp)
                 speedBefore = speed;
-            speed = Array.FindIndex(Speeds, s => s.scale == 0f);
+            speed = StoppedSpeed;
         }
 
         private void ExplainDistraction()
@@ -480,9 +482,32 @@ namespace KingOfTheStreet.Game
                 dialog.Open("fin.fase_titulo", "fin.fase_detalle", new object[0],
                     ("fin.siguiente_fase", StartNextPhase), ("menu.principal", ShowMenu));
             else if (state == SessionState.Won)
-                OpenEnd("fin.victoria_titulo", "fin.victoria_detalle", session.PhaseCount);
+                OpenVictory();
+            else if (session.IsEndless)
+                OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", "fin.infinito_detalle", session.WaveIndex + 1);
             else
                 OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", "fin.derrota_detalle", session.PhaseIndex + 1, session.WaveIndex + 1);
+        }
+
+        private void OpenVictory()
+        {
+            int seed = session.Seed;
+            if (session.IsPractice)
+                dialog.Open("fin.victoria_titulo", "fin.victoria_detalle", new object[] { session.PhaseCount }, ("fin.seguir", StartEndless),
+                    ("seed.repetir", () => StartRun(seed, true)), ("fin.partida_nueva", StartRun), ("menu.principal", ShowMenu));
+            else
+                dialog.Open("fin.victoria_titulo", "fin.victoria_detalle", new object[] { session.PhaseCount }, ("fin.seguir", StartEndless),
+                    ("fin.jugar_otra_vez", StartRun), ("menu.principal", ShowMenu));
+            dialog.ShowSeed(SeedText);
+        }
+
+        /// <summary>It starts stopped, so that the player places the cats without hurry.</summary>
+        private void StartEndless()
+        {
+            dialog.Close();
+            session.StartEndless();
+            SetSpeed(StoppedSpeed);
+            ShowNewMap();
         }
 
         private void OpenEnd(string titleCode, string detailCode, params object[] detailArgs)
@@ -514,7 +539,7 @@ namespace KingOfTheStreet.Game
         public void SkipToLastWave()
         {
             StopActions();
-            session.SkipToLastWave();
+            session.SkipToBossWave();
         }
 
         public void SkipPhase()
