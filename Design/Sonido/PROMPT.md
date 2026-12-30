@@ -2,15 +2,14 @@
 
 Añade al juego la música y los efectos que Tomás eligió el 30/12/2026. Las pistas ya están en `Assets/KingOfTheStreet/Resources/Audio`, con sus `.meta`. Lee antes `CLAUDE.md` y `Design/Sonido/README.md`, que dice qué es cada archivo y con qué volumen suena. Para oír el resultado que se busca, abre `Design/Sonido/index.html` y juega la «Oleada de prueba».
 
-Trabaja en una rama que salga de `main`, con los jefes de la Casa ya fusionados: hace falta su evento `BossAppeared`.
+Es el trabajo de la 0.8.0. Empieza cuando Tomás dé por cerrada la 0.7.1, en una rama que salga de `main`. Los nombres de este encargo son los del código a 30/12/2026: comprueba que siguen igual y si los jefes, enemigos o gatos añadidos después necesitan algún sonido.
 
 ## Antes de empezar, pregunta a Tomás
 
-1. En qué versión entra el sonido. La hoja de ruta no lo dice, y no se adelantan versiones.
-2. Qué suena en el menú principal. Propuesta: la capa `_calm` de la Calle.
-3. Qué suena al atacar con los cuatro gatos sin efecto propio. Propuesta: Surfista, `splash`; Cometa, `scratch`; OVNI, `laser`, y el Músico, nada, porque la música ya lo acompaña.
+1. Qué suena en el menú principal. Propuesta: la capa `_calm` de la Calle.
+2. Qué suena al atacar con los cuatro gatos sin efecto propio. Propuesta: Surfista, `splash`; Cometa, `scratch`; OVNI, `laser`, y el Músico, nada, porque la música ya lo acompaña.
 
-Si no contesta a la 2 o a la 3, usa la propuesta, márcala como provisional en `CLAUDE.md` y avisa.
+Si no contesta, usa la propuesta, márcala como provisional en `CLAUDE.md` y avisa.
 
 ## 1. Música
 

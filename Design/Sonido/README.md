@@ -1,6 +1,6 @@
 # Sonido: música y efectos
 
-Los eligió Tomás el 30/12/2026, entre las opciones que propuso Claude. Están generados por código, sin muestras ni recursos de terceros. Las pistas ya están en `Assets/KingOfTheStreet/Resources/Audio`, pero **el juego todavía no las usa**: el encargo para integrarlas está en [PROMPT.md](PROMPT.md).
+Los eligió Tomás el 30/12/2026, entre las opciones que propuso Claude. Están generados por código, sin muestras ni recursos de terceros. Las pistas ya están en `Assets/KingOfTheStreet/Resources/Audio`, pero **el juego todavía no las usa**. El sonido entra en la 0.8.0: el encargo para integrarlas está en [PROMPT.md](PROMPT.md).
 
 | Archivo | Contenido |
 |---|---|
