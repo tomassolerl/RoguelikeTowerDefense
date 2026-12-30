@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using KingOfTheStreet.Core;
 using UnityEngine;
@@ -23,6 +24,9 @@ namespace KingOfTheStreet.Game
 
         private readonly Queue<(EnemyData enemy, Sprite sprite)> waiting = new Queue<(EnemyData, Sprite)>();
         private float shownTime;
+
+        /// <summary>One of them has just come up.</summary>
+        public event Action Shown;
 
         public void Add(EnemyData enemy, Sprite sprite)
         {
@@ -59,6 +63,7 @@ namespace KingOfTheStreet.Game
             picture.sprite = sprite;
             enemyName.Set(enemy.nameKey);
             detail.Set(enemy.detailKey);
+            Shown?.Invoke();
         }
     }
 }

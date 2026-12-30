@@ -23,6 +23,14 @@ namespace KingOfTheStreet.Game
             public bool isPlaying;
         }
 
+        [Serializable]
+        private sealed class Rhythm
+        {
+            [Tooltip("The phase, as in balance.json.")]
+            public string id;
+            public float beatsPerMinute;
+        }
+
         // At exactly zero, the engine may stop working out the track, and then it could come back out of step.
         private const float Silence = 0.0001f;
         // Time for the engine to get the three ready.
@@ -34,6 +42,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private string folder = "Audio/Music/";
         [Tooltip("The phase whose music plays in the main menu.")]
         [SerializeField] private string menuMusic = "street";
+        [Tooltip("The beats of each music as it was recorded, for the sounds that keep time with it.")]
+        [SerializeField] private Rhythm[] rhythms;
         [Tooltip("Seconds that a track takes to come in or to go away.")]
         [SerializeField, Min(0.01f)] private float layerFade = 0.5f;
         [Tooltip("Seconds that a music takes to give way to another.")]
@@ -46,6 +56,10 @@ namespace KingOfTheStreet.Game
         private readonly List<Tune> tunes = new List<Tune>();
         private readonly int layers = SoundRules.Tracks.Length;
         private float pause = 1f;
+        private Tune current;
+
+        /// <summary>Those that are heard now. Zero if they are not known.</summary>
+        public float BeatsPerMinute { get; private set; }
 
         private void OnEnable() => AudioSettings.OnAudioConfigurationChanged += StartAgain;
 
@@ -69,6 +83,8 @@ namespace KingOfTheStreet.Game
             pause = Mathf.MoveTowards(pause, isPaused ? pausedShare : 1f, Time.unscaledDeltaTime / layerFade);
             float volume = SoundVolumes.GainOf(SoundChannel.Music) * pause;
             float pitch = SoundRules.HasBoss(session) ? bossPitch : 1f;
+            current = tunes.Find(t => t.name == wanted);
+            BeatsPerMinute = RecordedBeats(wanted) * pitch;
             for (int i = tunes.Count - 1; i >= 0; i--)
             {
                 Tune tune = tunes[i];
@@ -96,6 +112,19 @@ namespace KingOfTheStreet.Game
                         track.pitch = pitch;
                 }
             }
+        }
+
+        private float RecordedBeats(string tuneName) => Array.Find(rhythms, r => r.id == tuneName)?.beatsPerMinute ?? 0f;
+
+        /// <summary>Seconds until the next beat of the music that is heard. Zero if there is none to follow.</summary>
+        /// <param name="least">Seconds that it has to leave.</param>
+        public double TimeToBeat(double least)
+        {
+            AudioSource calm = current != null && current.isPlaying ? current.tracks[(int)MusicLayer.Calm] : null;
+            float beats = current != null ? RecordedBeats(current.name) : 0f;
+            if (calm == null || beats <= 0f)
+                return 0.0;
+            return SoundRules.TimeToBeat((double)calm.timeSamples / calm.clip.frequency, beats, calm.pitch, least);
         }
 
         private static float ShareOf(int layer, GameSession session) => SoundRules.Plays((MusicLayer)layer, session) ? 1f : 0f;

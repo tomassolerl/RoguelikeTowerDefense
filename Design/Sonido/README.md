@@ -60,7 +60,7 @@ Están en `Audio/Effects`, en WAV mono de 44,1 kHz. Todos se han grabado con una
 
 ## Sonidos de la 0.8.1
 
-Son 55 más, que eligió Tomás el 30/12/2026 y todavía no usa el juego. El encargo para integrarlos, con el momento y el volumen de cada uno, está en [PROMPT-0.8.1.md](PROMPT-0.8.1.md).
+Son 55 más, que eligió Tomás el 30/12/2026. El juego los usa desde la 0.8.1. El encargo que se siguió para integrarlos, con el momento y el volumen de cada uno, está en [PROMPT-0.8.1.md](PROMPT-0.8.1.md).
 
 - **Escucharlos:** `faltan.html`. Los genera `extra.js`, que usa las piezas de `audio.js`.
 - **Grabarlos otra vez:** `exportar.py`, con `http://127.0.0.1:8792/#nuevos` para no tocar los demás.
