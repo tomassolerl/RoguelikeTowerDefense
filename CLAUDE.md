@@ -146,7 +146,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 ### Gatos nuevos (0.6.0 y 0.6.5, decididos por Tomás el 30/12/2026)
 
-Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que propuso Claude y Tomás aprobó el 30/12/2026. Los de la 0.6.5 todavía no están en el juego: `Core` ya sabe cómo funcionan, y sus cifras esperan el visto bueno de Tomás en `Tools/CoreTests/new-cats.json`. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
+Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y Tomás aprobó el 30/12/2026. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
 
 | Gato | Versión | Zona | Se coloca en | Qué hace | Aspecto |
 |---|---|---|---|---|---|
@@ -157,11 +157,10 @@ Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que prop
 | Cometa | 0.6.5 | 2 | Casilla libre; es volador | El volador sencillo: circuito pequeño y rápido, y araña a los enemigos al pasar | Siamés con bufanda roja, colgado de una cometa. Base: carrete de madera, unido a él por un hilo |
 | OVNI | 0.6.5 | 4 | Casilla libre; es volador | El volador caro y potente: levanta con su rayo a varios enemigos, les hace daño y los suelta más atrás | Lila, con antenas, dentro de un platillo. Base: plataforma con antena parabólica |
 
-- **Diseños:** están en `Design/Gatos`. `los-seis.png` los muestra juntos y hay una imagen de cada uno en su zona. `Fuentes/cats.js` tiene los dibujos en SVG, para exportar los sprites; no es código del juego. `Fuentes/upgrades.js` tiene el aspecto de cada mejora de los tres de la 0.6.0, dibujado por Claude; `mejoras-0.6.0.png` los muestra. De los otros tres solo está el inicial.
+- **Diseños:** están en `Design/Gatos`. `los-seis.png` los muestra juntos y hay una imagen de cada uno en su zona. `Fuentes/cats.js` tiene los dibujos en SVG, para exportar los sprites; no es código del juego. `Fuentes/upgrades.js` tiene el aspecto de cada mejora de los seis y de las ramas B y C del flotador, dibujado por Claude; `mejoras-0.6.0.png` y `mejoras-0.6.5.png` los muestran.
 - Los dibujos de los gatos y los enemigos actuales no cambian.
 - **Bolos** solo se puede colocar en una casilla pegada al camino. Provisional: pegada por un lado, no en diagonal. En su imagen está más lejos, pero manda esta regla.
 - **Pájaros altos:** de los gatos actuales, solo los alcanza el lanza piedras; de los nuevos, el Puntero Láser, el Cometa y el OVNI. También el flotador con su 3B. Bolos y Surfista, no. Por eso, desde la 0.6.0 el enfermo, su mancha y «Bilis» ya no les afectan.
-- Las ramas de Cometa, Surfista y OVNI las propone Claude al empezar la 0.6.5.
 - El efecto de varios Músicos sobre un mismo gato no se suma.
 - Al empezar cada versión, Claude prepara cifras y mejoras, las comprueba con simulaciones y se las enseña a Tomás antes de darlas por buenas.
 
@@ -185,6 +184,27 @@ Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que prop
 
 - Pendiente de revisar jugando: con más tipos de gato en una partida, los actuales tardan más en ganar experiencia. En las simulaciones, al añadir Bolos, el básico pasa de unas 43 partidas por rama a unas 72. De momento los costes se quedan como están.
 
+**Cometa, Surfista y OVNI (aprobados por Tomás el 30/12/2026).** Todas las mejoras y sus precios están en `balance.json`.
+
+| | Cometa | Surfista | OVNI |
+|---|---|---|---|
+| Precio | 200 | 110 | 320 |
+| Al colocarlo | 5 de daño a todos a su alcance (0,75), cada 0,5 s | 5 de daño a todos a su alcance (muy corto), cada 0,6 s | Levanta a los 3 más adelantados a su alcance (1,5), cada 2 s: 18 de daño y 2 casillas atrás |
+| Circuito | 4 × 2,8 casillas, a 3,5 por segundo; centro a un alcance medio de la base | Hasta 3 casillas a cada lado de la base, a 2,5 por segundo | 6 × 4,2 casillas, a 2 por segundo; centro a un alcance muy largo de la base |
+| 1 | Daño 7 | Velocidad 0,45 s | Velocidad 1,6 s |
+| 2 | Velocidad 0,4 s | Daño 7 | 4 enemigos |
+| 3A | Velocidad 0,3 s; vuela más rápido | Alcance 1,5 | Daño 28 |
+| 4A | Daño 9 | Daño 9 | Velocidad 1,2 s |
+| 5A | Velocidad 0,2 s; vuela más rápido | Alcance corto; daño 12 | Daño 50 |
+| 3B | Alcance 1 | Ralentiza un 30 %, 1,5 s | 6 enemigos; daño 25 |
+| 4B | Daño 9 | Daño 12 | 3 casillas atrás; daño 28 |
+| 5B | Alcance 1,5; daño 11 | Ralentiza un 50 %, 3 s; daño 24 | 12 enemigos; alcance corto; daño 35 |
+| 3C | Daño 10 | Velocidad 0,35 s | Alcance corto |
+| 4C | Daño 13 | Daño 13 | Daño 28 |
+| 5C | Daño 16 y activa «Torbellino»: vuela y ataca el triple de rápido 8 s, cada 30 s | Daño 26 y activa «Fiesta en la playa»: todos se paran a bailar 4 s, cada 40 s; el jefe va a la mitad | Daño 30 y activa «Nave nodriza»: levanta a todos, con 150 de daño y 5 casillas atrás, cada 45 s |
+
+- En las simulaciones, los tres juntos y bien colocados ganan el 96 % de las veces. Tomás lo dejó así de momento el 30/12/2026, porque desbloquearlos es un premio al esfuerzo.
+
 **Gatos que se mueven (Cometa, Surfista y OVNI)**
 
 - En la casilla donde se colocan queda una base fija. Para mejorar o vender se pulsa la base, nunca el gato en movimiento.
@@ -192,14 +212,14 @@ Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que prop
 - Los voladores solo se colocan en una casilla libre: un obstáculo lo impide. Vuelan por encima de cualquier obstáculo, y los obstáculos no les tapan la visión.
 - Los voladores son bastante más caros que los gatos actuales.
 - El Surfista se coloca en el agua, así que en las zonas 1 y 2 no se usa. Usa solo el agua unida a su base: en un lago pequeño da vueltas más cortas, y en un río va y vuelve.
-- En los voladores, el jugador elige el centro de la ruta dentro del alcance de la base, y el gato se mueve alrededor de ese punto.
+- En los voladores, el jugador elige el centro de la ruta dentro del alcance de la base, y el gato se mueve alrededor de ese punto. Lo puede cambiar siempre que quiera, gratis.
 - Provisional: si la ruta se sale del mapa, se desplaza hacia dentro.
 - También se duermen. El gato vuelve a su base, duerme allí con el ovillo y las zetas, y se despierta al arrastrar la base a otra casilla.
 - El OVNI solo hace daño a los jefes, sin levantarlos.
 - Provisional: el circuito de los voladores es una elipse, de altura 0,7 veces su anchura (`circuitHeight`). El Surfista va pegado a la orilla.
 - Provisional: al arrastrar la base a otra casilla, el centro de la ruta se mueve con ella.
-- Provisional: al seleccionar un volador se ven su circuito, con trazos blancos, y su centro, con un tirador redondo. El centro se cambia arrastrando el tirador, gratis y cuando se quiera; si se pulsa sin arrastrar, se selecciona lo que haya debajo. Falta que Tomás lo confirme.
-- Las bases, el hilo, el rayo, el chorro y las marcas del circuito son prefabs de `Prefabs/Board`. Los tres gatos ya tienen el suyo en `Prefabs/Cats`, pero entran en `Catalog` a la vez que en `balance.json`: una prueba exige que coincidan.
+- Provisional: al seleccionar un volador se ven su circuito, con trazos blancos, y su centro, con un tirador redondo. El centro se cambia arrastrando el tirador; si se pulsa sin arrastrar, se selecciona lo que haya debajo.
+- Las bases, el hilo, el rayo, el chorro y las marcas del circuito son prefabs de `Prefabs/Board`.
 - Provisional: entre oleadas siguen dando vueltas. Un Músico les ayuda si alcanza su base.
 - Provisional: el OVNI no vuelve a levantar al mismo enemigo hasta pasados unos segundos, ni lo echa atrás más de la mitad de lo que avanza entre dos veces, para que ninguno se quede para siempre en el camino.
 
@@ -241,10 +261,10 @@ Los tres de la 0.6.0 están en `balance.json`, con las cifras y mejoras que prop
 - Provisional: gana la media de los puntos de los gatos afectados. Con 1 gato, el 100 % de lo suyo; con 2, el 50 % de cada uno; con 5, el 20 %; con 10, el 10 %.
 - Es un extra: los demás gatos no pierden experiencia.
 
-**Ramas B y C del flotador (0.6.5).** Tomás aprobó la idea; las cifras son orientativas. Hasta entonces, en el juego salen como «Próximamente».
+**Ramas B y C del flotador (0.6.5).** Aprobadas por Tomás el 30/12/2026. Los precios son los de la rama A: 140, 320 y 2700.
 
-- **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión que atraviesa a todos los que estén en línea.
-- **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, empuja y moja a todos. Al jefe le afecta menos.
+- **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión, de 1 casilla de ancho y 12 de daño, que atraviesa a todos los que estén en línea.
+- **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, hace 60 de daño, moja a todos y los empuja 4 casillas, o 1 al jefe, cada 40 s. No alcanza a los pájaros altos.
 
 ### Mapa y medidas (§9)
 
@@ -276,12 +296,12 @@ Del gato enfermo, el GDD no dice estos valores, que son provisionales: la mancha
 | 3A | Quemadura: 0,2 × daño por segundo, 3 s | Rifle: ráfagas de 2 | Ralentización de 5 s | Empuja 0,3 casillas hacia atrás, como mucho una vez por segundo a cada enemigo; velocidad 0,30 s |
 | 4A | Velocidad 0,20 s | Velocidad 0,5 s | Ralentiza un 75 %; velocidad 1 s | Daño 9 |
 | 5A | Alcance corto; quemadura de 15 por segundo, 5 s | Ráfagas de 4 | 1 de daño por segundo mientras ralentiza | Golpea a todos en su alcance; el choque entre enemigos hace 1 de daño |
-| 3B | Golpea a 4 enemigos | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Alcance medio; alcanza a los pájaros altos (0.6.5) |
-| 4B | Daño 10 | Daño 8 | Ralentización de 7 s | Daño 10 (0.6.5) |
-| 5B | Golpea a 5 enemigos | Alcance corto; golpea a todos en su alcance | Ataca a todos en su alcance | Chorro que atraviesa a todos los que estén en línea (0.6.5) |
-| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance muy largo | Moja 3 s: un 20 % más de daño de todos los gatos (0.6.5) |
-| 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Moja 5 s, con un 30 % más de daño (0.6.5) |
-| 5C | Activa «Caza» | Activa «Bombardeo» | Activa «Bilis» | Activa «Gran ola» (0.6.5) |
+| 3B | Golpea a 4 enemigos | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Alcance medio; alcanza a los pájaros altos |
+| 4B | Daño 10 | Daño 8 | Ralentización de 7 s | Daño 10 |
+| 5B | Golpea a 5 enemigos | Alcance corto; golpea a todos en su alcance | Ataca a todos en su alcance | Chorro que atraviesa a todos los que estén en línea |
+| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance muy largo | Moja 3 s: un 20 % más de daño de todos los gatos |
+| 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Moja 5 s, con un 30 % más de daño |
+| 5C | Activa «Caza» | Activa «Bombardeo» | Activa «Bilis» | Activa «Gran ola» |
 
 Tomás cambió el 29/12/2026 tres mejoras del GDD: 3B del básico (decía 2 enemigos, y ya golpea a 3), 3C del enfermo (decía largo, que ya tiene) y 3A del flotador («1 por segundo» se aplica solo al empujón, y además ataca algo más rápido). La distancia del empujón y los 0,30 s son provisionales; el empujón nunca quita más de la mitad de lo que avanza el enemigo.
 
@@ -402,10 +422,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **De la 0.6.0 y la 0.6.5**
 
-- Precio, daño, velocidad, alcance y coste en experiencia de Cometa, Surfista y OVNI, y tamaño y velocidad de los circuitos. Los propone Claude, con simulaciones, al empezar la 0.6.5.
-- Las 5 mejoras de esos tres gatos, con sus cifras y sus ramas.
 - Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos».
-- Alcance de la base de los voladores, y si el centro de la ruta se puede cambiar después de colocarlos.
 
 **Sin fecha**
 

@@ -8,7 +8,7 @@ const out=process.argv[2]||path.join(__dirname,'../../../Assets/KingOfTheStreet/
  await page.goto('file://'+path.join(__dirname,'upgrades.html'));
  const names=await page.evaluate(()=>Object.keys(SPRITES));
  for(const name of names){
-  await page.evaluate(n=>{document.body.style.background='transparent';document.body.innerHTML=`<svg viewBox="0 0 300 300" width="256" height="256" style="display:block">${SPRITES[n]}</svg>`},name);
+  await page.evaluate(async n=>{document.body.style.background='transparent';document.body.innerHTML=`<svg viewBox="0 0 300 300" width="256" height="256" style="display:block">${SPRITES[n]}</svg>`;await Promise.all([...document.querySelectorAll('image')].map(i=>i.decode()))},name);
   fs.writeFileSync(path.join(out,name+'.png'),await page.screenshot({omitBackground:true}));
  }
  console.log(names.length+' sprites en '+out);

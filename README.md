@@ -397,7 +397,7 @@ Con los siete, el dinero se reparte demasiado. La primera rama de cada gato nuev
 
 ### Lo que viene
 
-- **0.6.5:** gatos Surfista, Cometa y OVNI, y las ramas B y C del flotador.
+- **0.6.5, en curso:** gatos Surfista, Cometa y OVNI, y las ramas B y C del flotador.
 - **0.7.0:** enemigos y jefes nuevos, y una pestaña de estadísticas.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
 
@@ -427,7 +427,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Dibujos de los gatos nuevos
 
-Los de Bolos, Músico y Puntero Láser salen de `Design/Gatos/Fuentes`: `cats.js` tiene el aspecto inicial y `upgrades.js`, el de cada mejora. `node export.js` vuelve a crear los sprites en la carpeta del juego; necesita Playwright.
+Los de los seis gatos nuevos y las ramas B y C del flotador salen de `Design/Gatos/Fuentes`: `cats.js` tiene el aspecto inicial y `upgrades.js`, el de cada mejora. `node export.js` vuelve a crear los sprites en la carpeta del juego; necesita Playwright.
 
 ### Botones de desarrollo
 
@@ -533,7 +533,7 @@ En `balance.json`, dentro de cada tropa:
 - `branchCosts`: ramas que cuestan más o menos que eso. `share` multiplica el coste de sus mejoras: con 0,85 cuestan un 15 % menos.
 - `upgrades`: cada mejora tiene su `tier`, su `branch` (`a`, `b`, `c` o vacío en los tiers 1 y 2), su precio (`cost`) y los valores que cambia (`changes`). `textKey` es el código de su descripción, que recibe esos valores en orden. Su dibujo se asigna en el prefab del gato, en `Upgrades`, con el tier y la rama como `id` (`3a`).
 
-Una rama sin mejoras sale en el juego como «Próximamente». Las habilidades activas están en `abilities`, y `run.sellShare` es la parte del gasto que devuelve una venta.
+Una rama sin mejoras saldría en el juego como «Próximamente». Las habilidades activas están en `abilities`, y `run.sellShare` es la parte del gasto que devuelve una venta.
 
 ## Progreso guardado
 

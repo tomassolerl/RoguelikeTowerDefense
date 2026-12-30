@@ -199,6 +199,9 @@ MonoBehaviour:
   - {fileID: 5141672741373150169, guid: 1bad02e86243fd61e3d938ba15edd8bc, type: 3}
   - {fileID: 5731785518781157719, guid: 3e5b39ee6da99a4688797a4b69f4212f, type: 3}
   - {fileID: 5238229734281340604, guid: 74bdc46693e8bdb0fb8d69e4313330b1, type: 3}
+  - {fileID: 7113331274119176361, guid: 372667e30abb4cc053a26783a1381eb8, type: 3}
+  - {fileID: 628415297967218637, guid: 8b3f7c44271b459f8a6ad5659160a714, type: 3}
+  - {fileID: 8382706505113588632, guid: dd36ffa2e7c75a7d6646ab9312875669, type: 3}
   cardColors:
   - id: basic_cat
     color: {r: 0.560784, g: 0.780392, b: 0.909804, a: 1}
@@ -214,6 +217,12 @@ MonoBehaviour:
     color: {r: 0.960784, g: 0.721569, b: 0.784314, a: 1}
   - id: laser_cat
     color: {r: 0.94902, g: 0.647059, b: 0.607843, a: 1}
+  - id: kite_cat
+    color: {r: 0.560784, g: 0.780392, b: 0.909804, a: 1}
+  - id: surf_cat
+    color: {r: 0.541176, g: 0.862745, b: 0.909804, a: 1}
+  - id: ufo_cat
+    color: {r: 0.803922, g: 0.721569, b: 0.933333, a: 1}
   catPlaces: 10
   enemies:
   - {fileID: 7465262579315601476, guid: 1a2e5231ccc223e4785fa860ede90b1e, type: 3}

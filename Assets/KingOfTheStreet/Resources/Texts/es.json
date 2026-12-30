@@ -672,6 +672,106 @@
     {
       "key": "habilidad.concierto_detalle",
       "value": "Despierta a todos los gatos, que atacan un {5:0 %} más rápido durante {6} s. Recarga: {1} s"
+    },
+    {
+      "key": "tropa.gato_cometa",
+      "value": "Gato Cometa"
+    },
+    {
+      "key": "tropa.gato_surfista",
+      "value": "Gato Surfista"
+    },
+    {
+      "key": "tropa.gato_ovni",
+      "value": "Gato OVNI"
+    },
+    {
+      "key": "tropa.gato_cometa_detalle",
+      "value": "Vuela en círculo y araña a los enemigos al pasar. Selecciónalo y arrastra el centro para mover su ruta."
+    },
+    {
+      "key": "tropa.gato_surfista_detalle",
+      "value": "Recorre el agua sobre su tabla y golpea a quien pasa por la orilla. Su base va en el agua."
+    },
+    {
+      "key": "tropa.gato_ovni_detalle",
+      "value": "Levanta a varios enemigos con su rayo y los suelta más atrás. Selecciónalo y arrastra el centro para mover su ruta."
+    },
+    {
+      "key": "mejora.vuelo",
+      "value": "Ataca cada {0} s y vuela más rápido"
+    },
+    {
+      "key": "mejora.alcance_dano",
+      "value": "Alcance de {0} casillas. Hace {1} de daño"
+    },
+    {
+      "key": "mejora.resaca",
+      "value": "Ralentiza un {0:0 %} durante {1} s"
+    },
+    {
+      "key": "mejora.resaca_fuerte",
+      "value": "Ralentiza un {0:0 %} durante {1} s y hace {2} de daño"
+    },
+    {
+      "key": "mejora.levanta",
+      "value": "Levanta a {0} enemigos a la vez"
+    },
+    {
+      "key": "mejora.levanta_dano",
+      "value": "Levanta a {0} enemigos a la vez y hace {1} de daño"
+    },
+    {
+      "key": "mejora.levanta_alcance",
+      "value": "Levanta a {0} enemigos a la vez. Alcance de {1} casillas. Hace {2} de daño"
+    },
+    {
+      "key": "mejora.suelta_atras",
+      "value": "Los suelta {0} casillas más atrás y hace {1} de daño"
+    },
+    {
+      "key": "mejora.pistola",
+      "value": "Pistola de agua: alcance de {0} casillas. Llega a los pájaros altos"
+    },
+    {
+      "key": "mejora.chorro",
+      "value": "Chorro a presión: atraviesa a todos los que estén en línea y hace {1} de daño"
+    },
+    {
+      "key": "mejora.moja",
+      "value": "Moja durante {1} s: el enemigo recibe un {0:0 %} más de daño de todos los gatos"
+    },
+    {
+      "key": "habilidad.torbellino",
+      "value": "Torbellino"
+    },
+    {
+      "key": "habilidad.fiesta",
+      "value": "Fiesta en la playa"
+    },
+    {
+      "key": "habilidad.nave_nodriza",
+      "value": "Nave nodriza"
+    },
+    {
+      "key": "habilidad.gran_ola",
+      "value": "Gran ola"
+    },
+    {
+      "key": "habilidad.torbellino_detalle",
+      "value": "Vuela y ataca un {5:0 %} más rápido durante {6} s. Recarga: {1} s"
+    },
+    {
+      "key": "habilidad.fiesta_detalle",
+      "value": "Todos se paran a bailar {6} s. El jefe solo va más lento. Recarga: {1} s"
+    },
+    {
+      "key": "habilidad.nave_nodriza_detalle",
+      "value": "Levanta a todos: {0} de daño y {3} casillas atrás. Al jefe, solo el daño. Recarga: {1} s"
+    },
+    {
+      "key": "habilidad.gran_ola_detalle",
+      "value": "Recorre el camino hacia atrás: hace {0} de daño, moja y empuja {3} casillas, o {4} si es un jefe. Recarga: {1} s"
     }
   ]
 }
