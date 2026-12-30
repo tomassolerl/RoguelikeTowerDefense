@@ -28,7 +28,11 @@ namespace KingOfTheStreet.Core
         private readonly Cell[] corners;
         private readonly HashSet<Cell> cells = new HashSet<Cell>();
 
+        /// <summary>From one end to the other. Both are outside the grid.</summary>
         public float Length { get; }
+
+        /// <summary>Where the food is, on the last cell of the grid. Whoever reaches it escapes.</summary>
+        public float Goal => Length - 1f;
 
         /// <summary>Every cell of the road, including the two outside the grid.</summary>
         public IReadOnlyCollection<Cell> Cells => cells;

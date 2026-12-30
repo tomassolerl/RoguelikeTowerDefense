@@ -650,6 +650,7 @@ MonoBehaviour:
   jet: {fileID: 4790223015925098265, guid: 5f89dc16910fe543f023837f9de048b0, type: 3}
   wayMark: {fileID: 3403438365983348019, guid: 39c2824e777dfe658d07ef41b02e9a39, type: 3}
   wayCenter: {fileID: 4485915897399480245, guid: dd2382294c6d55156d4fbdc171a25b5f, type: 3}
+  entrance: {fileID: 4485915897399480353, guid: e58d2a917f3b4c06b1d47a90c86f253b, type: 3}
   allowed: {r: 1, g: 1, b: 1, a: 0.6}
   forbidden: {r: 1, g: 0.25, b: 0.2, a: 0.6}
   aim: {r: 1, g: 0.45, b: 0.2, a: 0.9}
@@ -659,6 +660,8 @@ MonoBehaviour:
   propPlace: {r: 0.35, g: 0.85, b: 0.45, a: 0.55}
   wayGap: 0.42
   centerGrip: 0.45
+  entranceSway: 0.15
+  entranceBeats: 1
   splashTime: 0.2
   bombTime: 0.35
   noteTime: 1.1

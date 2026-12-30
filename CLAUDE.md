@@ -49,6 +49,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
 - La dificultad de una fase arranca donde terminó la anterior.
 - Hay una animación al inicio y otra en cada cambio de fase.
+- Al empezar cada fase, y el modo infinito, se señala por dónde van a salir los enemigos. Pedido por Tomás el 30/12/2026. Provisional: es una flecha roja que se mueve en la primera casilla del camino, apunta hacia donde van y desaparece al empezar la primera oleada.
 - Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». Los desniveles de §2.1 quedan fuera, de momento. Decidido por Tomás el 29/12/2026.
 
 ### Dificultad (decidida por Tomás el 29/12/2026)
@@ -119,6 +120,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
   - Las ramas más fuertes cuestan más y las más flojas, menos: `branchCosts` multiplica los tiers 3, 4 y 5 de una rama. Básico: B −15 %, C +10 %. Lanza piedras: B +15 %, C −20 %. Enfermo: A +15 %, C −15 %. Las demás, igual. Salen de 200 partidas simuladas por rama; Tomás los aceptó el 30/12/2026, para depurarlos jugando.
   - Además, el tier 3 del lanza piedras cuesta un 15 % menos y el del enfermo, un 15 % más, en todas sus ramas. Decidido por Tomás el 30/12/2026, también para probarlo.
 - **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
+- En la tarjeta de cada mejora, el coste lleva el icono de experiencia si se canjea para siempre y el de Felipesos si se compra para la partida. Pedido por Tomás el 30/12/2026, tras una prueba con otras personas.
 - **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
 
 ### Modo libre (0.5.0, decidido por Tomás el 30/12/2026)
@@ -378,7 +380,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - La interfaz usa las piezas de `Sprites/Interface`. Qué pieza va en cada caso, y los colores, están en `Design/Graficos/README.md`: un solo botón rojo por pantalla, verde para mejorar o comprar y azul para la velocidad y la seed.
   - El mapa se dibuja por capas. `MapPicture`, en C# puro, decide qué pieza va en cada sitio; `BoardView` solo la coloca. La decoración está en `scenery.json` y no cambia las reglas.
   - La decoración tiene su propio azar, que sale del número del mapa: el mismo mapa se ve siempre igual, y cambiarla no obliga a subir `run.generation`.
-  - El comedero se dibuja en la última casilla de la cuadrícula, para que la tienda no lo tape. La meta sigue una casilla más allá.
+  - El comedero se dibuja en la última casilla de la cuadrícula, para que la tienda no lo tape. Ahí está también la meta (`Route.Goal`): quien llega al comedero cuenta como escapado en ese momento. Hasta el 30/12/2026 la meta estaba una casilla más allá, y un gato podía debilitar a un ratón que ya parecía escapado.
 - **Textos:** idea de Tomás, cerrada el 29/12/2026.
   - Cada texto tiene un código único y legible, como `tienda.comprar`.
   - Un método propio recibe solo el código, `Texto("tienda.comprar")`, y lee por dentro la variable global de idioma.
