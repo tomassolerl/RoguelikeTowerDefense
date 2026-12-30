@@ -113,6 +113,11 @@ namespace KingOfTheStreet.Game
                 ReadKeys(escape);
                 if (!IsPaused)
                     session.Advance(Time.deltaTime * Speeds[speed].scale);
+                // They look at the state, and not at events, so that no way of getting there goes unnoticed.
+                if (!waitsForProp && session.CanMoveProps)
+                    OfferPropMove();
+                if (!explainedDistraction && IsAnyDistracted())
+                    ExplainDistraction();
             }
             else if (escape && dialog.IsOpen && !IsAtMilestone)
             {
@@ -121,7 +126,7 @@ namespace KingOfTheStreet.Game
 
             RefreshCamera(pointer);
             board.Refresh();
-            hud.Refresh(session, Speeds[speed].code, board.Selected, dragged, aiming != null);
+            hud.Refresh(session, Speeds[speed].code, board.Selected, dragged, aiming != null, waitsForProp);
             devTools.Refresh(session);
             if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
@@ -328,7 +333,12 @@ namespace KingOfTheStreet.Game
             dragged = troop;
         }
 
-        public void ChangeSpeed() => SetSpeed((speed + 1) % Speeds.Length);
+        public void ChangeSpeed()
+        {
+            // The run only goes on once the player moves a prop or chooses not to.
+            if (!waitsForProp)
+                SetSpeed((speed + 1) % Speeds.Length);
+        }
 
         private void SetSpeed(int index)
         {
@@ -346,26 +356,25 @@ namespace KingOfTheStreet.Game
             speed = Array.FindIndex(Speeds, s => s.scale == 0f);
         }
 
-        private void OnTroopDistracted(Troop troop)
+        private void ExplainDistraction()
         {
-            if (explainedDistraction)
-                return;
             explainedDistraction = true;
             StopToWait();
             waitsForTroop = true;
             dialog.Open("dormido.titulo", "dormido.detalle", null, ("dormido.entendido", dialog.Close));
         }
 
-        // Every time, because the player may not want to.
+        // Every time, because the player may not want to. The notice is part of the HUD: the map has to stay in reach.
         private void OfferPropMove()
         {
             StopToWait();
             waitsForProp = true;
-            dialog.Open("obstaculo.titulo", "obstaculo.detalle", null, ("obstaculo.mover", dialog.Close), ("obstaculo.omitir", () =>
-            {
+        }
+
+        public void SkipPropMove()
+        {
+            if (!IsPaused)
                 session.SkipPropMove();
-                dialog.Close();
-            }));
         }
 
         private bool IsAnyDistracted()
@@ -383,7 +392,6 @@ namespace KingOfTheStreet.Game
             dialog.Close();
             session = new GameSession(data, seed, progress, isPractice);
             session.StateChanged += OnStateChanged;
-            session.TroopDistracted += OnTroopDistracted;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
             SetSpeed(0);
@@ -451,8 +459,6 @@ namespace KingOfTheStreet.Game
         private void OnStateChanged(SessionState state)
         {
             store.Save(progress);
-            if (state == SessionState.Waiting && session.CanMoveProps)
-                OfferPropMove();
             if (state == SessionState.Waiting || state == SessionState.Fighting)
                 return;
 

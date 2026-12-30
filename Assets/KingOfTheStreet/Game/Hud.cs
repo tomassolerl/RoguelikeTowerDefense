@@ -52,6 +52,10 @@ namespace KingOfTheStreet.Game
         [Tooltip("Height of the tab while the shop is closed. With the shop open, it stays where the scene has it.")]
         [SerializeField] private float closedTabHeight = 8f;
 
+        [Header("Prop that can be moved")]
+        [Tooltip("Covers the shop while the player decides.")]
+        [SerializeField] private GameObject propNotice;
+
         [Header("Selected troop")]
         [SerializeField] private TroopPanel troopPanel;
 
@@ -97,8 +101,11 @@ namespace KingOfTheStreet.Game
         /// <param name="selected">The troop whose panel is open, or null.</param>
         /// <param name="dragged">The troop that the player is placing, or null.</param>
         /// <param name="isAiming">Whether the player is choosing where an ability lands.</param>
-        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming)
+        /// <param name="isMovingProp">Whether the run waits for the player to move a prop.</param>
+        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming, bool isMovingProp)
         {
+            propNotice.SetActive(isMovingProp);
+            shopTab.gameObject.SetActive(!isMovingProp);
             troopPanel.Refresh(session, selected);
             speed.text = Texts.Get(speedCode);
             speedIcon.sprite = Array.Find(speedIcons, i => i.code == speedCode).sprite;
@@ -127,8 +134,6 @@ namespace KingOfTheStreet.Game
             foreach (Troop troop in session.Troops)
                 if (troop.IsDistracted)
                     return Texts.Get("hud.gato_distraido");
-            if (session.CanMoveProps)
-                return Texts.Get("hud.mover_obstaculo");
             if (session.State == SessionState.Waiting)
                 return session.Troops.Count == 0
                     ? Texts.Get("tienda.ayuda")

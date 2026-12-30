@@ -93,8 +93,8 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Obstáculos que se mueven (0.4.1, decidido por Tomás el 29/12/2026)
 
 - El jugador puede mover un obstáculo en la oleada 3 de cada fase y otro en la 7, a una casilla de al lado: las 8 de alrededor, diagonales incluidas. El camino no cambia bajo ningún concepto, de momento.
-- Al empezar la cuenta atrás de esas oleadas, la partida se pone en pausa y un aviso ofrece moverlo u omitirlo. Sale en las dos oleadas de todas las fases, salvo si ningún obstáculo tiene sitio. Al moverlo u omitirlo, la partida sigue sola a la velocidad que tenía antes. Decidido por Tomás el 30/12/2026.
-- Provisional: es gratis y solo va a tierra libre, no al agua ni al camino. Si el jugador reanuda con el botón de velocidad sin haberlo omitido, puede moverlo hasta que termine la oleada; después se pierde.
+- Al empezar la cuenta atrás de esas oleadas, la partida se pone en pausa y un aviso, sobre la zona de la tienda, ofrece moverlo o pulsar «Omitir». Sale en las dos oleadas de todas las fases, salvo si ningún obstáculo tiene sitio. Al moverlo u omitirlo, la partida sigue sola a la velocidad que tenía antes. Decidido por Tomás el 30/12/2026.
+- Provisional: es gratis y solo va a tierra libre, no al agua ni al camino. Mientras espera, el botón de velocidad no reanuda la partida.
 - En las simulaciones apenas cambia las victorias.
 
 ### Seed de la partida (decidida por Tomás el 29/12/2026)

@@ -106,10 +106,6 @@
       "value": "Un gato se ha dormido: arrástralo a otra casilla"
     },
     {
-      "key": "hud.mover_obstaculo",
-      "value": "Arrastra un obstáculo a una casilla de al lado"
-    },
-    {
       "key": "dormido.titulo",
       "value": "¡Un gato se ha dormido!"
     },
@@ -127,11 +123,7 @@
     },
     {
       "key": "obstaculo.detalle",
-      "value": "Arrastra uno a una casilla libre de las que lo rodean.\nEl camino no cambia."
-    },
-    {
-      "key": "obstaculo.mover",
-      "value": "Mover uno"
+      "value": "Arrastra uno a una casilla libre de las que lo rodean. El camino no cambia."
     },
     {
       "key": "obstaculo.omitir",

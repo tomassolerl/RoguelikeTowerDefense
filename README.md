@@ -56,7 +56,7 @@ Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el j
   - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura.
   - Los dibujos de `Sprites/Interface` van en modo **Sliced** con `Pixels Per Unit Multiplier` 1. La sombra está dentro del dibujo, así que el recuadro mide unas unidades más que lo que se ve.
   - El color de detrás de cada gato se elige en `Card Colors`, en `Catalog`.
-  - Los puntos de las oleadas y sus colores están en `HUD`, y las líneas del árbol, en `Upgrades`.
+  - El aviso para mover un obstáculo es `Prop notice`, dentro de `HUD`. Los puntos de las oleadas y sus colores están en `HUD`, y las líneas del árbol, en `Upgrades`.
 - **Escenarios:** el suelo (`Ground`), la sombra de fuera de la cuadrícula (`Shade`, que `Grid mask` recorta) y la franja superior (`Top strip`) están dentro de `Board`, y la luz del atardecer (`Screen light`), dentro de la cámara. El agua, el camino, los puentes, los detalles y los adornos se crean en cada fase dentro de `Board/Map`, con los prefabs de `Prefabs/Board`. El `Order in Layer` de cada uno decide qué capa va encima.
 - **Dibujos de cada fase:** el suelo, la franja, la luz y las seis piezas del camino se eligen en `Grounds`, en el componente `Catalog` del objeto `Game`. En `Drawings`, el mismo componente relaciona cada nombre de `scenery.json` con su dibujo.
 - **Encuadre:** `Top Height` y `Shop Height`, en `HUD`, son el espacio que la cámara deja libre arriba y abajo.

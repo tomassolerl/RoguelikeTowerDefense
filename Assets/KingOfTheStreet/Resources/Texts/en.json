@@ -106,10 +106,6 @@
       "value": "A cat fell asleep: drag it to another cell"
     },
     {
-      "key": "hud.mover_obstaculo",
-      "value": "Drag an obstacle to a cell next to it"
-    },
-    {
       "key": "dormido.titulo",
       "value": "A cat fell asleep!"
     },
@@ -127,11 +123,7 @@
     },
     {
       "key": "obstaculo.detalle",
-      "value": "Drag one to a free cell around it.\nThe road does not change."
-    },
-    {
-      "key": "obstaculo.mover",
-      "value": "Move one"
+      "value": "Drag one to a free cell around it. The road does not change."
     },
     {
       "key": "obstaculo.omitir",
