@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1 y la 0.5.0 están terminadas y en `main`. Tomás dirá qué lleva la 0.6.0; hasta entonces no se empieza. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1 y la 0.5.0 están terminadas y en `main`. La 0.6.0 está en curso desde el 30/12/2026: su contenido y el de la 0.6.5 están en «Gatos nuevos». Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -142,7 +142,82 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
 
 - Sustituye al botón «Mejoras» del menú principal y del de pausa. Muestra una tarjeta por gato, y cada una abre sus ramas. En una partida también se abren desde el propio gato.
-- Seis huecos con una silueta y un candado anuncian los gatos que faltan, aunque todavía no existen. Son `Locked Cats`, en `Collection`: al añadir un gato hay que restar uno.
+- Seis huecos con una silueta y un candado anuncian los gatos que faltan, aunque todavía no existen. Son `Locked Cats`, en `Collection`. En la 0.6.0 irán de acuerdo con los candados de la tienda, como explica «Gatos nuevos».
+
+### Gatos nuevos (0.6.0 y 0.6.5, decididos por Tomás el 30/12/2026)
+
+Todavía no están en el juego. Lo marcado como «Provisional» lo propuso Claude. Lo que falta por decidir está en «Pendiente de decidir». «Zona» es lo mismo que fase.
+
+| Gato | Versión | Zona | Se coloca en | Qué hace | Aspecto |
+|---|---|---|---|---|---|
+| Bolos | 0.6.0 | 2 | Suelo, pegado al camino | Lanza una bola que rueda por el camino, en contra de los enemigos, y golpea a todos hasta frenarse | Negro y blanco, camisa de bolera, cinta amarilla y bola roja |
+| Músico | 0.6.0 | 3 | Suelo | No ataca: los gatos dentro de su alcance atacan más rápido | Tricolor, con cascos morados y guitarra |
+| Puntero Láser | 0.6.0 | 3 | Suelo | Ataca a un solo enemigo y su daño sube mientras no cambie de objetivo. Es el especialista en jefes | Amarillo, con bata blanca, gafas rojas y puntero |
+| Surfista | 0.6.5 | 3 | Agua | Recorre el agua sobre su tabla y golpea a quien pasa por la orilla | Marrón, con gafas de sol y collar de flores. Base: balsa con sombrilla |
+| Cometa | 0.6.5 | 2 | Casilla libre; es volador | El volador sencillo: circuito pequeño y rápido, y araña a los enemigos al pasar | Siamés con bufanda roja, colgado de una cometa. Base: carrete de madera, unido a él por un hilo |
+| OVNI | 0.6.5 | 4 | Casilla libre; es volador | El volador caro y potente: levanta con su rayo a varios enemigos, les hace daño y los suelta más atrás | Lila, con antenas, dentro de un platillo. Base: plataforma con antena parabólica |
+
+- **Diseños:** están en `Design/Gatos`. `los-seis.png` los muestra juntos y hay una imagen de cada uno en su zona. `Fuentes/cats.js` tiene los dibujos en SVG, para exportar los sprites; no es código del juego. Solo está dibujado el aspecto inicial: faltan los de cada mejora.
+- Los dibujos de los gatos y los enemigos actuales no cambian.
+- **Bolos** solo se puede colocar en una casilla pegada al camino. Provisional: pegada por un lado, no en diagonal. En su imagen está más lejos, pero manda esta regla.
+- **Pájaros altos:** de los gatos actuales, solo los alcanza el lanza piedras; de los nuevos, el Puntero Láser, el Cometa y el OVNI. También el flotador con su 3B. Bolos y Surfista, no. Al aplicarlo, en la 0.6.0, el enfermo y su mancha dejan de afectarles.
+- **Ideas de partida para las ramas**, sin cifras. Músico: A, más ritmo; B, más alcance para los demás; C, «Despertador», para que los gatos cercanos no se duerman. Puntero Láser: A, el daño sube más rápido; B, dos punteros; C, activa «Punto rojo», que hace retroceder a un enemigo. Las de Bolos las propone Claude al empezar la 0.6.0, y las de Cometa, Surfista y OVNI, al empezar la 0.6.5.
+- El efecto de varios Músicos sobre un mismo gato no se suma.
+- Al empezar la 0.6.0, Claude prepara cifras y mejoras provisionales, las comprueba con simulaciones y se las enseña a Tomás antes de darlas por buenas.
+
+**Gatos que se mueven (Cometa, Surfista y OVNI)**
+
+- En la casilla donde se colocan queda una base fija. Para mejorar o vender se pulsa la base, nunca el gato en movimiento.
+- El gato recorre un circuito cerrado y ataca a los enemigos que entran en su alcance, que se mueve con él.
+- Los voladores solo se colocan en una casilla libre: un obstáculo lo impide. Vuelan por encima de cualquier obstáculo, y los obstáculos no les tapan la visión.
+- Los voladores son bastante más caros que los gatos actuales.
+- El Surfista se coloca en el agua, así que en las zonas 1 y 2 no se usa. Usa solo el agua unida a su base: en un lago pequeño da vueltas más cortas, y en un río va y vuelve.
+- En los voladores, el jugador elige el centro de la ruta dentro del alcance de la base, y el gato se mueve alrededor de ese punto.
+- Provisional: si la ruta se sale del mapa, se desplaza hacia dentro.
+- También se duermen. El gato vuelve a su base, duerme allí con el ovillo y las zetas, y se despierta al arrastrar la base a otra casilla.
+- El OVNI solo hace daño a los jefes, sin levantarlos.
+
+**Desbloqueo**
+
+- Cada vez que el jugador entra en la zona 2, 3 o 4 hay una sola tirada, con 1 posibilidad entre 50. Si sale, se desbloquea al azar uno de los gatos que falten en esa zona.
+- Si no ha salido en las 30 primeras entradas, en la 31 sale seguro. La cuenta es de cada zona y vuelve a empezar tras cada desbloqueo. Conseguir los tres de la zona 3 puede pedir hasta 93 entradas, y es lo que quiere Tomás.
+- Mientras un gato no exista en el juego, no entra en la tirada. Entrar en una zona sin gatos por desbloquear no suma para la 31.
+- La tirada usa su propio azar: no puede cambiar los mapas ni las oleadas de una seed.
+- Los desbloqueos y las cuentas se guardan entre partidas, con la migración del progreso anterior.
+- En una partida con una seed introducida por el jugador no se puede desbloquear ningún gato. Las partidas normales, aunque también tengan su seed, sí cuentan.
+- Provisional: con una seed introducida no se hace la tirada, y entrar en una zona tampoco suma para llegar a la 31.
+- Provisional: con una seed introducida se pueden usar los gatos ya desbloqueados, igual que las mejoras ya canjeadas. Los que falten siguen con su candado.
+- Una prueba comprueba que, con una seed introducida, no cambian ni los desbloqueos ni las cuentas guardadas.
+
+**Aviso de gato nuevo**
+
+- Cuando la tirada desbloquea un gato, un aviso lo anuncia. Se cierra haciendo clic en cualquier sitio.
+- Al cerrarlo, el candado de ese gato en la tienda se rompe y aparece su tarjeta. El gato queda en la tienda para siempre y se puede comprar ya en esa partida. En la Colección también aparece desbloqueado.
+- La animación del candado llegará más adelante. Hasta entonces se cambia por la tarjeta sin animación, y el código queda preparado para añadirla.
+- Provisional: sale al entrar en la zona, después de la animación de cambio de fase y antes de la primera oleada.
+- Provisional: la partida se pausa mientras está abierto y después sigue a la velocidad que tenía, como con el aviso del primer gato dormido.
+- Provisional: contiene el título «¡Nuevo gato!», el dibujo del gato, su nombre, una frase sobre lo que hace y, en pequeño, «Haz clic para continuar». Usa las piezas de interfaz que ya existen.
+- Provisional: el clic solo cierra el aviso, sin pulsar lo que haya debajo, y no cuenta durante el primer medio segundo.
+- Provisional: el desbloqueo se guarda en el momento de la tirada, no al cerrar el aviso.
+
+**Tienda (0.6.0)**
+
+- Ocupa todo el ancho de la pantalla, con las tarjetas más pequeñas, para que quepan los 10 gatos.
+- Desde el principio se ven 6 candados, para que el jugador sepa que le faltan gatos. Los que aún no existan en el juego llevan «Próximamente».
+- Provisional: cada candado corresponde siempre al mismo gato.
+- Los huecos con candado de la Colección (`Locked Cats`) van de acuerdo con los de la tienda.
+
+**Experiencia del Músico**
+
+- Como no ataca, gana una parte de los puntos que ganan los gatos a los que afecta, ya con sus mejoras y con la reducción por número de gatos.
+- El reparto no tiene saltos al cambiar el número de gatos afectados, y es acorde con lo que ganan los demás tipos. Sustituye a los porcentajes de 80, 50 y 15 %, con los que 5 gatos iguales daban 2,5 veces lo que gana uno, y 6, solo 0,9.
+- Provisional: gana la media de los puntos de los gatos afectados. Con 1 gato, el 100 % de lo suyo; con 2, el 50 % de cada uno; con 5, el 20 %; con 10, el 10 %.
+- Es un extra: los demás gatos no pierden experiencia.
+
+**Ramas B y C del flotador (0.6.5).** Tomás aprobó la idea; las cifras son orientativas. Hasta entonces, en el juego salen como «Próximamente».
+
+- **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión que atraviesa a todos los que estén en línea.
+- **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, empuja y moja a todos. Al jefe le afecta menos.
 
 ### Mapa y medidas (§9)
 
@@ -174,12 +249,12 @@ Del gato enfermo, el GDD no dice estos valores, que son provisionales: la mancha
 | 3A | Quemadura: 0,2 × daño por segundo, 3 s | Rifle: ráfagas de 2 | Ralentización de 5 s | Empuja 0,3 casillas hacia atrás, como mucho una vez por segundo a cada enemigo; velocidad 0,30 s |
 | 4A | Velocidad 0,20 s | Velocidad 0,5 s | Ralentiza un 75 %; velocidad 1 s | Daño 9 |
 | 5A | Alcance corto; quemadura de 15 por segundo, 5 s | Ráfagas de 4 | 1 de daño por segundo mientras ralentiza | Golpea a todos en su alcance; el choque entre enemigos hace 1 de daño |
-| 3B | Golpea a 4 enemigos | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Sin definir |
-| 4B | Daño 10 | Daño 8 | Ralentización de 7 s | Sin definir |
-| 5B | Golpea a 5 enemigos | Alcance corto; golpea a todos en su alcance | Ataca a todos en su alcance | Sin definir |
-| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance muy largo | Sin definir |
-| 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Sin definir |
-| 5C | Activa «Caza» | Activa «Bombardeo» | Activa «Bilis» | Sin definir |
+| 3B | Golpea a 4 enemigos | Escopeta: alcance medio, daño en área muy corta | Velocidad 1 s | Alcance medio; alcanza a los pájaros altos (0.6.5) |
+| 4B | Daño 10 | Daño 8 | Ralentización de 7 s | Daño 10 (0.6.5) |
+| 5B | Golpea a 5 enemigos | Alcance corto; golpea a todos en su alcance | Ataca a todos en su alcance | Chorro que atraviesa a todos los que estén en línea (0.6.5) |
+| 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance muy largo | Moja 3 s: un 20 % más de daño de todos los gatos (0.6.5) |
+| 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Moja 5 s, con un 30 % más de daño (0.6.5) |
+| 5C | Activa «Caza» | Activa «Bombardeo» | Activa «Bilis» | Activa «Gran ola» (0.6.5) |
 
 Tomás cambió el 29/12/2026 tres mejoras del GDD: 3B del básico (decía 2 enemigos, y ya golpea a 3), 3C del enfermo (decía largo, que ya tiene) y 3A del flotador («1 por segundo» se aplica solo al empujón, y además ataca algo más rápido). La distancia del empujón y los 0,30 s son provisionales; el empujón nunca quita más de la mitad de lo que avanza el enemigo.
 
@@ -198,7 +273,7 @@ También son provisionales estas lecturas:
 ### Enemigos (§3.3.2, §4.3.4)
 
 - **Ratón:** enemigo base. Sus variantes tienen más velocidad, más vida o ambas.
-- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). Provisional: el lanza piedras, el enfermo y su mancha sí les afectan.
+- **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). El lanza piedras sí los alcanza. Hasta la 0.5.0, también el enfermo y su mancha; en la 0.6.0 dejan de hacerlo, como explica «Gatos nuevos».
 - **Robot aspirador:** jefe con mucha más vida que el resto y más lento.
 - Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase. Por decisión de Tomás del 29/12/2026, los de más vida son más lentos y los más rápidos tienen menos vida; crece solo lo que ganan.
 - El sprite de un enemigo cambia cada 5 puntos de vida. El de una tropa, con cada mejora.
@@ -239,7 +314,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
 | **0.4.1** | Gatos que se distraen y obstáculos que se mueven. Añadida por Tomás el 30/12/2026 | Sin definir |
 | **0.5.0** | Coste de cada rama según su fuerza, colección de gatos y modo libre. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.6.0** | Por decidir | Sin definir |
+| **0.6.0** | Gatos Bolos, Músico y Puntero Láser, tienda nueva, candados, desbloqueo y aviso de gato nuevo. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.6.5** | Gatos Surfista, Cometa y OVNI, y ramas B y C del flotador. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.0** | Enemigos y jefes nuevos, y pestaña de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
@@ -284,20 +360,24 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Dinero inicial, precio de las tropas y vida base de los enemigos.
 - Cantidad de enemigos por oleada.
 - Recompensa por superar oleadas y fases.
-- Tienda a la derecha (§4.1) o abajo (§7).
 - Contador de presas escapadas de 0 a 100 (§2.1) o vida que baja desde 100 (§7).
 - Desde dónde se mide el alcance. Desde el centro del gato, un alcance de 1 apenas toca el camino de la casilla vecina.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
 
 **De la 0.3.0** (el juego usa valores provisionales, marcados arriba)
 
-- Ramas B y C del flotador y su habilidad activa. Tomás las verá más adelante; en el juego salen como «Próximamente».
 - La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
 - Si rifle, escopeta y francotirador de juguete encajan.
 - Reparto de la experiencia entre tiers: el cuarto llega en 10 a 20 partidas, y el quinto, en 30 a 49.
 - Valor de venta. Los precios de los tiers 3, 4 y 5 son provisionales: básico 180, 420 y 3600 (3960 en 5A); lanza piedras 150, 350 y 3000; enfermo y flotador 140, 320 y 2700.
 - Valores de Caza (100 de daño) y Bombardeo (150 de daño y 1,5 casillas). Los propuso Claude porque los del GDD (15 y 10) hacían poco en las fases finales; falta que Tomás los confirme.
 - Curva de la reducción de experiencia por número de gatos. Quien solo mejora gatos básicos tarda ahora más de 70 partidas en completar la primera rama, porque el jefe se le escapa antes; quien usa los cuatro tipos, entre 39 y 49.
+
+**De la 0.6.0 y la 0.6.5**
+
+- Precio, daño, velocidad, alcance y coste en experiencia de los 6 gatos, y tamaño y velocidad de los circuitos. Los propone Claude, con simulaciones, al empezar cada versión.
+- Las 5 mejoras de cada gato nuevo, con sus cifras, y las ramas de Bolos, Cometa, Surfista y OVNI.
+- Alcance de la base de los voladores, y si el centro de la ruta se puede cambiar después de colocarlos.
 
 **Sin fecha**
 
