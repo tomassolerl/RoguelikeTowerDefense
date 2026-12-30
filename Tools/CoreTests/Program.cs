@@ -31,7 +31,8 @@ internal static class Program
 
         if (args.Contains("--experience"))
         {
-            Bots.ReportExperience(args.Contains("--with-new-cats") ? LoadWithNewCats : LoadGame,
+            // The cats that the player has not found cannot earn any.
+            Bots.ReportExperience(LoadWithNewCats,
                 args.SkipWhile(a => a != "--with-new-cats").Skip(1).FirstOrDefault() ?? "");
             return 0;
         }
