@@ -552,6 +552,22 @@
     {
       "key": "desarrollo.mapa",
       "value": "Dificultad {0} (de {1} a {2})\nCamino: {3} casillas\nTapado: {4} %\nVueltas: {5} %"
+    },
+    {
+      "key": "gatonuevo.titulo",
+      "value": "¡Nuevo gato!"
+    },
+    {
+      "key": "gatonuevo.continuar",
+      "value": "Haz clic para continuar"
+    },
+    {
+      "key": "desarrollo.encontrar_gato",
+      "value": "Encontrar un gato"
+    },
+    {
+      "key": "desarrollo.perder_gatos",
+      "value": "Perder los gatos"
     }
   ]
 }

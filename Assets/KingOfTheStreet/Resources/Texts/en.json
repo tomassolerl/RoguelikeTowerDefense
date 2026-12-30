@@ -552,6 +552,22 @@
     {
       "key": "desarrollo.mapa",
       "value": "Difficulty {0} ({1} to {2})\nRoad: {3} cells\nHidden: {4}%\nTurns: {5}%"
+    },
+    {
+      "key": "gatonuevo.titulo",
+      "value": "New cat!"
+    },
+    {
+      "key": "gatonuevo.continuar",
+      "value": "Click to continue"
+    },
+    {
+      "key": "desarrollo.encontrar_gato",
+      "value": "Find a cat"
+    },
+    {
+      "key": "desarrollo.perder_gatos",
+      "value": "Lose the cats"
     }
   ]
 }

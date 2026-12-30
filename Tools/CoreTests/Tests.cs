@@ -2246,6 +2246,18 @@ internal static class Tests
         True(new Progress().Has(data.troops[0]), "the first cats are always there");
     }
 
+    public static void DevelopmentCanFindAndLoseCats()
+    {
+        GameData data = WithCatsToFind();
+        var progress = new Progress();
+        TroopData found = progress.FindNext(data);
+        True(found == data.Troop("one") && progress.Has(found), "the first that is missing");
+        while (progress.FindNext(data) != null) { }
+        True(data.troops.All(progress.Has), "not all");
+        progress.ResetCats();
+        True(!progress.Has(found) && progress.Has(data.troops[0]), "not lost");
+    }
+
     public static void ChosenSeedsNeitherFindCatsNorCount()
     {
         GameData data = WithCatsToFind();

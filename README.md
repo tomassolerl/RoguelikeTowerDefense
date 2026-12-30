@@ -377,7 +377,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Botones de desarrollo
 
-Abajo a la derecha hay siete botones para probar el juego: dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, saltar de fase y sumar 10000 Felipesos. En el menú principal, «Borrar récord» quita el récord guardado.
+A la izquierda hay diez botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, saltar de fase, sumar 10000 Felipesos y borrar el récord guardado. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
 
 Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 
@@ -407,7 +407,7 @@ Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el j
 
 - **Pantallas:** están dentro de `Canvas`. Casi todas se guardan desactivadas: marca la casilla que hay junto a su nombre para verlas y editarlas, y desmarca `Menu` si las tapa. No importa cómo las dejes, porque el juego siempre empieza por el logo y el menú.
 - **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab. El ovillo y las tres zetas del gato dormido son `Yarn` y `Sleep`, dentro de `Cat`; los dos se guardan desactivados.
-- **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las de la colección, una por tropa de `balance.json`. Los huecos con candado de la colección son `Locked Cats`, en `Collection`, dentro de `Canvas`. Las tarjetas del árbol de mejoras sí están en la escena.
+- **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las de la colección, una por tropa de `balance.json`. Las que llevan candado y «Próximamente» completan los huecos de `Cat Places`, en el componente `Catalog` del objeto `Game`: son 10, los mismos en la tienda y en la colección. El aviso de gato nuevo es `New cat notice`, dentro de `Canvas`. Las tarjetas del árbol de mejoras sí están en la escena.
   - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura. `Yellow button`, también variante, es para lo que solo existe durante el desarrollo.
   - Los dibujos de `Sprites/Interface` van en modo **Sliced** con `Pixels Per Unit Multiplier` 1. La sombra está dentro del dibujo, así que el recuadro mide unas unidades más que lo que se ve.
   - El color de detrás de cada gato se elige en `Card Colors`, en `Catalog`.

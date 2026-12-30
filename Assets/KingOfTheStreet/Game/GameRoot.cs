@@ -34,6 +34,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private LocalizedText record;
         [SerializeField] private Dialog dialog;
         [SerializeField] private Dialog settings;
+        [SerializeField] private NewCatNotice newCatNotice;
         [SerializeField] private CollectionScreen collection;
         [SerializeField] private UpgradesScreen upgrades;
         [SerializeField] private StartScreens startScreens;
@@ -83,6 +84,7 @@ namespace KingOfTheStreet.Game
             settings.Close();
             upgrades.Close();
             collection.Close();
+            newCatNotice.Hide();
             ShowMenu();
             StartCoroutine(startScreens.Play());
         }
@@ -95,13 +97,18 @@ namespace KingOfTheStreet.Game
                 store.Save(progress);
         }
 
-        private bool IsPaused => dialog.IsOpen || collection.IsOpen || upgrades.IsOpen || settings.IsOpen;
+        private bool IsPaused => dialog.IsOpen || newCatNotice.IsOpen || collection.IsOpen || upgrades.IsOpen || settings.IsOpen;
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
-            if (escape && upgrades.IsOpen)
+            if (escape && newCatNotice.IsOpen)
+            {
+                newCatNotice.TryClose();
+                escape = false;
+            }
+            else if (escape && upgrades.IsOpen)
             {
                 upgrades.Close();
                 escape = false;
@@ -411,6 +418,8 @@ namespace KingOfTheStreet.Game
             session = new GameSession(data, seed, progress, isPractice);
             session.StateChanged += OnStateChanged;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
+            session.CatFound += AnnounceCat;
+            hud.LockCards(progress);
             Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
             SetSpeed(0);
             explainedDistraction = false;
@@ -537,6 +546,13 @@ namespace KingOfTheStreet.Game
             ShowNewMap();
         }
 
+        /// <summary>The run stops while it is open, and then goes on at the speed that it had.</summary>
+        private void AnnounceCat(TroopData cat)
+        {
+            StopActions();
+            newCatNotice.Open(cat, catalog.CatOf(cat.id).Plain, catalog.CardColorOf(cat.id), () => hud.BreakPadlock(cat));
+        }
+
         private void ShowNewMap()
         {
             Debug.Log("Map of " + session.Phase.id + ": " + session.MapSeed);
@@ -580,6 +596,20 @@ namespace KingOfTheStreet.Game
         public void ResetRecord()
         {
             progress.ResetRecord();
+            store.Save(progress);
+        }
+
+        /// <summary>Finds the next cat that the player lacks. With none left, it only shows the notice.</summary>
+        public void FindCat()
+        {
+            AnnounceCat(progress.FindNext(data) ?? data.troops[0]);
+            store.Save(progress);
+        }
+
+        public void LoseCats()
+        {
+            progress.ResetCats();
+            hud.LockCards(progress);
             store.Save(progress);
         }
 

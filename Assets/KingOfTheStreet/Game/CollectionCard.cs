@@ -26,34 +26,45 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Color lockedPortrait = Color.white;
 
         private TroopData type;
+        private Sprite openCard;
+        private Sprite openPicture;
+        private Color openPortrait;
 
         public void Init(TroopData newType, Sprite sprite, Color color, UnityAction onClick)
         {
             type = newType;
             name = type.id;
-            portrait.color = color;
-            picture.sprite = sprite;
-            title.Set(type.nameKey);
+            openCard = background.sprite;
+            openPicture = sprite;
+            openPortrait = color;
             button.onClick.AddListener(onClick);
         }
 
-        /// <summary>A cat that the player does not have. It says nothing about it.</summary>
-        public void InitLocked()
+        /// <summary>A cat that the game does not have yet.</summary>
+        public void InitToCome()
         {
-            name = "Locked cat";
-            background.sprite = lockedCard;
-            portrait.color = lockedPortrait;
-            picture.sprite = lockedPicture;
-            padlock.SetActive(true);
-            details.SetActive(false);
-            title.Set("coleccion.bloqueado");
-            button.interactable = false;
+            name = "Cat to come";
+            SetLocked(true, "mejora.proximamente");
+        }
+
+        // It says nothing about a locked cat.
+        private void SetLocked(bool isLocked, string titleCode)
+        {
+            background.sprite = isLocked ? lockedCard : openCard;
+            portrait.color = isLocked ? lockedPortrait : openPortrait;
+            picture.sprite = isLocked ? lockedPicture : openPicture;
+            padlock.SetActive(isLocked);
+            details.SetActive(!isLocked);
+            title.Set(titleCode);
+            button.interactable = !isLocked;
         }
 
         public void Refresh(Progress progress)
         {
             if (type == null)
                 return;
+            bool isLocked = !progress.Has(type);
+            SetLocked(isLocked, isLocked ? "coleccion.bloqueado" : type.nameKey);
             int unlocked = 0;
             foreach (UpgradeData upgrade in type.upgrades)
                 if (progress.IsUnlocked(type, upgrade))

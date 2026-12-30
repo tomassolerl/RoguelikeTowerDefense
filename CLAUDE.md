@@ -142,7 +142,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
 
 - Sustituye al botón «Mejoras» del menú principal y del de pausa. Muestra una tarjeta por gato, y cada una abre sus ramas. En una partida también se abren desde el propio gato.
-- Seis huecos con una silueta y un candado anuncian los gatos que faltan, aunque todavía no existen. Son `Locked Cats`, en `Collection`. En la 0.6.0 irán de acuerdo con los candados de la tienda, como explica «Gatos nuevos».
+- Seis huecos con una silueta y un candado anuncian los gatos que faltan, aunque todavía no existen. Los huecos son `Cat Places`, en `Catalog`, y son los mismos que los de la tienda.
 
 ### Gatos nuevos (0.6.0 y 0.6.5, decididos por Tomás el 30/12/2026)
 
@@ -206,7 +206,7 @@ Todavía no están en el juego. `Core` ya sabe cómo funcionan los tres de la 0.
 - Ocupa todo el ancho de la pantalla, con las tarjetas más pequeñas, para que quepan los 10 gatos.
 - Desde el principio se ven 6 candados, para que el jugador sepa que le faltan gatos. Los que aún no existan en el juego llevan «Próximamente».
 - Provisional: cada candado corresponde siempre al mismo gato.
-- Los huecos con candado de la Colección (`Locked Cats`) van de acuerdo con los de la tienda.
+- Los huecos con candado de la Colección van de acuerdo con los de la tienda: los dos salen de `Cat Places`, en `Catalog`, que son 10. Un gato que ya está en `balance.json` pero no se ha encontrado dice «Por desbloquear»; uno que aún no está, «Próximamente».
 
 **Experiencia del Músico**
 
