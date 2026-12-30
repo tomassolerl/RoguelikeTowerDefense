@@ -25,6 +25,8 @@ namespace KingOfTheStreet.Core
         public StatisticsFile statistics;
         /// <summary>The bosses that the player has already seen, by id. Since version 6.</summary>
         public string[] bosses;
+        /// <summary>The common enemies that the player has already seen, by id. Since version 7.</summary>
+        public string[] enemies;
     }
 
     /// <summary>How many times the player has entered a phase since they last found a cat there.</summary>
@@ -51,7 +53,7 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
@@ -59,6 +61,7 @@ namespace KingOfTheStreet.Core
 
         private readonly List<string> cats = new List<string>();
         private readonly List<string> bosses = new List<string>();
+        private readonly List<string> enemies = new List<string>();
         private readonly Dictionary<string, int> entries = new Dictionary<string, int>();
 
         /// <summary>Throws an exception when the file is broken or comes from a later version of the game.</summary>
@@ -91,6 +94,13 @@ namespace KingOfTheStreet.Core
             progress.Statistics = file.version < 5
                 ? Statistics.FromOlder(data, progress.Wins, progress.Record)
                 : Statistics.FromFile(file.statistics);
+            foreach (string enemy in file.enemies ?? new string[0])
+                progress.MeetEnemy(enemy);
+            // Before version 7 there was no list, but whoever has weakened an enemy has seen it.
+            if (file.version < 7)
+                foreach (EnemyData enemy in data.CommonEnemies())
+                    if (progress.Statistics.WeakenedOf(enemy) > 0)
+                        progress.MeetEnemy(enemy.id);
             return progress;
         }
 
@@ -119,7 +129,7 @@ namespace KingOfTheStreet.Core
             return new ProgressFile
             {
                 version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record, cats = cats.ToArray(), entries = phases.ToArray(),
-                statistics = Statistics.ToFile(), bosses = bosses.ToArray()
+                statistics = Statistics.ToFile(), bosses = bosses.ToArray(), enemies = enemies.ToArray()
             };
         }
 
@@ -168,6 +178,7 @@ namespace KingOfTheStreet.Core
             unlocked.Clear();
             ResetCats();
             bosses.Clear();
+            enemies.Clear();
             Wins = 0;
             ResetRecord();
             Statistics = new Statistics();
@@ -180,11 +191,16 @@ namespace KingOfTheStreet.Core
         }
 
         /// <summary>Call it when a boss comes out. Returns whether it is the first time that the player sees it.</summary>
-        public bool MeetBoss(string id)
+        public bool MeetBoss(string id) => Meet(bosses, id);
+
+        /// <summary>The same for the common ones.</summary>
+        public bool MeetEnemy(string id) => Meet(enemies, id);
+
+        private static bool Meet(List<string> known, string id)
         {
-            if (bosses.Contains(id))
+            if (known.Contains(id))
                 return false;
-            bosses.Add(id);
+            known.Add(id);
             return true;
         }
 

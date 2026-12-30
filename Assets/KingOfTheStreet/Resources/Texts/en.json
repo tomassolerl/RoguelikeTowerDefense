@@ -882,6 +882,38 @@
       "value": "Bird"
     },
     {
+      "key": "enemigo.gabardina",
+      "value": "Trench Coat Mice"
+    },
+    {
+      "key": "enemigo.raton_gabardina",
+      "value": "Trench Coat Mouse"
+    },
+    {
+      "key": "enemigo.palomas",
+      "value": "Pigeons"
+    },
+    {
+      "key": "enemigo.hamster",
+      "value": "Hamster in a Ball"
+    },
+    {
+      "key": "enemigo.pato",
+      "value": "Duck"
+    },
+    {
+      "key": "enemigo.topillo",
+      "value": "Vole"
+    },
+    {
+      "key": "enemigo.gallina",
+      "value": "Hen"
+    },
+    {
+      "key": "enemigo.pollito",
+      "value": "Chick"
+    },
+    {
       "key": "enemigo.robot_aspirador",
       "value": "Robot vacuum"
     },
@@ -1012,6 +1044,42 @@
     {
       "key": "jefe.titulo",
       "value": "A boss is coming!"
+    },
+    {
+      "key": "enemigonuevo.titulo",
+      "value": "New enemy"
+    },
+    {
+      "key": "nuevo.raton",
+      "value": "It goes straight for your food. It has no tricks."
+    },
+    {
+      "key": "nuevo.pajaro",
+      "value": "It is as tough and as fast as the mouse."
+    },
+    {
+      "key": "nuevo.gabardina",
+      "value": "Three mice, one on top of the other. Weaken them, and all three run out."
+    },
+    {
+      "key": "nuevo.palomas",
+      "value": "They come in a flock, close together. Each one has little health."
+    },
+    {
+      "key": "nuevo.hamster",
+      "value": "It rolls faster and faster. Each hit slows it down, and it starts again."
+    },
+    {
+      "key": "nuevo.pato",
+      "value": "Water off a duck's back: it cannot be slowed or soaked."
+    },
+    {
+      "key": "nuevo.topillo",
+      "value": "Once, it digs underground and comes out a little further on. Until then, it cannot be attacked."
+    },
+    {
+      "key": "nuevo.gallina",
+      "value": "It lays an egg on the road, and a chick comes out. Weaken it first, and there is no egg."
     },
     {
       "key": "enemigo.con_sarten",

@@ -562,6 +562,8 @@ namespace KingOfTheStreet.Core
         public Point Position { get; }
         /// <summary>Seconds until it opens.</summary>
         public float TimeLeft { get; internal set; }
+        /// <summary>Whether it was laid in the air, so it falls to the road.</summary>
+        public bool Falls { get; }
         /// <summary>Cells from the start of the road.</summary>
         internal readonly float Distance;
         internal readonly string Inside;
@@ -569,6 +571,7 @@ namespace KingOfTheStreet.Core
         internal Egg(Enemy hen)
         {
             Position = hen.Position;
+            Falls = hen.FliesHigh;
             Distance = hen.Distance;
             Inside = hen.Data.eggEnemy;
             TimeLeft = hen.Data.eggTime;

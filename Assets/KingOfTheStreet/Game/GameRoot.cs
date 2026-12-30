@@ -35,6 +35,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Dialog dialog;
         [SerializeField] private Dialog settings;
         [SerializeField] private NewCatNotice newCatNotice;
+        [SerializeField] private EnemyNotice enemyNotice;
         [SerializeField] private CollectionScreen collection;
         [SerializeField] private UpgradesScreen upgrades;
         [SerializeField] private StatisticsScreen statistics;
@@ -145,6 +146,7 @@ namespace KingOfTheStreet.Game
             if (!IsPaused)
             {
                 ReadKeys(escape);
+                enemyNotice.PassTime(Time.deltaTime);
                 if (!IsPaused)
                     session.Advance(Time.deltaTime * Speeds[speed].scale);
                 // They look at the state, and not at events, so that no way of getting there goes unnoticed.
@@ -472,6 +474,8 @@ namespace KingOfTheStreet.Game
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             session.CatFound += AnnounceCat;
             session.BossAppeared += AnnounceBoss;
+            session.EnemyAppeared += AnnounceEnemy;
+            enemyNotice.Clear();
             devTools.ShowBoss(null);
             hud.LockCards(progress);
             Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
@@ -618,6 +622,15 @@ namespace KingOfTheStreet.Game
             store.Save(progress);
             StopActions();
             newCatNotice.Open(boss.Data, catalog.EnemyOf(boss.Data.id).PictureOf(boss.Variant), catalog.CardColorOf(boss.Data.id));
+        }
+
+        /// <summary>The same for the common ones, but the run goes on. The ones that come out of another have no notice.</summary>
+        private void AnnounceEnemy(Enemy enemy)
+        {
+            if (enemy.Data.isBoss || string.IsNullOrEmpty(enemy.Data.detailKey) || !progress.MeetEnemy(enemy.Data.id))
+                return;
+            store.Save(progress);
+            enemyNotice.Add(enemy.Data, catalog.EnemyOf(enemy.Data.id).PictureOf(enemy.Variant));
         }
 
         private void ShowNewMap()
