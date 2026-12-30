@@ -102,6 +102,14 @@
       "value": "Siguiente oleada en {0}"
     },
     {
+      "key": "hud.gato_distraido",
+      "value": "Un gato se ha distraído: arrástralo a otra casilla"
+    },
+    {
+      "key": "hud.mover_obstaculo",
+      "value": "Puedes mover un obstáculo: arrástralo"
+    },
+    {
       "key": "velocidad.parado",
       "value": "Parado"
     },
@@ -172,6 +180,10 @@
     {
       "key": "desarrollo.dinero",
       "value": "+{0} Felipesos"
+    },
+    {
+      "key": "desarrollo.distraer",
+      "value": "Distraer un gato"
     },
     {
       "key": "desarrollo.otro_mapa",

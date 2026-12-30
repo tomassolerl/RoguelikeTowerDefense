@@ -102,6 +102,14 @@
       "value": "Next wave in {0}"
     },
     {
+      "key": "hud.gato_distraido",
+      "value": "A cat got distracted: drag it to another cell"
+    },
+    {
+      "key": "hud.mover_obstaculo",
+      "value": "You can move one obstacle: drag it"
+    },
+    {
       "key": "velocidad.parado",
       "value": "Paused"
     },
@@ -172,6 +180,10 @@
     {
       "key": "desarrollo.dinero",
       "value": "+{0} Felipesos"
+    },
+    {
+      "key": "desarrollo.distraer",
+      "value": "Distract a cat"
     },
     {
       "key": "desarrollo.otro_mapa",

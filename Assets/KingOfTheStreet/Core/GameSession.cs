@@ -43,6 +43,10 @@ namespace KingOfTheStreet.Core
         private readonly Queue<Spawn> spawnQueue = new Queue<Spawn>();
         private float pendingTime;
         private float spawnTimer;
+        private List<Distraction> distractions;
+        private int waveSize;
+        /// <summary>The last wave of this phase in which the player moved a prop. Negative if there is none.</summary>
+        private int propMoveWave;
 
         /// <param name="seed">The same one gives the same maps and the same enemies, whatever the player does.</param>
         /// <param name="progress">The experience of the player, which grows during the run.</param>
@@ -83,6 +87,11 @@ namespace KingOfTheStreet.Core
         public IReadOnlyList<Troop> Troops => troops;
         public IReadOnlyList<Projectile> Projectiles => projectiles;
         public IReadOnlyList<Stain> Stains => stains;
+        /// <summary>When cats get distracted in this phase. They come from the seed, and the player is not told in advance.</summary>
+        public IReadOnlyList<Distraction> Distractions => distractions;
+        /// <summary>Whether the player may move a prop now. It lasts from the wait for the wave until its end, for one prop.</summary>
+        public bool CanMoveProps => IsPlaying && data.run.propMoveWaves != null && Map.Props.Count > 0 &&
+            propMoveWave != WaveIndex && Array.IndexOf(data.run.propMoveWaves, WaveIndex + 1) >= 0;
         public bool IsOver => State == SessionState.Won || State == SessionState.Lost;
 
         private bool IsPlaying => State == SessionState.Waiting || State == SessionState.Fighting;
@@ -90,6 +99,9 @@ namespace KingOfTheStreet.Core
         public event Action<Enemy> EnemyWeakened;
         public event Action<Enemy> EnemyEscaped;
         public event Action<Troop> TroopAttacked;
+        public event Action<Troop> TroopDistracted;
+        /// <summary>The player moved a prop: its place in <see cref="PhaseMap.Props"/>.</summary>
+        public event Action<int> PropMoved;
         /// <summary>A hit with splash: where, and its radius in cells.</summary>
         public event Action<Point, float> Splashed;
         /// <summary>A troop used its ability, and where. For the ones that reach everyone, on the troop itself.</summary>
@@ -130,6 +142,33 @@ namespace KingOfTheStreet.Core
             return troop;
         }
 
+        /// <summary>Moves a distracted troop, which goes back to attacking. The others stay where they were placed.</summary>
+        public bool MoveTroop(Troop troop, Cell cell)
+        {
+            if (!CanMove(troop) || !CanPlace(troop.Type, cell))
+                return false;
+            troop.Cell = cell;
+            troop.IsDistracted = false;
+            return true;
+        }
+
+        public bool CanMove(Troop troop) => IsPlaying && troop.IsDistracted && troops.Contains(troop);
+
+        /// <summary>Whether a prop may go there now. The road never changes, so it cannot go on it.</summary>
+        public bool CanPlaceProp(Cell cell) =>
+            CanMoveProps && Map.AllowsProp(cell) && !troops.Exists(t => t.Cell.Equals(cell));
+
+        /// <param name="index">Its place in <see cref="PhaseMap.Props"/>.</param>
+        public bool MoveProp(int index, Cell cell)
+        {
+            if (!CanPlaceProp(cell))
+                return false;
+            Map.MoveProp(index, cell);
+            propMoveWave = WaveIndex;
+            PropMoved?.Invoke(index);
+            return true;
+        }
+
         public UpgradeState StateOf(Troop troop, UpgradeData upgrade)
         {
             foreach (UpgradeData bought in troop.Upgrades)
@@ -168,7 +207,7 @@ namespace KingOfTheStreet.Core
         public AbilityData AbilityOf(Troop troop) => data.AbilityOf(troop.Data);
 
         public bool CanUseAbility(Troop troop) =>
-            State == SessionState.Fighting && AbilityOf(troop) != null && troop.AbilityWait <= 0f && troops.Contains(troop);
+            State == SessionState.Fighting && !troop.IsDistracted && AbilityOf(troop) != null && troop.AbilityWait <= 0f && troops.Contains(troop);
 
         /// <param name="point">Where it lands, if the player chooses it. The other abilities ignore it.</param>
         public bool UseAbility(Troop troop, Point point = default)
@@ -241,6 +280,9 @@ namespace KingOfTheStreet.Core
             MapSeed = mapSeed;
             Map = MapGenerator.Create(data.run, Phase, mapSeed);
             WaitTime = data.run.phaseDelay;
+            propMoveWave = -1;
+            // The waves count from 1, so the zero is free.
+            distractions = Distraction.Plan(Phase, new SeededRandom(Seed, PhaseIndex, 0));
         }
 
         /// <summary>Only for development: leaves the current wave and gets ready for the last one of the phase.</summary>
@@ -261,6 +303,13 @@ namespace KingOfTheStreet.Core
                 return;
             ClearEnemies();
             EndPhase();
+        }
+
+        /// <summary>Only for development: distracts one troop now, whatever the limit of the phase.</summary>
+        public void DistractOne()
+        {
+            if (IsPlaying)
+                Distract(1, new Random());
         }
 
         /// <summary>Only for development.</summary>
@@ -311,6 +360,7 @@ namespace KingOfTheStreet.Core
             var random = new SeededRandom(Seed, PhaseIndex, WaveIndex + 1);
             foreach (Spawn spawn in WaveGenerator.Create(data, Phase, WaveIndex, random))
                 spawnQueue.Enqueue(spawn);
+            waveSize = spawnQueue.Count;
             spawnTimer = 0f;
             WaitTime = 0f;
             SetState(SessionState.Fighting);
@@ -326,6 +376,40 @@ namespace KingOfTheStreet.Core
             enemies.Add(new Enemy(spawnQueue.Dequeue(), Route.PositionAt(0f)));
             if (spawnQueue.Count > 0)
                 spawnTimer += spawnQueue.Peek().Delay;
+            DistractTroops();
+        }
+
+        /// <summary>Call it once for each enemy that comes out.</summary>
+        private void DistractTroops()
+        {
+            Distraction now = distractions.Find(d => d.Wave == WaveIndex);
+            if (now == null || waveSize - spawnQueue.Count != 1 + (int)(now.Moment * (waveSize - 1)))
+                return;
+            int room = Phase.distraction.maxCats - troops.FindAll(t => t.IsDistracted).Count;
+            Distract(Math.Min(now.Cats, room), new SeededRandom(Seed, PhaseIndex, -1 - WaveIndex));
+        }
+
+        private void Distract(int count, Random random)
+        {
+            // A troop with nowhere to go would never attack again.
+            List<Troop> candidates = troops.FindAll(t => !t.IsDistracted && HasRoom(t.Type));
+            for (int i = 0; i < count && candidates.Count > 0; i++)
+            {
+                Troop troop = candidates[random.Next(candidates.Count)];
+                candidates.Remove(troop);
+                troop.IsDistracted = true;
+                troop.ShotsLeft = 0;
+                TroopDistracted?.Invoke(troop);
+            }
+        }
+
+        private bool HasRoom(TroopData type)
+        {
+            for (int x = 0; x < data.run.gridWidth; x++)
+                for (int y = 0; y < data.run.gridHeight; y++)
+                    if (CanPlace(type, new Cell(x, y)))
+                        return true;
+            return false;
         }
 
         private void MoveEnemies()
@@ -395,6 +479,8 @@ namespace KingOfTheStreet.Core
         {
             foreach (Troop troop in troops)
             {
+                if (troop.IsDistracted)
+                    continue;
                 FinishBurst(troop);
                 troop.Cooldown = Math.Max(0f, troop.Cooldown - Step);
                 // The tolerance absorbs rounding, which would otherwise delay every attack by one step.

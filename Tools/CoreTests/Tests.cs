@@ -551,6 +551,7 @@ internal static class Tests
         while (true)
         {
             text.Append(Describe(session.Map));
+            text.Append(string.Join(" ", session.Distractions.Select(d => $"{d.Wave}/{d.Moment}/{d.Cats}")));
             play(session);
             for (int wave = 0; wave < session.Phase.waves.Length; wave++)
                 text.Append(Describe(WaveGenerator.Create(data, session.Phase, wave, new SeededRandom(seed, session.PhaseIndex, wave + 1))));
@@ -607,7 +608,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("5 1e4771a46f20fb53", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("6 acc17731e06b1037", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -1425,6 +1426,158 @@ internal static class Tests
         True(session.UseAbility(cat), "refused");
         Equal(4, session.Projectiles.Count, "thrown");
         RunUntil(session, () => session.Enemies.All(e => e.IsSlowed), 3);
+    }
+
+    /// <summary>One distraction of one cat, in the middle of the second wave.</summary>
+    private static GameData WithDistraction(int enemies = 4, int maxCats = 1)
+    {
+        GameData data = Small(enemies: enemies, health: 100000, waves: 3);
+        foreach (PhaseData phase in data.phases)
+            phase.distraction = new DistractionData { minWaves = 1, maxWaves = 1, firstWave = 3, minMoment = 0.5f, maxMoment = 0.5f, maxCats = maxCats };
+        return WithoutBoss(data);
+    }
+
+    public static void ADistractedCatDoesNotAttackUntilItIsMoved()
+    {
+        GameData data = WithDistraction();
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("thrower"), new Cell(10, 6));
+        int attacks = 0, distracted = 0;
+        session.TroopAttacked += t => attacks++;
+        session.TroopDistracted += t => distracted++;
+        True(!session.MoveTroop(cat, new Cell(3, 3)), "moved without being distracted");
+        RunUntil(session, () => cat.IsDistracted);
+        Equal(2, session.WaveIndex, "wave");
+        Equal(2, session.Enemies.Count, "enemies out by then");
+        attacks = 0;
+        session.Advance(12);
+        True(session.Enemies.Any(e => session.Covers(cat.Data, cat.Position, e.Position)), "nobody in range");
+        Equal(0, attacks, "attacks while distracted");
+
+        True(!session.MoveTroop(cat, new Cell(10, 6)), "moved to its own cell");
+        True(!session.MoveTroop(cat, new Cell(10, 5)), "moved to the road");
+        True(cat.IsDistracted, "still distracted");
+        int money = session.Money;
+        True(session.MoveTroop(cat, new Cell(12, 4)), "refused");
+        Equal(new Cell(12, 4), cat.Cell, "cell");
+        Equal(money, session.Money, "it is free");
+        True(!session.MoveTroop(cat, new Cell(10, 6)), "moved twice");
+        session.Advance(2);
+        True(attacks > 0, "it does not attack after moving");
+        Equal(1, distracted, "distractions");
+    }
+
+    public static void ADistractionLastsUntilThePlayerActs()
+    {
+        GameData data = Small(waves: 3);
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
+        session.DistractOne();
+        True(cat.IsDistracted, "not distracted");
+        RunUntil(session, () => session.WaveIndex == 2);
+        True(cat.IsDistracted, "it recovered by itself");
+        True(session.CanMove(cat), "it cannot be moved between waves");
+        True(session.Sell(cat), "it cannot be sold");
+        True(!session.CanMove(cat), "moved after being sold");
+    }
+
+    public static void ACatWithNowhereToGoIsNotDistracted()
+    {
+        GameData data = Small();
+        data.phases[0].water = new[] { new Area { x = 4, y = 4, width = 1, height = 1 } };
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("float"), new Cell(4, 4));
+        session.DistractOne();
+        True(!cat.IsDistracted, "it could never attack again");
+    }
+
+    public static void NoMoreCatsAreDistractedThanThePhaseAllows()
+    {
+        GameData data = WithDistraction(maxCats: 2);
+        var seen = new HashSet<int>();
+        for (int seed = 1; seed <= 30; seed++)
+            for (int before = 0; before <= 2; before++)
+            {
+                var session = new GameSession(data, seed);
+                session.AddMoney(1000);
+                for (int x = 0; x < 6; x++)
+                    session.PlaceTroop(data.Troop("melee"), new Cell(x, 0));
+                for (int i = 0; i < before; i++)
+                    session.DistractOne();
+                session.SkipToLastWave();
+                RunUntil(session, () => session.Enemies.Count == 3);
+                int count = session.Troops.Count(t => t.IsDistracted);
+                Equal(Math.Min(2, before + session.Distractions[0].Cats), count, "distracted");
+                if (before == 0)
+                    seen.Add(count);
+            }
+        Equal(2, seen.Count, "one and two at once");
+    }
+
+    public static void DistractionsGrowWithEachPhase()
+    {
+        GameData data = Program.LoadGame();
+        Equal("1,1,2,3", string.Join(",", data.phases.Select(p => p.distraction.maxCats)), "cats at once");
+        for (int i = 0; i < data.phases.Length; i++)
+        {
+            DistractionData limits = data.phases[i].distraction;
+            True(limits.minWaves >= 1 && limits.maxWaves <= 6 && limits.minWaves <= limits.maxWaves, "from 1 to 6 waves");
+            True(limits.firstWave >= 1 && limits.minMoment >= 0 && limits.maxMoment <= 1, "limits of " + data.phases[i].id);
+            True(i == 0 || limits.minWaves > data.phases[i - 1].distraction.minWaves && limits.maxWaves > data.phases[i - 1].distraction.maxWaves,
+                data.phases[i].id + " does not distract more than the phase before");
+
+            var counts = new HashSet<int>();
+            var cats = new HashSet<int>();
+            for (int seed = 0; seed < 300; seed++)
+            {
+                List<Distraction> plan = Distraction.Plan(data.phases[i], new SeededRandom(seed));
+                counts.Add(plan.Count);
+                cats.UnionWith(plan.Select(d => d.Cats));
+                Equal(plan.Count, plan.Select(d => d.Wave).Distinct().Count(), "different waves");
+                True(plan.All(d => d.Wave >= limits.firstWave - 1 && d.Wave < 10), "waves");
+            }
+            True(counts.SetEquals(Enumerable.Range(limits.minWaves, limits.maxWaves - limits.minWaves + 1)), "waves with distractions");
+            True(cats.SetEquals(Enumerable.Range(1, limits.maxCats)), "cats at once");
+        }
+    }
+
+    public static void OnePropMovesInEachOfItsWaves()
+    {
+        GameData data = Small(waves: 4);
+        data.run.propMoveWaves = new[] { 2, 4 };
+        PropData[] props = { new PropData { id = "tree", cell = new Cell(5, 6) }, new PropData { id = "tree", cell = new Cell(9, 6) } };
+        data.phases[0].props = props;
+        data.phases[0].water = new[] { new Area { x = 0, y = 0, width = 2, height = 2 } };
+        var session = new GameSession(data, 1);
+        string road = string.Join(" ", session.Route.Cells);
+        session.PlaceTroop(data.Troop("melee"), new Cell(5, 8));
+        int moved = -1;
+        session.PropMoved += i => moved = i;
+
+        True(!session.MoveProp(0, new Cell(5, 10)), "moved in the first wave");
+        RunUntil(session, () => session.WaveIndex == 1);
+        foreach (Cell cell in new[] { new Cell(5, 5), new Cell(9, 6), new Cell(5, 6), new Cell(5, 8), new Cell(1, 1), new Cell(20, 3) })
+            True(!session.MoveProp(0, cell), "moved to " + cell);
+        var from = new Point(5, 7);
+        True(!session.Map.CanSee(from, new Point(5, 5)), "it hides nothing");
+        True(session.MoveProp(0, new Cell(5, 10)), "refused");
+        Equal(0, moved, "event");
+        True(session.Map.CanSee(from, new Point(5, 5)), "it still hides the road");
+        True(session.CanPlace(data.Troop("melee"), new Cell(5, 6)), "its old cell is taken");
+        True(!session.CanPlace(data.Troop("melee"), new Cell(5, 10)), "its new cell is free");
+        Equal("(5, 10) (9, 6)", string.Join(" ", session.Map.Props.Select(p => p.cell)), "props");
+        Equal(new Cell(5, 6), props[0].cell, "the data changed");
+        Equal(road, string.Join(" ", session.Route.Cells), "road");
+
+        True(!session.MoveProp(1, new Cell(9, 10)), "moved two in a wave");
+        RunUntil(session, () => session.WaveIndex == 2);
+        True(!session.CanMoveProps, "moved in the third wave");
+        RunUntil(session, () => session.WaveIndex == 3);
+        True(session.MoveProp(1, new Cell(9, 10)), "refused in the last wave");
+
+        session.SkipPhase();
+        True(!session.CanMoveProps, "moved after the phase");
+        Equal("3,7", string.Join(",", Program.LoadGame().run.propMoveWaves), "waves of the game");
     }
 
     public static void DevelopmentShortcuts()

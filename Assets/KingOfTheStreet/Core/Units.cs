@@ -101,7 +101,9 @@ namespace KingOfTheStreet.Core
         public TroopData Type { get; }
         /// <summary>Its current values, with its own upgrades.</summary>
         public TroopData Data { get; private set; }
-        public Cell Cell { get; }
+        public Cell Cell { get; internal set; }
+        /// <summary>It does not attack until the player moves it.</summary>
+        public bool IsDistracted { get; internal set; }
         public Point Position => new Point(Cell.x, Cell.y);
         /// <summary>From the first to the last.</summary>
         public IReadOnlyList<UpgradeData> Upgrades => upgrades;

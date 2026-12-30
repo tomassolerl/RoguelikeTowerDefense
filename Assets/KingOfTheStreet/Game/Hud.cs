@@ -124,6 +124,11 @@ namespace KingOfTheStreet.Game
                 return Texts.Get("habilidad.elegir");
             if (Time.unscaledTime < noticeEnd)
                 return notice;
+            foreach (Troop troop in session.Troops)
+                if (troop.IsDistracted)
+                    return Texts.Get("hud.gato_distraido");
+            if (session.CanMoveProps)
+                return Texts.Get("hud.mover_obstaculo");
             if (session.State == SessionState.Waiting)
                 return session.Troops.Count == 0
                     ? Texts.Get("tienda.ayuda")

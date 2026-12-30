@@ -64,6 +64,13 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Color forbidden = Color.white;
         [SerializeField] private Color aim = Color.white;
 
+        [Header("Props that the player can move now")]
+        [SerializeField] private Color movable = Color.white;
+        [Tooltip("How much they grow with each beat.")]
+        [SerializeField] private float movableGrowth = 0.1f;
+        [Tooltip("Beats per second.")]
+        [SerializeField] private float movableBeats = 1f;
+
         [Header("Seconds")]
         [SerializeField] private float splashTime = 0.2f;
         [SerializeField] private float bombTime = 0.35f;
@@ -72,6 +79,8 @@ namespace KingOfTheStreet.Game
         private readonly Dictionary<Troop, TroopView> troops = new Dictionary<Troop, TroopView>();
         private readonly Dictionary<Projectile, SpriteRenderer> projectiles = new Dictionary<Projectile, SpriteRenderer>();
         private readonly Dictionary<Stain, SpriteRenderer> stains = new Dictionary<Stain, SpriteRenderer>();
+        /// <summary>In the order of the map, with the size of each one.</summary>
+        private readonly List<(SpriteRenderer view, Vector3 size)> props = new List<(SpriteRenderer, Vector3)>();
         private readonly List<SpriteRenderer> hidden = new List<SpriteRenderer>();
         private readonly HashSet<object> seen = new HashSet<object>();
         private readonly List<object> gone = new List<object>();
@@ -92,6 +101,7 @@ namespace KingOfTheStreet.Game
             session.EnemyWeakened += OnEnemyWeakened;
             session.Splashed += OnSplashed;
             session.AbilityUsed += OnAbilityUsed;
+            session.PropMoved += OnPropMoved;
             BuildMap(data.run);
         }
 
@@ -106,6 +116,7 @@ namespace KingOfTheStreet.Game
                 session.EnemyWeakened -= OnEnemyWeakened;
                 session.Splashed -= OnSplashed;
                 session.AbilityUsed -= OnAbilityUsed;
+                session.PropMoved -= OnPropMoved;
             }
             StopAllCoroutines();
             foreach (Transform child in map)
@@ -116,6 +127,7 @@ namespace KingOfTheStreet.Game
             troops.Clear();
             projectiles.Clear();
             stains.Clear();
+            props.Clear();
             hidden.Clear();
             foodBowl.enabled = false;
             ground.enabled = false;
@@ -137,6 +149,7 @@ namespace KingOfTheStreet.Game
             RefreshTroops();
             RefreshProjectiles();
             RefreshStains();
+            RefreshProps();
 
             bool showRange = Selected != null;
             range.enabled = showRange;
@@ -148,14 +161,32 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>Shows where a dragged troop would go. Call it after <see cref="Refresh"/>.</summary>
-        public void ShowPreview(TroopData troop, Vector2 position, bool fits)
+        public void ShowPreview(TroopData troop, Vector2 position, bool fits) =>
+            ShowPreview(troop, catalog.CatOf(troop.id).Plain, position, fits);
+
+        /// <summary>The same for a troop of the map that the player moves.</summary>
+        public void ShowPreview(Troop troop, Vector2 position, bool fits) =>
+            ShowPreview(troop.Data, catalog.CatOf(troop.Type.id).PictureOf(troop), position, fits);
+
+        private void ShowPreview(TroopData troop, Sprite picture, Vector2 position, bool fits)
         {
             preview.enabled = true;
-            preview.sprite = catalog.CatOf(troop.id).Plain;
+            preview.sprite = picture;
             preview.color = fits ? Color.white : forbidden;
             preview.transform.localPosition = position;
             range.enabled = true;
             PlaceRange(position, troop, fits ? allowed : forbidden);
+        }
+
+        /// <summary>Shows a prop where the player drags it. Call it after <see cref="Refresh"/>.</summary>
+        /// <param name="index">Its place in the map.</param>
+        public void ShowProp(int index, Vector2 position, bool fits)
+        {
+            (SpriteRenderer view, Vector3 size) = props[index];
+            view.transform.localPosition = position;
+            view.transform.localScale = size;
+            view.color = fits ? Color.white : forbidden;
+            view.sortingOrder = HighFlyerOrder;
         }
 
         /// <summary>Shows where an ability would land. Call it after <see cref="Refresh"/>.</summary>
@@ -243,10 +274,12 @@ namespace KingOfTheStreet.Game
             {
                 PropData prop = session.Map.Props[i];
                 SpriteRenderer view = Place(catalog.PropOf(prop.id), prop.cell.x, prop.cell.y, 0);
-                view.sortingOrder = OrderAt(prop.cell.y);
                 if (picture.PropSprites[i] != null)
                     view.sprite = catalog.DrawingOf(picture.PropSprites[i]);
+                props.Add((view, view.transform.localScale));
             }
+
+            RefreshProps();
 
             // On the last cell of the grid: outside it, the shop could cover it. The enemies escape one cell later.
             foodBowl.enabled = true;
@@ -309,6 +342,24 @@ namespace KingOfTheStreet.Game
             color.a = alpha;
             return color;
         }
+
+        // The ones that the player can move beat, so that they are noticed.
+        private void RefreshProps()
+        {
+            float beat = session.CanMoveProps ? (1f - Mathf.Cos(Time.time * movableBeats * 2f * Mathf.PI)) / 2f : 0f;
+            for (int i = 0; i < props.Count; i++)
+            {
+                Cell cell = session.Map.Props[i].cell;
+                (SpriteRenderer view, Vector3 size) = props[i];
+                view.transform.localPosition = new Vector3(cell.x, cell.y);
+                view.transform.localScale = size * (1f + movableGrowth * beat);
+                view.color = Color.Lerp(Color.white, movable, beat);
+                view.sortingOrder = OrderAt(cell.y);
+            }
+        }
+
+        // What a selected cat does not see may have changed.
+        private void OnPropMoved(int index) => HideHidden();
 
         private void RefreshEnemies()
         {

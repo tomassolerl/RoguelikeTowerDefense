@@ -42,6 +42,12 @@ namespace KingOfTheStreet.Game
         private TroopData dragged;
         /// <summary>The troop whose ability waits for the player to choose where it lands.</summary>
         private Troop aiming;
+        /// <summary>The distracted troop that the player is dragging to another cell.</summary>
+        private Troop movedTroop;
+        /// <summary>The prop that the player is dragging: its place in the map. Negative means none.</summary>
+        private int movedProp = -1;
+        /// <summary>Whether what is being dragged has left its cell. Until then, it may be only a click.</summary>
+        private bool leftItsCell;
 
         private void Awake()
         {
@@ -148,10 +154,16 @@ namespace KingOfTheStreet.Game
                 return;
             }
 
+            if (movedTroop != null || movedProp >= 0)
+            {
+                ReadMove(pointer, position, cell, overInterface);
+                return;
+            }
+
             if (dragged == null)
             {
                 if (pointer.press.wasPressedThisFrame && !overInterface)
-                    board.Selected = FindTroop(cell);
+                    Press(cell);
                 return;
             }
 
@@ -170,6 +182,51 @@ namespace KingOfTheStreet.Game
             if (allowed)
                 session.PlaceTroop(dragged, cell);
             dragged = null;
+        }
+
+        /// <summary>Selects the troop of the cell. If it can be moved, or there is a prop that can, dragging moves it.</summary>
+        private void Press(Cell cell)
+        {
+            Troop troop = FindTroop(cell);
+            board.Selected = troop;
+            leftItsCell = false;
+            if (troop != null && session.CanMove(troop))
+                movedTroop = troop;
+            else if (troop == null && session.CanMoveProps)
+                movedProp = FindProp(cell);
+        }
+
+        private void ReadMove(Pointer pointer, Vector2 position, Cell cell, bool overInterface)
+        {
+            Troop troop = movedTroop;
+            bool canMove = troop != null ? session.CanMove(troop) : session.CanMoveProps;
+            if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame || !canMove)
+            {
+                StopActions();
+                return;
+            }
+
+            bool fits = !overInterface && (troop != null ? session.CanPlace(troop.Type, cell) : session.CanPlaceProp(cell));
+            if (pointer.press.isPressed)
+            {
+                leftItsCell |= !cell.Equals(troop != null ? troop.Cell : session.Map.Props[movedProp].cell);
+                if (!leftItsCell)
+                    return;
+                board.Selected = null;
+                Vector2 place = fits ? new Vector2(cell.x, cell.y) : position;
+                if (troop != null)
+                    board.ShowPreview(troop, place, fits);
+                else
+                    board.ShowProp(movedProp, place, fits);
+                return;
+            }
+
+            if (fits && troop != null)
+                session.MoveTroop(troop, cell);
+            else if (fits)
+                session.MoveProp(movedProp, cell);
+            StopActions();
+            board.Selected = troop;
         }
 
         private void ReadAim(Pointer pointer, Vector2 position, bool overInterface)
@@ -219,6 +276,8 @@ namespace KingOfTheStreet.Game
         {
             dragged = null;
             aiming = null;
+            movedTroop = null;
+            movedProp = -1;
         }
 
         private Troop FindTroop(Cell cell)
@@ -227,6 +286,14 @@ namespace KingOfTheStreet.Game
                 if (troop.Cell.Equals(cell))
                     return troop;
             return null;
+        }
+
+        private int FindProp(Cell cell)
+        {
+            for (int i = 0; i < session.Map.Props.Count; i++)
+                if (session.Map.Props[i].cell.Equals(cell))
+                    return i;
+            return -1;
         }
 
         private void RefreshCamera(Vector2 pointer)
@@ -393,6 +460,8 @@ namespace KingOfTheStreet.Game
             session.ChangeMap(devTools.MapToRepeat(session));
             ShowNewMap();
         }
+
+        public void DistractCat() => session.DistractOne();
 
         public void AddMoney() => session.AddMoney(DevTools.Money);
 
