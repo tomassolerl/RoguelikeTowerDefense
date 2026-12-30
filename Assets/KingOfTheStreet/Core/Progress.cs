@@ -111,7 +111,8 @@ namespace KingOfTheStreet.Core
             return true;
         }
 
-        private bool FollowsUnlocked(TroopData type, UpgradeData upgrade) =>
+        /// <summary>Whether the upgrade before it is unlocked, or it is the first.</summary>
+        public bool FollowsUnlocked(TroopData type, UpgradeData upgrade) =>
             upgrade.tier == 1 || Array.Exists(type.upgrades, before => before.tier == upgrade.tier - 1 &&
                 (string.IsNullOrEmpty(before.branch) || before.branch == upgrade.branch) && IsUnlocked(type, before));
 

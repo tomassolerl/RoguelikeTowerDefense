@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0 y la 0.3.0 están en `main`. La versión en curso es la 0.4.0, en tres pasos que Tomás prueba por separado: rutas al azar, decoración y agua, y equilibrio.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0 y la 0.4.0 están en `main`, con los escenarios nuevos. Los valores de equilibrio de la 0.4.0 siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -204,7 +204,9 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 
 - **Motor:** Unity 6.7 LTS con C#. Decidido por Tomás el 29/12/2026. La revisión exacta será la que figure en `ProjectSettings/ProjectVersion.txt` cuando exista el proyecto.
 - **Gráficos:** 2D inicialmente. Decidido por Tomás el 29/12/2026.
-  - El diseño de escenarios e interfaz lo aprobó Tomás el 30/12/2026. La guía y las capturas están en `Design/Graficos`. Los escenarios ya están en el juego; la interfaz irá en otro pull request, cuando Tomás haya probado los escenarios.
+  - El diseño de escenarios e interfaz lo aprobó Tomás el 30/12/2026. La guía y las capturas están en `Design/Graficos`. Los escenarios y la interfaz ya están en el juego.
+  - Tipografías: Lilita One en títulos, botones y cifras, y Nunito ExtraBold en el resto. Aceptadas por Tomás el 30/12/2026. Su licencia está anotada en el README.
+  - La interfaz usa las piezas de `Sprites/Interface`. Qué pieza va en cada caso, y los colores, están en `Design/Graficos/README.md`: un solo botón rojo por pantalla, verde para mejorar o comprar y azul para la velocidad y la seed.
   - El mapa se dibuja por capas. `MapPicture`, en C# puro, decide qué pieza va en cada sitio; `BoardView` solo la coloca. La decoración está en `scenery.json` y no cambia las reglas.
   - La decoración tiene su propio azar, que sale del número del mapa: el mismo mapa se ve siempre igual, y cambiarla no obliga a subir `run.generation`.
   - El comedero se dibuja en la última casilla de la cuadrícula, para que la tienda no lo tape. La meta sigue una casilla más allá.

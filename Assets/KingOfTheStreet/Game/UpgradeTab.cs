@@ -9,23 +9,25 @@ namespace KingOfTheStreet.Game
     public sealed class UpgradeTab : MonoBehaviour
     {
         [SerializeField] private Button button;
-        [SerializeField] private Image background;
+        [Tooltip("Behind the cat. It takes the colour that the Catalog gives to the cat.")]
+        [SerializeField] private Image portrait;
         [SerializeField] private Image picture;
         [SerializeField] private LocalizedText title;
-        [SerializeField] private Color chosen = Color.white;
-        [SerializeField] private Color other = Color.white;
+        [Tooltip("The frame of the chosen one.")]
+        [SerializeField] private GameObject selection;
 
         public TroopData Type { get; private set; }
 
         public bool IsChosen
         {
-            set => background.color = value ? chosen : other;
+            set => selection.SetActive(value);
         }
 
-        public void Init(TroopData type, Sprite sprite, UnityAction onClick)
+        public void Init(TroopData type, Sprite sprite, Color color, UnityAction onClick)
         {
             Type = type;
             name = type.id;
+            portrait.color = color;
             picture.sprite = sprite;
             title.Set(type.nameKey);
             button.onClick.AddListener(onClick);

@@ -22,6 +22,13 @@ namespace KingOfTheStreet.Game
         }
 
         [Serializable]
+        private sealed class CardColor
+        {
+            public string id;
+            public Color color = Color.white;
+        }
+
+        [Serializable]
         private sealed class Ground
         {
             public string phase;
@@ -41,6 +48,8 @@ namespace KingOfTheStreet.Game
         }
 
         [SerializeField] private TroopView[] cats;
+        [Tooltip("What goes behind each cat in the shop, its panel and the upgrades.")]
+        [SerializeField] private CardColor[] cardColors;
         [SerializeField] private EnemyView[] enemies;
         [SerializeField] private Piece[] props;
         [SerializeField] private Piece[] projectiles;
@@ -49,6 +58,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private NamedSprite[] drawings;
 
         public TroopView CatOf(string id) => Find(cats, c => c.Id == id, id);
+
+        public Color CardColorOf(string id) => Find(cardColors, c => c.id == id, id).color;
 
         public EnemyView EnemyOf(string id) => Find(enemies, e => e.Id == id, id);
 

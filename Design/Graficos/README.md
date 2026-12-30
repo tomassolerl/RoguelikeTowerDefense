@@ -1,6 +1,6 @@
 # Paquete de gráficos: escenarios e interfaz
 
-Diseño aprobado por Tomás el 30/12/2026. Los gatos, los enemigos y sus proyectiles no cambian. Todos los dibujos son de este proyecto, sin recursos de terceros, salvo las tipografías, que están sin decidir.
+Diseño aprobado por Tomás el 30/12/2026. Los gatos, los enemigos y sus proyectiles no cambian. Todos los dibujos son de este proyecto, sin recursos de terceros, salvo las tipografías, que tienen licencia libre.
 
 Esta carpeta está fuera de `Assets/`, así que Unity no la importa hasta que se copien las piezas. El encargo para integrarla está en [PROMPT.md](PROMPT.md).
 
@@ -87,7 +87,7 @@ Color de cada gato: básico `#8FC7E8`, lanza piedras `#F5B277`, enfermo `#C9A6DC
 
 El panel de la tropa mide 296 de ancho y empieza en x = 1608, para no tapar la cuadrícula.
 
-**Tipografías, sin decidir:** las maquetas usan Lilita One en títulos y botones y Nunito ExtraBold en el resto. No están en el paquete. Son recursos de terceros: hace falta el permiso de Tomás, y comprobar y anotar su licencia.
+**Tipografías:** Lilita One en títulos y botones y Nunito ExtraBold en el resto. Tomás las aceptó el 30/12/2026. Están en `Assets/KingOfTheStreet/Fonts`, y su licencia, anotada en el README del proyecto.
 
 ## Comprobado y sin comprobar
 

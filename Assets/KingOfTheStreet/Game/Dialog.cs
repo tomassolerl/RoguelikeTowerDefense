@@ -4,36 +4,43 @@ using UnityEngine.UI;
 
 namespace KingOfTheStreet.Game
 {
-    /// <summary>A panel over a dimmed screen, with a title, an optional detail and a column of buttons.</summary>
+    /// <summary>A panel over a dimmed screen, with a title, an optional detail, a column of buttons and an optional seed.</summary>
     public sealed class Dialog : MonoBehaviour
     {
         [SerializeField] private LocalizedText title;
+        [Tooltip("Only shows when there is something to say.")]
         [SerializeField] private LocalizedText detail;
         [Tooltip("Only shows when the dialog asks for something.")]
         [SerializeField] private InputField input;
         [Tooltip("Holds the buttons, which are created each time that it opens.")]
         [SerializeField] private Transform buttons;
+        [Tooltip("The first button of the dialogs that have a main action.")]
+        [SerializeField] private TextButton mainButtonPrefab;
         [SerializeField] private TextButton buttonPrefab;
+
+        [Header("Seed of the run")]
+        [Tooltip("Only shows in the dialogs of a run.")]
+        [SerializeField] private GameObject seedBox;
+        [SerializeField] private LocalizedText seedText;
+        [SerializeField] private TextButton copyButton;
+
+        private string seed;
 
         public bool IsOpen => gameObject.activeSelf;
 
+        /// <summary>The first option is the main action, and stands out.</summary>
         public void Open(string titleCode, string detailCode, object[] detailArgs, params (string code, Action action)[] options)
         {
-            input.gameObject.SetActive(false);
-            title.Set(titleCode);
-            SetDetail(detailCode, detailArgs ?? new object[0]);
-            foreach (Transform old in buttons)
-            {
-                // It stays until the end of the frame, and the layout would count it.
-                old.gameObject.SetActive(false);
-                Destroy(old.gameObject);
-            }
-            foreach ((string code, Action action) in options)
-                Instantiate(buttonPrefab, buttons).Set(code, () => action());
-            gameObject.SetActive(true);
+            Show(titleCode, detailCode, detailArgs, options, true);
         }
 
-        /// <summary>The same, with a box where the player writes. <see cref="Answer"/> has what it says.</summary>
+        /// <summary>The same, when no option is the main one.</summary>
+        public void OpenPlain(string titleCode, params (string code, Action action)[] options)
+        {
+            Show(titleCode, null, null, options, false);
+        }
+
+        /// <summary>The same as <see cref="Open"/>, with a box where the player writes. <see cref="Answer"/> has what it says.</summary>
         public void Ask(string titleCode, string detailCode, params (string code, Action action)[] options)
         {
             Open(titleCode, detailCode, null, options);
@@ -42,14 +49,53 @@ namespace KingOfTheStreet.Game
             input.ActivateInputField();
         }
 
+        private void Show(string titleCode, string detailCode, object[] detailArgs, (string code, Action action)[] options, bool hasMain)
+        {
+            input.gameObject.SetActive(false);
+            seedBox.SetActive(false);
+            title.Set(titleCode);
+            SetDetail(detailCode, detailArgs ?? new object[0]);
+            foreach (Transform old in buttons)
+            {
+                // It stays until the end of the frame, and the layout would count it.
+                old.gameObject.SetActive(false);
+                Destroy(old.gameObject);
+            }
+            for (int i = 0; i < options.Length; i++)
+            {
+                (string code, Action action) = options[i];
+                Instantiate(hasMain && i == 0 ? mainButtonPrefab : buttonPrefab, buttons).Set(code, () => action());
+            }
+            gameObject.SetActive(true);
+        }
+
         public string Answer
         {
             get => input.text;
             set => input.text = value;
         }
 
-        /// <summary>Changes the detail of the dialog that is open.</summary>
-        public void SetDetail(string code, params object[] args) => detail.Set(code, args);
+        /// <summary>Changes the detail of the dialog that is open. Null hides it.</summary>
+        public void SetDetail(string code, params object[] args)
+        {
+            detail.gameObject.SetActive(!string.IsNullOrEmpty(code));
+            detail.Set(code, args);
+        }
+
+        /// <summary>Adds the seed to the dialog that is open, with a button that copies it.</summary>
+        public void ShowSeed(string newSeed)
+        {
+            seed = newSeed;
+            seedText.Set("seed.valor", seed);
+            copyButton.SetText("seed.copiar");
+            seedBox.SetActive(true);
+        }
+
+        public void CopySeed()
+        {
+            GUIUtility.systemCopyBuffer = seed;
+            copyButton.SetText("seed.copiada");
+        }
 
         public void Close() => gameObject.SetActive(false);
     }
