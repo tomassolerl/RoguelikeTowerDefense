@@ -773,14 +773,22 @@ Una rama sin mejoras saldría en el juego como «Próximamente». Las habilidade
 
 ## Progreso guardado
 
-La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas y los jefes ya vistos se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
+La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas y los enemigos y jefes ya vistos se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 
 Cada oleada se genera al empezar, con la semilla de la partida. Todo se configura en `balance.json`:
 
 - `enemies`: los enemigos y los jefes. `nameKey` es el código de su nombre, que sale en las estadísticas.
-  - `detailKey`, solo en los jefes: el código de la frase de su aviso.
+  - `detailKey`: el código de la frase del aviso de la primera vez. Sin él, un enemigo común no tiene aviso.
+  - `points`: lo que gasta de los puntos de la oleada. Si falta, 1.
+  - `flock` y `flockGap`: cuántos salen juntos, contando como una aparición, y los segundos entre ellos.
+  - `neverVariant`: nunca lleva variante.
+  - `insideEnemy`, `inside` e `insideGap`: qué enemigo sale de él al debilitarlo, cuántos y con cuántas casillas entre ellos.
+  - `rollSpeed` y `rollTime`: la velocidad que alcanza rodando y los segundos que tarda. Un golpe lo devuelve a `speed`.
+  - `slippery`: no se le puede ralentizar ni mojar.
+  - `burrowLength` y `burrowFree`: las casillas que va bajo tierra y las últimas del camino en las que nunca está enterrado.
+  - `eggEnemy`, `eggTime`, `eggFrom` y `eggTo`: qué enemigo sale de su huevo, a los cuántos segundos, y entre qué partes del camino lo pone (con 0,25, al 25 %).
   - `dashes`, `dashSpeed`, `dashTime` y `dashFree`: cuántos acelerones da un jefe, por cuánto multiplican su velocidad, sus segundos y las últimas casillas del camino en las que no da ninguno.
   - `shoveChance`: probabilidad de que mueva a cada gato pegado al camino.
   - `sleepShare` y `sleepCats`: parte de los gatos que duerme como mucho, y cuántos a la vez.
@@ -797,9 +805,11 @@ Cada oleada se genera al empezar, con la semilla de la partida. Todo se configur
   - `dustRadius`, `dustTime`, `dustLoss`, `dustLeast` y `dustFar`: hasta dónde llega el polvo a cada lado de por donde pasa, sus segundos, las casillas de alcance que resta, el alcance que deja como mínimo y el que les queda a los gatos que alcanzan todo el mapa.
   - `meals`, `mealTime`, `mealFree` y `mealHealth`: cuántas veces se para a comer, sus segundos, las últimas casillas en las que no come y la parte de su vida que recupera cada vez.
   - `potDamage` y `potHaste`: la parte de su vida que hay que quitarle en una comida para que pierda el tarro, y cuánto corre más sin él.
-- `variants`: tipos especiales de enemigo, con su nombre (`nameKey`), que recibe el del enemigo, y multiplicadores de vida (`health`), velocidad (`speed`) y tamaño (`size`). Su dibujo se asigna en el prefab del enemigo, en `Variants`. Con `enemy`, solo la tiene ese enemigo; con `fliesHigh`, vuela alto.
+- `variants`: tipos especiales de enemigo, con su nombre (`nameKey`), que recibe el del enemigo, y multiplicadores de vida (`health`), velocidad (`speed`) y tamaño (`size`). Su dibujo se asigna en el prefab del enemigo, en `Variants`. Con `enemies`, solo la tienen esos enemigos; con `fliesHigh`, vuela alto.
 - `patterns`: formas de salir de un grupo, con su tamaño, el tiempo entre enemigos (`gap`) y la pausa posterior (`pause`).
-- `enemies` de cada fase: qué enemigos comunes salen y con qué frecuencia.
+- `enemies` de cada fase: sus enemigos comunes y con qué frecuencia sale cada uno.
+- `mix` de cada fase: de qué fases son los enemigos que salen en ella, y qué parte (`share`) es de cada una. Solo los de la propia fase llevan variante; en el modo infinito, todos.
+- `highShare` de cada fase: qué parte de las variantes de los pájaros vuela alto.
 - `waves` de cada fase: `points` limita cuántos enemigos salen, `health` multiplica su vida y `variantChance` es la probabilidad de que un enemigo sea especial y `variantPower` multiplica lo que gana la variante.
 - `reward` de cada oleada: Felipesos que da superarla.
 - `boostLevel` de cada fase y `boost` de cada oleada: los gatos con al menos `boostLevel` mejoras multiplican su daño por `boost`. Los demás hacen su daño normal, así que todo golpe quita vida.
@@ -833,7 +843,8 @@ dotnet run -c Release --project Tools/CoreTests -- --only Crow
 dotnet run -c Release --project Tools/CoreTests -- --career
 dotnet run -c Release --project Tools/CoreTests -- --endless
 dotnet run -c Release --project Tools/CoreTests -- --new-cats
+dotnet run -c Release --project Tools/CoreTests -- --phases
 dotnet run -c Release --project Tools/CoreTests -- --experience --with-new-cats
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo hace lo mismo con otra fase y otro número de partidas. El octavo, con otro número de gatos, solo con esas formas de jugar y sin perder por nada que no sea ese jefe. El noveno pasa solo las pruebas cuyo nombre contiene ese texto. El décimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El undécimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos cuentan con que el jugador ya ha encontrado los gatos nuevos: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo hace lo mismo con otra fase y otro número de partidas. El octavo, con otro número de gatos, solo con esas formas de jugar y sin perder por nada que no sea ese jefe. El noveno pasa solo las pruebas cuyo nombre contiene ese texto. El décimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El undécimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. El duodécimo cuenta con que el jugador ya ha encontrado los gatos nuevos, y dice cuántas partidas se ganan al añadir cada uno. El decimotercero juega cada fase por separado con las mejoras que pide y con un nivel menos; dice cuántas veces se supera, y qué sale en cada oleada: enemigos, variantes, los que vuelan alto y dinero. Admite `--phase` y `--runs`. El último dice cuántas partidas piden las ramas de los gatos nuevos.

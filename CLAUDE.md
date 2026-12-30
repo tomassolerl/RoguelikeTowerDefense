@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3 y la 0.7.4 están terminadas y en `main`. Lo siguiente es la 0.7.5, con los 6 enemigos comunes nuevos que ya ha definido Tomás. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3 y la 0.7.4 están terminadas y en `main`. La 0.7.5, con los 6 enemigos comunes nuevos, está programada y pendiente de que Tomás la pruebe. Después va la 0.8.0, cuando Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -69,7 +69,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Valores provisionales de ese daño, en veces el normal, de la primera oleada a la última: Casa de 2,25 a 6; Calle de 3 a 5; Parque de 4 a 7; Campo, el normal hasta la oleada 5 y de 1,5 a 15 entre la 6 y la 10.
 - El jefe tiene de base 65 de vida; antes, 240. Al perder si se escapa, con más vida no se podía ganar. Provisional.
 - **Economía de la fase 4:** hasta la oleada 5, tener un gato al máximo debe ser muy raro. Quien planifica bien llega a unos 4 en las últimas oleadas; con una mala gestión del dinero no se gana o es muy difícil. Decidido por Tomás el 29/12/2026.
-- Para lograrlo, con valores provisionales: la mejora 5 cuesta entre 2700 y 3960, superar las oleadas 5 a 9 del Campo da entre 1900 y 2400 Felipesos, y en las últimas salen muchos más enemigos, hasta 96 en la 10.
+- Para lograrlo, con valores provisionales: la mejora 5 cuesta entre 2700 y 3960, superar las oleadas 5 a 9 del Campo da entre 1800 y 2400 Felipesos, y en las últimas salen muchos más enemigos, hasta 96 puntos en la 10.
 - En las simulaciones, quien planifica bien tiene 3 gatos al máximo en la oleada 8 y entre 4 y 5 al final, y gana el 29 % de las veces si coloca sin fijarse y el 74 % si coloca bien. Quien nunca ahorra gana el 13 % y el 30 %, y quien compra el primer gato al máximo nada más entrar en el Campo, el 3 % y el 9 %. Sin gatos al máximo no se gana. La primera victoria llega entre las partidas 39 y 49, con una media de 44.
 - **Objetivo:** una curva en la que se note la progresión pero que pida tiempo de juego, que siga fresca tras muchas horas y que motive a superar todas las fases.
 
@@ -109,7 +109,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - El jefe de cada fase y los momentos de su efecto también dependen de la seed, con su propia secuencia. A qué gatos afecta depende también de los que haya en el mapa.
-- La seed lleva su versión delante, como `10-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `11-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -278,7 +278,6 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 
 - Cada fase tiene 4 jefes, 16 en total, con un efecto propio cada uno. El robot aspirador solo sale en la Casa.
 - El cazador que el GDD pone como ejemplo queda fuera, por PEGI 7. Decidido por Tomás el 30/12/2026.
-- Los 6 enemigos comunes nuevos llegan en la 0.7.5, como explica «Enemigos».
 - Los diseños están en `Design/Jefes`. `Fuentes/bosses.js` tiene los dibujos en SVG, y `Fuentes/variants.js`, la sartén y la cinta de sus variantes, que dibujó Claude y Tomás aceptó el 30/12/2026; `variantes.png` las muestra. No son código del juego. El dibujo normal del robot aspirador no cambia.
 
 | Jefe | Vida de base | Velocidad | Efecto |
@@ -390,6 +389,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - La ronda más alta es la última que se ha empezado a jugar, y las del modo infinito van por delante de las de las fases. Cuenta aunque se salga al menú, así que puede ser mayor que el récord, que solo cuenta al perder. Lo propuso Claude y Tomás lo aceptó el 30/12/2026.
 - El modo infinito suma en todo. Una partida con una seed introducida no suma nada.
 - De lo jugado antes de la 0.7.0 solo se conoce lo guardado: cada victoria cuenta como una partida y como las 4 fases superadas, y el récord, como ronda más alta. Lo demás empieza en 0.
+- El ratón de gabardina y el pollito tienen cada uno su propio registro, aparte de los ratones con gabardina y de la gallina. Decidido por Tomás el 30/12/2026.
 - Los enemigos, los jefes y las variantes nuevos aparecen solos, a partir de `balance.json`. Necesitan su nombre, en `nameKey`.
 
 ### Mapa y medidas (§9)
@@ -447,13 +447,52 @@ También son provisionales estas lecturas:
 
 - **Ratón:** enemigo base. Sus variantes tienen más velocidad, más vida o ambas.
 - **Pájaro:** sus variantes pueden ser más rápidas o volar alto, fuera del alcance de las tropas cuerpo a cuerpo (gato básico y flotador). El lanza piedras sí los alcanza. Hasta la 0.5.0, también el enfermo y su mancha.
-- **Enemigos comunes nuevos:** son 6 y llegan en la 0.7.5; todavía no están en el juego. Definidos por Tomás el 30/12/2026.
-  - Ratones con gabardina y palomas en la Calle, hámster en su bola y pato en el Parque, y topillo y gallina en el Campo.
-  - Todos tienen las variantes de más vida y de más velocidad, y los pájaros, también la de vuelo alto.
-  - Con ellos llega una regla de aparición por fases. Sus cifras y sus reglas se añaden aquí con esa versión. Los dibujos están en la rama `disenos-enemigos`.
+- **Enemigos comunes nuevos:** 6, uno por fase y tipo desde la Calle. Los explica «Enemigos comunes nuevos».
 - **Jefes:** los explica «Jefes».
 - Los modificadores salen al azar. Su probabilidad y su fuerza crecen con la oleada y la fase. Por decisión de Tomás del 29/12/2026, los de más vida son más lentos y los más rápidos tienen menos vida; crece solo lo que ganan.
 - El sprite de un enemigo cambia cada 5 puntos de vida. El de una tropa, con cada mejora.
+
+### Enemigos comunes nuevos (0.7.5, decididos por Tomás el 30/12/2026)
+
+Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás todavía no lo ha probado.
+
+**Regla de aparición**
+
+| Zona | Casa | Calle | Parque | Campo |
+|---|---|---|---|---|
+| Casa | 100 % | | | |
+| Calle | 30 % | 70 % | | |
+| Parque | 15 % | 15 % | 70 % | |
+| Campo | 10 % | 10 % | 10 % | 70 % |
+| Modo infinito | 25 % | 25 % | 25 % | 25 % |
+
+- Cada fila dice de qué fase son los enemigos de esa zona. Los porcentajes se notan en cada oleada, no solo de media. Están en `mix`, en cada fase de `balance.json`.
+- En las 4 fases, solo llevan variante los enemigos de la propia fase. En el modo infinito, todos.
+- El pájaro sale también en la Casa, pero ahí nunca vuela alto: su variante alta solo se ve en el modo infinito. En la Calle, muy pocas bandadas de palomas vuelan alto: 1 de cada 10 variantes; en las demás zonas, 1 de cada 3 variantes de pájaro (`highShare`).
+- Provisional: dentro de cada fase, la mitad roedores y la mitad pájaros. Una bandada o una gabardina cuentan como una aparición. En los puntos de la oleada, la gabardina vale 3, las palomas y la gallina, 2, y los demás, 1; la sartén suma 1.
+- El dinero total de cada oleada es el de antes de la 0.7.5. Para lograrlo se bajó un poco lo que da superar las oleadas de la Calle y del Parque y las del Campo, porque con menos sartenes se debilitan más enemigos.
+
+| Enemigo | Fase | Vida | Velocidad | Qué hace |
+|---|---|---|---|---|
+| Ratones con gabardina | Calle | 14 | 1,1 | Al debilitarlos salen 3 ratones de gabardina, con la mitad de vida que un ratón. Si llegan enteros, cuentan 3 presas |
+| Palomas | Calle | 5 | 1,4 | Van de 4 en 4, muy juntas y con la misma variante. Cada una cuenta 1 presa |
+| Hámster en su bola | Parque | 12 | De 1 a 2,2 en 4 segundos | Cualquier golpe lo devuelve a la velocidad inicial |
+| Pato | Parque | 14 | 1,2 | No se le puede ralentizar ni mojar |
+| Topillo | Campo | 12 | 1,3 | Una vez va 3 casillas bajo tierra, sin que se le pueda atacar. Nunca sale a menos de 5 casillas de la comida |
+| Gallina | Campo | 16 | 1 | Pone un huevo entre el 25 y el 60 % del camino. A los 3 segundos sale un pollito, con 5 de vida y 1,8 de velocidad, que cuenta 1 presa más |
+
+- Todos tienen las variantes de más vida y de más velocidad, y los pájaros, también la de vuelo alto. Los ratones de gabardina y el pollito nunca llevan variante.
+- **Hámster:** el daño continuo, como una quemadura, no lo frena; solo los golpes. Decidido por Tomás. También vuelve a empezar si algo lo para, como el rayo del OVNI.
+- **Pato:** el daño por segundo del enfermo 5A sí le afecta, y no gasta la mancha si no le hace nada. «Fiesta en la playa» sí lo para.
+- **Topillo:** al enterrarse corta el láser, que vuelve a empezar. Las habilidades activas no le dan, salvo las que ya estaban en marcha. Decidido por Tomás. Lo que ya tenía encima, como una quemadura o un aullido, sigue.
+- **Gallina:** si se debilita antes de poner el huevo, no lo pone. Al huevo no se le puede atacar y nunca se rompe por un golpe. La que vuela alto cuelga de tres globos, y su huevo cae al camino.
+- La oleada no termina mientras queden ratones por salir de una gabardina, un topillo bajo tierra o un huevo por abrirse.
+- **Aviso:** la primera vez que sale cada uno, también el ratón y el pájaro de la Casa, un recuadro a la izquierda del mapa enseña su dibujo, su nombre y qué hace. No pausa la partida ni tapa los clics, dura 7 segundos (provisional), y si coinciden dos, salen uno detrás de otro. Decidido por Tomás, sobre todo para la primera partida. Los ratones de gabardina y el pollito no tienen aviso propio. Quien ya jugaba no ve el de los enemigos que ya ha debilitado.
+- **Dificultad:** en las simulaciones queda como en la 0.7.4. Con las mejoras que pide cada fase, colocando bien y sin fijarse, se superan el 100 y el 98 % de las veces la Casa (antes, igual), el 100 y el 99 % la Calle (100 y 98), el 96 y el 90 % el Parque (93 y 85) y el 75 y el 53 % el Campo (72 y 53). Con un nivel menos de lo que pide cada fase, nunca, igual que antes.
+- En 400 partidas completas se gana el 55 % colocando bien y el 23 % sin fijarse; antes, el 52 y el 23 %. Llega al Campo el 97 y el 81 %; antes, el 91 y el 73 %. La primera victoria llega entre las partidas 44 y 60; antes, entre la 47 y la 60.
+- Para que el Parque no quedara más fácil, sus oleadas 9 y 10 salen más juntas.
+- **Modo infinito:** la mitad de quienes colocan bien pierde hacia la oleada 11; antes, hacia la 10. La partida más larga llegó a la 20, y hubo hasta 220 enemigos a la vez; antes, 203.
+- Los dibujos son de Tomás y están en `Design/Enemigos`. La raja del huevo a punto de abrirse la separó Claude de su lámina.
 
 ### Controles en PC (§5)
 
@@ -507,7 +546,7 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Lle
 | **0.7.2** | Los 4 jefes de la Calle. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.3** | Los 4 jefes del Parque. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.4** | Los 4 jefes del Campo. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.7.5** | Pendiente. Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.5** | En pruebas. Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.0** | Pendiente. Música y efectos de sonido. Tomás ya los tiene localizados y dará su propio encargo. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
@@ -538,7 +577,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
-- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La actual es la 6, que añade los jefes que el jugador ya ha visto.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La actual es la 7, que añade los enemigos comunes ya vistos.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.
