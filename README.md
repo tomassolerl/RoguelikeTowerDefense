@@ -432,6 +432,8 @@ El modo infinito está en `endless`. Sus oleadas no se escriben una a una: salen
 - `phase`: su mapa y sus enemigos, con los mismos campos que una fase.
 - `morePoints`: puntos que se suman en cada oleada. No hay tope.
 - `healthGrowth` e `intervalGrowth`: lo que se multiplican, de una oleada a la siguiente, la vida y el tiempo entre enemigos.
+- `jumpEvery`: cada cuántas oleadas hay un salto, que se mantiene en las siguientes. En cada uno, `jumpPoints` multiplica los puntos y `jumpInterval`, el tiempo entre enemigos, para que salgan más juntos y no solo durante más rato.
+- `escapeFactor`: por cuánto se multiplica lo que suma cada presa escapada.
 - `bossEvery`, `lateBossFrom` y `lateBossEvery`: cada cuántas oleadas sale un jefe, hasta cuál, y cada cuántas desde ahí. Se elige entre los de todas las fases. `bossHealth` multiplica su vida.
 - `naps`: cómo se duermen los gatos. `maxShare` es la parte que puede estar dormida a la vez; `minMoments` y `maxMoments`, cuántas veces seguidas se duerme alguno, con `minGap` a `maxGap` segundos entre ellas; `minRest` y `maxRest`, los segundos de descanso. Cada `wavesPerMoment` oleadas hay una vez más.
 

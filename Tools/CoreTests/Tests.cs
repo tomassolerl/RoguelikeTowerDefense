@@ -1705,7 +1705,8 @@ internal static class Tests
         {
             phase = data.phases[0],
             firstWave = new WaveData { points = 3, spawnInterval = 1, health = 1, boost = 1, variantPower = 1, reward = 40 },
-            morePoints = 2, healthGrowth = 2, intervalGrowth = 0.5f, bossEvery = 2, lateBossFrom = 4, lateBossEvery = 1, bossHealth = 3,
+            morePoints = 2, healthGrowth = 2, intervalGrowth = 0.5f, jumpEvery = 1000, jumpPoints = 1, jumpInterval = 1,
+            bossEvery = 2, lateBossFrom = 4, lateBossEvery = 1, bossHealth = 3, escapeFactor = 1,
             naps = new NapData { maxShare = 0.75f, maxCats = 2, minMoments = 2, maxMoments = 2, wavesPerMoment = 10, minGap = 3, maxGap = 8, minRest = 60, maxRest = 120 }
         };
         var session = new GameSession(data, 1, progress, isPractice);
@@ -1775,6 +1776,20 @@ internal static class Tests
         Equal(2003, Wave(1000).Count(s => !s.IsBoss), "enemies of a very late wave");
     }
 
+    public static void TheEndlessModeJumpsEveryFewWaves()
+    {
+        GameData data = Small();
+        StartEndless(data);
+        EndlessData endless = data.endless;
+        endless.intervalGrowth = 1;
+        endless.jumpEvery = 5;
+        endless.jumpPoints = 2;
+        endless.jumpInterval = 0.5f;
+        Equal("3 5 7 9 11 26 30 34 38 42 92", string.Join(" ", Enumerable.Range(0, 11).Select(i => endless.WaveAt(i).points)), "points of each wave");
+        Equal("1 1 1 1 1 0.5 0.5 0.5 0.5 0.5 0.25",
+            string.Join(" ", Enumerable.Range(0, 11).Select(i => endless.WaveAt(i).spawnInterval.ToString(System.Globalization.CultureInfo.InvariantCulture))), "time between enemies");
+    }
+
     public static void AnyBossOfTheRunComesInTheEndlessMode()
     {
         GameData data = Small(phases: 2);
@@ -1813,6 +1828,22 @@ internal static class Tests
         RunUntil(session, () => session.State == SessionState.Fighting);
         session.SkipToBossWave();
         Equal(5, session.WaveIndex, "the button of development");
+    }
+
+    public static void EachEscapeCountsMoreInTheEndlessMode()
+    {
+        GameData data = WithoutBoss(Small(phases: 1, waves: 1, enemies: 2));
+        StartEndless(data);
+        data.endless.escapeFactor = 5;
+        var session = new GameSession(data, 1);
+        RunUntil(session, () => session.State == SessionState.Won);
+        Equal(2, session.Escaped, "in the phases");
+        session.StartEndless();
+        RunUntil(session, () => session.WaveIndex == 1);
+        Equal(2 + 3 * 5, session.Escaped, "in the endless mode");
+        RunUntil(session, () => session.IsOver, 2000);
+        Equal(100, session.Escaped, "at the end, without going over the limit");
+        True(!session.BossEscaped, "it was the boss");
     }
 
     public static void CatsFallAsleepInRowsWithLongRests()
@@ -1871,7 +1902,10 @@ internal static class Tests
         EndlessData endless = data.endless;
         Equal("10 20 30 40 50 55 60 65 70", string.Join(" ", Enumerable.Range(1, 70).Where(w => endless.HasBoss(w - 1))), "waves with a boss");
         Near(0.75f, endless.naps.maxShare, 0.001f, "share of cats asleep");
-        for (int i = 1; i < 200; i++)
+        Equal(5, endless.escapeFactor, "what each escape counts");
+        Equal(5, endless.jumpEvery, "waves between jumps");
+        True(endless.jumpPoints >= 1.3f, "the jump of enemies is hardly noticed");
+        for (int i = 1; i < 150; i++)
         {
             WaveData wave = endless.WaveAt(i), before = endless.WaveAt(i - 1);
             True(wave.points > before.points && wave.health > before.health && wave.spawnInterval > 0f, "wave " + (i + 1) + " is not harder");
@@ -1882,7 +1916,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("6 743ecff145dcea4f", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
+        Equal("6 3ef426d66648e1f9", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()

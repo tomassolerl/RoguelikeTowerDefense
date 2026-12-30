@@ -191,7 +191,7 @@
     },
     {
       "key": "fin.victoria_detalle",
-      "value": "You cleared all {0} phases. If you go on, you get back what your cats cost, but the escaped prey still counts and you earn no experience."
+      "value": "You cleared all {0} phases. If you go on, you get back what your cats cost, but you earn no experience and each escaped prey adds 5 to the ones you already have."
     },
     {
       "key": "fin.seguir",

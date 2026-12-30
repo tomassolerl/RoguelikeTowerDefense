@@ -48,6 +48,8 @@ internal static class Bots
         public string UnlockOrder;
         /// <summary>After winning, it goes on with the endless mode until it loses.</summary>
         public bool GoesOn;
+        /// <summary>If set, it goes straight to the endless mode with this money, as with the buttons of development.</summary>
+        public int StartsWith;
     }
 
     private sealed class Result
@@ -62,6 +64,8 @@ internal static class Bots
         /// <summary>Of those, the ones in the endless mode.</summary>
         public float EndlessMinutes;
         public int MostEnemies;
+        /// <summary>Wave of the endless mode in which the first enemy escapes, counting from 1. Zero for none.</summary>
+        public int FirstEscape;
         public string Attacks;
         /// <summary>Cats at the last tier when each wave of the last phase starts, and at the end. Shorter if the run ends before.</summary>
         public readonly List<int> Maxed = new List<int>();
@@ -188,12 +192,22 @@ internal static class Bots
     /// <param name="runs">Of each way of playing, counting the ones that never get there.</param>
     public static void ReportEndless(Func<GameData> load, int runs)
     {
-        foreach ((string name, int choices, float reaction) in new[]
+        // The one with which Tomás tried the mode: 4 basic, 3 stone, 2 sick and 2 float cats, all of them at the last tier.
+        string[] team =
         {
-            ("Good cells", 5, 3f), ("Good cells, moves cats after 15 s", 5, 15f), ("Careless cells", 60, 3f)
+            "basic_cat", "stone_cat", "float_cat", "basic_cat", "stone_cat", "sick_cat", "basic_cat", "stone_cat", "float_cat", "basic_cat", "sick_cat"
+        };
+        foreach (Player player in new[]
+        {
+            new Player { Name = "Good cells", Buys = AllFour, Choices = 5 },
+            new Player { Name = "Good cells, moves cats after 15 s", Buys = AllFour, Choices = 5, Reaction = 15 },
+            new Player { Name = "Careless cells", Buys = AllFour, Choices = 60 },
+            new Player { Name = "Starts with 11 cats at the last tier and buys no more", Buys = team, SlowingShare = 1, MaxTroops = team.Length, Choices = 5, StartsWith = 60000 }
         })
         {
-            var player = new Player { Buys = AllFour, Choices = choices, Tier = 5, Branches = "abc", Reaction = reaction, GoesOn = true };
+            player.Tier = UpgradeData.MaxTier;
+            player.Branches = "abc";
+            player.GoesOn = true;
             var results = new Result[runs];
             Parallel.For(0, runs, seed => results[seed] = Play(load(), player, seed, null));
             Result[] there = results.Where(r => r.Phase == load().phases.Length).ToArray();
@@ -202,10 +216,11 @@ internal static class Bots
                 float[] sorted = there.Select(value).OrderBy(v => v).ToArray();
                 return string.Join(" / ", new[] { 0.1f, 0.25f, 0.5f, 0.75f, 0.9f, 1f }.Select(p => sorted[(int)(p * (sorted.Length - 1))].ToString("0")));
             }
-            Console.WriteLine($"{name}: {there.Length} of {runs} get there. 10 / 25 / 50 / 75 / 90 / 100 %:");
+            Console.WriteLine($"{player.Name}: {there.Length} of {runs} get there. 10 / 25 / 50 / 75 / 90 / 100 %:");
             if (there.Length == 0)
                 continue;
             Console.WriteLine("  wave where they lose: " + Spread(r => r.Wave + 1));
+            Console.WriteLine("  wave of the first escape: " + Spread(r => r.FirstEscape));
             Console.WriteLine("  minutes: " + Spread(r => r.EndlessMinutes));
             Console.WriteLine("  most cats: " + Spread(r => r.Troops));
             Console.WriteLine("  most enemies at once: " + Spread(r => r.MostEnemies));
@@ -348,6 +363,11 @@ internal static class Bots
         var escaped = new int[data.phases.Length];
         session.EnemyEscaped += _ => escaped[Math.Min(session.PhaseIndex, escaped.Length - 1)]++;
         var result = new Result { Escaped = escaped };
+        session.EnemyEscaped += _ =>
+        {
+            if (session.IsEndless && result.FirstEscape == 0)
+                result.FirstEscape = session.WaveIndex + 1;
+        };
         void Note()
         {
             if (session.PhaseIndex != data.phases.Length - 1)
@@ -362,6 +382,13 @@ internal static class Bots
             if (state == SessionState.Fighting)
                 resell = player.Resells && session.WaveIndex % 3 == 2;
         };
+        while (player.StartsWith > 0 && session.State != SessionState.Won)
+        {
+            session.SkipPhase();
+            if (session.State == SessionState.PhaseCleared)
+                session.StartNextPhase();
+        }
+        session.AddMoney(player.StartsWith);
         int turn = 0;
         var distracted = new Dictionary<Troop, float>();
         while (!session.IsOver || player.GoesOn && session.State == SessionState.Won)

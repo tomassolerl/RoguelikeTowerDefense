@@ -520,7 +520,8 @@ namespace KingOfTheStreet.Core
                     continue;
 
                 enemy.IsActive = false;
-                Escaped = Math.Min(Escaped + enemy.Data.escapeCount, MaxEscaped);
+                int count = enemy.Data.escapeCount * (IsEndless ? data.endless.escapeFactor : 1);
+                Escaped = Math.Min(Escaped + count, MaxEscaped);
                 BossEscaped |= enemy.IsBoss;
                 EnemyEscaped?.Invoke(enemy);
                 if (BossEscaped || Escaped >= MaxEscaped)

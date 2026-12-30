@@ -376,14 +376,18 @@
       ],
       "boostLevel": 5
     },
-    "firstWave": { "points": 40, "spawnInterval": 0.45, "health": 90, "boost": 15, "variantChance": 0.6, "variantPower": 1.4, "reward": 500 },
+    "firstWave": { "points": 40, "spawnInterval": 0.45, "health": 65, "boost": 15, "variantChance": 0.6, "variantPower": 1.4, "reward": 2000 },
     "morePoints": 5,
-    "healthGrowth": 1.055,
+    "healthGrowth": 1.13,
     "intervalGrowth": 0.98,
+    "jumpEvery": 5,
+    "jumpPoints": 1.5,
+    "jumpInterval": 0.6,
     "bossEvery": 10,
     "lateBossFrom": 50,
     "lateBossEvery": 5,
     "bossHealth": 2,
+    "escapeFactor": 5,
     "naps": { "maxShare": 0.75, "maxCats": 2, "minMoments": 2, "maxMoments": 3, "wavesPerMoment": 10, "minGap": 3, "maxGap": 8, "minRest": 60, "maxRest": 120 }
   }
 }

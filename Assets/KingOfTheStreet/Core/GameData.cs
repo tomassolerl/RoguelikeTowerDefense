@@ -421,6 +421,12 @@ namespace KingOfTheStreet.Core
         public float healthGrowth;
         /// <summary>Multiplies the time between enemies from one wave to the next, so that large waves do not last forever.</summary>
         public float intervalGrowth;
+        /// <summary>Each time that this many waves go by, the next one takes a jump, which lasts for the rest of the run.</summary>
+        public int jumpEvery;
+        /// <summary>Multiplies the points of the wave in each jump.</summary>
+        public float jumpPoints;
+        /// <summary>Multiplies the time between enemies in each jump. Otherwise, more enemies would only mean longer waves.</summary>
+        public float jumpInterval;
         /// <summary>A boss closes one of this many waves...</summary>
         public int bossEvery;
         /// <summary>...until this one, counting from 1. From then on, it closes one of <see cref="lateBossEvery"/>.</summary>
@@ -428,19 +434,26 @@ namespace KingOfTheStreet.Core
         public int lateBossEvery;
         /// <summary>Multiplies the health of the bosses, on top of that of the wave.</summary>
         public float bossHealth;
+        /// <summary>Multiplies what each enemy that reaches the food adds to the count of the escaped.</summary>
+        public int escapeFactor;
         public NapData naps;
 
         /// <param name="index">Starts at zero.</param>
-        public WaveData WaveAt(int index) => new WaveData
+        public WaveData WaveAt(int index)
         {
-            points = firstWave.points + (int)Math.Round(morePoints * index),
-            spawnInterval = firstWave.spawnInterval * (float)Math.Pow(intervalGrowth, index),
-            health = firstWave.health * (float)Math.Pow(healthGrowth, index),
-            boost = firstWave.boost,
-            variantChance = firstWave.variantChance,
-            variantPower = firstWave.variantPower,
-            reward = firstWave.reward
-        };
+            int jumps = index / jumpEvery;
+            return new WaveData
+            {
+                // Nobody gets as far as the limit of int, but going over it would leave a wave without enemies.
+                points = (int)Math.Min(int.MaxValue, Math.Round((firstWave.points + morePoints * index) * Math.Pow(jumpPoints, jumps))),
+                spawnInterval = firstWave.spawnInterval * (float)(Math.Pow(intervalGrowth, index) * Math.Pow(jumpInterval, jumps)),
+                health = firstWave.health * (float)Math.Pow(healthGrowth, index),
+                boost = firstWave.boost,
+                variantChance = firstWave.variantChance,
+                variantPower = firstWave.variantPower,
+                reward = firstWave.reward
+            };
+        }
 
         /// <param name="index">Starts at zero.</param>
         public bool HasBoss(int index) => (index + 1) % (index + 1 <= lateBossFrom ? bossEvery : lateBossEvery) == 0;

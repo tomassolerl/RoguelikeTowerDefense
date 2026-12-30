@@ -191,7 +191,7 @@
     },
     {
       "key": "fin.victoria_detalle",
-      "value": "Has superado las {0} fases. Si sigues, recuperas lo que costaron tus gatos, pero las presas escapadas se quedan y no ganas experiencia."
+      "value": "Has superado las {0} fases. Si sigues, recuperas lo que costaron tus gatos, pero no ganas experiencia y cada presa que se escape suma 5 a las que ya llevas."
     },
     {
       "key": "fin.seguir",

@@ -124,8 +124,9 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Modo libre (0.5.0, decidido por Tomás el 30/12/2026)
 
 - Al ganar la fase 4 la victoria queda guardada y el jugador elige entre terminar o seguir, en el Campo de noche. Si sigue, recupera lo gastado en gatos, y empieza en pausa para que se prepare a su ritmo.
-- Las presas escapadas no vuelven a 0.
+- Las presas escapadas no vuelven a 0. Cada enemigo que llega a la comida suma 5, en vez de 1, y el límite sigue en 100.
 - No hay tope de enemigos: cada oleada trae más, y poco a poco con más vida.
+- Cada 5 oleadas, la cantidad de enemigos da un salto claro, que se mantiene en las siguientes. Con 10 u 11 gatos al máximo se debe notar la presión antes de la oleada 16 y hacer falta colocar más. Decidido por Tomás el 30/12/2026.
 - Jefe cada 10 oleadas hasta la 50 y, desde ahí, cada 5. Sale al azar entre todos los de todas las fases, con la vida adaptada a la oleada.
 - Pueden llegar a estar dormidos a la vez el 75 % de los gatos, pero no se duermen de golpe: a ratos caen 2 juntos, unos segundos después 1, y luego pasan un minuto o dos sin que caiga ninguno.
 - El récord es la oleada en la que se pierde.
@@ -133,10 +134,10 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - En el juego se llama «Modo infinito». Su mapa es el Campo de noche: las reglas del mapa del Campo, con dibujos propios.
 - El récord se ve en el menú principal, cuando hay uno, y al perder. También se guarda cuántas partidas se han ganado, que todavía no se muestra.
 - Provisional: las partidas con seed no cuentan para el récord ni como victorias, y salir al menú sin perder tampoco cuenta para el récord.
-- Valores provisionales, en `endless`, en `balance.json`: 40 enemigos en la oleada 1 y 5 más en cada una; la vida sube un 5,5 % por oleada, y empieza en la mitad que en la última del Campo; los jefes tienen el doble de vida que les daría la oleada, y cada una paga 500 Felipesos.
+- Valores provisionales, en `endless`, en `balance.json`: 40 enemigos en la oleada 1 y 5 más en cada una; cada 5 oleadas, el total se multiplica por 1,5 y el tiempo entre enemigos, por 0,6; la vida sube un 13 % por oleada, y empieza en algo más de un tercio de la última del Campo; los jefes tienen el doble de vida que les daría la oleada, y cada una paga 2000 Felipesos, para poder colocar más gatos.
 - Provisional: los gatos se duermen en rachas de 2 o 3 momentos, con 3 a 8 segundos entre ellos y 1 o 2 gatos en cada uno. Después descansan de 60 a 120 segundos. Cada 10 oleadas, las rachas tienen un momento más. Solo cuenta el tiempo de oleada.
 - Provisional: los obstáculos se mueven solo en las oleadas 3 y 7, como en una fase.
-- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 42, a los 47 minutos a velocidad lenta, y uno de cada diez pasa de la 53. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 22; colocando sin fijarse, antes de la 14.
+- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 19, a los 15 minutos a velocidad lenta, y uno de cada diez pasa de la 23. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 16; colocando sin fijarse, antes de la 10. Con el equipo con el que lo probó Tomás, 11 gatos al máximo comprados con el botón de dinero y ninguno más, los primeros escapan hacia la 16 y se pierde hacia la 17.
 
 ### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
 
