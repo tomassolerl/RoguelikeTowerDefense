@@ -26,7 +26,7 @@ Esta carpeta está fuera de `Assets/`, así que Unity no la importa hasta que se
 
 La propuesta usa 64 unidades de Canvas por casilla. Con la cuadrícula de 20 × 12, sale con estos valores en la escena: `Hud.topHeight` 96, `Hud.shopHeight` 216 y `BoardCamera.margin` 0. Entonces se ven unas 5 casillas a cada lado de la cuadrícula, que es donde van los adornos. En pantallas más anchas se ve más: el suelo y la franja superior tienen que cubrir al menos 48 casillas de ancho.
 
-El comedero se dibuja en la última casilla de dentro (`Route.Length - 1`), porque la tienda lo tapa si el camino sale por abajo. Es solo el dibujo: la meta no cambia.
+El comedero se dibuja en la última casilla de dentro (`Route.Goal`), porque la tienda lo tapa si el camino sale por abajo. La meta está en el mismo sitio.
 
 ## Escenarios
 
@@ -85,7 +85,7 @@ Los sprites de `Interface` tienen los bordes puestos: úsalos en modo Sliced con
 | `fish_pattern` | Fondo de Mejoras y de Colección, en modo Tiled |
 | `cat_silhouette`, `Icons/lock` | Gatos por desbloquear, en Colección. Añadidos en la 0.5.0 |
 | `menu_background`, `crown` | Menú principal. Los gatos, los enemigos y el comedero son los sprites del juego |
-| `Icons/` | Moneda, pausa, velocidades y datos de la tropa |
+| `Icons/` | Moneda, pausa, velocidades y datos de la tropa. `experience` y `coin` acompañan también al coste de cada mejora |
 
 Color de cada gato: básico `#8FC7E8`, lanza piedras `#F5B277`, enfermo `#C9A6DC`, flotador `#6CC4E8`. Texto oscuro `#2B1D1B`; sobre rojo, verde, azul y gris, blanco.
 

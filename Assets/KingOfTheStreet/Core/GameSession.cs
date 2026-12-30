@@ -92,6 +92,8 @@ namespace KingOfTheStreet.Core
         public bool IsEndless { get; private set; }
         /// <summary>The wave being fought or, while waiting, the next one. Starts at zero.</summary>
         public int WaveIndex { get; private set; }
+        /// <summary>No enemy has come out yet in this phase, or in the endless mode.</summary>
+        public bool IsStartingPhase => State == SessionState.Waiting && WaveIndex == 0;
         /// <summary>Seconds left until the next wave.</summary>
         public float WaitTime { get; private set; }
         /// <summary>Whether a boss closes a wave of this phase. The index starts at zero.</summary>
@@ -301,7 +303,7 @@ namespace KingOfTheStreet.Core
             var troop = new Troop(type, cell);
             troops.Add(troop);
             Reroute(troop);
-            if (State == SessionState.Waiting && WaveIndex == 0)
+            if (IsStartingPhase)
                 WaitTime = 0f;
             return troop;
         }
@@ -724,7 +726,7 @@ namespace KingOfTheStreet.Core
                     LoseHealth(enemy, damage);
                 if (!enemy.IsActive)
                     continue;
-                if (enemy.Distance < Route.Length)
+                if (enemy.Distance < Route.Goal)
                     continue;
 
                 enemy.IsActive = false;

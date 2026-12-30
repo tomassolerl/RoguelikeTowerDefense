@@ -147,9 +147,9 @@ namespace KingOfTheStreet.Game
                 card.gameObject.SetActive(upgrade != null);
                 if (upgrade == null)
                     continue;
-                (UpgradeLook look, string text) = LookOf(upgrade);
+                (UpgradeLook look, string text, UpgradeCost cost) = LookOf(upgrade);
                 card.Show(catalog.CatOf(type.id).PictureOf(upgrade), catalog.CardColorOf(type.id), UpgradeTexts.Describe(data, upgrade),
-                    look, text, (float)progress.ExperienceOf(type.id) / type.ExperienceFor(upgrade), confirming == upgrade);
+                    look, text, cost, (float)progress.ExperienceOf(type.id) / type.ExperienceFor(upgrade), confirming == upgrade);
             }
             foreach (Line line in lines)
             {
@@ -178,24 +178,24 @@ namespace KingOfTheStreet.Game
         private bool IsReached(UpgradeData upgrade) =>
             troop != null ? StateOf(upgrade) == UpgradeState.Bought : progress.IsUnlocked(type, upgrade);
 
-        private (UpgradeLook look, string text) LookOf(UpgradeData upgrade)
+        private (UpgradeLook look, string text, UpgradeCost cost) LookOf(UpgradeData upgrade)
         {
             int experienceCost = type.ExperienceFor(upgrade);
             if (CanUnlock(upgrade))
-                return (UpgradeLook.Action, Texts.Get(confirming == upgrade ? "mejora.confirmar" : "mejora.canjear", experienceCost));
+                return (UpgradeLook.Action, Texts.Get(confirming == upgrade ? "mejora.confirmar" : "mejora.canjear", experienceCost), UpgradeCost.Experience);
             switch (StateOf(upgrade))
             {
-                case UpgradeState.Bought: return (UpgradeLook.Done, Texts.Get("mejora.comprada"));
-                case UpgradeState.Closed: return (UpgradeLook.Locked, Texts.Get("mejora.cerrada"));
-                case UpgradeState.Available: return (UpgradeLook.Action, Texts.Get("mejora.comprar", upgrade.cost));
+                case UpgradeState.Bought: return (UpgradeLook.Done, Texts.Get("mejora.comprada"), UpgradeCost.None);
+                case UpgradeState.Closed: return (UpgradeLook.Locked, Texts.Get("mejora.cerrada"), UpgradeCost.None);
+                case UpgradeState.Available: return (UpgradeLook.Action, Texts.Get("mejora.comprar", upgrade.cost), UpgradeCost.Money);
                 case UpgradeState.Locked:
                     return progress.FollowsUnlocked(type, upgrade)
-                        ? (UpgradeLook.Saving, Texts.Get("mejora.experiencia", progress.ExperienceOf(type.id), experienceCost))
-                        : (UpgradeLook.Locked, Texts.Get("mejora.falta_anterior"));
+                        ? (UpgradeLook.Saving, Texts.Get("mejora.experiencia", progress.ExperienceOf(type.id), experienceCost), UpgradeCost.Experience)
+                        : (UpgradeLook.Locked, Texts.Get("mejora.falta_anterior"), UpgradeCost.None);
                 default:
                     return troop == null
-                        ? (UpgradeLook.Done, Texts.Get("mejora.desbloqueada"))
-                        : (UpgradeLook.Plain, Texts.Get("mejora.precio", upgrade.cost));
+                        ? (UpgradeLook.Done, Texts.Get("mejora.desbloqueada"), UpgradeCost.None)
+                        : (UpgradeLook.Plain, Texts.Get("mejora.precio", upgrade.cost), UpgradeCost.Money);
             }
         }
     }

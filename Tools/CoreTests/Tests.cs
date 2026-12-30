@@ -118,6 +118,46 @@ internal static class Tests
         Equal(200 + 25, session.Money, "money");
     }
 
+    // The board shows where the enemies come in while this lasts.
+    public static void EveryPhaseStartsUntilItsFirstWave()
+    {
+        GameData data = Small();
+        var session = new GameSession(data, 1);
+        Check("the first phase");
+        RunUntil(session, () => session.State == SessionState.Waiting);
+        Equal(false, session.IsStartingPhase, "before the second wave");
+        session.SkipPhase();
+        Equal(false, session.IsStartingPhase, "after clearing a phase");
+        session.StartNextPhase();
+        Check("the second phase");
+        session = StartEndless(data);
+        Check("the endless mode");
+
+        void Check(string where)
+        {
+            Equal(true, session.IsStartingPhase, "before the first wave of " + where);
+            RunUntil(session, () => session.State == SessionState.Fighting);
+            Equal(false, session.IsStartingPhase, "during the first wave of " + where);
+        }
+    }
+
+    // The cat beside the last cell needs three hits, and lands the last one when they are already at the food.
+    public static void EveryEnemyThatReachesTheFoodCounts()
+    {
+        GameData data = Small(enemies: 8, health: 7);
+        var session = new GameSession(data, 1);
+        session.PlaceTroop(data.Troop("melee"), new Cell(19, 4));
+        Point food = session.Route.PositionAt(session.Route.Goal);
+        Equal("19 5", food.X + " " + food.Y, "the food is on the last cell of the grid");
+        int reached = 0;
+        session.EnemyWeakened += enemy => reached += enemy.Distance >= session.Route.Goal ? 1 : 0;
+        session.EnemyEscaped += _ => reached++;
+        for (int i = 0; i < 20000 && session.WaveIndex == 0; i++)
+            session.Advance(0.02f);
+        True(reached >= 6, "only " + reached + " reached the food");
+        Equal(reached, session.Escaped, "all who reached the food count");
+    }
+
     public static void RunIsLostAtTheEscapeLimit()
     {
         var session = new GameSession(Small(enemies: 10, maxEscaped: 5), 1);

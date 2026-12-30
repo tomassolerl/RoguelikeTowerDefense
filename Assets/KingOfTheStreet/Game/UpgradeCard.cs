@@ -18,6 +18,16 @@ namespace KingOfTheStreet.Game
         Locked
     }
 
+    /// <summary>What the figure on an upgrade card stands for. It chooses the icon beside it.</summary>
+    public enum UpgradeCost
+    {
+        None,
+        /// <summary>Unlocking it, for every run.</summary>
+        Experience,
+        /// <summary>Buying it, for a troop of this run.</summary>
+        Money
+    }
+
     /// <summary>An upgrade of the tree. Its button unlocks it with experience or, during a run, buys it.</summary>
     public sealed class UpgradeCard : MonoBehaviour
     {
@@ -35,15 +45,22 @@ namespace KingOfTheStreet.Game
         [Header("Lower part")]
         [SerializeField] private Button button;
         [SerializeField] private Text buttonLabel;
-        [Tooltip("Holds the check and the state.")]
+        [Tooltip("Beside the text of the button: experience or money.")]
+        [SerializeField] private Image buttonCost;
+        [Tooltip("Holds the check, the icon of the cost and the state.")]
         [SerializeField] private GameObject stateRow;
         [SerializeField] private GameObject check;
+        [SerializeField] private Image stateCost;
         [SerializeField] private Text state;
         [Tooltip("Holds the bar and its text.")]
         [SerializeField] private GameObject saving;
         [Tooltip("What fills the bar. Its right anchor moves.")]
         [SerializeField] private RectTransform savingFill;
         [SerializeField] private Text savingText;
+
+        [Header("Icons of the cost")]
+        [SerializeField] private Sprite experienceIcon;
+        [SerializeField] private Sprite moneyIcon;
 
         [Header("Within reach, and locked")]
         [SerializeField] private Sprite normalCard;
@@ -58,7 +75,7 @@ namespace KingOfTheStreet.Game
 
         /// <param name="color">The one of the cat.</param>
         /// <param name="saved">With <see cref="UpgradeLook.Saving"/>, how much of the experience there is, from 0 to 1.</param>
-        public void Show(Sprite sprite, Color color, string detailText, UpgradeLook look, string text, float saved, bool isConfirming)
+        public void Show(Sprite sprite, Color color, string detailText, UpgradeLook look, string text, UpgradeCost cost, float saved, bool isConfirming)
         {
             bool isLocked = look == UpgradeLook.Locked;
             background.sprite = isLocked ? lockedCard : normalCard;
@@ -73,6 +90,9 @@ namespace KingOfTheStreet.Game
             saving.SetActive(look == UpgradeLook.Saving);
             stateRow.SetActive(look != UpgradeLook.Action && look != UpgradeLook.Saving);
             buttonLabel.text = savingText.text = state.text = text;
+            buttonCost.gameObject.SetActive(look == UpgradeLook.Action);
+            stateCost.gameObject.SetActive(look == UpgradeLook.Plain && cost != UpgradeCost.None);
+            buttonCost.sprite = stateCost.sprite = cost == UpgradeCost.Experience ? experienceIcon : moneyIcon;
             check.SetActive(look == UpgradeLook.Done);
             state.color = look == UpgradeLook.Done ? doneText : otherText;
             savingFill.anchorMax = new Vector2(Mathf.Clamp01(saved), 1f);

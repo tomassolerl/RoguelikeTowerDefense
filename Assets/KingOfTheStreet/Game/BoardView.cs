@@ -71,6 +71,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private SpriteRenderer wayMark;
         [Tooltip("What the player drags to choose what a cat that flies goes round.")]
         [SerializeField] private SpriteRenderer wayCenter;
+        [Tooltip("Shows where the enemies come in, until the first wave of the phase. It points right, and turns to where they go.")]
+        [SerializeField] private SpriteRenderer entrance;
 
         [Header("Colours of the range")]
         [SerializeField] private Color allowed = Color.white;
@@ -92,6 +94,12 @@ namespace KingOfTheStreet.Game
         [Tooltip("Cells from its centre where the player can take it.")]
         [SerializeField] private float centerGrip = 0.45f;
 
+        [Header("Arrow where the enemies come in")]
+        [Tooltip("Cells that it moves to each side.")]
+        [SerializeField] private float entranceSway = 0.15f;
+        [Tooltip("Times per second.")]
+        [SerializeField] private float entranceBeats = 1f;
+
         [Header("Seconds")]
         [SerializeField] private float splashTime = 0.2f;
         [SerializeField] private float bombTime = 0.35f;
@@ -110,6 +118,7 @@ namespace KingOfTheStreet.Game
         private readonly List<SpriteRenderer> rolled = new List<SpriteRenderer>();
         private readonly List<SpriteRenderer> way = new List<SpriteRenderer>();
         private SpriteRenderer center;
+        private SpriteRenderer arrow;
         private float noteWait;
         /// <summary>In the order of the map, with the size of each one.</summary>
         private readonly List<(SpriteRenderer view, Vector3 size)> props = new List<(SpriteRenderer, Vector3)>();
@@ -166,6 +175,7 @@ namespace KingOfTheStreet.Game
             rolled.Clear();
             way.Clear();
             center = null;
+            arrow = null;
             props.Clear();
             propPlaces.Clear();
             hidden.Clear();
@@ -192,6 +202,7 @@ namespace KingOfTheStreet.Game
             RefreshBalls();
             RefreshStains();
             RefreshProps();
+            RefreshEntrance();
             PlayMusic();
 
             bool showRange = Selected != null;
@@ -427,9 +438,9 @@ namespace KingOfTheStreet.Game
 
             RefreshProps();
 
-            // On the last cell of the grid: outside it, the shop could cover it. The enemies escape one cell later.
+            // On the last cell of the grid: outside it, the shop could cover it. The enemies escape when they reach it.
             foodBowl.enabled = true;
-            foodBowl.transform.localPosition = ToVector(session.Route.PositionAt(session.Route.Length - 1f));
+            foodBowl.transform.localPosition = ToVector(session.Route.PositionAt(session.Route.Goal));
         }
 
         /// <param name="sprite">Null hides the layer.</param>
@@ -487,6 +498,20 @@ namespace KingOfTheStreet.Game
                 Debug.LogError("Wrong colour in scenery.json: " + code);
             color.a = alpha;
             return color;
+        }
+
+        // It also moves while the run is paused, which is when the player looks for it.
+        private void RefreshEntrance()
+        {
+            if (arrow == null)
+                arrow = Instantiate(entrance, map);
+            arrow.enabled = session.IsStartingPhase;
+            if (!arrow.enabled)
+                return;
+            // The road starts one cell outside the grid.
+            Vector2 cell = ToVector(session.Route.PositionAt(1f)), way = cell - ToVector(session.Route.PositionAt(0f));
+            arrow.transform.localPosition = cell + way * (entranceSway * Mathf.Sin(Time.unscaledTime * entranceBeats * 2f * Mathf.PI));
+            arrow.transform.localRotation = Quaternion.FromToRotation(Vector3.right, way);
         }
 
         // The ones that the player can move beat, so that they are noticed.
