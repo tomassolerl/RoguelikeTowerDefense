@@ -20,7 +20,7 @@
     "bumpDistance": 0.4,
     "circuitHeight": 0.7,
     "propMoveWaves": [3, 7],
-    "generation": 9,
+    "generation": 10,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -509,6 +509,59 @@
       "detailKey": "jefe.perrera",
       "catches": 3,
       "catchTime": 8
+    },
+    {
+      "id": "wolf",
+      "nameKey": "enemigo.lobo",
+      "health": 48,
+      "speed": 0.85,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.lobo",
+      "howls": 3,
+      "howlTime": 2,
+      "howlFree": 5,
+      "howlHaste": 0.3,
+      "howlHasteTime": 4
+    },
+    {
+      "id": "scarecrow",
+      "nameKey": "enemigo.espantapajaros",
+      "health": 48,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.espantapajaros",
+      "silenceRange": 2
+    },
+    {
+      "id": "tractor",
+      "nameKey": "enemigo.tractor",
+      "health": 60,
+      "speed": 0.65,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.tractor",
+      "dustRadius": 1.5,
+      "dustTime": 4,
+      "dustLoss": 1,
+      "dustLeast": 1,
+      "dustFar": 4
+    },
+    {
+      "id": "bear",
+      "nameKey": "enemigo.oso",
+      "health": 50,
+      "speed": 0.75,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.oso",
+      "meals": 3,
+      "mealTime": 3,
+      "mealFree": 5,
+      "mealHealth": 0.05,
+      "potDamage": 0.08,
+      "potHaste": 0.15
     }
   ],
   "variants": [
@@ -684,7 +737,10 @@
         { "enemy": "bird", "weight": 40 }
       ],
       "bosses": [
-        "robot_vacuum"
+        "wolf",
+        "scarecrow",
+        "tractor",
+        "bear"
       ],
       "boostLevel": 5,
       "distraction": { "minWaves": 4, "maxWaves": 6, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 3 },

@@ -366,6 +366,10 @@
       "value": "{0}: {1} s"
     },
     {
+      "key": "habilidad.bloqueada",
+      "value": "Habilidad bloqueada"
+    },
+    {
       "key": "habilidad.elegir",
       "value": "Elige dónde cae. Clic derecho: cancelar"
     },
@@ -420,6 +424,10 @@
     {
       "key": "tropa.alcance_total",
       "value": "Alcance: todo el mapa"
+    },
+    {
+      "key": "tropa.alcance_polvo",
+      "value": "Alcance con polvo: {0}"
     },
     {
       "key": "tropa.ralentiza",
@@ -620,6 +628,10 @@
     {
       "key": "tropa.recorrido",
       "value": "Recorrido: {0}"
+    },
+    {
+      "key": "tropa.recorrido_polvo",
+      "value": "Recorrido con polvo: {0}"
     },
     {
       "key": "tropa.ritmo",
@@ -918,6 +930,22 @@
       "value": "Señor de la perrera"
     },
     {
+      "key": "enemigo.lobo",
+      "value": "Lobo"
+    },
+    {
+      "key": "enemigo.espantapajaros",
+      "value": "Espantapájaros"
+    },
+    {
+      "key": "enemigo.tractor",
+      "value": "Tractor"
+    },
+    {
+      "key": "enemigo.oso",
+      "value": "Oso goloso"
+    },
+    {
       "key": "jefe.robot_aspirador",
       "value": "Es el más lento y el que más aguanta."
     },
@@ -964,6 +992,22 @@
     {
       "key": "jefe.perrera",
       "value": "Se lleva en la red a un gato que esté junto al camino. A los pocos segundos, el gato se escapa y vuelve a su casilla."
+    },
+    {
+      "key": "jefe.lobo",
+      "value": "A ratos se para a aullar, y todos los demás enemigos corren más durante unos segundos."
+    },
+    {
+      "key": "jefe.espantapajaros",
+      "value": "Los gatos que tiene cerca no pueden usar su habilidad, y su recarga se para. Siguen atacando con normalidad."
+    },
+    {
+      "key": "jefe.tractor",
+      "value": "Es lento y resistente. Levanta una nube de polvo, y los gatos que quedan dentro pierden alcance durante unos segundos."
+    },
+    {
+      "key": "jefe.oso",
+      "value": "Se para a comer miel y recupera vida. Si le haces bastante daño mientras come, se le cae el tarro: se enfada y corre más, pero ya no se cura."
     },
     {
       "key": "jefe.titulo",

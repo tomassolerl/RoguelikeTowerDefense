@@ -71,7 +71,8 @@ namespace KingOfTheStreet.Game
             ability.interactable = canUse;
             abilityBackground.sprite = canUse ? abilityReady : abilityWaiting;
             abilityLabel.color = canUse ? abilityReadyText : abilityWaitingText;
-            abilityLabel.text = troop.AbilityWait > 0f
+            // A boss is too near. The wait has stopped, so its seconds would mislead.
+            abilityLabel.text = session.IsSilenced(troop) ? Texts.Get("habilidad.bloqueada") : troop.AbilityWait > 0f
                 ? Texts.Get("habilidad.espera", Texts.Get(active.nameKey), Mathf.CeilToInt(troop.AbilityWait))
                 : Texts.Get("habilidad.usar", Texts.Get(active.nameKey));
         }
@@ -86,8 +87,10 @@ namespace KingOfTheStreet.Game
             ShowDetail(attackSpeed, values.IsSupport
                 ? Texts.Get("tropa.ritmo", values.haste)
                 : Texts.Get("tropa.velocidad", Round(values.attackInterval / (1f + session.HasteOf(troop)))));
-            ShowDetail(range, session.ReachesWholeMap(values) ? Texts.Get("tropa.alcance_total") :
-                Texts.Get(values.rolls ? "tropa.recorrido" : "tropa.alcance", Round(values.range + session.RangeBonusOf(troop))));
+            bool inDust = session.IsInDust(troop);
+            ShowDetail(range, session.ReachesWholeMap(values) && !inDust ? Texts.Get("tropa.alcance_total") :
+                Texts.Get(values.rolls ? inDust ? "tropa.recorrido_polvo" : "tropa.recorrido" : inDust ? "tropa.alcance_polvo" : "tropa.alcance",
+                    Round(values.range + session.RangeChangeOf(troop))));
             ShowDetail(experience, Texts.Get("tropa.experiencia", session.Progress.ExperienceOf(troop.Type.id)));
         }
 

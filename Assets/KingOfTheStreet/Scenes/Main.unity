@@ -248,6 +248,14 @@ MonoBehaviour:
     color: {r: 0.913725, g: 0.776471, b: 0.643137, a: 1}
   - id: dog_catcher
     color: {r: 0.709804, g: 0.827451, b: 0.933333, a: 1}
+  - id: wolf
+    color: {r: 0.764706, g: 0.796078, b: 0.866667, a: 1}
+  - id: scarecrow
+    color: {r: 0.839216, g: 0.776471, b: 0.941176, a: 1}
+  - id: tractor
+    color: {r: 0.952941, g: 0.717647, b: 0.674510, a: 1}
+  - id: bear
+    color: {r: 0.949020, g: 0.815686, b: 0.549020, a: 1}
   catPlaces: 10
   enemies:
   - {fileID: 7465262579315601476, guid: 1a2e5231ccc223e4785fa860ede90b1e, type: 3}
@@ -264,6 +272,10 @@ MonoBehaviour:
   - {fileID: 6208153931063924456, guid: ee6a0a3569f1b2e182d1ceeb2f1f8f77, type: 3}
   - {fileID: 284177194680881708, guid: be31bf927666b27db13e9df2ec651316, type: 3}
   - {fileID: 6590864380350349039, guid: 1ce439741fb11c7727abc2c11adf3a83, type: 3}
+  - {fileID: 6299401100939721185, guid: ebadbf58b0c0c1a4680aaa710d0ac220, type: 3}
+  - {fileID: 6022391615608379908, guid: da8a127d056684f6af6a7d5b0948e751, type: 3}
+  - {fileID: 6348426400146411955, guid: 41a9e91f744737e7773dc233a0feee38, type: 3}
+  - {fileID: 6766870513257573622, guid: 095848f34db1964078b6636baebfee6d, type: 3}
   props:
   - id: container
     prefab: {fileID: 5285854366321587585, guid: 03c0fbfb53971da4e89ef5651b3dbedc, type: 3}
@@ -689,6 +701,9 @@ MonoBehaviour:
   entrance: {fileID: 4485915897399480353, guid: e58d2a917f3b4c06b1d47a90c86f253b, type: 3}
   bag: {fileID: 366585156551598129, guid: 32b6df20255780b6c3b13f29c417e70d, type: 3}
   parcel: {fileID: 1116356628967773268, guid: fc54b30744c289e4487966c109e4afd7, type: 3}
+  dustCloud: {fileID: 203323889519431047, guid: ed025cf49e5af6eb05951a10d1c43a36, type: 3}
+  honeyPot: {fileID: 461712182623771622, guid: 0abe5970f03e13268ca3831d6d3273cb, type: 3}
+  abilityBlocked: {fileID: 665632349829308296, guid: 3da1b85848a8f97784873836a72a25bb, type: 3}
   allowed: {r: 1, g: 1, b: 1, a: 0.6}
   forbidden: {r: 1, g: 0.25, b: 0.2, a: 0.6}
   aim: {r: 1, g: 0.45, b: 0.2, a: 0.9}

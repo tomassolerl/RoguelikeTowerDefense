@@ -17,7 +17,9 @@ namespace KingOfTheStreet.Core
         /// <summary>Whether it is a boss that flies high for a while. What it already had goes on.</summary>
         public bool IsFlying => flightLeft > 0f;
         public bool IsSlowed => slowLeft > 0f;
-        internal float CurrentSpeed => IsLifted ? 0f : Speed * (IsDashing || IsGreeting ? Data.dashSpeed : 1f) * (1f + (RageGrowth - 1f) * Rage) *
+        internal float CurrentSpeed => IsLifted || IsStanding ? 0f : WalkingSpeed;
+        /// <summary>The same, even if it is standing still now.</summary>
+        internal float WalkingSpeed => Speed * (IsHurried ? 1f + hurry : 1f) * (HasLostPot ? 1f + Data.potHaste : 1f) * (IsDashing || IsGreeting ? Data.dashSpeed : 1f) * (1f + (RageGrowth - 1f) * Rage) *
             (HasUmbrella ? 1f - Data.umbrellaSlow : 1f) * (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
         /// <summary>Whether it is running, as some bosses do. What slows it down also slows its run.</summary>
         public bool IsDashing => dashLeft > 0f;
@@ -28,6 +30,16 @@ namespace KingOfTheStreet.Core
         private float RageGrowth => Data.rageSpeed > 0f ? Data.rageSpeed / Data.speed : 1f;
         /// <summary>The cat that it carries. Null for none.</summary>
         public Troop Caught { get; internal set; }
+        /// <summary>Whether the howl of a boss makes it go faster. What slows it down still does.</summary>
+        public bool IsHurried => hurryLeft > 0f;
+        /// <summary>Whether it is a boss that stands still to howl.</summary>
+        public bool IsHowling => howlLeft > 0f;
+        /// <summary>Whether it is a boss that stands still to eat, and gets health back.</summary>
+        public bool IsEating => mealLeft > 0f;
+        /// <summary>A hit can still move it, but it goes on with what it does.</summary>
+        public bool IsStanding => IsHowling || IsEating;
+        /// <summary>Whether it dropped its pot of honey. Since then it is angry and goes faster, and it does not eat.</summary>
+        public bool HasLostPot { get; private set; }
         /// <summary>Whether its umbrella is open. Then it goes slower, and some of the usual attacks bounce off it.</summary>
         public bool HasUmbrella => umbrellaLeft > 0f;
         /// <summary>Whether any troop hurts it more than usual.</summary>
@@ -76,6 +88,14 @@ namespace KingOfTheStreet.Core
         private float dashLeft;
         private float umbrellaLeft;
         private float flightLeft;
+        private float hurry;
+        private float hurryLeft;
+        private float howlLeft;
+        private float mealLeft;
+        /// <summary>Health that it has lost since it started to eat.</summary>
+        private float mealDamage;
+        /// <summary>Where its last cloud of dust is, in cells from the start of the road. Negative before the first one.</summary>
+        internal float DustAt = -1f;
         /// <summary>The cat towards which it runs, and where on the road that cat is.</summary>
         internal Troop Greeted;
         internal float GreetedAt;
@@ -101,6 +121,35 @@ namespace KingOfTheStreet.Core
         internal void Dash() => dashLeft = Data.dashTime;
 
         internal void Fly() => flightLeft = Data.flightTime;
+
+        internal void Howl() => howlLeft = Data.howlTime;
+
+        internal void Hurry(float share, float seconds)
+        {
+            hurry = IsHurried ? Math.Max(hurry, share) : share;
+            hurryLeft = Math.Max(hurryLeft, seconds);
+        }
+
+        internal void Eat()
+        {
+            if (HasLostPot)
+                return;
+            mealLeft = Data.mealTime;
+            mealDamage = 0f;
+        }
+
+        /// <summary>Returns whether it drops its pot because of this damage.</summary>
+        internal bool Suffer(float amount)
+        {
+            Health = Math.Max(0f, Health - amount);
+            if (!IsEating || Health <= 0f)
+                return false;
+            mealDamage += amount;
+            if (mealDamage < MaxHealth * Data.potDamage)
+                return false;
+            mealLeft = 0f;
+            return HasLostPot = true;
+        }
 
         internal void OpenUmbrella() => umbrellaLeft = Data.umbrellaTime;
 
@@ -174,6 +223,13 @@ namespace KingOfTheStreet.Core
             dashLeft = Math.Max(0f, dashLeft - seconds);
             umbrellaLeft = Math.Max(0f, umbrellaLeft - seconds);
             flightLeft = Math.Max(0f, flightLeft - seconds);
+            hurryLeft = Math.Max(0f, hurryLeft - seconds);
+            howlLeft = Math.Max(0f, howlLeft - seconds);
+            if (IsEating)
+            {
+                Health = Math.Min(MaxHealth, Health + MaxHealth * Data.mealHealth * Math.Min(seconds, mealLeft) / Data.mealTime);
+                mealLeft = Math.Max(0f, mealLeft - seconds);
+            }
             liftWait = Math.Max(0f, liftWait - seconds);
             if (IsLifted)
             {
@@ -397,6 +453,23 @@ namespace KingOfTheStreet.Core
             Boss = boss;
             Cell = cell;
             TimeLeft = boss.Data.parcelTime;
+        }
+    }
+
+    /// <summary>What a boss raises where it goes by. The troops inside have less range while it lasts. It does not add up.</summary>
+    public sealed class Dust
+    {
+        public Point Position { get; }
+        /// <summary>In cells.</summary>
+        public float Radius => Boss.dustRadius;
+        public float TimeLeft { get; internal set; }
+        internal readonly EnemyData Boss;
+
+        internal Dust(EnemyData boss, Point position)
+        {
+            Boss = boss;
+            Position = position;
+            TimeLeft = boss.dustTime;
         }
     }
 
