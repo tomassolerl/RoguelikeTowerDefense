@@ -237,6 +237,8 @@ MonoBehaviour:
     prefab: {fileID: 4885380289884115081, guid: c8070558a8878c7459ca4063c2bf7183, type: 3}
   - id: bowling_ball
     prefab: {fileID: 1099955218576067465, guid: 0b2c509a6f2049a24eca7b32b82bfa7c, type: 3}
+  - id: big_wave
+    prefab: {fileID: 1451149609533173156, guid: 764b8d9eb47643a01b6aee1272378e25, type: 3}
   grounds:
   - phase: house
     floor: {fileID: 21300000, guid: 7b43be2d0096f440153ba0eac1c84cf3, type: 3}
@@ -636,6 +638,9 @@ MonoBehaviour:
   laserBeam: {fileID: 716337616343177748, guid: d4ed854e270ceefb8520d3c44d290b50, type: 3}
   laserDot: {fileID: 290370143786614040, guid: c467715688ebbcff3d280cdff3dff2a5, type: 3}
   note: {fileID: 233086058647917475, guid: 983e42ed30801a539f86f82d053cdd15, type: 3}
+  jet: {fileID: 4790223015925098265, guid: 5f89dc16910fe543f023837f9de048b0, type: 3}
+  wayMark: {fileID: 3403438365983348019, guid: 39c2824e777dfe658d07ef41b02e9a39, type: 3}
+  wayCenter: {fileID: 4485915897399480245, guid: dd2382294c6d55156d4fbdc171a25b5f, type: 3}
   allowed: {r: 1, g: 1, b: 1, a: 0.6}
   forbidden: {r: 1, g: 0.25, b: 0.2, a: 0.6}
   aim: {r: 1, g: 0.45, b: 0.2, a: 0.9}
@@ -643,6 +648,8 @@ MonoBehaviour:
   movableGrowth: 0.1
   movableBeats: 1
   propPlace: {r: 0.35, g: 0.85, b: 0.45, a: 0.55}
+  wayGap: 0.42
+  centerGrip: 0.45
   splashTime: 0.2
   bombTime: 0.35
   noteTime: 1.1

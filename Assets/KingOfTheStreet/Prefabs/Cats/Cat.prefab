@@ -114,6 +114,13 @@ MonoBehaviour:
   attackTime: 0.18
   attackGrowth: 0.18
   leapTime: 0.45
+  stand: {fileID: 0}
+  thread: {fileID: 0}
+  threadOnStand: {x: 0, y: 0}
+  threadOnCat: {x: 0, y: 0}
+  beam: {fileID: 0}
+  beamTime: 1
+  hastyLean: 25
   yarn: {fileID: 4085002118173878438}
   sleep: {fileID: 4937155208883550144}
   rollDistance: 0.3

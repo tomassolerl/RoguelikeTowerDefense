@@ -230,10 +230,16 @@ namespace KingOfTheStreet.Core
         {
             if (!CanCenter(troop))
                 return false;
-            float distance = troop.Position.DistanceTo(center), most = LeashOf(troop.Data);
-            troop.Center = distance <= most ? center : Circuit.Between(troop.Position, center, most / distance);
+            troop.Center = CenterFor(troop, center);
             Reroute(troop);
             return true;
+        }
+
+        /// <summary>The nearest point to the one that the player wants that is not too far from the base.</summary>
+        public Point CenterFor(Troop troop, Point wanted)
+        {
+            float distance = troop.Position.DistanceTo(wanted), most = LeashOf(troop.Data);
+            return distance <= most ? wanted : Circuit.Between(troop.Position, wanted, most / distance);
         }
 
         private void Reroute(Troop troop)
@@ -911,13 +917,15 @@ namespace KingOfTheStreet.Core
         }
 
         /// <summary>The ones that a jet towards the first one goes through, up to the end of its range.</summary>
-        private static List<Enemy> InLine(Troop troop, Enemy first, List<Enemy> targets)
+        private List<Enemy> InLine(Troop troop, Enemy first, List<Enemy> targets)
         {
             Point from = troop.Body;
             float length = from.DistanceTo(first.Position);
             if (length <= 0f)
                 return targets;
             float x = (first.Position.X - from.X) / length, y = (first.Position.Y - from.Y) / length;
+            float reach = RangeOf(troop);
+            troop.JetEnd = new Point(from.X + x * reach, from.Y + y * reach);
             return targets.FindAll(e =>
             {
                 float dx = e.Position.X - from.X, dy = e.Position.Y - from.Y;
