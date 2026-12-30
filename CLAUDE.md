@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0 y la 0.7.1 están terminadas y en `main`. La 0.7.2, con los jefes de la Calle, está en marcha. Los del Parque y del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1 y la 0.7.2 están terminadas y en `main`. Los jefes del Parque y del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -299,16 +299,16 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 | Camión de la basura | 60 | 0,65 | Cada 10 casillas suelta una bolsa, de la que salen 2 o 3 ratones |
 | Repartidor | 42 | 1 | Cada 6 casillas deja un paquete junto al camino, que tapa la visión 8 segundos |
 | Coche con música | 45 | 0,8 | Los gatos a 2 casillas o menos atacan un 40 % más lento |
-| Peatón con paraguas | 56 | 0,8 | Abre el paraguas 3 veces, 3 segundos cada una: rebotan la mitad de los ataques |
+| Peatón con paraguas | 56 | 0,85 | Abre el paraguas 3 veces, 3 segundos cada una: rebotan la mitad de los ataques |
 
-- **Cifras:** en el encargo de Tomás, el camión iba a 0,7, el coche tenía 52 de vida y el peatón, 48. Con ellas, colocando 6 gatos de nivel 3 en buenas casillas, se superaba la Calle el 13 % de las veces con el camión, el 40 % con el repartidor, el 20 % con el coche y el 70 % con el peatón. Con las de la tabla, el 34, 39, 47 y 50 %. Con 9 gatos colocados sin fijarse, el 84, 82, 79 y 84 %, y sin límite de gatos, alrededor del 95 % con los cuatro. Tomás aceptó las de la tabla el 30/12/2026.
+- **Cifras:** en el encargo de Tomás, el camión iba a 0,7, el coche tenía 52 de vida y el peatón, 48. Con ellas, colocando 6 gatos de nivel 3 en buenas casillas, se superaba la Calle el 13 % de las veces con el camión, el 40 % con el repartidor, el 20 % con el coche y el 70 % con el peatón. Con las de la tabla, el 34, 39, 47 y 40 %. Con 9 gatos colocados sin fijarse, el 84, 82, 79 y 81 %, y sin límite de gatos, alrededor del 95 % con los cuatro. Tomás las aceptó el 30/12/2026, tras probarlas, y pidió que el peatón fuera algo más rápido y que se notara más cuánto lo frena el paraguas: pasa de 0,8 a 0,85 de velocidad y del 15 al 30 % de freno.
 - El robot aspirador, en esos mismos casos, se superaba el 92, 99 y 100 % de las veces, así que los cuatro son más difíciles que los de la Casa. Las simulaciones de cada jefe usan solo los cuatro gatos iniciales, sin Puntero Láser ni Músico, que son los que mejor responden al peatón y al coche.
 - **Camión:** los ratones tienen la vida normal de la oleada, dan Felipesos y cuentan como presas escapadas normales. Nunca llevan variante. La oleada no termina mientras quede una bolsa por abrirse.
 - **Repartidor:** hay 3 paquetes como mucho. Cada uno cae en una casilla de tierra libre pegada al camino por un lado; si no la hay, no lo deja. Mientras está, no se puede colocar ni arrastrar allí un gato, tampoco uno dormido, y el camino que tapa se pinta de rojo. A los voladores no les tapa la visión. Al debilitar al jefe, sus paquetes desaparecen al momento.
 - **Coche:** el alcance se mide desde la casilla del gato. En los que se mueven cuenta su base, no por dónde vayan. El Músico anula el efecto en los gatos a los que ayuda, y su ayuda se mantiene; «Concierto» lo anula en todos.
-- **Peatón:** abre el paraguas una vez en cada tercio del camino, nunca en las 5 últimas casillas, y mientras tanto va un 15 % más lento. Un ataque que rebota no hace daño, ni quema, ralentiza, moja o empuja, pero sí da experiencia. Las habilidades activas impactan siempre. El Puntero Láser también: es el gato pensado contra el paraguas.
+- **Peatón:** abre el paraguas una vez en cada tercio del camino, nunca en las 5 últimas casillas, y mientras tanto va un 30 % más lento. Un ataque que rebota no hace daño, ni quema, ralentiza, moja o empuja, pero sí da experiencia. Las habilidades activas impactan siempre. El Puntero Láser también: es el gato pensado contra el paraguas.
 - **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes, y ninguna partida llegó a la oleada 20, así que sus variantes no se han podido medir.
-- En partidas completas simuladas, las victorias quedan igual: del 66 al 65 % colocando bien, y el 29 % sin fijarse. Colocando sin fijarse, llega al Campo el 85 %; antes, el 93 %.
+- En partidas completas simuladas, hechas antes del último ajuste del peatón, las victorias quedan igual: del 66 al 65 % colocando bien, y el 29 % sin fijarse. Colocando sin fijarse, llega al Campo el 85 %; antes, el 93 %.
 - Los diseños son de Tomás. La sartén y la cinta de sus variantes, y el paraguas cerrado con ellas, los dibujó Claude en `Fuentes/street-variants.js`; `variantes-calle.png` las muestra. Tomás los aceptó el 30/12/2026.
 
 ### Estadísticas (0.7.0, decididas por Tomás el 30/12/2026)

@@ -453,14 +453,14 @@
       "id": "pedestrian",
       "nameKey": "enemigo.peaton",
       "health": 56,
-      "speed": 0.8,
+      "speed": 0.85,
       "reward": 10,
       "escapeCount": 1,
       "detailKey": "jefe.peaton",
       "umbrellas": 3,
       "umbrellaTime": 3,
       "umbrellaFree": 5,
-      "umbrellaSlow": 0.15,
+      "umbrellaSlow": 0.3,
       "umbrellaBounce": 0.5
     }
   ],
