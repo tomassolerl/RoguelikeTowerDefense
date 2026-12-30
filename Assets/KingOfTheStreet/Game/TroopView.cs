@@ -16,7 +16,21 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float attackGrowth = 0.18f;
         [SerializeField] private float leapTime = 0.45f;
 
+        [Header("While it is distracted")]
+        [Tooltip("The ball that it plays with. It rolls from side to side.")]
+        [SerializeField] private SpriteRenderer yarn;
+        [Tooltip("The three Z over its head, so that the player sees it from afar. They stand in for an animation.")]
+        [SerializeField] private SpriteRenderer sleep;
+        [Tooltip("Cells that the ball rolls to each side.")]
+        [SerializeField] private float rollDistance = 0.3f;
+        [Tooltip("Seconds that the ball takes to come and go.")]
+        [SerializeField] private float rollTime = 1.6f;
+        [Tooltip("Degrees that the cat leans after the ball.")]
+        [SerializeField] private float lean = 8f;
+
         private Vector3 size;
+        private Vector3 yarnPlace;
+        private Vector3 sleepPlace;
         private int level;
         private float attackLeft;
         private float leapLeft;
@@ -30,7 +44,12 @@ namespace KingOfTheStreet.Game
 
         public Sprite PictureOf(Troop troop) => troop.Level == 0 ? Plain : PictureOf(troop.Upgrades[troop.Level - 1]);
 
-        private void Awake() => size = transform.localScale;
+        private void Awake()
+        {
+            size = transform.localScale;
+            yarnPlace = yarn.transform.localPosition;
+            sleepPlace = sleep.transform.localPosition;
+        }
 
         public void Attack() => attackLeft = attackTime;
 
@@ -56,6 +75,21 @@ namespace KingOfTheStreet.Game
             attackLeft = Mathf.Max(0f, attackLeft - Time.deltaTime);
             float swing = Mathf.Sin(attackLeft / attackTime * Mathf.PI);
             transform.localScale = size * (1f + attackGrowth * swing);
+            Play(troop.IsDistracted);
+        }
+
+        private void Play(bool isDistracted)
+        {
+            yarn.gameObject.SetActive(isDistracted);
+            sleep.gameObject.SetActive(isDistracted);
+            float side = isDistracted ? Mathf.Sin(Time.time / rollTime * 2f * Mathf.PI) : 0f;
+            transform.localRotation = Quaternion.Euler(0f, 0f, -lean * side);
+            if (!isDistracted)
+                return;
+            yarn.sortingOrder = body.sortingOrder + 1;
+            yarn.transform.localPosition = yarnPlace + Vector3.right * (rollDistance * side);
+            yarn.transform.localRotation = Quaternion.Euler(0f, 0f, -150f * side);
+            sleep.transform.localPosition = sleepPlace + Vector3.up * (0.05f * Mathf.Abs(side));
         }
     }
 }

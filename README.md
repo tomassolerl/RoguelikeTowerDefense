@@ -282,6 +282,8 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 | Entrada | Acción |
 |---|---|
 | Arrastrar con el clic izquierdo | Colocar un gato desde la tienda |
+| Arrastrar un gato dormido | Moverlo a otra casilla, para que se despierte y vuelva a atacar |
+| Arrastrar un obstáculo | Moverlo a una casilla de al lado, en las oleadas 3 y 7 de cada fase. Late mientras se puede, y las casillas donde cabe se pintan de verde |
 | Clic derecho | Cancelar el arrastre |
 | Clic en un gato | Abrir su panel: valores, mejoras, venta y habilidad activa. También se ve su alcance. En rojo, el camino que le tapa la decoración |
 | U o botón de mejoras | Árbol de mejoras del gato elegido |
@@ -293,7 +295,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Botones de desarrollo
 
-Abajo a la derecha hay seis botones para probar el juego: generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
+Abajo a la derecha hay siete botones para probar el juego: dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
 
 Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 
@@ -322,12 +324,12 @@ Todo está en `Assets/KingOfTheStreet`:
 Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el juego parado.
 
 - **Pantallas:** están dentro de `Canvas`. Casi todas se guardan desactivadas: marca la casilla que hay junto a su nombre para verlas y editarlas, y desmarca `Menu` si las tapa. No importa cómo las dejes, porque el juego siempre empieza por el logo y el menú.
-- **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab.
+- **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab. El ovillo y las tres zetas del gato dormido son `Yarn` y `Sleep`, dentro de `Cat`; los dos se guardan desactivados.
 - **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las pestañas de las mejoras, una por tropa de `balance.json`. Las tarjetas del árbol de mejoras sí están en la escena.
   - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura.
   - Los dibujos de `Sprites/Interface` van en modo **Sliced** con `Pixels Per Unit Multiplier` 1. La sombra está dentro del dibujo, así que el recuadro mide unas unidades más que lo que se ve.
   - El color de detrás de cada gato se elige en `Card Colors`, en `Catalog`.
-  - Los puntos de las oleadas y sus colores están en `HUD`, y las líneas del árbol, en `Upgrades`.
+  - El aviso para mover un obstáculo es `Prop notice`, dentro de `HUD`. Los puntos de las oleadas y sus colores están en `HUD`, y las líneas del árbol, en `Upgrades`.
 - **Escenarios:** el suelo (`Ground`), la sombra de fuera de la cuadrícula (`Shade`, que `Grid mask` recorta) y la franja superior (`Top strip`) están dentro de `Board`, y la luz del atardecer (`Screen light`), dentro de la cámara. El agua, el camino, los puentes, los detalles y los adornos se crean en cada fase dentro de `Board/Map`, con los prefabs de `Prefabs/Board`. El `Order in Layer` de cada uno decide qué capa va encima.
 - **Dibujos de cada fase:** el suelo, la franja, la luz y las seis piezas del camino se eligen en `Grounds`, en el componente `Catalog` del objeto `Game`. En `Drawings`, el mismo componente relaciona cada nombre de `scenery.json` con su dibujo.
 - **Encuadre:** `Top Height` y `Shop Height`, en `HUD`, son el espacio que la cámara deja libre arriba y abajo.
@@ -353,7 +355,9 @@ En `balance.json`:
 - `minDifficulty` y `maxDifficulty` de cada fase: rango de dificultad. Un mapa que queda fuera se descarta y se genera otro.
 - `minLength` y `maxLength` de cada fase: longitud mínima y máxima del camino.
 - `scenery` de cada fase: qué obstáculos (`props`) y cuántos, cuántos lagos, la probabilidad de que haya un río (`riverChance`) y el mínimo de casillas útiles para el gato flotador (`minWaterSpots`). El `id` de cada obstáculo es el que tiene su prefab en `Catalog`.
-- `run.generation`: versión de los mapas y las oleadas, que cada seed lleva delante. Súbela al cambiar algo que dé otra partida con la misma seed. Una prueba avisa.
+- `run.propMoveWaves`: oleadas de cada fase en las que se puede mover un obstáculo.
+- `distraction` de cada fase: en cuántas oleadas se distraen gatos (`minWaves` y `maxWaves`), desde cuál (`firstWave`), qué parte de la oleada ha salido ya (`minMoment` y `maxMoment`) y cuántos pueden estar distraídos a la vez (`maxCats`).
+- `run.generation`: versión de los mapas, las oleadas y las distracciones, que cada seed lleva delante. Súbela al cambiar algo que dé otra partida con la misma seed. Una prueba avisa.
 - Para una fase con un mapa siempre igual, usa `route`, una lista de esquinas, con `water` y `props`:
   - `water`: rectángulos de agua, desde su casilla inferior izquierda.
   - `props`: obstáculos, con su `id` y su casilla.

@@ -102,6 +102,34 @@
       "value": "Siguiente oleada en {0}"
     },
     {
+      "key": "hud.gato_distraido",
+      "value": "Un gato se ha dormido: arrástralo a otra casilla"
+    },
+    {
+      "key": "dormido.titulo",
+      "value": "¡Un gato se ha dormido!"
+    },
+    {
+      "key": "dormido.detalle",
+      "value": "Mientras duerme no ataca ni usa su habilidad.\nArrástralo a otra casilla libre para despertarlo."
+    },
+    {
+      "key": "dormido.entendido",
+      "value": "Entendido"
+    },
+    {
+      "key": "obstaculo.titulo",
+      "value": "Puedes mover un obstáculo"
+    },
+    {
+      "key": "obstaculo.detalle",
+      "value": "Arrastra uno a una casilla libre de las que lo rodean. El camino no cambia."
+    },
+    {
+      "key": "obstaculo.omitir",
+      "value": "Omitir"
+    },
+    {
       "key": "velocidad.parado",
       "value": "Parado"
     },
@@ -172,6 +200,10 @@
     {
       "key": "desarrollo.dinero",
       "value": "+{0} Felipesos"
+    },
+    {
+      "key": "desarrollo.distraer",
+      "value": "Dormir a un gato"
     },
     {
       "key": "desarrollo.otro_mapa",

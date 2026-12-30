@@ -56,6 +56,8 @@ namespace KingOfTheStreet.Core
         public float burstInterval;
         /// <summary>In cells: how close a pushed enemy has to come to another one to bump into it.</summary>
         public float bumpDistance;
+        /// <summary>The waves of each phase, counting from 1, in which the player may move one prop.</summary>
+        public int[] propMoveWaves;
 
         /// <summary>
         /// Version of the maps and waves, which every seed carries. Raise it when a change in the rules or in this file gives
@@ -337,9 +339,27 @@ namespace KingOfTheStreet.Core
         public EnemyWeight[] enemies;
         /// <summary>The troops with this many upgrades hit harder: see <see cref="WaveData.boost"/>. The player is not told about it.</summary>
         public int boostLevel;
+        /// <summary>Null for a phase in which no cat gets distracted.</summary>
+        public DistractionData distraction;
         public WaveData[] waves;
         /// <summary>One of these, chosen at random, closes the last wave. The run is lost if it escapes.</summary>
         public string[] bosses;
+    }
+
+    /// <summary>How often the cats of a phase get distracted. See <see cref="Distraction"/>.</summary>
+    [Serializable]
+    public sealed class DistractionData
+    {
+        /// <summary>Fewest and most waves of the phase in which it happens.</summary>
+        public int minWaves;
+        public int maxWaves;
+        /// <summary>The first wave in which it can happen, counting from 1.</summary>
+        public int firstWave;
+        /// <summary>From 0 to 1: how much of the wave has come out by then, at least and at most.</summary>
+        public float minMoment;
+        public float maxMoment;
+        /// <summary>Most cats distracted at once. Zero means that it never happens.</summary>
+        public int maxCats;
     }
 
     [Serializable]

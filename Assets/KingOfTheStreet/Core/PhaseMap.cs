@@ -13,7 +13,7 @@ namespace KingOfTheStreet.Core
         public Route Route { get; }
         /// <summary>It can include cells of the road, which crosses it on a bridge.</summary>
         public IReadOnlyCollection<Cell> Water => water;
-        public IReadOnlyList<PropData> Props { get; }
+        public IReadOnlyList<PropData> Props { get; private set; }
 
         /// <summary>From 0 to 1: of the road that the cats could reach from any free cell, how much the props hide.</summary>
         public float Hidden { get; private set; }
@@ -23,7 +23,7 @@ namespace KingOfTheStreet.Core
         public float Fold { get; private set; }
         /// <summary>
         /// The higher, the harder. A shorter road, more of it hidden and fewer turns raise it. One point is worth about 1 %
-        /// of the health of the enemies. The README explains where the weights come from.
+        /// of the health of the enemies. The README explains where the weights come from. It stays the same when a prop moves.
         /// </summary>
         public float Difficulty { get; private set; }
         /// <summary>Cells where a water troop has at least two cells of road beside it.</summary>
@@ -100,6 +100,21 @@ namespace KingOfTheStreet.Core
             !Route.Contains(cell) &&
             !props.Contains(cell) &&
             water.Contains(cell) == troop.onWater;
+
+        /// <summary>Whether a prop fits in the cell, whatever troop stands there.</summary>
+        internal bool AllowsProp(Cell cell) =>
+            IsInside(cell) && !Route.Contains(cell) && !props.Contains(cell) && !water.Contains(cell);
+
+        /// <summary>The prop keeps its place in <see cref="Props"/>.</summary>
+        internal void MoveProp(int index, Cell cell)
+        {
+            // A new list, because that of a fixed road belongs to the data of the phase.
+            var moved = new List<PropData>(Props);
+            props.Remove(moved[index].cell);
+            props.Add(cell);
+            moved[index] = new PropData { id = moved[index].id, cell = cell };
+            Props = moved;
+        }
 
         /// <summary>Whether the map has the kind of ground that the troop needs.</summary>
         public bool Suits(TroopData troop) => !troop.onWater || water.Count > 0;
