@@ -13,6 +13,8 @@ namespace KingOfTheStreet.Core
         public VariantData[] variants;
         public PatternData[] patterns;
         public PhaseData[] phases;
+        /// <summary>What comes after the last phase, if the player goes on.</summary>
+        public EndlessData endless;
         public AbilityData[] abilities;
 
         public TroopData Troop(string id) =>
@@ -402,6 +404,67 @@ namespace KingOfTheStreet.Core
         public float variantPower;
         /// <summary>Money for clearing the wave.</summary>
         public int reward;
+    }
+
+    /// <summary>
+    /// The endless mode. Its waves are not listed: each one is worked out from the first, and there is no last one.
+    /// </summary>
+    [Serializable]
+    public sealed class EndlessData
+    {
+        /// <summary>Its map and its enemies. It has no waves, bosses or distractions of its own.</summary>
+        public PhaseData phase;
+        public WaveData firstWave;
+        /// <summary>Added to the points of each wave after the first. There is no limit.</summary>
+        public float morePoints;
+        /// <summary>Multiplies the health of the enemies from one wave to the next.</summary>
+        public float healthGrowth;
+        /// <summary>Multiplies the time between enemies from one wave to the next, so that large waves do not last forever.</summary>
+        public float intervalGrowth;
+        /// <summary>A boss closes one of this many waves...</summary>
+        public int bossEvery;
+        /// <summary>...until this one, counting from 1. From then on, it closes one of <see cref="lateBossEvery"/>.</summary>
+        public int lateBossFrom;
+        public int lateBossEvery;
+        /// <summary>Multiplies the health of the bosses, on top of that of the wave.</summary>
+        public float bossHealth;
+        public NapData naps;
+
+        /// <param name="index">Starts at zero.</param>
+        public WaveData WaveAt(int index) => new WaveData
+        {
+            points = firstWave.points + (int)Math.Round(morePoints * index),
+            spawnInterval = firstWave.spawnInterval * (float)Math.Pow(intervalGrowth, index),
+            health = firstWave.health * (float)Math.Pow(healthGrowth, index),
+            boost = firstWave.boost,
+            variantChance = firstWave.variantChance,
+            variantPower = firstWave.variantPower,
+            reward = firstWave.reward
+        };
+
+        /// <param name="index">Starts at zero.</param>
+        public bool HasBoss(int index) => (index + 1) % (index + 1 <= lateBossFrom ? bossEvery : lateBossEvery) == 0;
+    }
+
+    /// <summary>How the cats fall asleep in the endless mode. See <see cref="Naps"/>.</summary>
+    [Serializable]
+    public sealed class NapData
+    {
+        /// <summary>From 0 to 1: the most cats asleep at once, of all that are on the map.</summary>
+        public float maxShare;
+        /// <summary>Most cats that fall asleep at the same moment.</summary>
+        public int maxCats;
+        /// <summary>Fewest and most moments in a row, before a long rest.</summary>
+        public int minMoments;
+        public int maxMoments;
+        /// <summary>One more of them after each time that this many waves go by.</summary>
+        public int wavesPerMoment;
+        /// <summary>Seconds between the moments in a row.</summary>
+        public float minGap;
+        public float maxGap;
+        /// <summary>Seconds without anyone falling asleep, before the first ones and after each row.</summary>
+        public float minRest;
+        public float maxRest;
     }
 
     /// <summary>A rectangle of cells, from its lower left corner.</summary>

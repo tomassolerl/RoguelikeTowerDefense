@@ -121,7 +121,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
 - **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
 
-### Modo libre (0.5.0, decidido por Tomás el 30/12/2026; sin programar)
+### Modo libre (0.5.0, decidido por Tomás el 30/12/2026)
 
 - Al ganar la fase 4 la victoria queda guardada y el jugador elige entre terminar o seguir, en el Campo de noche. Si sigue, recupera lo gastado en gatos, y empieza en pausa para que se prepare a su ritmo.
 - Las presas escapadas no vuelven a 0.
@@ -130,6 +130,11 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Pueden llegar a estar dormidos a la vez el 75 % de los gatos, pero no se duermen de golpe: a ratos caen 2 juntos, unos segundos después 1, y luego pasan un minuto o dos sin que caiga ninguno.
 - El récord es la oleada en la que se pierde.
 - No se gana experiencia, igual que al jugar con una seed.
+- En el juego se llama «Modo infinito». Faltan el mapa de noche, que de momento es el del Campo, y guardar el récord y la victoria.
+- Valores provisionales, en `endless`, en `balance.json`: 40 enemigos en la oleada 1 y 5 más en cada una; la vida sube un 5,5 % por oleada, y empieza en la mitad que en la última del Campo; los jefes tienen el doble de vida que les daría la oleada, y cada una paga 500 Felipesos.
+- Provisional: los gatos se duermen en rachas de 2 o 3 momentos, con 3 a 8 segundos entre ellos y 1 o 2 gatos en cada uno. Después descansan de 60 a 120 segundos. Cada 10 oleadas, las rachas tienen un momento más. Solo cuenta el tiempo de oleada.
+- Provisional: los obstáculos se mueven solo en las oleadas 3 y 7, como en una fase.
+- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 42, a los 47 minutos a velocidad lenta, y uno de cada diez pasa de la 53. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 22; colocando sin fijarse, antes de la 14.
 
 ### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
 

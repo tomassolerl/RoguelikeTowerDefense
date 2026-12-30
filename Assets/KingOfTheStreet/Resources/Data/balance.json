@@ -360,5 +360,30 @@
         { "points": 96, "spawnInterval": 0.45, "health": 184.6, "boost": 15, "variantChance": 0.6, "variantPower": 1.4, "reward": 900 }
       ]
     }
-  ]
+  ],
+  "endless": {
+    "phase": {
+      "id": "countryside",
+      "nameKey": "fase.infinito",
+      "minDifficulty": 55,
+      "maxDifficulty": 63,
+      "minLength": 26,
+      "maxLength": 42,
+      "scenery": { "props": ["tree"], "minProps": 8, "maxProps": 14, "minLakes": 1, "maxLakes": 2, "riverChance": 0.5, "minWaterSpots": 6 },
+      "enemies": [
+        { "enemy": "mouse", "weight": 60 },
+        { "enemy": "bird", "weight": 40 }
+      ],
+      "boostLevel": 5
+    },
+    "firstWave": { "points": 40, "spawnInterval": 0.45, "health": 90, "boost": 15, "variantChance": 0.6, "variantPower": 1.4, "reward": 500 },
+    "morePoints": 5,
+    "healthGrowth": 1.055,
+    "intervalGrowth": 0.98,
+    "bossEvery": 10,
+    "lateBossFrom": 50,
+    "lateBossEvery": 5,
+    "bossHealth": 2,
+    "naps": { "maxShare": 0.75, "maxCats": 2, "minMoments": 2, "maxMoments": 3, "wavesPerMoment": 10, "minGap": 3, "maxGap": 8, "minRest": 60, "maxRest": 120 }
+  }
 }

@@ -28,6 +28,12 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--endless"))
+        {
+            Bots.ReportEndless(LoadGame, 100);
+            return 0;
+        }
+
         if (args.Contains("--career"))
         {
             Bots.ReportCareer(LoadGame);

@@ -427,6 +427,14 @@ Cada oleada se genera al empezar, con la semilla de la partida. Todo se configur
 - `boostLevel` de cada fase y `boost` de cada oleada: los gatos con al menos `boostLevel` mejoras multiplican su daño por `boost`. Los demás hacen su daño normal, así que todo golpe quita vida.
 - `bosses` de cada fase: jefes que pueden cerrar la última oleada. Si el jefe llega a la comida, se pierde la partida.
 
+El modo infinito está en `endless`. Sus oleadas no se escriben una a una: salen de `firstWave`.
+
+- `phase`: su mapa y sus enemigos, con los mismos campos que una fase.
+- `morePoints`: puntos que se suman en cada oleada. No hay tope.
+- `healthGrowth` e `intervalGrowth`: lo que se multiplican, de una oleada a la siguiente, la vida y el tiempo entre enemigos.
+- `bossEvery`, `lateBossFrom` y `lateBossEvery`: cada cuántas oleadas sale un jefe, hasta cuál, y cada cuántas desde ahí. Se elige entre los de todas las fases. `bossHealth` multiplica su vida.
+- `naps`: cómo se duermen los gatos. `maxShare` es la parte que puede estar dormida a la vez; `minMoments` y `maxMoments`, cuántas veces seguidas se duerme alguno, con `minGap` a `maxGap` segundos entre ellas; `minRest` y `maxRest`, los segundos de descanso. Cada `wavesPerMoment` oleadas hay una vez más.
+
 ## Probar las reglas sin Unity
 
 Hace falta el SDK de .NET 8 o posterior.
@@ -438,6 +446,7 @@ dotnet run -c Release --project Tools/CoreTests -- --balance "All four"
 dotnet run -c Release --project Tools/CoreTests -- --experience
 dotnet run -c Release --project Tools/CoreTests -- --maps
 dotnet run -c Release --project Tools/CoreTests -- --career
+dotnet run -c Release --project Tools/CoreTests -- --endless
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El séptimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran.
