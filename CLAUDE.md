@@ -565,7 +565,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.1** | Pendiente. 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio ya pedidos están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
@@ -630,6 +630,13 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 **Antes de la 0.8.5**
 
 - Los detalles de la historia y de las escenas entre fases. Los definirá Tomás.
+
+**Para la revisión del equilibrio de la 1.0**
+
+Pedido por Tomás el 31/12/2026, tras probar el juego. No se cambia nada antes de esa versión; faltan las cifras.
+
+- El lanza piedras gana experiencia muy despacio en comparación con los demás gatos.
+- Los patos van demasiado rápido, porque no se les puede ralentizar: tienen que ir algo más lentos.
 
 **Sin fecha**
 
