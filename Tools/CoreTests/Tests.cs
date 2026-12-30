@@ -717,10 +717,15 @@ internal static class Tests
     public static void EveryCommonEnemyHasAPictureOfEachVariant()
     {
         GameData data = Program.LoadGame();
-        foreach (string enemy in data.phases.SelectMany(p => p.enemies).Select(e => e.enemy).Distinct())
-            foreach (VariantData variant in data.variants.Where(v => string.IsNullOrEmpty(v.enemy) || v.enemy == enemy))
-                True(Program.HasSprite(enemy + "_" + variant.id), "no picture of " + enemy + "_" + variant.id);
         string scene = Program.SceneAndPrefabs();
+        foreach (EnemyData enemy in data.CommonEnemies())
+        {
+            True(scene.Contains("value: " + enemy.id + "\n"), "no prefab of " + enemy.id);
+            // The mice of a trench coat look like any other.
+            string picture = enemy.id == "coat_mouse" ? "mouse" : enemy.id;
+            foreach (string sprite in data.VariantsOf(enemy).Select(v => picture + "_" + v.id).Prepend(picture))
+                True(Program.HasSprite(sprite) && scene.Contains(Program.GuidOf(sprite)), "no picture of " + sprite + " in the prefabs");
+        }
         foreach (EnemyData boss in data.Bosses())
         {
             True(scene.Contains("value: " + boss.id + "\n"), "no prefab of " + boss.id);
@@ -753,9 +758,31 @@ internal static class Tests
                 {
                     List<Spawn> spawns = WaveGenerator.Create(data, phase, wave, new Random(seed), new Random(seed));
                     int common = wave == phase.waves.Length - 1 ? spawns.Count - 1 : spawns.Count;
-                    Equal(phase.waves[wave].points, spawns.Take(common).Sum(s => s.Variant?.points ?? 1), "points");
+                    Equal(phase.waves[wave].points, PointsOf(spawns.Take(common)), "points");
                 }
     }
+
+    /// <summary>The ones of a flock come one after another, and count as one.</summary>
+    private static List<Spawn> Appearances(IEnumerable<Spawn> wave)
+    {
+        var first = new List<Spawn>();
+        int left = 0;
+        foreach (Spawn spawn in wave)
+        {
+            if (left == 0)
+            {
+                first.Add(spawn);
+                left = Math.Max(1, spawn.Enemy.flock);
+            }
+            else
+                True(spawn.Enemy == first.Last().Enemy && spawn.Variant == first.Last().Variant, "a flock with different enemies");
+            left--;
+        }
+        Equal(0, left, "enemies that a flock lacks");
+        return first;
+    }
+
+    private static int PointsOf(IEnumerable<Spawn> wave) => Appearances(wave).Sum(s => s.Enemy.Points + (s.Variant?.points ?? 1) - 1);
 
     public static void VariantsChangeHealthAndSpeed()
     {
@@ -794,13 +821,14 @@ internal static class Tests
         for (int seed = 0; seed < 50; seed++)
             foreach (PhaseData phase in data.phases)
                 True(WaveGenerator.Create(data, phase, 8, new Random(seed), new Random(seed))
-                    .All(s => s.Variant == null || !s.Variant.fliesHigh || s.Enemy.id == "bird"), "something else flies high");
+                    .All(s => s.Variant == null || !s.Variant.fliesHigh || new[] { "bird", "pigeon", "duck", "hen" }.Contains(s.Enemy.id)), "something else flies high");
     }
 
     private static GameSession WithHighFlyers(GameData data)
     {
         data.variants = new[] { new VariantData { id = "high", fliesHigh = true, health = 1, speed = 1, size = 1, points = 1 } };
         data.phases[0].waves[0].variantChance = 1;
+        data.phases[0].highShare = 1;
         return new GameSession(data, 1);
     }
 
@@ -4317,9 +4345,9 @@ internal static class Tests
         foreach (EnemyData enemy in data.CommonEnemies())
             Equal(seen.Where(s => s.Key.StartsWith(enemy.id + "/")).Sum(s => s.Value), statistics.WeakenedOf(enemy), "all of " + enemy.id);
         True(new[] { "mouse/", "mouse/tough", "mouse/fast", "bird/", "bird/high" }.All(seen.ContainsKey), "too few kinds: " + string.Join(" ", seen.Keys));
-        Equal("mouse bird", string.Join(" ", data.CommonEnemies().Select(e => e.id)), "common enemies");
+        Equal("mouse bird trench_coat coat_mouse pigeon hamster duck vole hen chick", string.Join(" ", data.CommonEnemies().Select(e => e.id)), "common enemies");
         Equal("robot_vacuum poodle mop toy_car garbage_truck courier loud_car pedestrian crow kid bulldog dog_catcher wolf scarecrow tractor bear", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
-        Equal("tough fast; tough fast high", string.Join("; ", data.CommonEnemies().Select(e => string.Join(" ", data.VariantsOf(e).Select(v => v.id)))), "variants");
+        Equal("tough fast; tough fast high; tough fast; ; tough fast high; tough fast; tough fast high; tough fast; tough fast high; ", string.Join("; ", data.CommonEnemies().Select(e => string.Join(" ", data.VariantsOf(e).Select(v => v.id)))), "variants");
     }
 
     public static void TheEndlessModeCountsForTheStatistics()

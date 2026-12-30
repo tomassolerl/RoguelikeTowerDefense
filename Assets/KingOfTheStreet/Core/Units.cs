@@ -16,10 +16,15 @@ namespace KingOfTheStreet.Core
         public bool FliesHigh => Variant != null && Variant.fliesHigh || IsFlying;
         /// <summary>Whether it is a boss that flies high for a while. What it already had goes on.</summary>
         public bool IsFlying => flightLeft > 0f;
-        public bool IsSlowed => slowLeft > 0f;
+        public bool IsSlowed => slowLeft > 0f && slow > 0f;
+        /// <summary>Whether it is under the ground. Nothing hits it, but what it already had goes on.</summary>
+        public bool IsUnderground => burrowLeft > 0f;
+        /// <summary>From 0 to 1: how fast it rolls, between the start and the most that it gets to.</summary>
+        public float Roll => Data.rollSpeed > 0f ? Math.Min(1f, rolled / Data.rollTime) : 0f;
         internal float CurrentSpeed => IsLifted || IsStanding ? 0f : WalkingSpeed;
         /// <summary>The same, even if it is standing still now.</summary>
-        internal float WalkingSpeed => Speed * (IsHurried ? 1f + hurry : 1f) * (HasLostPot ? 1f + Data.potHaste : 1f) * (IsDashing || IsGreeting ? Data.dashSpeed : 1f) * (1f + (RageGrowth - 1f) * Rage) *
+        internal float WalkingSpeed => Speed * (IsHurried ? 1f + hurry : 1f) * (HasLostPot ? 1f + Data.potHaste : 1f) * (IsDashing || IsGreeting ? Data.dashSpeed : 1f) *
+            (Data.rollSpeed > 0f ? 1f + (Data.rollSpeed / Data.speed - 1f) * Roll : 1f) * (1f + (RageGrowth - 1f) * Rage) *
             (HasUmbrella ? 1f - Data.umbrellaSlow : 1f) * (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
         /// <summary>Whether it is running, as some bosses do. What slows it down also slows its run.</summary>
         public bool IsDashing => dashLeft > 0f;
@@ -83,6 +88,15 @@ namespace KingOfTheStreet.Core
         private float liftWait;
         private float liftTime;
         internal float PushWait;
+        /// <summary>Cells from the start of the road where it goes under the ground, and where it lays its egg. Out of reach once it has done it, or if it never does.</summary>
+        internal float BurrowAt = float.MaxValue;
+        internal float EggAt = float.MaxValue;
+        /// <summary>When it went under the ground, in the time of the session.</summary>
+        internal float BurrowedAt;
+        /// <summary>Cells that it still has to cover under the ground.</summary>
+        private float burrowLeft;
+        /// <summary>Seconds that it has rolled since the last hit.</summary>
+        private float rolled;
         /// <summary>What it does along the road, if it is a boss that does something.</summary>
         internal readonly BossPlan Plan;
         private float dashLeft;
@@ -117,6 +131,29 @@ namespace KingOfTheStreet.Core
             Speed = spawn.Speed;
             Position = position;
         }
+
+        internal void Burrow(float now)
+        {
+            BurrowAt = float.MaxValue;
+            BurrowedAt = now;
+            burrowLeft = Data.burrowLength;
+        }
+
+        /// <summary>Goes forward. Returns whether it comes out of the ground now.</summary>
+        internal bool Walk(float seconds)
+        {
+            float step = CurrentSpeed * seconds;
+            Distance += step;
+            // One that rolls starts again when something holds it.
+            rolled = step > 0f ? rolled + seconds : 0f;
+            if (!IsUnderground)
+                return false;
+            burrowLeft -= step;
+            return !IsUnderground;
+        }
+
+        /// <summary>A hit stops its roll, and it starts again. What hurts little by little does not.</summary>
+        internal void StopRoll() => rolled = 0f;
 
         internal void Dash() => dashLeft = Data.dashTime;
 
@@ -156,13 +193,22 @@ namespace KingOfTheStreet.Core
         /// <summary>Whether a usual attack that lands now does nothing to it. Each attack asks once.</summary>
         internal bool Deflects() => HasUmbrella && Plan != null && Plan.Random.NextDouble() < Data.umbrellaBounce;
 
-        /// <summary>Slowness does not add up: the strongest one stays, and each hit starts the time again.</summary>
-        internal void Slow(float amount, float seconds, float damagePerSecond, int level)
+        /// <summary>
+        /// Slowness does not add up: the strongest one stays, and each hit starts the time again. One that nothing slows
+        /// down still takes the damage of it. Returns whether it slows it down.
+        /// </summary>
+        internal bool Slow(float amount, float seconds, float damagePerSecond, int level)
         {
-            slowLevel = IsSlowed ? Math.Max(slowLevel, level) : level;
-            slow = IsSlowed ? Math.Max(slow, amount) : amount;
-            slowDamage = IsSlowed ? Math.Max(slowDamage, damagePerSecond) : damagePerSecond;
+            if (Data.slippery)
+                amount = 0f;
+            if (amount <= 0f && damagePerSecond <= 0f)
+                return false;
+            bool isOn = slowLeft > 0f;
+            slowLevel = isOn ? Math.Max(slowLevel, level) : level;
+            slow = isOn ? Math.Max(slow, amount) : amount;
+            slowDamage = isOn ? Math.Max(slowDamage, damagePerSecond) : damagePerSecond;
             slowLeft = Math.Max(slowLeft, seconds);
+            return amount > 0f;
         }
 
         /// <summary>Burns do not add up either.</summary>
@@ -173,11 +219,14 @@ namespace KingOfTheStreet.Core
             burnLeft = Math.Max(burnLeft, seconds);
         }
 
-        /// <summary>Being wet does not add up either.</summary>
-        internal void Wet(float bonus, float seconds)
+        /// <summary>Being wet does not add up either. Returns whether it gets wet.</summary>
+        internal bool Wet(float bonus, float seconds)
         {
+            if (Data.slippery)
+                return false;
             wet = IsWet ? Math.Max(wet, bonus) : bonus;
             wetLeft = Math.Max(wetLeft, seconds);
+            return true;
         }
 
         /// <param name="share">From 0 to 1: the speed that it loses.</param>
@@ -213,7 +262,7 @@ namespace KingOfTheStreet.Core
         /// <summary>Returns the damage that the slowness and the burn do to its health meanwhile.</summary>
         internal float PassTime(float seconds)
         {
-            float damage = (IsSlowed ? Boosted(slowDamage * seconds, slowLevel) : 0f) +
+            float damage = (slowLeft > 0f ? Boosted(slowDamage * seconds, slowLevel) : 0f) +
                 (IsBurning ? Boosted(burn * seconds, burnLevel) : 0f);
             slowLeft = Math.Max(0f, slowLeft - seconds);
             burnLeft = Math.Max(0f, burnLeft - seconds);
@@ -375,6 +424,8 @@ namespace KingOfTheStreet.Core
         public Point Position { get; internal set; }
         /// <summary>Whether it comes from an ability.</summary>
         public bool IsAbility => Ability != null;
+        /// <summary>When it started, in the time of the session.</summary>
+        internal float Born;
         /// <summary>Cells from the start of the road.</summary>
         internal float Distance;
         /// <summary>Where it stops.</summary>
@@ -493,12 +544,34 @@ namespace KingOfTheStreet.Core
             touched.Add(hit);
         }
 
-        internal void Touch(Enemy enemy)
+        /// <summary>Returns false only if the enemy steps on it now and nothing slows it down. If it does not hurt it either, it leaves the stain as it was.</summary>
+        internal bool Touch(Enemy enemy)
         {
             if (TargetsLeft == 0 || Position.DistanceTo(enemy.Position) > Source.stainRadius || !touched.Add(enemy))
-                return;
-            TargetsLeft--;
-            enemy.Slow(Source.slow, Source.slowTime, Source.slowDamage, Source.Level);
+                return true;
+            bool slowed = enemy.Slow(Source.slow, Source.slowTime, Source.slowDamage, Source.Level);
+            if (slowed || Source.slowDamage > 0f)
+                TargetsLeft--;
+            return slowed;
+        }
+    }
+
+    /// <summary>What a common enemy lays on the road. Nothing can hit it, and after a while another enemy comes out of it.</summary>
+    public sealed class Egg
+    {
+        public Point Position { get; }
+        /// <summary>Seconds until it opens.</summary>
+        public float TimeLeft { get; internal set; }
+        /// <summary>Cells from the start of the road.</summary>
+        internal readonly float Distance;
+        internal readonly string Inside;
+
+        internal Egg(Enemy hen)
+        {
+            Position = hen.Position;
+            Distance = hen.Distance;
+            Inside = hen.Data.eggEnemy;
+            TimeLeft = hen.Data.eggTime;
         }
     }
 }

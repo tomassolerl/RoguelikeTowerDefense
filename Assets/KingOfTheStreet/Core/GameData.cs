@@ -27,21 +27,26 @@ namespace KingOfTheStreet.Core
         public int OrderOf(string phase) =>
             endless?.phase != null && endless.phase.id == phase ? phases.Length : Array.FindIndex(phases, p => p.id == phase);
 
-        /// <summary>The enemies that come in the waves of any phase, bosses aside.</summary>
+        public PhaseData Phase(string id) =>
+            Array.Find(phases, p => p.id == id) ?? throw new ArgumentException("Unknown phase: " + id);
+
+        /// <summary>The enemies of the waves of any phase, bosses aside, and the ones that come out of them.</summary>
         public EnemyData[] CommonEnemies()
         {
-            bool Comes(PhaseData phase, EnemyData enemy) => Array.Exists(phase.enemies, e => e.enemy == enemy.id);
-            return Array.FindAll(enemies, e => Array.Exists(phases, p => Comes(p, e)) || endless?.phase != null && Comes(endless.phase, e));
+            bool Comes(EnemyData enemy) => Array.Exists(phases, p => p.enemies != null && Array.Exists(p.enemies, e => e.enemy == enemy.id));
+            return Array.FindAll(enemies, e => Comes(e) || Array.Exists(enemies, from => Comes(from) && (from.insideEnemy == e.id || from.eggEnemy == e.id)));
         }
 
         /// <summary>The bosses of all phases.</summary>
         public EnemyData[] Bosses() => Array.FindAll(enemies, e => Array.Exists(phases, p => Array.IndexOf(p.bosses, e.id) >= 0));
 
         /// <summary>The special kinds of a common enemy.</summary>
-        public VariantData[] VariantsOf(EnemyData enemy) => Array.FindAll(variants, v => string.IsNullOrEmpty(v.enemy) || v.enemy == enemy.id);
+        public VariantData[] VariantsOf(EnemyData enemy) => enemy.neverVariant
+            ? new VariantData[0]
+            : Array.FindAll(variants, v => v.IsForAll || Array.IndexOf(v.enemies, enemy.id) >= 0);
 
         /// <summary>The special kinds that a boss can be in the endless mode. None of them flies high.</summary>
-        public VariantData[] BossVariants() => Array.FindAll(variants, v => string.IsNullOrEmpty(v.enemy) && !v.fliesHigh);
+        public VariantData[] BossVariants() => Array.FindAll(variants, v => v.IsForAll && !v.fliesHigh);
 
         /// <summary>Null when the troop has no active ability.</summary>
         public AbilityData AbilityOf(TroopData troop) => string.IsNullOrEmpty(troop.ability)
@@ -417,8 +422,49 @@ namespace KingOfTheStreet.Core
         public float speed;
         public int reward;
         public int escapeCount;
-        /// <summary>Code of a line that says what it does. Only the bosses need it.</summary>
+        /// <summary>Code of a line that says what it does, for the notice of the first time that it comes. Empty for no notice.</summary>
         public string detailKey;
+
+        // What some common enemies do. Zero in all of them for an enemy that only walks.
+
+        /// <summary>How much of a wave it takes up, with all that comes with it. Zero and one are the same.</summary>
+        public int points;
+        /// <summary>How many come together, all as the same variant. Zero and one are the same.</summary>
+        public int flock;
+        /// <summary>Seconds between one of them and the next.</summary>
+        public float flockGap;
+        /// <summary>It never comes as a variant.</summary>
+        public bool neverVariant;
+
+        /// <summary>The enemies that come out when it is weakened, never as a variant, and how many.</summary>
+        public string insideEnemy;
+        public int inside;
+        /// <summary>In cells: how far apart they come out.</summary>
+        public float insideGap;
+
+        /// <summary>Cells per second once it has rolled for <see cref="rollTime"/> without a hit. It starts at <see cref="speed"/>. Zero if it does not roll.</summary>
+        public float rollSpeed;
+        /// <summary>Seconds.</summary>
+        public float rollTime;
+
+        /// <summary>Nothing slows it down or wets it. All the damage and the rest of the effects are as usual.</summary>
+        public bool slippery;
+
+        /// <summary>In cells: how far it goes under the ground, once, from a point that comes from the seed. Meanwhile, nothing hits it.</summary>
+        public float burrowLength;
+        /// <summary>In cells: the last stretch of the road, in which it is never under the ground.</summary>
+        public float burrowFree;
+
+        /// <summary>What hatches from the egg that it lays once, never as a variant. Empty if it lays none.</summary>
+        public string eggEnemy;
+        /// <summary>Seconds until it hatches.</summary>
+        public float eggTime;
+        /// <summary>From 0 to 1: the part of the road where it lays it, at a point that comes from the seed.</summary>
+        public float eggFrom;
+        public float eggTo;
+
+        /// <summary>At least 1.</summary>
+        public int Points => Math.Max(1, points);
 
         // What the bosses do. Zero in all of them for an enemy that only walks.
 
@@ -541,8 +587,8 @@ namespace KingOfTheStreet.Core
         public string id;
         /// <summary>Code of its name in Resources/Texts. It receives that of the enemy.</summary>
         public string nameKey;
-        /// <summary>The only enemy that has it. Empty means that all of them do.</summary>
-        public string enemy;
+        /// <summary>The only enemies that have it. Empty means that all of them do.</summary>
+        public string[] enemies;
         /// <summary>Troops need <see cref="TroopData.reachesHigh"/> to hit it.</summary>
         public bool fliesHigh;
         /// <summary>Multiplies the health of the enemy.</summary>
@@ -551,8 +597,10 @@ namespace KingOfTheStreet.Core
         public float speed;
         /// <summary>Multiplies the size of its picture.</summary>
         public float size;
-        /// <summary>How much of the wave it takes up. A plain enemy takes 1.</summary>
+        /// <summary>How much of the wave it takes up if the plain enemy takes 1. The rest is added to <see cref="EnemyData.points"/>.</summary>
         public int points;
+
+        public bool IsForAll => enemies == null || enemies.Length == 0;
     }
 
     /// <summary>A way for a group of enemies to come out. Times are multiples of the wave's spawnInterval.</summary>
@@ -560,13 +608,14 @@ namespace KingOfTheStreet.Core
     public sealed class PatternData
     {
         public string id;
+        /// <summary>In points of the wave.</summary>
         public int minSize;
         public int maxSize;
-        /// <summary>Between one enemy and the next.</summary>
+        /// <summary>Between one enemy and the next, for each of its points.</summary>
         public float gap;
         /// <summary>Before the next group.</summary>
         public float pause;
-        /// <summary>Whether each enemy is chosen on its own. Otherwise, the whole group is equal.</summary>
+        /// <summary>Whether any enemies come together. Otherwise, all of the group are the same one, though not the same variant.</summary>
         public bool mixed;
     }
 
@@ -592,8 +641,12 @@ namespace KingOfTheStreet.Core
         public Area[] water;
         /// <summary>Only for a fixed road: things that take up a cell and hide what is behind them.</summary>
         public PropData[] props;
-        /// <summary>The common enemies that can come, and how often.</summary>
+        /// <summary>Its own common enemies, and how often each one comes compared with the others.</summary>
         public EnemyWeight[] enemies;
+        /// <summary>From which phases the enemies of each wave come. Empty means that all of them are its own.</summary>
+        public PhaseShare[] mix;
+        /// <summary>From 0 to 1: how many of the variants fly high, among the enemies that can.</summary>
+        public float highShare;
         /// <summary>The troops with this many upgrades hit harder: see <see cref="WaveData.boost"/>. The player is not told about it.</summary>
         public int boostLevel;
         /// <summary>Null for a phase in which no cat gets distracted.</summary>
@@ -601,6 +654,15 @@ namespace KingOfTheStreet.Core
         public WaveData[] waves;
         /// <summary>One of these, chosen at random, closes the last wave. The run is lost if it escapes.</summary>
         public string[] bosses;
+    }
+
+    /// <summary>What part of the enemies of a wave are the own ones of a phase. A flock counts as one.</summary>
+    [Serializable]
+    public sealed class PhaseShare
+    {
+        public string phase;
+        /// <summary>Compared with the others.</summary>
+        public int share;
     }
 
     /// <summary>How often the cats of a phase get distracted. See <see cref="Distraction"/>.</summary>
@@ -622,7 +684,7 @@ namespace KingOfTheStreet.Core
     [Serializable]
     public sealed class WaveData
     {
-        /// <summary>What the wave adds up to: 1 for each plain enemy, and more for the hardest variants.</summary>
+        /// <summary>What the wave adds up to: 1 for each plain enemy, and more for the hardest variants and for the ones that bring others. See <see cref="EnemyData.points"/>.</summary>
         public int points;
         /// <summary>Usual seconds between enemies. The pattern of each group changes it.</summary>
         public float spawnInterval;
