@@ -13,12 +13,21 @@ namespace KingOfTheStreet.Core
         public float MaxHealth { get; }
         /// <summary>Cells per second, while nothing slows it down.</summary>
         public float Speed { get; }
-        public bool FliesHigh => Variant != null && Variant.fliesHigh;
+        public bool FliesHigh => Variant != null && Variant.fliesHigh || IsFlying;
+        /// <summary>Whether it is a boss that flies high for a while. What it already had goes on.</summary>
+        public bool IsFlying => flightLeft > 0f;
         public bool IsSlowed => slowLeft > 0f;
-        internal float CurrentSpeed => IsLifted ? 0f : Speed * (IsDashing ? Data.dashSpeed : 1f) *
+        internal float CurrentSpeed => IsLifted ? 0f : Speed * (IsDashing || IsGreeting ? Data.dashSpeed : 1f) * (1f + (RageGrowth - 1f) * Rage) *
             (HasUmbrella ? 1f - Data.umbrellaSlow : 1f) * (IsSlowed ? 1f - slow : 1f) * (IsStopped ? 1f - stop : 1f);
         /// <summary>Whether it is running, as some bosses do. What slows it down also slows its run.</summary>
         public bool IsDashing => dashLeft > 0f;
+        /// <summary>Whether it is running towards a cat, to greet it. What slows it down also slows its run.</summary>
+        public bool IsGreeting => Greeted != null;
+        /// <summary>From 0 to 1: how angry it is, if losing health makes it faster.</summary>
+        public float Rage => Data.rageSpeed > 0f ? 1f - Health / MaxHealth : 0f;
+        private float RageGrowth => Data.rageSpeed > 0f ? Data.rageSpeed / Data.speed : 1f;
+        /// <summary>The cat that it carries. Null for none.</summary>
+        public Troop Caught { get; internal set; }
         /// <summary>Whether its umbrella is open. Then it goes slower, and some of the usual attacks bounce off it.</summary>
         public bool HasUmbrella => umbrellaLeft > 0f;
         /// <summary>Whether any troop hurts it more than usual.</summary>
@@ -66,6 +75,14 @@ namespace KingOfTheStreet.Core
         internal readonly BossPlan Plan;
         private float dashLeft;
         private float umbrellaLeft;
+        private float flightLeft;
+        /// <summary>The cat towards which it runs, and where on the road that cat is.</summary>
+        internal Troop Greeted;
+        internal float GreetedAt;
+        /// <summary>How many it has made step aside.</summary>
+        internal int Greetings;
+        /// <summary>Seconds until the cat that it carries escapes.</summary>
+        internal float CaughtLeft;
 
         /// <param name="plan">Null for one that only walks.</param>
         internal Enemy(Spawn spawn, Point position, BossPlan plan = null)
@@ -82,6 +99,8 @@ namespace KingOfTheStreet.Core
         }
 
         internal void Dash() => dashLeft = Data.dashTime;
+
+        internal void Fly() => flightLeft = Data.flightTime;
 
         internal void OpenUmbrella() => umbrellaLeft = Data.umbrellaTime;
 
@@ -154,6 +173,7 @@ namespace KingOfTheStreet.Core
             stopLeft = Math.Max(0f, stopLeft - seconds);
             dashLeft = Math.Max(0f, dashLeft - seconds);
             umbrellaLeft = Math.Max(0f, umbrellaLeft - seconds);
+            flightLeft = Math.Max(0f, flightLeft - seconds);
             liftWait = Math.Max(0f, liftWait - seconds);
             if (IsLifted)
             {
@@ -176,6 +196,10 @@ namespace KingOfTheStreet.Core
         public Cell Cell { get; internal set; }
         /// <summary>It does not attack until the player moves it.</summary>
         public bool IsDistracted { get; private set; }
+        /// <summary>A boss carries it. Until it is back in its cell, which nobody can take, it does nothing and the player cannot change it.</summary>
+        public bool IsCaught { get; private set; }
+        /// <summary>Whether it is awake and in its place.</summary>
+        public bool IsAtWork => !IsDistracted && !IsCaught;
         /// <summary>The last wave of the phase in which it fell asleep. Negative for none.</summary>
         internal int SleptInWave { get; private set; } = -1;
         /// <summary>Seconds before it can fall asleep again, in the endless mode.</summary>
@@ -255,6 +279,15 @@ namespace KingOfTheStreet.Core
             RestLeft = rest;
             Beams.Clear();
         }
+
+        internal void BeCaught()
+        {
+            IsCaught = true;
+            ShotsLeft = 0;
+            Beams.Clear();
+        }
+
+        internal void BeFreed() => IsCaught = false;
 
         internal void Add(UpgradeData upgrade)
         {

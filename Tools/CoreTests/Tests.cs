@@ -650,7 +650,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("8 1ee793297bb51aca", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("9 988b4c7c5174e304", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -1964,7 +1964,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("8 82425dbff0c8476c", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
+        Equal("9 65cf15b652e1a723", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()
@@ -2306,7 +2306,7 @@ internal static class Tests
     {
         GameData data = Program.LoadGame(), before = Program.LoadGame();
         Equal("garbage_truck courier loud_car pedestrian", string.Join(" ", data.phases[1].bosses), "bosses of the street");
-        Equal("robot_vacuum", string.Join(" ", data.phases.Skip(2).SelectMany(p => p.bosses).Distinct()), "bosses of the other phases");
+        Equal("robot_vacuum", string.Join(" ", data.phases.Skip(3).SelectMany(p => p.bosses).Distinct()), "bosses of the other phases");
         CheckBosses(data, before, 1);
     }
 
@@ -2347,6 +2347,393 @@ internal static class Tests
             }
             Equal(WaveGenerator.Create(data, data.phases[phase], 9, new SeededRandom(1), new SeededRandom(seed, phase, 10, 0)).Last().Enemy.id, string.Join(" ", bosses), "boss");
         }
+    }
+
+    public static void TheBossOfTheParkComesFromTheSeedAndChangesNothingElse()
+    {
+        GameData data = Program.LoadGame(), before = Program.LoadGame();
+        Equal("crow kid bulldog dog_catcher", string.Join(" ", data.phases[2].bosses), "bosses of the park");
+        CheckBosses(data, before, 2);
+    }
+
+    private static EnemyData Crow() => new EnemyData { flights = 3, flightTime = 2, flightFree = 5 };
+    private static EnemyData Kid(int most = 3) => new EnemyData { dashSpeed = 2.5f, greetings = most, greetFrom = 2, greetFree = 5, greetSkips = new[] { "melee", "bowling" } };
+    private static EnemyData Bulldog() => new EnemyData { rageSpeed = 1.6f };
+    private static EnemyData Catcher() => new EnemyData { catches = 3, catchTime = 4 };
+
+    public static void TheCrowFliesOnceInEachThirdAndNeverAtTheEnd()
+    {
+        var places = new HashSet<string>();
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            string Flights()
+            {
+                var session = new GameSession(WithBoss(Crow()), seed);
+                Enemy boss = WaitForBoss(session);
+                var starts = new List<float>();
+                float time = 0;
+                bool was = false;
+                while (!session.IsOver)
+                {
+                    session.Advance(GameSession.Step);
+                    Equal(boss.IsFlying, boss.FliesHigh, "high");
+                    if (boss.IsFlying && !was)
+                        starts.Add(boss.Distance);
+                    if (boss.IsFlying)
+                    {
+                        time += GameSession.Step;
+                        True(boss.Distance <= 15.1f, "it flies near the food, at " + boss.Distance);
+                    }
+                    was = boss.IsFlying;
+                }
+                Equal(3, starts.Count, "flights");
+                // The food is on the cell 20.
+                for (int i = 0; i < 3; i++)
+                    True(starts[i] >= 20 * i / 3f - 0.05f && starts[i] <= 20 * (i + 1) / 3f, "one in each third: " + string.Join(" ", starts));
+                Near(6, time, 0.1f, "seconds");
+                return string.Join(" ", starts);
+            }
+            string first = Flights();
+            Equal(first, Flights(), "the same seed");
+            places.Add(first);
+        }
+        True(places.Count > 35, "the seed does not change the places");
+    }
+
+    public static void OnlyWhatReachesHighHitsTheCrowInTheAir()
+    {
+        foreach (string id in new[] { "melee", "slower", "thrower", "bowling", "laser" })
+        {
+            GameData data = With(Alone(WithBoss(Crow())), Bowling(), Laser());
+            data.enemies[1].flights = 1;
+            data.enemies[1].flightTime = 5;
+            TroopData type = data.Troop(id);
+            type.reachesHigh = id == "thrower" || id == "laser";
+            type.damage = 1;
+            type.stainTargets = id == "slower" ? 4 : 0;
+            (type.stainRadius, type.stainTime) = (0.5f, 6);
+            type.range = 30;
+            var session = new GameSession(data, 1);
+            session.PlaceTroop(type, new Cell(18, 4));
+            Enemy boss = WaitForBoss(session);
+            RunUntil(session, () => boss.IsFlying);
+            float health = boss.Health;
+            // What was already in the air when it took off does not hit it either.
+            float last = health;
+            bool wasSlow = boss.IsSlowed, slowed = false;
+            RunUntil(session, () =>
+            {
+                if (!boss.IsFlying)
+                    return true;
+                last = boss.Health;
+                slowed |= boss.IsSlowed && !wasSlow;
+                wasSlow = boss.IsSlowed;
+                return false;
+            });
+            Equal(type.reachesHigh, last < health, id + " hits it in the air");
+            True(!slowed, id + " slows it in the air");
+            health = boss.Health;
+            RunUntil(session, () => boss.Distance > 17.5f);
+            True(boss.Health < health, id + " does not hit it on the ground");
+        }
+    }
+
+    public static void WhatTheCrowAlreadyHasGoesOnInTheAir()
+    {
+        GameData data = Alone(WithBoss(Crow()));
+        var session = new GameSession(data, 1);
+        Enemy boss = WaitForBoss(session);
+        boss.Burn(10, 1000, 0);
+        boss.Slow(0.5f, 1000, 0, 0);
+        RunUntil(session, () => boss.IsFlying);
+        float health = boss.Health, distance = boss.Distance;
+        session.Advance(1);
+        Near(10, health - boss.Health, 0.5f, "burn");
+        Near(0.4f, boss.Distance - distance, 0.02f, "speed");
+    }
+
+    public static void AbilitiesHitTheCrowInTheAirOnlyIfTheCatReachesHigh()
+    {
+        GameData game = Program.LoadGame();
+        foreach (AbilityData real in game.abilities.Where(a => a.damage > 0 && a.aim != AbilityData.AimRoad || a.aim == AbilityData.AimEveryone))
+            foreach (bool high in new[] { false, true })
+            {
+                GameData data = Alone(WithBoss(Crow()));
+                data.abilities = new[] { real };
+                data.troops = new[] { new TroopData { id = "cat", cost = 10, damage = 5, attackInterval = 1000, range = 0, target = "first", projectileSpeed = 30,
+                    reachesHigh = high, ability = real.id, liftTime = 1, liftInterval = 5 } };
+                var session = new GameSession(data, 1);
+                Troop cat = session.PlaceTroop(data.Troop("cat"), new Cell(0, 0));
+                Enemy boss = WaitForBoss(session);
+                RunUntil(session, () => boss.IsFlying);
+                float health = boss.Health;
+                session.UseAbility(cat, boss.Position);
+                session.Advance(1);
+                Equal(high, boss.Health < health, real.id);
+            }
+    }
+
+    public static void TheChildRunsToTheCatsAndTheyStepAside()
+    {
+        GameData data = With(Alone(WithBoss(Kid())), Kite());
+        var session = new GameSession(data, 1);
+        session.AddMoney(1000);
+        Troop thrower = session.PlaceTroop(data.Troop("thrower"), new Cell(6, 4)), away = session.PlaceTroop(data.Troop("thrower"), new Cell(8, 3));
+        Troop kite = session.PlaceTroop(data.Troop("kite"), new Cell(11, 6));
+        Point center = kite.Center;
+        session.DistractOne();
+        Troop asleep = session.Troops.Single(t => t.IsDistracted);
+        thrower.AbilityWait = 1000;
+        Enemy boss = WaitForBoss(session);
+        var moves = new List<(Troop troop, Point from, float at)>();
+        session.TroopShoved += (t, from) => moves.Add((t, from, boss.Distance));
+        // The road starts outside the grid, so the cell 6 is at 7.
+        RunUntil(session, () => boss.IsGreeting);
+        Near(5, boss.Distance, 0.05f, "where it starts to run");
+        float from = boss.Distance;
+        session.Advance(0.5f);
+        Near(0.8f * 2.5f * 0.5f, boss.Distance - from, 0.05f, "how fast");
+        boss.Slow(0.5f, 0.2f, 0, 0);
+        from = boss.Distance;
+        session.Advance(0.2f);
+        Near(0.8f * 2.5f * 0.5f * 0.2f, boss.Distance - from, 0.03f, "how fast while something slows it");
+        RunUntil(session, () => moves.Count == 1);
+        Near(7, boss.Distance, 0.05f, "where it stops");
+        True(!boss.IsGreeting, "it goes on running");
+        Equal(new Cell(6, 3), thrower.Cell, "the side comes before the corners");
+        RunUntil(session, () => session.IsOver);
+        Equal(2, moves.Count, "cats that step aside");
+        Equal(new Cell(8, 3), away.Cell, "one that does not touch the road");
+        Equal(new Cell(11, 7), kite.Cell, "the base of one that flies");
+        Near(center.Y + 1, kite.Center.Y, 0.01f, "its way moves with it");
+        True(asleep.IsDistracted, "it woke up");
+        True(thrower.AbilityWait > 900, "the wait of its ability");
+    }
+
+    public static void ACatStepsAsideToACornerOnlyWithoutASideAndNeverWithoutRoom()
+    {
+        foreach (bool full in new[] { false, true })
+        {
+            GameData data = Alone(WithBoss(Kid()));
+            data.phases[0].props = new[] { new PropData { id = "tree", cell = new Cell(6, 3) }, new PropData { id = "tree", cell = new Cell(5, 3) } };
+            data.phases[0].water = new[] { new Area { x = 7, y = 3, width = full ? 1 : 0, height = full ? 1 : 0 } };
+            var session = new GameSession(data, 1);
+            Troop cat = session.PlaceTroop(data.Troop("thrower"), new Cell(6, 4));
+            Enemy boss = WaitForBoss(session);
+            bool ran = false;
+            RunUntil(session, () =>
+            {
+                ran |= boss.IsGreeting;
+                return session.IsOver;
+            });
+            Equal(!full, ran, "it runs");
+            Equal(full ? new Cell(6, 4) : new Cell(7, 3), cat.Cell, "its cell");
+        }
+    }
+
+    public static void TheChildGreetsThreeCatsAtMostAndNobodyNearTheFood()
+    {
+        GameData data = Alone(WithBoss(Kid()));
+        var session = new GameSession(data, 1);
+        session.AddMoney(10000);
+        for (int x = 1; x < 20; x += 3)
+            session.PlaceTroop(data.Troop("thrower"), new Cell(x, 4));
+        var moved = new List<Troop>();
+        session.TroopShoved += (t, from) => moved.Add(t);
+        RunUntil(session, () => session.IsOver);
+        Equal("3 3", moved.Count + " " + moved.Distinct().Count(), "cats");
+
+        // The food is at 20, so nobody beyond 15, which is the cell 14.
+        foreach (int x in new[] { 14, 15 })
+        {
+            session = new GameSession(Alone(WithBoss(Kid())), 1);
+            Troop cat = session.PlaceTroop(data.Troop("thrower"), new Cell(x, 4));
+            RunUntil(session, () => session.IsOver);
+            Equal(x == 14, cat.Cell.y != 4, "the one in the cell " + x + " steps aside");
+        }
+    }
+
+    public static void TheChildStopsRunningIfTheCatIsNotThereAnyMore()
+    {
+        GameData data = Alone(WithBoss(Kid()));
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("thrower"), new Cell(8, 4));
+        Enemy boss = WaitForBoss(session);
+        RunUntil(session, () => boss.IsGreeting);
+        True(session.Sell(cat), "it cannot be sold");
+        session.Advance(2 * GameSession.Step);
+        True(!boss.IsGreeting && boss.CurrentSpeed == boss.Speed, "it runs to nobody");
+    }
+
+    /// <summary>In the real game, with cats of every kind.</summary>
+    public static void OnTheRealMapsTheChildOnlyMovesTheCatsItShould()
+    {
+        GameData data = Program.LoadWithNewCats();
+        data.phases[2].distraction = null;
+        data.Enemy("kid").health = 1e9f;
+        data.Enemy("kid").greetings = 100;
+        var moved = new HashSet<string>();
+        for (int seed = 1; seed <= 60; seed++)
+        {
+            GameSession session = AtTheParkBoss(data, seed, "kid");
+            session.TroopShoved += (troop, from) =>
+            {
+                moved.Add(troop.Type.id);
+                Cell cell = troop.Cell;
+                True(cell.x >= 0 && cell.x < 20 && cell.y >= 0 && cell.y < 12, "outside the grid");
+                True(!session.Map.Water.Contains(cell) && !session.Route.Contains(cell) && !session.Map.Props.Any(p => p.cell.Equals(cell)), "on something else");
+                True(session.Route.Beside(cell) == null, "beside the road again");
+                True(Math.Max(Math.Abs(cell.x - from.X), Math.Abs(cell.y - from.Y)) == 1, "too far");
+                Equal(session.Troops.Count, session.Troops.Select(t => t.Cell).Distinct().Count(), "two in the same cell");
+            };
+            RunUntil(session, () => session.IsOver);
+        }
+        Equal("kite_cat laser_cat music_cat sick_cat stone_cat ufo_cat", string.Join(" ", moved.OrderBy(m => m)), "types that it moves");
+    }
+
+    private static GameSession AtTheParkBoss(GameData data, int seed, string boss)
+    {
+        data.run.maxEscaped = int.MaxValue;
+        var session = new GameSession(data, seed) { OnlyBoss = boss };
+        for (int i = 0; i < 2; i++)
+        {
+            session.SkipPhase();
+            session.StartNextPhase();
+        }
+        session.AddMoney(1000000);
+        var random = new Random(seed);
+        for (int i = 0; i < 150; i++)
+            session.PlaceTroop(data.troops[i % data.troops.Length], new Cell(random.Next(20), random.Next(12)));
+        session.SkipToBossWave();
+        return session;
+    }
+
+    public static void TheBulldogRunsFasterTheLessHealthItHas()
+    {
+        GameData data = Alone(WithBoss(Bulldog()));
+        var session = new GameSession(data, 1);
+        Enemy boss = WaitForBoss(session);
+        foreach ((float left, float speed) in new[] { (1f, 0.8f), (0.75f, 1f), (0.5f, 1.2f), (0.25f, 1.4f), (0.001f, 1.6f) })
+        {
+            boss.Health = boss.MaxHealth * left;
+            float from = boss.Distance;
+            session.Advance(1);
+            Near(speed, boss.Distance - from, 0.02f, "speed with " + left);
+        }
+        boss.Slow(0.5f, 10, 0, 0);
+        float before = boss.Distance;
+        session.Advance(1);
+        Near(0.8f, boss.Distance - before, 0.02f, "while something slows it");
+    }
+
+    public static void TheCatcherTakesACatForAWhileAndItGoesBack()
+    {
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            GameData data = With(Alone(WithBoss(Catcher())), Kite());
+            data.phases[0].water = new[] { new Area { x = 0, y = 6, width = 20, height = 1 } };
+            data.abilities = new[] { new AbilityData { id = "all", aim = AbilityData.AimEveryone, cooldown = 1 } };
+            data.Troop("thrower").ability = "all";
+            var session = new GameSession(data, seed);
+            session.AddMoney(10000);
+            for (int x = 0; x < 20; x++)
+            {
+                session.PlaceTroop(data.Troop(x % 5 == 4 ? "kite" : "thrower"), new Cell(x, 4));
+                session.PlaceTroop(data.Troop("float"), new Cell(x, 6));
+            }
+            Troop sleeper = session.Troops.First(t => t.Type.id == "thrower" && t.Cell.x == 6);
+            sleeper.FallAsleep(0);
+            Enemy boss = WaitForBoss(session);
+            var cells = session.Troops.ToDictionary(t => t, t => t.Cell);
+            var caught = new List<(Troop cat, float at)>();
+            float time = 0, taken = 0;
+            session.TroopCaught += (b, t) =>
+            {
+                True(session.Troops.Count(c => c.IsCaught) == 1 && b.Caught == t && boss == b, "one at a time");
+                True(t.Type.id == "thrower" && t != sleeper, "it takes a " + t.Type.id);
+                Near(b.Position.X, t.Cell.x, 0.51f, "beside it");
+                caught.Add((t, b.Distance));
+                taken = time;
+            };
+            session.TroopFreed += (b, t) =>
+            {
+                Equal(cells[t], t.Cell, "its cell");
+                True(!t.IsCaught && b.Caught == null, "still caught");
+                Near(4, time - taken, 0.05f, "seconds");
+            };
+            session.TroopAttacked += t => True(!t.IsCaught, "it attacks from the net");
+            for (; !session.IsOver; time += GameSession.Step)
+            {
+                session.Advance(GameSession.Step);
+                Troop inside = session.Troops.FirstOrDefault(t => t.IsCaught);
+                if (inside == null)
+                    continue;
+                inside.AbilityWait = 0;
+                True(!session.Sell(inside) && !session.CanChange(inside) && !session.CanUseAbility(inside) && !session.CanMove(inside), "the player can use it");
+                True(!session.CanPlace(data.Troop("melee"), inside.Cell), "its cell is free");
+            }
+            Equal("3 3", caught.Count + " " + caught.Select(c => c.cat).Distinct().Count(), "cats");
+            for (int i = 0; i < 3; i++)
+                True(caught[i].at >= 20 * i / 3f - 0.05f && caught[i].at <= 20 * (i + 1) / 3f + 1.5f, "one in each third: " + string.Join(" ", caught.Select(c => c.at)));
+            True(session.Troops.All(t => !t.IsCaught && t.Cell.Equals(cells[t])), "somebody is not back");
+        }
+    }
+
+    public static void ACaughtCatNeitherHelpsNorUpgradesAndIsBackAtOnceWithoutTheCatcher()
+    {
+        foreach (string end in new[] { "weakened", "skip wave", "skip phase", "last wave" })
+        {
+            GameData data = With(Alone(WithBoss(Catcher())), Music());
+            data.Troop("music").upgrades = new[] { new UpgradeData { tier = 1, branch = "", cost = 0, experience = 1, changes = new StatChange[0] } };
+            var session = new GameSession(data, 1) { AllUnlocked = true };
+            session.AddMoney(1000);
+            // Only it is beside the road, and it is wherever the boss looks for a cat.
+            for (int x = 0; x < 20; x++)
+                session.PlaceTroop(data.Troop("music"), new Cell(x, 4));
+            Troop other = session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
+            Enemy boss = WaitForBoss(session);
+            RunUntil(session, () => boss.Caught != null);
+            Troop cat = boss.Caught;
+            other.Cell = new Cell(cat.Cell.x, 3);
+            Cell cell = cat.Cell;
+            True(!session.Helps(cat, other), "it plays from the net");
+            True(!session.Upgrade(cat, data.Troop("music").upgrades[0]), "it can be upgraded");
+            if (end == "skip wave")
+                session.SkipToBossWave();
+            else if (end == "skip phase")
+                session.SkipPhase();
+            else
+            {
+                boss.Health = 0.1f;
+                boss.Burn(10, 1, 0);
+                session.Advance(GameSession.Step);
+                Equal(SessionState.Won, session.State, "the wave and the phase end");
+            }
+            True(!cat.IsCaught && cat.Cell.Equals(cell) && session.Troops.Contains(cat), "not back after: " + end);
+        }
+    }
+
+    public static void OnTheRealMapsEveryCaughtCatIsBackWhenTheWaveEnds()
+    {
+        GameData data = Program.LoadWithNewCats();
+        int caught = 0;
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            GameSession session = AtTheParkBoss(data, seed, "dog_catcher");
+            var cells = session.Troops.ToDictionary(t => t, t => t.Cell);
+            session.TroopCaught += (boss, cat) =>
+            {
+                caught++;
+                True(!cat.Type.onWater && !cat.Type.flies && !cat.IsDistracted && session.Route.Beside(cat.Cell) != null, "it takes a " + cat.Type.id);
+            };
+            session.StateChanged += state =>
+            {
+                if (state != SessionState.Fighting)
+                    True(session.Troops.All(t => !t.IsCaught && (t.Cell.Equals(cells[t]))), "somebody is not back");
+            };
+            RunUntil(session, () => session.State == SessionState.PhaseCleared || session.IsOver);
+        }
+        True(caught > 20, "too few to tell: " + caught);
     }
 
     private static EnemyData Truck() => new EnemyData { bagEvery = 6, bagEnemy = "mouse", minBag = 2, maxBag = 3, bagGap = 0.4f };
@@ -3516,7 +3903,7 @@ internal static class Tests
             Equal(seen.Where(s => s.Key.StartsWith(enemy.id + "/")).Sum(s => s.Value), statistics.WeakenedOf(enemy), "all of " + enemy.id);
         True(new[] { "mouse/", "mouse/tough", "mouse/fast", "bird/", "bird/high" }.All(seen.ContainsKey), "too few kinds: " + string.Join(" ", seen.Keys));
         Equal("mouse bird", string.Join(" ", data.CommonEnemies().Select(e => e.id)), "common enemies");
-        Equal("robot_vacuum poodle mop toy_car garbage_truck courier loud_car pedestrian", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
+        Equal("robot_vacuum poodle mop toy_car garbage_truck courier loud_car pedestrian crow kid bulldog dog_catcher", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
         Equal("tough fast; tough fast high", string.Join("; ", data.CommonEnemies().Select(e => string.Join(" ", data.VariantsOf(e).Select(v => v.id)))), "variants");
     }
 

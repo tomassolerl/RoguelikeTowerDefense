@@ -17,13 +17,17 @@ namespace KingOfTheStreet.Core
         private readonly Queue<(float place, int size)> bags = new Queue<(float, int)>();
         private readonly Queue<float> parcels = new Queue<float>();
         private readonly Queue<float> umbrellas = new Queue<float>();
+        private readonly Queue<float> flights = new Queue<float>();
+        private readonly Queue<float> catches = new Queue<float>();
 
         /// <summary>To choose who is affected.</summary>
         internal Random Random { get; }
-        /// <summary>The troops that it has already tried to move.</summary>
+        /// <summary>The troops that it has already tried to move, has greeted or has caught.</summary>
         internal readonly HashSet<Troop> Passed = new HashSet<Troop>();
         /// <summary>How many it has put to sleep. The ones that wake up count too.</summary>
         internal int Slept;
+        /// <summary>Whether it takes the next cat that it goes by.</summary>
+        internal bool WantsCat;
 
         /// <param name="troops">How many there are on the map.</param>
         internal BossPlan(Spawn boss, Route route, int troops, Random random)
@@ -54,6 +58,8 @@ namespace KingOfTheStreet.Core
                 for (float place = data.parcelEvery; place < route.Goal; place += data.parcelEvery)
                     parcels.Enqueue(place);
             Spread(umbrellas, data.umbrellas, boss.Speed * (1f - data.umbrellaSlow) * data.umbrellaTime, data.umbrellaFree, route, places);
+            Spread(flights, data.flights, boss.Speed * data.flightTime, data.flightFree, route, places);
+            Spread(catches, data.catches, boss.Speed * data.catchTime, 0f, route, places);
         }
 
         /// <summary>One place in each equal part of the road, with room to finish in it and before the last stretch.</summary>
@@ -75,6 +81,10 @@ namespace KingOfTheStreet.Core
         internal bool DashesAt(float distance) => Passes(dashes, distance);
 
         internal bool OpensAt(float distance) => Passes(umbrellas, distance);
+
+        internal bool FliesAt(float distance) => Passes(flights, distance);
+
+        internal bool CatchesAt(float distance) => Passes(catches, distance);
 
         internal bool LeavesParcelAt(float distance) => Passes(parcels, distance);
 

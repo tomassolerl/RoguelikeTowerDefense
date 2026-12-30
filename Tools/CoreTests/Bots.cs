@@ -55,6 +55,10 @@ internal static class Bots
         public bool GoesOn;
         /// <summary>If set, it goes straight to the endless mode with this money, as with the buttons of development.</summary>
         public int StartsWith;
+        /// <summary>To compare: no common enemy flies high.</summary>
+        public bool NoHighFlyers;
+        /// <summary>It only uses cells that touch the road.</summary>
+        public bool BesideRoad;
         /// <summary>If set, it leaves when it clears this phase, counting from 1.</summary>
         public int LastPhase;
     }
@@ -231,10 +235,13 @@ internal static class Bots
     /// <summary>How hard each boss of a phase is: the same runs, with each of them in turn.</summary>
     /// <param name="runs">Of each way of playing.</param>
     /// <param name="phase">Counting from 1.</param>
-    public static void ReportBosses(Func<GameData> load, int runs, int phase)
+    /// <param name="filter">Only these ways of playing, by their whole names, with | between them.</param>
+    /// <param name="cats">Instead of the usual number of cats of the phase, to compare it with another one. Zero for the usual one.</param>
+    /// <param name="onlyBoss">Only the boss can end the run, so that every run gets to it.</param>
+    public static void ReportBosses(Func<GameData> load, int runs, int phase, string filter, int cats, bool onlyBoss)
     {
         // The ones that sometimes win tell more than the ones that always or never do. Each phase asks for one more upgrade.
-        int tier = phase + 1, few = 3 + 2 * phase;
+        int tier = phase + 1, few = cats > 0 ? cats : 3 + 2 * phase;
         foreach (Player player in new[]
         {
             new Player { Name = $"good cells, {few - 1} cats", Choices = 5, MaxTroops = few - 1 },
@@ -243,10 +250,14 @@ internal static class Bots
             new Player { Name = $"careless cells, {few + 2} cats, moves them after 15 s", Choices = 60, MaxTroops = few + 2, Reaction = 15 },
             new Player { Name = $"careless cells, {few + 2} cats, never moves them", Choices = 60, MaxTroops = few + 2, Reaction = float.MaxValue },
             new Player { Name = "careless cells", Choices = 60 },
-            new Player { Name = "good cells", Choices = 5 }
-        })
+            new Player { Name = "good cells", Choices = 5 },
+            new Player { Name = "careless cells, no cat that reaches high", Choices = 60, Buys = new[] { "basic_cat", "float_cat", "sick_cat" }, NoHighFlyers = true },
+            new Player { Name = $"careless cells, {few + 2} cats, no cat that reaches high", Choices = 60, MaxTroops = few + 2, Buys = new[] { "basic_cat", "float_cat", "sick_cat" }, NoHighFlyers = true },
+            new Player { Name = $"beside the road, {few + 2} cats, none that a child leaves alone", Choices = 60, MaxTroops = few + 2, Buys = new[] { "stone_cat", "sick_cat" }, BesideRoad = true },
+            new Player { Name = $"beside the road, {few + 2} cats", Choices = 60, MaxTroops = few + 2, BesideRoad = true }
+        }.Where(p => filter == "" || filter.Split('|').Contains(p.Name)))
         {
-            player.Buys = AllFour;
+            player.Buys ??= AllFour;
             player.Tier = tier;
             player.Branches = "abc";
             player.LastPhase = phase;
@@ -259,6 +270,14 @@ internal static class Bots
                 {
                     GameData data = load();
                     data.phases[phase - 1].bosses = new[] { boss };
+                    if (onlyBoss)
+                    {
+                        data.run.maxEscaped = int.MaxValue;
+                        foreach (PhaseData before in data.phases.Take(phase - 1))
+                            before.bosses = new[] { "mouse" };
+                    }
+                    if (player.NoHighFlyers)
+                        data.variants = data.variants.Where(v => !v.fliesHigh).ToArray();
                     results[seed] = Play(data, player, seed, null);
                 });
                 // The runs that end before are the same with all of them.
@@ -504,7 +523,7 @@ internal static class Bots
                 if (time < player.Reaction)
                     continue;
                 distracted.Remove(troop);
-                List<Cell> cells = BestCells(data, session, troop.Type, player.Choices);
+                List<Cell> cells = BestCells(data, session, troop.Type, player);
                 if (cells.Count > 0)
                 {
                     session.MoveTroop(troop, cells[random.Next(cells.Count)]);
@@ -558,7 +577,7 @@ internal static class Bots
             if (session.Troops.Count < player.UpgradesFrom)
                 return true;
             var options = session.Troops.Select((troop, i) => (troop, upgrade: Next(session, troop, player, i)))
-                .Where(n => n.upgrade != null).OrderByDescending(n => n.troop.Level).ToList();
+                .Where(n => n.upgrade != null && !n.troop.IsCaught).OrderByDescending(n => n.troop.Level).ToList();
             if (player.Spreads > 0 && session.PhaseIndex == 3)
             {
                 // Everyone goes up together, the last one first.
@@ -622,15 +641,15 @@ internal static class Bots
     }
 
     /// <summary>The free cells that reach most road.</summary>
-    private static List<Cell> BestCells(GameData data, GameSession session, TroopData type, int count) =>
+    private static List<Cell> BestCells(GameData data, GameSession session, TroopData type, Player player) =>
         (from x in Enumerable.Range(0, data.run.gridWidth)
          from y in Enumerable.Range(0, data.run.gridHeight)
          let cell = new Cell(x, y)
-         where session.CanPlace(type, cell)
+         where session.CanPlace(type, cell) && (!player.BesideRoad || session.Route.Beside(cell) != null)
          let covered = Worth(session, type, cell)
          where covered > 0
          orderby covered descending
-         select cell).Take(count).ToList();
+         select cell).Take(player.Choices).ToList();
 
     /// <summary>Cells of road that it reaches from there or, if it helps others, how many of them.</summary>
     private static float Worth(GameSession session, TroopData type, Cell cell)
@@ -725,7 +744,7 @@ internal static class Bots
             }
             if (!session.CanAfford(type))
                 return false;
-            List<Cell> best = BestCells(data, session, type, player.Choices);
+            List<Cell> best = BestCells(data, session, type, player);
             turn++;
             // There is no cell for it, such as a water troop on a map without water.
             if (best.Count == 0)

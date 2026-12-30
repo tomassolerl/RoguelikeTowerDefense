@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1 y la 0.7.2 están terminadas y en `main`. Los jefes del Parque y del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2 y la 0.7.3 están terminadas y en `main`. Los jefes del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -42,8 +42,8 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 |---|---|---|---|
 | 1 | Casa | Plano, pocos obstáculos | Robot aspirador, caniche, fregona, coche teledirigido |
 | 2 | Calle | Decoración que tapa la visión | Camión de la basura, repartidor, coche con música, peatón con paraguas |
-| 3 | Parque | Elementos naturales, como agua, y algunos obstáculos | De momento, el robot aspirador. Ejemplos del GDD: perro, niño jugando |
-| 4 | Campo | Decoración y elementos naturales | Igual. Ejemplos: lobo, cazador |
+| 3 | Parque | Elementos naturales, como agua, y algunos obstáculos | Cuervo, niño, bulldog, señor de la perrera |
+| 4 | Campo | Decoración y elementos naturales | De momento, el robot aspirador. Ejemplos del GDD: lobo, cazador |
 | Libre | Campo de noche | Mapa nuevo, oleadas infinitas | Sin definir |
 
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
@@ -103,7 +103,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - El jefe de cada fase y los momentos de su efecto también dependen de la seed, con su propia secuencia. A qué gatos afecta depende también de los que haya en el mapa.
-- La seed lleva su versión delante, como `8-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `9-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -268,9 +268,9 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión, de 1 casilla de ancho y 12 de daño, que atraviesa a todos los que estén en línea.
 - **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, hace 60 de daño, moja a todos y los empuja 4 casillas, o 1 al jefe, cada 40 s. No alcanza a los pájaros altos.
 
-### Jefes (0.7.1 y 0.7.2, decididos por Tomás el 30/12/2026)
+### Jefes (0.7.1, 0.7.2 y 0.7.3, decididos por Tomás el 30/12/2026)
 
-- Cada fase tendrá 4 jefes, 16 en total, con un efecto propio cada uno. Están los 4 de la Casa y los 4 de la Calle. Los del Parque y el Campo los definirá Tomás, y hasta entonces sale en ellas el robot aspirador.
+- Cada fase tendrá 4 jefes, 16 en total, con un efecto propio cada uno. Están los 4 de la Casa, los 4 de la Calle y los 4 del Parque. Los del Campo los definirá Tomás, y hasta entonces sale en él el robot aspirador.
 - También habrá al menos 6 enemigos comunes nuevos, con las mismas variantes que los ratones y los pájaros. Los definirá Tomás.
 - Los diseños están en `Design/Jefes`. `Fuentes/bosses.js` tiene los dibujos en SVG, y `Fuentes/variants.js`, la sartén y la cinta de sus variantes, que dibujó Claude y Tomás aceptó el 30/12/2026; `variantes.png` las muestra. No son código del juego. El dibujo normal del robot aspirador no cambia.
 
@@ -310,6 +310,37 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes, y ninguna partida llegó a la oleada 20, así que sus variantes no se han podido medir.
 - En partidas completas simuladas, hechas antes del último ajuste del peatón, las victorias quedan igual: del 66 al 65 % colocando bien, y el 29 % sin fijarse. Colocando sin fijarse, llega al Campo el 85 %; antes, el 93 %.
 - Los diseños son de Tomás. La sartén y la cinta de sus variantes, y el paraguas cerrado con ellas, los dibujó Claude en `Fuentes/street-variants.js`; `variantes-calle.png` las muestra. Tomás los aceptó el 30/12/2026.
+
+**Jefes del Parque (0.7.3, decididos por Tomás el 30/12/2026).** Sale uno de los cuatro, según la seed; el robot aspirador ya no sale en el Parque.
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Cuervo | 49 | 0,85 | Alza el vuelo 3 veces, 3 segundos cada una: solo le dan los gatos que alcanzan a los pájaros altos |
+| Niño | 58 | 0,8 | Corre a saludar hasta a 3 gatos pegados al camino, y ellos se apartan |
+| Bulldog | 64 | 0,65 a 1,1 | Cuanta menos vida le queda, más corre |
+| Señor de la perrera | 55 | 0,8 | Se lleva en la red hasta a 3 gatos pegados al camino, de uno en uno, 8 segundos cada uno |
+
+- **Cifras, aceptadas por Tomás el 30/12/2026:** en su encargo tenían 46, 52, 60 y 52 de vida. Claude la subió para igualarlos y para que se note que son más difíciles que los de la Calle. En las simulaciones solo cuenta el jefe: no se pierde por presas escapadas ni por los jefes anteriores. Van en este orden: cuervo, niño, bulldog y perrera.
+
+  | Gatos | Calle, media | Parque, encargo | Parque, ahora |
+  |---|---|---|---|
+  | Bien colocados, sin límite | 100 % | 93, 96, 94 y 94 % | 91, 93, 93 y 93 % |
+  | Sin fijarse, sin límite | 95 % | 83, 86, 91 y 87 % | 81, 82, 85 y 83 % |
+  | 6 bien colocados | 41 % | 39, 62, 38 y 34 % | 32, 46, 27 y 27 % |
+  | 9 sin fijarse | 81 % | 92, 94, 96 y 93 % | 91, 92, 94 y 91 % |
+  | 9 sin fijarse, ninguno alcanza a los pájaros altos | — | 69, 75, 65 y 68 % | 61, 66, 64 y 65 % |
+  | 9 pegados al camino: solo lanza piedras y enfermo | 81 % | 96, 89, 97 y 87 % | 96, 86, 96 y 86 % |
+
+- Son más difíciles que los de la Calle, salvo el niño con 6 gatos bien colocados, que queda algo más fácil que la media, y los cuatro con 9 gatos: con los que pide cada fase, 9 de nivel 4 rinden más en el Parque que 9 de nivel 3 en la Calle. El robot aspirador se superaba entre el 98 y el 100 % de las veces en las cuatro primeras filas.
+- **Cuervo:** alza el vuelo una vez en cada tercio del camino, nunca en las 5 últimas casillas. Lo que ya tenía encima, como una quemadura, sigue. Las habilidades activas le dan solo si su gato alcanza a los pájaros altos. Lo que ya iba por el aire cuando despega tampoco le da, salvo que venga de uno de esos gatos. Su sombra se queda en el camino.
+- **Niño:** la carrerilla empieza a 2 casillas del gato, a 2,5 veces su velocidad. No afecta al Gato básico, al Gato Bolos ni a los de agua; a los voladores les mueve la base, con su circuito. El gato va a una casilla de al lado que no esté pegada al camino, y en diagonal solo si no hay otra. Sin casilla libre no hay carrerilla. Nunca aparta dos veces al mismo ni corre hacia un gato de las 5 últimas casillas. El gato se queda en su sitio nuevo, no se reinicia su habilidad activa y, si dormía, sigue dormido.
+- **Tono del niño, por PEGI 7:** es el único jefe contento. Corre a saludar, no a hacer daño, y él tampoco se hace daño: al quedarse sin vida bosteza y se va a casa. No se le dibujan llamas, marcas, estrellas ni ondas de golpe.
+- **Bulldog:** acelera poco a poco, en proporción a la vida perdida. Crece un poco y deja líneas de velocidad.
+- **Perrera:** una captura en cada tercio del camino, al azar entre los gatos que tiene al lado en ese momento. Si no hay ninguno, espera al siguiente. No atrapa a los de agua, a los voladores ni a los dormidos, y nunca dos veces al mismo. El gato no ataca, no ayuda, no se duerme y no se puede mejorar ni vender hasta que vuelve. Su casilla queda reservada. Si se debilita al jefe, vuelve al momento.
+- Lo que ralentiza frena también la carrerilla del niño y la aceleración del bulldog.
+- **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes: la mitad de quienes colocan bien pierde hacia la oleada 10. Ninguna partida pasó de la 16, así que sus variantes no se han podido medir.
+- En partidas completas simuladas, llega al Campo el 91 % colocando bien y el 71 % sin fijarse; con el robot aspirador, el 98 y el 83 %. Las victorias pasan del 65 al 60 % y del 28 al 27 %.
+- Los diseños son de Tomás. La sartén y la cinta de las variantes y el bostezo del niño los dibujó Claude en `Fuentes/park-variants.js`; `variantes-parque.png` los muestra. Tomás los aceptó el 30/12/2026.
 
 ### Estadísticas (0.7.0, decididas por Tomás el 30/12/2026)
 
@@ -424,6 +455,7 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | **0.7.0** | Pantalla de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.1** | Los 4 jefes de la Casa. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.2** | Los 4 jefes de la Calle. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.3** | Los 4 jefes del Parque. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 

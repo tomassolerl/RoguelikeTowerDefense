@@ -118,6 +118,13 @@ namespace KingOfTheStreet.Game
         [Tooltip("Seconds that each mark takes to fade out.")]
         [SerializeField] private float ghostTime = 0.4f;
         [SerializeField, Range(0f, 1f)] private float ghostAlpha = 0.45f;
+        [Tooltip("Seconds between the strokes behind one that hurries: a child that runs to a cat, or a dog that gets angry. The angrier, the more there are.")]
+        [SerializeField] private float strokeEvery = 0.12f;
+        [Tooltip("Seconds that each stroke takes to fade out, and the cells that it stands behind.")]
+        [SerializeField] private float strokeTime = 0.35f;
+        [SerializeField] private float strokeBehind = 0.75f;
+        [Tooltip("From 0 to 1: how angry the dog has to be to leave them.")]
+        [SerializeField, Range(0f, 1f)] private float strokeRage = 0.25f;
         [Tooltip("The wave of one that puts cats to sleep: its colour, the cells that it reaches and its seconds.")]
         [SerializeField] private Color lull = new Color(0.97f, 0.77f, 0.25f, 0.5f);
         [SerializeField] private float lullRadius = 4f;
@@ -154,6 +161,7 @@ namespace KingOfTheStreet.Game
         private SpriteRenderer arrow;
         private float noteWait;
         private float ghostWait;
+        private float strokeWait;
         /// <summary>In the order of the map, with the size of each one.</summary>
         private readonly List<(SpriteRenderer view, Vector3 size)> props = new List<(SpriteRenderer, Vector3)>();
         private readonly List<SpriteRenderer> propPlaces = new List<SpriteRenderer>();
@@ -181,6 +189,7 @@ namespace KingOfTheStreet.Game
             session.PropMoved += OnPropMoved;
             session.TroopShoved += OnTroopShoved;
             session.BossLulled += OnBossLulled;
+            session.TroopFreed += OnTroopFreed;
             session.AttackBounced += OnAttackBounced;
             session.ParcelsChanged += HideHidden;
             BuildMap(data.run);
@@ -200,6 +209,7 @@ namespace KingOfTheStreet.Game
                 session.PropMoved -= OnPropMoved;
                 session.TroopShoved -= OnTroopShoved;
                 session.BossLulled -= OnBossLulled;
+                session.TroopFreed -= OnTroopFreed;
                 session.AttackBounced -= OnAttackBounced;
                 session.ParcelsChanged -= HideHidden;
             }
@@ -593,11 +603,14 @@ namespace KingOfTheStreet.Game
                     enemies.Add(enemy, view = Instantiate(catalog.EnemyOf(enemy.Data.id), units));
                     view.Init(enemy);
                 }
+                view.Carry(enemy.Caught == null ? null : catalog.CatOf(enemy.Caught.Type.id).PictureOf(enemy.Caught));
                 // It faces where it goes, also when a hit pushes it back.
                 view.Refresh(enemy, session.Route.PositionAt(enemy.Distance + 0.1f).X - enemy.Position.X,
                     ToVector(session.Route.PositionAt(enemy.LandingDistance)));
                 if (enemy.IsDashing)
                     LeaveGhosts(view);
+                if (enemy.IsGreeting || enemy.Rage > strokeRage)
+                    LeaveStrokes(enemy);
             }
             RemoveUnseen(enemies);
         }
@@ -610,6 +623,42 @@ namespace KingOfTheStreet.Game
                 return;
             ghostWait = ghostEvery;
             StartCoroutine(FadeGhost(view.Body));
+        }
+
+        /// <summary>White strokes behind an enemy that hurries.</summary>
+        private void LeaveStrokes(Enemy enemy)
+        {
+            strokeWait -= Time.deltaTime * (enemy.IsGreeting ? 1f : enemy.Rage);
+            if (strokeWait > 0f)
+                return;
+            strokeWait = strokeEvery;
+            Vector2 place = ToVector(enemy.Position), ahead = ToVector(session.Route.PositionAt(enemy.Distance + 0.1f)) - place;
+            if (ahead == Vector2.zero)
+                return;
+            ahead.Normalize();
+            StartCoroutine(FadeStroke(place - ahead * strokeBehind + Vector2.Perpendicular(ahead) * UnityEngine.Random.Range(-0.4f, 0.4f), ahead));
+        }
+
+        private IEnumerator FadeStroke(Vector2 from, Vector2 ahead)
+        {
+            SpriteRenderer view = Instantiate(wayMark, units);
+            view.sortingOrder = OrderAt(from.y) - 1;
+            view.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(ahead.y, ahead.x) * Mathf.Rad2Deg);
+            for (float t = 0f; t < strokeTime; t += Time.deltaTime)
+            {
+                float progress = t / strokeTime;
+                view.transform.localPosition = from - ahead * (0.3f * progress);
+                SetAlpha(view, wayMark.color.a * (1f - progress));
+                yield return null;
+            }
+            Destroy(view.gameObject);
+        }
+
+        /// <summary>It jumps from the net to its cell.</summary>
+        private void OnTroopFreed(Enemy boss, Troop troop)
+        {
+            if (troops.TryGetValue(troop, out TroopView view))
+                view.SlideFrom(ToVector(boss.Position));
         }
 
         private IEnumerator FadeGhost(SpriteRenderer body)
@@ -731,6 +780,9 @@ namespace KingOfTheStreet.Game
             RemoveUnseen(troops);
         }
 
+        /// <summary>Cells that it is drawn over the road, because it flies at times.</summary>
+        private float HeightOf(Enemy enemy) => enemies.TryGetValue(enemy, out EnemyView view) ? view.Height : 0f;
+
         private void RefreshProjectiles()
         {
             seen.Clear();
@@ -739,7 +791,9 @@ namespace KingOfTheStreet.Game
                 seen.Add(projectile);
                 if (!projectiles.TryGetValue(projectile, out SpriteRenderer view))
                     projectiles.Add(projectile, view = Instantiate(catalog.ProjectileOf(projectile.Source.projectile), units));
-                view.transform.localPosition = ToVector(projectile.Position);
+                // Towards one that flies, it rises as it gets near.
+                float near = 1f - Mathf.Clamp01(projectile.Position.DistanceTo(projectile.Target.Position) / 2f);
+                view.transform.localPosition = ToVector(projectile.Position) + Vector2.up * (HeightOf(projectile.Target) * near);
             }
             RemoveUnseen(projectiles);
         }
@@ -786,7 +840,7 @@ namespace KingOfTheStreet.Game
                         continue;
                     if (used == beams.Count)
                         beams.Add((Instantiate(laserBeam, units), Instantiate(laserDot, units)));
-                    PlaceBeam(beams[used++], from, ToVector(enemy.Position), troop.RampOn(enemy));
+                    PlaceBeam(beams[used++], from, ToVector(enemy.Position) + Vector2.up * HeightOf(enemy), troop.RampOn(enemy));
                 }
             }
             for (int i = 0; i < beams.Count; i++)
@@ -813,7 +867,7 @@ namespace KingOfTheStreet.Game
                 return;
             noteWait = noteEvery;
             foreach (Troop troop in session.Troops)
-                if (troop.Data.IsSupport && !troop.IsDistracted)
+                if (troop.Data.IsSupport && troop.IsAtWork)
                     Play(troop);
             foreach (Enemy enemy in session.Enemies)
                 if (session.NoiseRangeOf(enemy.Data) > 0f)
@@ -939,7 +993,14 @@ namespace KingOfTheStreet.Game
             Destroy(view.gameObject);
         }
 
-        private void OnSplashed(Point center, float radius) => StartCoroutine(FadeSplash(center, radius, splashTime, splash.color));
+        private void OnSplashed(Point center, float radius)
+        {
+            // Nothing that looks like a hit is drawn on the one that only came to play.
+            foreach (KeyValuePair<Enemy, EnemyView> shown in enemies)
+                if (shown.Value.IsHappy && shown.Key.Position.DistanceTo(center) < 0.5f)
+                    return;
+            StartCoroutine(FadeSplash(center, radius, splashTime, splash.color));
+        }
 
         // Shows how far a hit reaches.
         /// <param name="order">Null for that of the prefab, below the units.</param>

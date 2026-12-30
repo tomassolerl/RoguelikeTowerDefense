@@ -20,7 +20,7 @@
     "bumpDistance": 0.4,
     "circuitHeight": 0.7,
     "propMoveWaves": [3, 7],
-    "generation": 8,
+    "generation": 9,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -462,6 +462,53 @@
       "umbrellaFree": 5,
       "umbrellaSlow": 0.3,
       "umbrellaBounce": 0.5
+    },
+    {
+      "id": "crow",
+      "nameKey": "enemigo.cuervo",
+      "health": 49,
+      "speed": 0.85,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.cuervo",
+      "flights": 3,
+      "flightTime": 3,
+      "flightFree": 5
+    },
+    {
+      "id": "kid",
+      "nameKey": "enemigo.nino",
+      "health": 58,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.nino",
+      "dashSpeed": 2.5,
+      "greetings": 3,
+      "greetFrom": 2,
+      "greetFree": 5,
+      "greetSkips": ["basic_cat", "bowling_cat"]
+    },
+    {
+      "id": "bulldog",
+      "nameKey": "enemigo.bulldog",
+      "health": 64,
+      "speed": 0.65,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.bulldog",
+      "rageSpeed": 1.1
+    },
+    {
+      "id": "dog_catcher",
+      "nameKey": "enemigo.perrera",
+      "health": 55,
+      "speed": 0.8,
+      "reward": 10,
+      "escapeCount": 1,
+      "detailKey": "jefe.perrera",
+      "catches": 3,
+      "catchTime": 8
     }
   ],
   "variants": [
@@ -604,7 +651,10 @@
         { "enemy": "bird", "weight": 20 }
       ],
       "bosses": [
-        "robot_vacuum"
+        "crow",
+        "kid",
+        "bulldog",
+        "dog_catcher"
       ],
       "boostLevel": 4,
       "distraction": { "minWaves": 3, "maxWaves": 5, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 2 },
