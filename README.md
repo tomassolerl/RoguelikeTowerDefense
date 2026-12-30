@@ -252,7 +252,7 @@ Sin ningún gato al máximo no se gana. Empezando de cero, la primera victoria l
 
 ![Gatos dormidos, con un ovillo y tres zetas](Design/Historia/0.4.1-gatos-dormidos.jpg)
 
-**Obstáculos que se mueven.** En las oleadas 3 y 7 de cada fase, la partida se para y ofrece mover un obstáculo a una de las 8 casillas de alrededor, u omitirlo. El camino de los enemigos no cambia.
+**Obstáculos que se mueven.** En las oleadas 3 y 7 de cada fase, la partida se para hasta que el jugador arrastra un obstáculo a una de las 8 casillas de alrededor o pulsa «Omitir». El aviso ocupa la zona de la tienda. El camino de los enemigos no cambia.
 
 **Seeds.** Las nuevas empiezan por `6-`, y las de la 0.4.0 dejan de valer.
 
