@@ -113,6 +113,8 @@ namespace KingOfTheStreet.Game
         {
             Keyboard keyboard = Keyboard.current;
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+            if (Debug.isDebugBuild && keyboard != null && keyboard.cKey.wasPressedThisFrame && !dialog.IsWriting)
+                ToggleDevButtons();
             if (escape && newCatNotice.IsOpen)
             {
                 newCatNotice.TryClose();
@@ -175,6 +177,13 @@ namespace KingOfTheStreet.Game
 
         // Once the frame has done everything else, whatever screen is open.
         private void LateUpdate() => sound.Refresh(session, session != null && (IsPaused || speed == StoppedSpeed));
+
+        /// <summary>Only for development: hides the yellow buttons of every screen, or shows them again.</summary>
+        private void ToggleDevButtons()
+        {
+            devTools.Hidden = !devTools.Hidden;
+            upgrades.ShowDevButtons(!devTools.Hidden);
+        }
 
         private bool IsAtMilestone => session.IsOver || session.State == SessionState.PhaseCleared;
 

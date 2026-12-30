@@ -74,6 +74,9 @@ namespace KingOfTheStreet.Game
             gameObject.SetActive(true);
         }
 
+        /// <summary>Whether the keys that the player presses go to the box of the dialog.</summary>
+        public bool IsWriting => IsOpen && input.isFocused;
+
         public string Answer
         {
             get => input.text;

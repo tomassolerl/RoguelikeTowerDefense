@@ -77,7 +77,7 @@ namespace KingOfTheStreet.Game
             foreach (UpgradeCard card in cards)
                 card.Button.onClick.AddListener(() => Click(UpgradeOf(card)));
 
-            devButtons.SetActive(Debug.isDebugBuild);
+            ShowDevButtons(true);
             foreach (ExperienceButton item in experienceButtons)
             {
                 item.button.Set("desarrollo.experiencia", () => ChangeProgress(() => progress.Add(type.id, item.points)));
@@ -108,6 +108,9 @@ namespace KingOfTheStreet.Game
         }
 
         public void Close() => gameObject.SetActive(false);
+
+        /// <summary>They never show in the final game, whatever it says here.</summary>
+        public void ShowDevButtons(bool visible) => devButtons.SetActive(visible && Debug.isDebugBuild);
 
         /// <summary>Only for development.</summary>
         public void ResetExperience() => ChangeProgress(() => progress.Reset(type.id));

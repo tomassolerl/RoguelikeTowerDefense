@@ -677,7 +677,9 @@ Los dos botones de mapa empiezan de nuevo la fase actual y devuelven lo gastado 
 
 En la pantalla de mejoras hay otros tres, que solo afectan al tipo de gato que se está viendo: dos suman 1000 y 500.000 de experiencia, y el tercero la deja a 0 y vuelve a bloquear sus mejoras canjeadas. Los tres cambian el progreso guardado. Los gatos que ya están en el mapa conservan lo que han comprado.
 
-Todos estos botones, y el recuadro con la dificultad, son de amarillo chillón, para distinguirlos de lo que saldrá en la versión final. Solo se ven en el editor y en las compilaciones con **Development Build** marcado.
+La tecla **C** oculta todos estos botones y el recuadro con la dificultad, y los vuelve a mostrar. Funciona en cualquier pantalla, salvo mientras se escribe una seed. Al abrir el juego siempre se ven.
+
+Todos estos botones, y el recuadro con la dificultad, son de amarillo chillón, para distinguirlos de lo que saldrá en la versión final. Solo se ven en el editor y en las compilaciones con **Development Build** marcado, y la tecla C solo funciona ahí.
 
 ## Estructura
 
