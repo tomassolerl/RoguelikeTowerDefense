@@ -413,7 +413,7 @@ Una rama sin mejoras sale en el juego como «Próximamente». Las habilidades ac
 
 ## Progreso guardado
 
-La experiencia se guarda en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
+La experiencia, las mejoras canjeadas, las victorias y el récord del modo infinito se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 

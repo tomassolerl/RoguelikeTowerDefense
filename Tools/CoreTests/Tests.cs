@@ -450,7 +450,7 @@ internal static class Tests
         GameData data = Program.LoadGame();
         SceneryLooks looks = Program.LoadLooks();
         var ends = new HashSet<string>();
-        foreach (PhaseData phase in data.phases)
+        foreach (PhaseData phase in data.phases.Append(data.endless.phase))
             for (int seed = 1; seed <= 150; seed++)
             {
                 string where = $"{phase.id}, map {seed}";
@@ -500,7 +500,8 @@ internal static class Tests
         SceneryLooks looks = Program.LoadLooks();
         HashSet<string> catalog = Program.DrawingsInCatalog();
         var used = new HashSet<string> { "bridge_h", "bridge_v", "water_wave", "lily", "lily_flower", "crossing_h", "crossing_v" };
-        foreach (PhaseLook look in data.phases.Select(looks.Of))
+        PhaseData[] phases = data.phases.Append(data.endless.phase).ToArray();
+        foreach (PhaseLook look in phases.Select(looks.Of))
         {
             used.UnionWith(look.fixedDetails.Concat(look.surroundings).Select(p => p.sprite));
             used.UnionWith(look.details.SelectMany(d => d.sprites));
@@ -510,7 +511,7 @@ internal static class Tests
             True(look.fixedDetails.Concat(look.surroundings).All(p => p.scale > 0), "a scale is missing in " + look.id);
             True(look.otherLooks.All(o => data.phases.Any(p => p.scenery.props.Contains(o.prop))), "unknown prop in " + look.id);
             foreach (string color in new[] { look.waterEdge, look.waterShore, look.waterDeep, look.waterMid, look.waterHighlight })
-                Equal(data.phases.First(p => p.id == look.id).scenery.maxLakes > 0, color.StartsWith("#"), "colours of the water of " + look.id);
+                Equal(phases.First(p => p.id == look.id).scenery.maxLakes > 0, color.StartsWith("#"), "colours of the water of " + look.id);
         }
         Equal("", string.Join(" ", used.Where(id => !catalog.Contains(id))), "missing in the Catalog");
         Equal("", string.Join(" ", catalog.Where(id => !used.Contains(id))), "drawings that nothing uses");
@@ -1219,6 +1220,47 @@ internal static class Tests
             }
     }
 
+    public static void ProgressOfVersionTwoKeepsEverythingAndHasNoRecord()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        var old = new ProgressFile { version = 2, troops = new[] { new TroopProgress { id = "melee", experience = 55, upgrades = new[] { "1", "2", "3b" } } } };
+        Progress read = Progress.FromFile(old, data.troops);
+        Equal(55, read.ExperienceOf("melee"), "experience");
+        Equal("1 2 3b", string.Join(" ", type.upgrades.Where(u => read.IsUnlocked(type, u)).Select(u => u.Id)), "upgrades");
+        Equal(0, read.Wins + read.Record, "wins and record");
+    }
+
+    public static void WinsAndTheRecordAreKept()
+    {
+        GameData data = Small(health: 1000);
+        var progress = new Progress();
+        GameSession session = StartEndless(data, progress);
+        Equal(1, progress.Wins, "wins, already before losing");
+        Equal(0, progress.Record, "record before losing");
+        int seen = -1;
+        session.StateChanged += state => seen = state == SessionState.Lost ? progress.Record : seen;
+        RunUntil(session, () => session.IsOver);
+        Equal(2, progress.Record, "record");
+        Equal(2, seen, "record when the end is announced");
+        True(session.IsNewRecord, "it is not new");
+
+        session = StartEndless(data, progress);
+        RunUntil(session, () => session.IsOver);
+        True(!session.IsNewRecord, "the same wave is not a new record");
+        Progress read = Progress.FromFile(progress.ToFile(), data.troops);
+        Equal(2, read.Wins, "wins in the file");
+        Equal(2, read.Record, "record in the file");
+
+        var practice = new Progress();
+        session = StartEndless(data, practice, true);
+        RunUntil(session, () => session.IsOver);
+        True(!session.IsNewRecord && practice.Wins == 0 && practice.Record == 0, "a practice run counts");
+        session = new GameSession(data, 1, practice);
+        RunUntil(session, () => session.IsOver);
+        Equal(0, practice.Wins + practice.Record, "losing before the endless mode counts");
+    }
+
     public static void ProgressSurvivesTheFile()
     {
         var progress = new Progress();
@@ -1657,7 +1699,7 @@ internal static class Tests
     }
 
     /// <summary>A run that has just gone on after winning. Boss every 2 waves until the fourth, and then in every one.</summary>
-    private static GameSession StartEndless(GameData data, Progress progress = null)
+    private static GameSession StartEndless(GameData data, Progress progress = null, bool isPractice = false)
     {
         data.endless = new EndlessData
         {
@@ -1666,7 +1708,7 @@ internal static class Tests
             morePoints = 2, healthGrowth = 2, intervalGrowth = 0.5f, bossEvery = 2, lateBossFrom = 4, lateBossEvery = 1, bossHealth = 3,
             naps = new NapData { maxShare = 0.75f, maxCats = 2, minMoments = 2, maxMoments = 2, wavesPerMoment = 10, minGap = 3, maxGap = 8, minRest = 60, maxRest = 120 }
         };
-        var session = new GameSession(data, 1, progress);
+        var session = new GameSession(data, 1, progress, isPractice);
         while (session.State != SessionState.Won)
         {
             session.SkipPhase();

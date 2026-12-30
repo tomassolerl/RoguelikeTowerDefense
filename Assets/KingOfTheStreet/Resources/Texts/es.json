@@ -30,6 +30,10 @@
       "value": "Salir"
     },
     {
+      "key": "menu.record",
+      "value": "Récord: oleada {0}"
+    },
+    {
       "key": "hud.fase",
       "value": "Fase {0}: {1}"
     },
@@ -207,7 +211,15 @@
     },
     {
       "key": "fin.infinito_detalle",
-      "value": "Has llegado a la oleada {0} del modo infinito."
+      "value": "Has llegado a la oleada {0} del modo infinito. Tu récord es la oleada {1}."
+    },
+    {
+      "key": "fin.infinito_record",
+      "value": "¡Nuevo récord! Has llegado a la oleada {0} del modo infinito."
+    },
+    {
+      "key": "fin.infinito_practica",
+      "value": "Has llegado a la oleada {0} del modo infinito. Las partidas de práctica no cuentan para el récord."
     },
     {
       "key": "desarrollo.ultima_oleada",
@@ -224,6 +236,10 @@
     {
       "key": "desarrollo.distraer",
       "value": "Dormir a un gato"
+    },
+    {
+      "key": "desarrollo.borrar_record",
+      "value": "Borrar récord"
     },
     {
       "key": "desarrollo.otro_mapa",

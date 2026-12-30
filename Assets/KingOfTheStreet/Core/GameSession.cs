@@ -74,6 +74,8 @@ namespace KingOfTheStreet.Core
         public int MaxEscaped => data.run.maxEscaped;
         /// <summary>Whether a boss reached the food, which loses the run at once.</summary>
         public bool BossEscaped { get; private set; }
+        /// <summary>Whether this run, once lost, set the record of the endless mode.</summary>
+        public bool IsNewRecord { get; private set; }
         public int PhaseIndex { get; private set; }
         public int PhaseCount => data.phases.Length;
         /// <summary>In the endless mode, which comes after all of them, it is its own.</summary>
@@ -773,6 +775,11 @@ namespace KingOfTheStreet.Core
         private void SetState(SessionState state)
         {
             State = state;
+            // Before anyone hears about it, because the progress is saved then. Practice runs leave no trace.
+            if (!IsPractice && state == SessionState.Won)
+                Progress.AddWin();
+            else if (!IsPractice && state == SessionState.Lost && IsEndless)
+                IsNewRecord = Progress.LoseEndless(WaveIndex + 1);
             StateChanged?.Invoke(state);
         }
     }

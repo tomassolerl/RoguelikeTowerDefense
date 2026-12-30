@@ -363,7 +363,7 @@
   ],
   "endless": {
     "phase": {
-      "id": "countryside",
+      "id": "night",
       "nameKey": "fase.infinito",
       "minDifficulty": 55,
       "maxDifficulty": 63,
