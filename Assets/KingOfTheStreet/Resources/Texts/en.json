@@ -570,6 +570,10 @@
       "value": "Lose the cats"
     },
     {
+      "key": "desarrollo.reiniciar_todo",
+      "value": "Reset everything"
+    },
+    {
       "key": "tropa.gato_bolos",
       "value": "Bowling cat"
     },

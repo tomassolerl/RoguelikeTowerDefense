@@ -657,6 +657,15 @@ namespace KingOfTheStreet.Game
             store.Save(progress);
         }
 
+        /// <summary>The run goes on, with the cats that are already on the map. The settings stay as they are.</summary>
+        public void ResetAll()
+        {
+            progress.ResetAll();
+            session.AllUnlocked = false;
+            hud.LockCards(progress);
+            store.Save(progress);
+        }
+
         public void UnlockUpgrades() => session.AllUnlocked = true;
 
         public void Quit() => Application.Quit();

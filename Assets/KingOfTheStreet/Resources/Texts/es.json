@@ -570,6 +570,10 @@
       "value": "Perder los gatos"
     },
     {
+      "key": "desarrollo.reiniciar_todo",
+      "value": "Reiniciar todo"
+    },
+    {
       "key": "tropa.gato_bolos",
       "value": "Gato Bolos"
     },
