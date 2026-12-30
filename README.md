@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.7.3, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 30/12/2026:** la última versión terminada es la 0.7.4, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -23,6 +23,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.7.1](#071-jefes-de-la-casa) | Los 4 jefes de la Casa | [29](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/29) | 152 | En `main`, 30/12/2026 |
 | [0.7.2](#072-jefes-de-la-calle) | Los 4 jefes de la Calle | [31](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/31) | 165 | En `main`, 30/12/2026 |
 | [0.7.3](#073-jefes-del-parque) | Los 4 jefes del Parque | [32](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/32) | 179 | En `main`, 30/12/2026 |
+| [0.7.4](#074-jefes-del-campo) | Los 4 jefes del Campo | [33](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/33) | 193 | En `main`, 30/12/2026 |
 
 ### Qué tiene el juego hoy
 
@@ -57,7 +58,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras) y [oleadas](#ajustar-las-oleadas)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -545,9 +546,34 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 **Comprobado:** 179 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la dio por buena el 30/12/2026. Ninguna partida simulada del modo infinito pasó de la oleada 16, así que las variantes de los jefes no se han medido.
 
+### 0.7.4: jefes del Campo
+
+[PR 33](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/33), 30/12/2026.
+
+**Añadido.** Cuatro jefes para el Campo, en lugar del robot aspirador, que ya solo sale en la Casa. Con ellos están los 16. En la última oleada sale uno, según la seed:
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Lobo | 52 | 0,85 | Se para a aullar 3 veces, 2 segundos cada una: los demás enemigos corren un 30 % más durante 4 segundos |
+| Espantapájaros | 41 | 0,8 | Los gatos a 2 casillas o menos no pueden usar su habilidad activa, y su recarga se para |
+| Tractor | 69 | 0,65 | Levanta un polvo que dura 4 segundos y resta 1 casilla de alcance a los gatos cercanos |
+| Oso goloso | 54 | 0,75; sin tarro, 0,86 | Se para a comer 3 veces y recupera un 5 % de su vida en cada una. Con bastante daño pierde el tarro |
+
+![Los cuatro jefes del Campo y sus variantes con más vida y con más velocidad](Design/Jefes/variantes-campo.png)
+
+- **Modo infinito:** los cuatro entran en el sorteo, con sus variantes.
+- **Progreso guardado:** no cambia de formato. Las seeds empiezan por `10-`; las anteriores ya no sirven.
+
+**Cambios durante el desarrollo**
+
+- La vida del encargo era 48, 48, 60 y 50. Con ella, los gatos bien colocados debilitaban al jefe el 82, 66, 88 y 82 % de las veces: el espantapájaros era mucho más difícil que los demás, y el tractor, más fácil que el robot aspirador. Con la actual, el 76, 75, 82 y 78 %. En el Parque, entre el 91 y el 93 %.
+- En partidas completas simuladas, las victorias pasan del 55 al 52 % colocando bien y del 25 al 23 % sin fijarse. La primera llega entre las partidas 47 y 60, igual que en la 0.7.3.
+
+**Comprobado:** 193 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la dio por buena el 30/12/2026. Ninguna partida simulada del modo infinito pasó de la oleada 16, así que las variantes de los jefes no se han medido.
+
 ### Lo que viene
 
-- **Más adelante:** los jefes del Campo y los enemigos comunes nuevos, que definirá Tomás.
+- **Más adelante:** los enemigos comunes nuevos, que definirá Tomás.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
 
 Los diseños de los seis gatos nuevos están en [Design/Gatos](Design/Gatos), y sus reglas, en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md):

@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2 y la 0.7.3 están terminadas y en `main`. La 0.7.4, con los jefes del Campo, está en curso. Los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3 y la 0.7.4 están terminadas y en `main`. Los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -352,7 +352,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 | Tractor | 69 | 0,65 | Levanta polvo a 1,5 casillas alrededor de por donde pasa, que dura 4 segundos y resta 1 casilla de alcance |
 | Oso goloso | 54 | 0,75; sin tarro, 0,86 | Se para a comer 3 veces, 3 segundos cada una, y recupera un 5 % de su vida. Puede perder el tarro |
 
-- **Cifras, pendientes de que Tomás las acepte:** en su encargo tenían 48, 48, 60 y 50 de vida. Con ellas, el espantapájaros era mucho más difícil que los demás, y el tractor, más fácil que el robot aspirador. Claude cambió solo la vida. En las simulaciones solo cuenta el jefe: no se pierde por presas escapadas ni por los jefes anteriores. Van en este orden: lobo, espantapájaros, tractor y oso.
+- **Cifras, aceptadas por Tomás el 30/12/2026:** en su encargo tenían 48, 48, 60 y 50 de vida. Con ellas, el espantapájaros era mucho más difícil que los demás, y el tractor, más fácil que el robot aspirador. Claude cambió solo la vida. En las simulaciones solo cuenta el jefe: no se pierde por presas escapadas ni por los jefes anteriores. Van en este orden: lobo, espantapájaros, tractor y oso.
 
   | Gatos | Robot aspirador | Parque, ahora | Campo, encargo | Campo, ahora |
   |---|---|---|---|---|
@@ -371,7 +371,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - Empujar o hacer retroceder al lobo o al oso mientras están parados los mueve, pero siguen aullando o comiendo.
 - **En pantalla:** el lobo y el oso cambian de dibujo, y los enemigos que corren más dejan líneas de velocidad. La habilidad bloqueada se ve en su botón y con una marca sobre el gato. Al elegir un gato dentro del polvo, su círculo de alcance sale en rojo y reducido.
 - **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes: la mitad de quienes colocan bien pierde hacia la oleada 10. Ninguna partida pasó de la 16, así que sus variantes no se han podido medir.
-- Los diseños son de Tomás. La sartén y la cinta de las variantes los dibujó Claude en `Fuentes/field-variants.js`; `variantes-campo.png` las muestra. Falta que Tomás las acepte.
+- Los diseños son de Tomás. La sartén y la cinta de las variantes los dibujó Claude en `Fuentes/field-variants.js`; `variantes-campo.png` las muestra. Tomás los aceptó el 30/12/2026.
 
 ### Estadísticas (0.7.0, decididas por Tomás el 30/12/2026)
 
