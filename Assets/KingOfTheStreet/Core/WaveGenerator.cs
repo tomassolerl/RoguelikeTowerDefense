@@ -23,7 +23,7 @@ namespace KingOfTheStreet.Core
         /// <summary>From 0 to 1: when it does what it does once in its way, if anything. It comes from the seed.</summary>
         public float Moment { get; }
 
-        internal Spawn(EnemyData enemy, VariantData variant, WaveData wave, int boostLevel, float delay, bool isBoss = false, float moreHealth = 1f, float moment = 0f)
+        internal Spawn(EnemyData enemy, VariantData variant, WaveData wave, PhaseData phase, float delay, bool isBoss = false, float moreHealth = 1f, float moment = 0f)
         {
             Moment = moment;
             Enemy = enemy;
@@ -31,7 +31,7 @@ namespace KingOfTheStreet.Core
             Variant = variant;
             Health = Math.Max(1f, (float)Math.Round(enemy.health * wave.health * Grow(variant?.health ?? 1f, wave) * moreHealth));
             Boost = wave.boost;
-            BoostLevel = boostLevel;
+            BoostLevel = phase.boostLevel;
             Speed = enemy.speed * Grow(variant?.speed ?? 1f, wave);
             Delay = delay;
         }
@@ -55,7 +55,7 @@ namespace KingOfTheStreet.Core
             WaveData wave = phase.waves[waveIndex];
             List<Spawn> spawns = Create(data, phase, wave, false, random, out float delay);
             if (waveIndex == phase.waves.Length - 1 && phase.bosses.Length > 0)
-                spawns.Add(new Spawn(PickBoss(data, phase.bosses, bossRandom, onlyBoss), null, wave, phase.boostLevel, delay, true));
+                spawns.Add(new Spawn(PickBoss(data, phase.bosses, bossRandom, onlyBoss), null, wave, phase, delay, true));
             return spawns;
         }
 
@@ -71,7 +71,7 @@ namespace KingOfTheStreet.Core
             {
                 EnemyData boss = PickBoss(data, bosses, bossRandom, onlyBoss);
                 VariantData variant = PickVariant(data.BossVariants(), endless.BossVariantChanceAt(waveIndex), 0f, bossRandom);
-                spawns.Add(new Spawn(boss, variant, wave, endless.phase.boostLevel, delay, true, endless.bossHealth));
+                spawns.Add(new Spawn(boss, variant, wave, endless.phase, delay, true, endless.bossHealth));
             }
             return spawns;
         }
@@ -114,7 +114,7 @@ namespace KingOfTheStreet.Core
                     Card card = deck[next];
                     deck.RemoveAt(next);
                     for (int i = 0; i < Math.Max(1, card.Enemy.flock); i++)
-                        spawns.Add(new Spawn(card.Enemy, card.Variant, wave, phase.boostLevel, i == 0 ? delay : card.Enemy.flockGap, moment: MomentOf(card.Enemy, random)));
+                        spawns.Add(new Spawn(card.Enemy, card.Variant, wave, phase, i == 0 ? delay : card.Enemy.flockGap, moment: MomentOf(card.Enemy, random)));
                     // The ones that bring others leave more room behind, so that the wave takes the same time.
                     delay = pattern.gap * wave.spawnInterval * card.Enemy.Points;
                     left -= card.Enemy.Points;

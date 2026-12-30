@@ -986,7 +986,7 @@ namespace KingOfTheStreet.Core
         private Enemy Hatch(string id, float distance)
         {
             WaveData wave = IsEndless ? data.endless.WaveAt(WaveIndex) : Phase.waves[WaveIndex];
-            return new Enemy(new Spawn(data.Enemy(id), null, wave, Phase.boostLevel, 0f), Route.PositionAt(distance)) { Distance = distance };
+            return new Enemy(new Spawn(data.Enemy(id), null, wave, Phase, 0f), Route.PositionAt(distance)) { Distance = distance };
         }
 
         private void OpenEggs()
