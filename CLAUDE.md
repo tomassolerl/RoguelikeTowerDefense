@@ -562,7 +562,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.7.4** | Los 4 jefes del Campo. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.5** | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.0** | Música y los 23 primeros efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.8.1** | Pendiente. 56 sonidos nuevos, con el encargo de Tomás. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.1** | Pendiente. 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Decidido por Tomás el 30/12/2026 | Sin definir |

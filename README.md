@@ -646,7 +646,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 
 | Versión | Qué traerá |
 |---|---|
-| 0.8.1 | 56 sonidos nuevos |
+| 0.8.1 | 55 sonidos nuevos |
 | 0.8.5 | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. También el inicio, el candado que se rompe y el gato dormido |
 | 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
 | 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA |
