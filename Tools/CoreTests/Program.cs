@@ -62,6 +62,9 @@ internal static class Program
     /// <summary>The same file that the game ships.</summary>
     public static GameData LoadGame() => Load<GameData>("Resources/Data/balance.json");
 
+    /// <summary>How the maps look, also as the game ships it.</summary>
+    public static SceneryLooks LoadLooks() => Load<SceneryLooks>("Resources/Data/scenery.json");
+
     public static T Load<T>(string path) => JsonSerializer.Deserialize<T>(
         File.ReadAllText(Path.Combine(Assets, path)), new JsonSerializerOptions { IncludeFields = true });
 
@@ -69,6 +72,13 @@ internal static class Program
     {
         string path = Path.Combine(Assets, "Resources", "Sprites", name + ".png");
         return File.Exists(path) && File.Exists(path + ".meta");
+    }
+
+    /// <summary>The ids of the drawings that the Catalog of the scene has.</summary>
+    public static HashSet<string> DrawingsInCatalog()
+    {
+        string list = File.ReadAllText(Path.Combine(Assets, "Scenes", "Main.unity")).Split("\n  drawings:\n")[1].Split("\n---")[0];
+        return Regex.Matches(list, @"- id: (\w+)\s+sprite: \{fileID: 21300000,").Select(match => match.Groups[1].Value).ToHashSet();
     }
 
     /// <summary>Every string in the Unity code that has the shape of a text code.</summary>

@@ -49,6 +49,7 @@ namespace KingOfTheStreet.Game
             store = new ProgressStore();
             progress = store.Load(data.troops);
 
+            board.Init(JsonUtility.FromJson<SceneryLooks>(Resources.Load<TextAsset>("Data/scenery").text));
             boardCamera.Init(data.run.gridWidth, data.run.gridHeight);
             hud.Init(data, catalog, PickTroop);
             devTools.Init(data.phases[0].waves.Length);

@@ -1,0 +1,587 @@
+{
+  "phases": [
+    {
+      "id": "house",
+      "tint": "#4A2A3A",
+      "tintAlpha": 0.24,
+      "waterEdge": "",
+      "waterShore": "",
+      "waterDeep": "",
+      "waterMid": "",
+      "waterHighlight": "",
+      "details": [],
+      "roadsideSprite": "",
+      "roadsideChance": 0,
+      "surroundings": [
+        {
+          "sprite": "cat_bed",
+          "x": -3.16,
+          "y": 0.97,
+          "scale": 1
+        },
+        {
+          "sprite": "cat_tree",
+          "x": -3.78,
+          "y": 7.84,
+          "scale": 1
+        },
+        {
+          "sprite": "yarn",
+          "x": -1.81,
+          "y": 5.66,
+          "scale": 0.9
+        },
+        {
+          "sprite": "bookshelf",
+          "x": 22,
+          "y": 9.09,
+          "scale": 1
+        },
+        {
+          "sprite": "sofa",
+          "x": 22.08,
+          "y": 3.47,
+          "scale": 1
+        }
+      ]
+    },
+    {
+      "id": "street",
+      "tint": "#2E3150",
+      "tintAlpha": 0.24,
+      "waterEdge": "",
+      "waterShore": "",
+      "waterDeep": "",
+      "waterMid": "",
+      "waterHighlight": "",
+      "details": [
+        {
+          "sprites": [
+            "crack"
+          ],
+          "count": 26,
+          "margin": 0.22
+        },
+        {
+          "sprites": [
+            "puddle"
+          ],
+          "count": 7,
+          "margin": 0.55
+        },
+        {
+          "sprites": [
+            "leaf_orange",
+            "leaf_ochre",
+            "leaf_brown"
+          ],
+          "count": 28,
+          "margin": 0.15
+        },
+        {
+          "sprites": [
+            "manhole"
+          ],
+          "count": 5,
+          "margin": 0.4
+        }
+      ],
+      "roadsideSprite": "",
+      "roadsideChance": 0,
+      "surroundings": [
+        {
+          "sprite": "lamp",
+          "x": -4.56,
+          "y": 7.84,
+          "scale": 1
+        },
+        {
+          "sprite": "lamp",
+          "x": 23.56,
+          "y": 7.84,
+          "scale": 1
+        },
+        {
+          "sprite": "box",
+          "x": -2.69,
+          "y": 8.31,
+          "scale": 1.05
+        },
+        {
+          "sprite": "box",
+          "x": -3.78,
+          "y": 7.06,
+          "scale": 1
+        },
+        {
+          "sprite": "box",
+          "x": -2.16,
+          "y": 6.91,
+          "scale": 0.8
+        },
+        {
+          "sprite": "bench_street",
+          "x": -3.16,
+          "y": 4.25,
+          "scale": 1
+        },
+        {
+          "sprite": "hydrant",
+          "x": -3.78,
+          "y": 1.12,
+          "scale": 1
+        },
+        {
+          "sprite": "fish_stall",
+          "x": 21.92,
+          "y": 4.88,
+          "scale": 1
+        },
+        {
+          "sprite": "box",
+          "x": 20.91,
+          "y": 2.77,
+          "scale": 0.85
+        },
+        {
+          "sprite": "trash_can",
+          "x": 22.78,
+          "y": 2.61,
+          "scale": 0.9
+        }
+      ]
+    },
+    {
+      "id": "park",
+      "tint": "#1F4A3A",
+      "tintAlpha": 0.24,
+      "waterEdge": "#4E8A3B",
+      "waterShore": "#E9D39A",
+      "waterDeep": "#3E9FD0",
+      "waterMid": "#55B8E4",
+      "waterHighlight": "#5FC1E9",
+      "details": [
+        {
+          "sprites": [
+            "tuft_green"
+          ],
+          "count": 150,
+          "margin": 0.15
+        },
+        {
+          "sprites": [
+            "flower_white",
+            "flower_pink",
+            "flower_yellow",
+            "flower_purple"
+          ],
+          "count": 70,
+          "margin": 0.2
+        },
+        {
+          "sprites": [
+            "pebble"
+          ],
+          "count": 16,
+          "margin": 0.22
+        }
+      ],
+      "roadsideSprite": "pebble",
+      "roadsideChance": 0.35,
+      "surroundings": [
+        {
+          "sprite": "big_tree",
+          "x": -4.25,
+          "y": 9.69,
+          "scale": 1.1
+        },
+        {
+          "sprite": "big_tree_lime",
+          "x": -1.81,
+          "y": 9.78,
+          "scale": 0.9
+        },
+        {
+          "sprite": "bench_park",
+          "x": -3.16,
+          "y": 5.66,
+          "scale": 1
+        },
+        {
+          "sprite": "bush",
+          "x": -4.41,
+          "y": 3,
+          "scale": 1
+        },
+        {
+          "sprite": "bush_lime",
+          "x": -2.22,
+          "y": 2.06,
+          "scale": 1.2
+        },
+        {
+          "sprite": "big_tree_lime",
+          "x": -4.09,
+          "y": -0.28,
+          "scale": 1.05
+        },
+        {
+          "sprite": "big_tree_lime",
+          "x": 23.25,
+          "y": 8.62,
+          "scale": 1.2
+        },
+        {
+          "sprite": "bush",
+          "x": 21.06,
+          "y": 9.25,
+          "scale": 1
+        },
+        {
+          "sprite": "fountain",
+          "x": 22,
+          "y": 5.19,
+          "scale": 1
+        },
+        {
+          "sprite": "bush_lime",
+          "x": 20.91,
+          "y": 2.22,
+          "scale": 1.1
+        },
+        {
+          "sprite": "big_tree",
+          "x": 22.94,
+          "y": 0.66,
+          "scale": 1.2
+        }
+      ]
+    },
+    {
+      "id": "countryside",
+      "tint": "#5A2F2A",
+      "tintAlpha": 0.24,
+      "waterEdge": "#8C7A34",
+      "waterShore": "#C99A56",
+      "waterDeep": "#3B8FB8",
+      "waterMid": "#4FA9CF",
+      "waterHighlight": "#5CB8DD",
+      "details": [
+        {
+          "sprites": [
+            "tuft_olive"
+          ],
+          "count": 12,
+          "margin": 0.6
+        },
+        {
+          "sprites": [
+            "stubble"
+          ],
+          "count": 230,
+          "margin": 0.15
+        },
+        {
+          "sprites": [
+            "flower_red",
+            "flower_white"
+          ],
+          "count": 26,
+          "margin": 0.2
+        }
+      ],
+      "roadsideSprite": "tuft_dry",
+      "roadsideChance": 0.35,
+      "surroundings": [
+        {
+          "sprite": "barn",
+          "x": -3.16,
+          "y": 8.31,
+          "scale": 1
+        },
+        {
+          "sprite": "hay",
+          "x": -4.09,
+          "y": 3.31,
+          "scale": 1
+        },
+        {
+          "sprite": "hay",
+          "x": -1.97,
+          "y": 2.56,
+          "scale": 0.8
+        },
+        {
+          "sprite": "wheat",
+          "x": -4.94,
+          "y": 0.97,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -4.31,
+          "y": 0.97,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -3.69,
+          "y": 0.97,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -3.06,
+          "y": 0.97,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -2.44,
+          "y": 0.97,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -1.81,
+          "y": 0.97,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -1.19,
+          "y": 0.97,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -4.66,
+          "y": 0.28,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -4.03,
+          "y": 0.28,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -3.41,
+          "y": 0.28,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -2.78,
+          "y": 0.28,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -2.16,
+          "y": 0.28,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -1.53,
+          "y": 0.28,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -0.91,
+          "y": 0.28,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -4.94,
+          "y": -0.41,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -4.31,
+          "y": -0.41,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -3.69,
+          "y": -0.41,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -3.06,
+          "y": -0.41,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -2.44,
+          "y": -0.41,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -1.81,
+          "y": -0.41,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": -1.19,
+          "y": -0.41,
+          "scale": 1.1
+        },
+        {
+          "sprite": "scarecrow",
+          "x": 22.16,
+          "y": 8.31,
+          "scale": 1
+        },
+        {
+          "sprite": "wheat",
+          "x": 20.16,
+          "y": 3.31,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 20.78,
+          "y": 3.31,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 21.41,
+          "y": 3.31,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 22.03,
+          "y": 3.31,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 22.66,
+          "y": 3.31,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 23.28,
+          "y": 3.31,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 23.91,
+          "y": 3.31,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 20.44,
+          "y": 2.62,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 21.06,
+          "y": 2.62,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 21.69,
+          "y": 2.62,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 22.31,
+          "y": 2.62,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 22.94,
+          "y": 2.62,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 23.56,
+          "y": 2.62,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 24.19,
+          "y": 2.62,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 20.16,
+          "y": 1.94,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 20.78,
+          "y": 1.94,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 21.41,
+          "y": 1.94,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 22.03,
+          "y": 1.94,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 22.66,
+          "y": 1.94,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 23.28,
+          "y": 1.94,
+          "scale": 1.1
+        },
+        {
+          "sprite": "wheat",
+          "x": 23.91,
+          "y": 1.94,
+          "scale": 1.1
+        },
+        {
+          "sprite": "hay",
+          "x": 21.38,
+          "y": 0.66,
+          "scale": 1
+        },
+        {
+          "sprite": "hay",
+          "x": 23.41,
+          "y": 0.34,
+          "scale": 0.8
+        }
+      ]
+    }
+  ]
+}

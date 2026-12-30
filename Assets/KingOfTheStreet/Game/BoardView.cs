@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using KingOfTheStreet.Core;
@@ -11,6 +12,16 @@ namespace KingOfTheStreet.Game
         private const int UnitOrder = 10;
         public const int HighFlyerOrder = 900;
 
+        /// <summary>One of the shapes that, one over another, draw the water. Its colour is in scenery.json.</summary>
+        [Serializable]
+        private sealed class WaterLayer
+        {
+            [Tooltip("Cells that it comes out of the water on each side.")]
+            public float grow;
+            [Tooltip("Cells that it is moved down.")]
+            public float drop;
+        }
+
         [SerializeField] private Catalog catalog;
 
         [Header("In the scene")]
@@ -19,13 +30,29 @@ namespace KingOfTheStreet.Game
         [Tooltip("Holds the cats, the enemies and what they throw.")]
         [SerializeField] private Transform units;
         [SerializeField] private SpriteRenderer foodBowl;
+        [SerializeField] private SpriteRenderer ground;
+        [Tooltip("Darkens what lies outside the grid. A mask leaves the grid clear.")]
+        [SerializeField] private SpriteRenderer shade;
+        [Tooltip("The strip along the top of the grid.")]
+        [SerializeField] private SpriteRenderer top;
+        [Tooltip("The light of the phase, over the whole screen.")]
+        [SerializeField] private SpriteRenderer screenLight;
         [SerializeField] private SpriteRenderer range;
         [SerializeField] private SpriteRenderer preview;
 
-        [Header("Prefabs")]
-        [SerializeField] private SpriteRenderer floor;
-        [SerializeField] private SpriteRenderer road;
+        [Header("Prefabs of the scenery. Each one starts at its order, with room for 999 more")]
+        [SerializeField] private SpriteRenderer detail;
         [SerializeField] private SpriteRenderer water;
+        [SerializeField] private SpriteRenderer waterDetail;
+        [SerializeField] private SpriteRenderer road;
+        [SerializeField] private SpriteRenderer bridge;
+        [Tooltip("What grows beside the road, and the zebra crossings.")]
+        [SerializeField] private SpriteRenderer roadDetail;
+        [SerializeField] private SpriteRenderer surrounding;
+        [Tooltip("From the lowest: edge, shore, deep, middle and highlight.")]
+        [SerializeField] private WaterLayer[] waterLayers;
+
+        [Header("Prefabs")]
         [Tooltip("Paints a piece of the road that a prop hides. Its size, in cells, is that of the pieces.")]
         [SerializeField] private SpriteRenderer hiddenRoad;
         [SerializeField] private SpriteRenderer stain;
@@ -48,11 +75,14 @@ namespace KingOfTheStreet.Game
         private readonly List<SpriteRenderer> hidden = new List<SpriteRenderer>();
         private readonly HashSet<object> seen = new HashSet<object>();
         private readonly List<object> gone = new List<object>();
+        private SceneryLooks looks;
         private GameSession session;
         private TroopData rangeTroop;
         private Vector2 rangePosition;
 
         public Troop Selected { get; set; }
+
+        public void Init(SceneryLooks sceneryLooks) => looks = sceneryLooks;
 
         public void Show(GameSession newSession, GameData data)
         {
@@ -88,6 +118,10 @@ namespace KingOfTheStreet.Game
             stains.Clear();
             hidden.Clear();
             foodBowl.enabled = false;
+            ground.enabled = false;
+            shade.enabled = false;
+            top.enabled = false;
+            screenLight.enabled = false;
             range.enabled = false;
             preview.enabled = false;
             rangeTroop = null;
@@ -181,26 +215,99 @@ namespace KingOfTheStreet.Game
 
         private void BuildMap(RunData run)
         {
-            Sprite floorPicture = catalog.FloorOf(session.Phase), roadPicture = catalog.RoadOf(session.Phase);
-            for (int x = 0; x < run.gridWidth; x++)
-                for (int y = 0; y < run.gridHeight; y++)
-                    Place(floor, x, y).sprite = floorPicture;
-            foreach (Cell cell in session.Map.Water)
-                Place(water, cell.x, cell.y);
-            foreach (Cell cell in session.Route.Cells)
-                Place(road, cell.x, cell.y).sprite = roadPicture;
-            foreach (PropData prop in session.Map.Props)
-                Place(catalog.PropOf(prop.id), prop.cell.x, prop.cell.y).sortingOrder = OrderAt(prop.cell.y);
+            PhaseData phase = session.Phase;
+            PhaseLook look = looks.Of(phase);
+            var picture = new MapPicture(run, session.Map, look, session.MapSeed, id => BoxOf(catalog.DrawingOf(id)));
 
+            ShowLayer(ground, catalog.GroundOf(phase));
+            PlaceAll(detail, picture.Details);
+            PlaceWater(picture.Water, look);
+            PlaceAll(waterDetail, picture.WaterDetails);
+            int piece = 0;
+            foreach (RoadPiece part in picture.Road)
+            {
+                Place(road, part.Cell.x, part.Cell.y, piece).sprite = catalog.RoadOf(phase, part.Shape);
+                if (part.IsBridge)
+                    Place(bridge, part.Cell.x, part.Cell.y, piece).sprite =
+                        catalog.DrawingOf(part.Shape == RoadShape.Vertical ? "bridge_v" : "bridge_h");
+                piece++;
+            }
+            PlaceAll(roadDetail, picture.RoadDetails);
+            shade.enabled = true;
+            shade.color = ColorOf(look.tint, look.tintAlpha);
+            ShowLayer(top, catalog.TopOf(phase));
+            PlaceAll(surrounding, picture.Surroundings);
+            ShowLayer(screenLight, catalog.ScreenLightOf(phase));
+
+            for (int i = 0; i < session.Map.Props.Count; i++)
+            {
+                PropData prop = session.Map.Props[i];
+                SpriteRenderer view = Place(catalog.PropOf(prop.id), prop.cell.x, prop.cell.y, 0);
+                view.sortingOrder = OrderAt(prop.cell.y);
+                if (picture.PropSprites[i] != null)
+                    view.sprite = catalog.DrawingOf(picture.PropSprites[i]);
+            }
+
+            // On the last cell of the grid: outside it, the shop could cover it. The enemies escape one cell later.
             foodBowl.enabled = true;
-            foodBowl.transform.localPosition = ToVector(session.Route.PositionAt(session.Route.Length));
+            foodBowl.transform.localPosition = ToVector(session.Route.PositionAt(session.Route.Length - 1f));
         }
 
-        private SpriteRenderer Place(SpriteRenderer prefab, int x, int y)
+        /// <param name="sprite">Null hides the layer.</param>
+        private static void ShowLayer(SpriteRenderer layer, Sprite sprite)
+        {
+            layer.enabled = sprite != null;
+            layer.sprite = sprite;
+        }
+
+        // Each layer is drawn whole before the next, so that a river and a lake that meet have no line between them.
+        private void PlaceWater(IReadOnlyList<Box> areas, PhaseLook look)
+        {
+            string[] colors = { look.waterEdge, look.waterShore, look.waterDeep, look.waterMid, look.waterHighlight };
+            int piece = 0;
+            for (int i = 0; i < waterLayers.Length; i++)
+                foreach (Box area in areas)
+                {
+                    Box box = area.Grown(waterLayers[i].grow);
+                    SpriteRenderer view = Place(water, (box.MinX + box.MaxX) / 2f, (box.MinY + box.MaxY) / 2f - waterLayers[i].drop, piece++);
+                    view.size = new Vector2(box.MaxX - box.MinX, box.MaxY - box.MinY);
+                    view.color = ColorOf(colors[i], 1f);
+                }
+        }
+
+        private void PlaceAll(SpriteRenderer prefab, IReadOnlyList<Drawing> drawings)
+        {
+            for (int i = 0; i < drawings.Count; i++)
+            {
+                Drawing drawing = drawings[i];
+                SpriteRenderer view = Place(prefab, drawing.Position.X, drawing.Position.Y, i);
+                view.sprite = catalog.DrawingOf(drawing.Sprite);
+                view.transform.localScale *= drawing.Scale;
+                view.transform.localRotation = Quaternion.Euler(0f, 0f, drawing.Angle);
+            }
+        }
+
+        /// <param name="piece">The higher, the more in front among those of the same prefab.</param>
+        private SpriteRenderer Place(SpriteRenderer prefab, float x, float y, int piece)
         {
             SpriteRenderer view = Instantiate(prefab, map);
             view.transform.localPosition = new Vector3(x, y);
+            view.sortingOrder = prefab.sortingOrder + piece;
             return view;
+        }
+
+        private static Box BoxOf(Sprite sprite)
+        {
+            Bounds bounds = sprite.bounds;
+            return new Box(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y);
+        }
+
+        private static Color ColorOf(string code, float alpha)
+        {
+            if (!ColorUtility.TryParseHtmlString(code, out Color color))
+                Debug.LogError("Wrong colour in scenery.json: " + code);
+            color.a = alpha;
+            return color;
         }
 
         private void RefreshEnemies()

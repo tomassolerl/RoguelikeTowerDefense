@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96" viewBox="-0 -0 64 48"><clipPath id="tabc"><rect width="64" height="48"/></clipPath><g clip-path="url(#tabc)">
+<rect x="0" y="0" width="64" height="80" fill="#2B1D1B" rx="14" />
+<clipPath id="s1655421859"><rect x="4" y="4" width="56" height="72" rx="10"/></clipPath><g clip-path="url(#s1655421859)">
+<rect x="4" y="4" width="56" height="36" fill="#EDC592" rx="0" />
+<rect x="4" y="40" width="56" height="36" fill="#D9A467" rx="0" />
+<rect x="4" y="9" width="56" height="67" fill="#D9A467" rx="10" />
+</g>
+</g>
+</svg>

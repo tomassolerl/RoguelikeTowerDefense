@@ -39,8 +39,9 @@ Todo está en `Assets/KingOfTheStreet`:
 - `Prefabs`: gatos, enemigos, casillas, proyectiles, tarjetas y botones.
 - `Game`: los componentes de la escena y de los prefabs.
 - `Resources/Data/balance.json`: tropas, enemigos, mapas, oleadas y economía.
+- `Resources/Data/scenery.json`: cómo se decora el mapa de cada fase. No cambia las reglas.
 - `Resources/Texts`: un archivo por idioma. El código pide cada texto con `Texts.Get("menu.jugar")`.
-- `Resources/Sprites`: dibujos provisionales, hechos para este proyecto. La escena y los prefabs los usan directamente.
+- `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery`, y sus originales en SVG, en `Design/Graficos/Fuentes`.
 
 ## Editar la escena y los prefabs
 
@@ -49,7 +50,9 @@ Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el j
 - **Pantallas:** están dentro de `Canvas`. Casi todas se guardan desactivadas: marca la casilla que hay junto a su nombre para verlas y editarlas, y desmarca `Menu` si las tapa. No importa cómo las dejes, porque el juego siempre empieza por el logo y el menú.
 - **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab.
 - **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las pestañas de las mejoras, una por tropa de `balance.json`. Las tarjetas del árbol de mejoras sí están en la escena.
-- **Casillas:** se crean en cada fase dentro de `Board/Map`. El suelo y el camino de cada fase se eligen en el componente `Catalog` del objeto `Game`.
+- **Escenarios:** el suelo (`Ground`), la sombra de fuera de la cuadrícula (`Shade`, que `Grid mask` recorta) y la franja superior (`Top strip`) están dentro de `Board`, y la luz del atardecer (`Screen light`), dentro de la cámara. El agua, el camino, los puentes, los detalles y los adornos se crean en cada fase dentro de `Board/Map`, con los prefabs de `Prefabs/Board`. El `Order in Layer` de cada uno decide qué capa va encima.
+- **Dibujos de cada fase:** el suelo, la franja, la luz y las seis piezas del camino se eligen en `Grounds`, en el componente `Catalog` del objeto `Game`. En `Drawings`, el mismo componente relaciona cada nombre de `scenery.json` con su dibujo.
+- **Encuadre:** `Top Height` y `Shop Height`, en `HUD`, son el espacio que la cámara deja libre arriba y abajo.
 - **Textos:** el componente `Localized Text` guarda el código del texto. Lo que se lee en el editor es solo una muestra: el juego lo cambia por el texto de `Resources/Texts`.
 - **Botones:** su `On Click` llama a los métodos de `GameRoot`.
 
@@ -79,6 +82,19 @@ Es 50 con los valores habituales (`usualLength`, `usualHidden` y `usualFold`, en
 | Un gato bien colocado alcanza un 1 % menos del camino, porque da menos vueltas | +1,4 |
 
 Los pesos salen de simular 240 mapas con los enemigos de la Calle y buscar cuánta vida pueden tener los enemigos antes de que escape uno de cada diez. En otros 200 mapas, la correlación entre la dificultad calculada y esa vida fue de 0,86. Un punto equivale a cerca de un 0,8 % de vida. Con los enemigos del Campo la fórmula acierta bastante menos, porque pesan más el jefe y los pocos gatos al máximo.
+
+## Ajustar los escenarios
+
+En `scenery.json`, dentro de cada fase. Las coordenadas son casillas, con el centro de la casilla en los números enteros:
+
+- `tint` y `tintAlpha`: color y opacidad de la sombra de fuera de la cuadrícula.
+- `waterEdge`, `waterShore`, `waterDeep`, `waterMid` y `waterHighlight`: colores de las capas del agua, de abajo arriba. Lo que crece cada una está en `Water Layers`, en el componente `Board View`.
+- `details`: dibujos repartidos al azar por el suelo. `count` son los intentos, `margin` la distancia mínima al camino y al agua, y `turned` los gira. `fixedDetails` son los que van siempre en el mismo sitio.
+- `roadsideSprite` y `roadsideChance`: lo que crece junto al camino. `crossings` pone pasos de cebra.
+- `surroundings`: adornos de fuera de la cuadrícula. Los que pisan el camino o el agua no salen.
+- `otherLooks`: otros dibujos para un obstáculo, con su probabilidad.
+
+El azar de los escenarios sale del número del mapa, pero con una secuencia propia: cambiar este archivo no cambia los mapas ni obliga a subir `run.generation`.
 
 ## Ajustar las mejoras
 

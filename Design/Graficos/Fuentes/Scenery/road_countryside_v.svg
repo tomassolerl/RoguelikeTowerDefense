@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-40 -40 80 80"><clipPath id="ccountrysidev0"><rect x="-40" y="-32.5" width="80" height="65"/></clipPath><g clip-path="url(#ccountrysidev0)">
+<path d="M0 -42V42" fill="none" stroke="#B98A35" stroke-width="64" />
+<path d="M0 -42V42" fill="none" stroke="#6E4526" stroke-width="59" />
+<g transform="translate(0 -2)">
+<path d="M0 -42V42" fill="none" stroke="#A8703F" stroke-width="54" />
+</g>
+<path d="M0 -42V42" fill="none" stroke="#8F5B31" stroke-width="32" />
+<path d="M0 -42V42" fill="none" stroke="#B27C49" stroke-width="18" />
+<ellipse cx="-15.8" cy="-26.7" rx="3.7" ry="3.1" fill="#7D4E2A" />
+<ellipse cx="13.6" cy="-5.3" rx="2.9" ry="3.1" fill="#7D4E2A" />
+<ellipse cx="17.9" cy="5.3" rx="2.6" ry="2.7" fill="#C79461" />
+<ellipse cx="15.3" cy="16" rx="3.3" ry="2.8" fill="#C79461" />
+</g>
+</svg>

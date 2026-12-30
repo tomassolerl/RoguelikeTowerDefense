@@ -8,8 +8,8 @@ namespace KingOfTheStreet.Game
     {
         [SerializeField] private float maxZoom = 3f;
         [SerializeField] private float zoomPerNotch = 1.15f;
-        [Tooltip("Cells around the grid, where the road comes in and goes out.")]
-        [SerializeField] private float margin = 1f;
+        [Tooltip("Cells around the grid that always stay clear of the interface.")]
+        [SerializeField] private float margin = 0f;
 
         private Camera view;
         private float boardWidth;

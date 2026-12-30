@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-40 -40 80 80"><clipPath id="cstreetne0"><rect x="-40" y="-32.5" width="72.5" height="72.5"/></clipPath><g clip-path="url(#cstreetne0)">
+<path d="M0 -42V-32Q0 0 32 0H42" fill="none" stroke="#6F7588" stroke-width="66" />
+<path d="M0 -42V-32Q0 0 32 0H42" fill="none" stroke="#EDEFF4" stroke-width="62" />
+<path d="M0 -32V-32Q0 0 32 0H32" fill="none" stroke="#C2C7D3" stroke-width="62" pathLength="64" stroke-dasharray="2 30" stroke-dashoffset="-15"/>
+<path d="M0 -42V-32Q0 0 32 0H42" fill="none" stroke="#3E4254" stroke-width="52" />
+<path d="M0 -42V-32Q0 0 32 0H42" fill="none" stroke="#555A6E" stroke-width="48" />
+<ellipse cx="-11.3" cy="-13.6" rx="2.2" ry="1.8" fill="#6B7187" />
+<ellipse cx="2.5" cy="-8.7" rx="2.2" ry="1.8" fill="#6B7187" />
+<ellipse cx="18.1" cy="-2.3" rx="2.2" ry="1.8" fill="#6B7187" />
+<path d="M0 -32V-32Q0 0 32 0H32" fill="none" stroke="#FFD45A" stroke-width="5" pathLength="64" stroke-dasharray="20 12" stroke-dashoffset="-6"/>
+</g>
+</svg>

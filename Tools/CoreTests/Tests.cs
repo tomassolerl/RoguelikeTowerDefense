@@ -414,6 +414,132 @@ internal static class Tests
         True(Difficulty(straight, new Cell(5, 6), new Cell(9, 4), new Cell(14, 6)) > Difficulty(straight), "hiding it is not harder");
     }
 
+    public static void EachRoadCellGetsThePieceThatJoinsItsNeighbours()
+    {
+        var cell = new Cell(3, 3);
+        Cell north = new Cell(3, 4), south = new Cell(3, 2), east = new Cell(4, 3), west = new Cell(2, 3);
+        foreach ((Cell a, Cell b, RoadShape shape) in new[]
+        {
+            (east, west, RoadShape.Horizontal), (north, south, RoadShape.Vertical), (north, east, RoadShape.NorthEast),
+            (north, west, RoadShape.NorthWest), (south, east, RoadShape.SouthEast), (south, west, RoadShape.SouthWest)
+        })
+        {
+            Equal(shape, MapPicture.ShapeOf(a, cell, b), "piece");
+            Equal(shape, MapPicture.ShapeOf(b, cell, a), "piece the other way round");
+        }
+    }
+
+    public static void WaterIsDrawnWithTheLargestRectangles()
+    {
+        string Areas(params Area[] areas) => string.Join(" ", MapPicture.WaterAreas(areas.SelectMany(a =>
+            from x in Enumerable.Range(a.x, a.width) from y in Enumerable.Range(a.y, a.height) select new Cell(x, y)), 20, 12)
+            .Select(b => FormattableString.Invariant($"{b.MinX + 0.5f},{b.MinY + 0.5f},{b.MaxX - 0.5f},{b.MaxY - 0.5f}")));
+        const int far = MapPicture.Outside;
+        var lake = new Area { x = 4, y = 3, width = 3, height = 2 };
+        var river = new Area { x = 0, y = 5, width = 20, height = 2 };
+        Equal("", Areas(), "no water");
+        Equal("4,3,6,4", Areas(lake), "a lake");
+        Equal($"{-far},5,{19 + far},6", Areas(river), "a river goes on outside");
+        Equal($"6,{-far},7,{11 + far}", Areas(new Area { x = 6, y = 0, width = 2, height = 12 }), "a river that goes down");
+        // The lake reaches the far side of the river, so that no shore is left between them.
+        Equal($"{-far},5,{19 + far},6 4,3,6,6", Areas(river, lake), "a river with a lake beside it");
+    }
+
+    public static void EveryMapIsDrawnWhole()
+    {
+        GameData data = Program.LoadGame();
+        SceneryLooks looks = Program.LoadLooks();
+        var ends = new HashSet<string>();
+        foreach (PhaseData phase in data.phases)
+            for (int seed = 1; seed <= 150; seed++)
+            {
+                string where = $"{phase.id}, map {seed}";
+                PhaseMap map = MapGenerator.Create(data.run, phase, seed);
+                MapPicture picture = Draw(data, looks, phase, map, seed);
+
+                Equal((int)map.Route.Length + 1 + 2 * MapPicture.Outside, picture.Road.Count, "pieces of road in " + where);
+                Equal(picture.Road.Count, picture.Road.Select(p => p.Cell).Distinct().Count(), "different cells of the road in " + where);
+                True(map.Route.Cells.All(c => picture.Road.Any(p => p.Cell.Equals(c))), "road without a piece in " + where);
+                for (int i = 1; i < picture.Road.Count; i++)
+                    True(Sides(picture.Road[i - 1]).Contains(picture.Road[i].Cell) && Sides(picture.Road[i]).Contains(picture.Road[i - 1].Cell),
+                        "road that does not join in " + where);
+                foreach (RoadPiece end in new[] { picture.Road[MapPicture.Outside], picture.Road[^(MapPicture.Outside + 1)] })
+                    ends.Add(end.Cell.x < 0 ? "left" : end.Cell.y < 0 ? "bottom" : end.Cell.x > 19 ? "right" : "top");
+
+                var wet = new HashSet<Cell>(map.Water);
+                for (int x = 0; x < 20; x++)
+                    for (int y = 0; y < 12; y++)
+                        Equal(wet.Contains(new Cell(x, y)), picture.Water.Any(a => a.Contains(x, y)), $"water at {x}, {y} in {where}");
+                True(picture.Road.All(p => p.IsBridge == picture.Water.Any(a => a.Contains(p.Cell.x, p.Cell.y))), "bridges in " + where);
+
+                True(picture.Details.Skip(looks.Of(phase).fixedDetails.Length).All(d => !picture.Road.Any(p => Box.Of(p.Cell).Contains(d.Position.X, d.Position.Y)) &&
+                    !picture.Water.Any(a => a.Contains(d.Position.X, d.Position.Y))), "a detail on the road or on water in " + where);
+                True(picture.WaterDetails.All(d => picture.Water.Any(a => a.Contains(d.Position.X, d.Position.Y))), "a lily on the ground in " + where);
+                True(picture.Surroundings.All(d => !picture.Road.Any(p => p.Cell.Equals(new Cell((int)Math.Round(d.Position.X), (int)Math.Round(d.Position.Y))))),
+                    "something on the road in " + where);
+                Equal(map.Props.Count, picture.PropSprites.Count, "looks of the props in " + where);
+            }
+        Equal(4, ends.Count, "sides through which the roads of the test come in and go out");
+    }
+
+    public static void TheSameMapAlwaysLooksTheSame()
+    {
+        GameData data = Program.LoadGame();
+        SceneryLooks looks = Program.LoadLooks();
+        foreach (PhaseData phase in data.phases)
+        {
+            string Look(int seed) => Describe(Draw(data, looks, phase, MapGenerator.Create(data.run, phase, seed), seed));
+            Equal(Look(7), Look(7), "the same map of " + phase.id);
+            True(Look(7) != Look(8), "two maps look the same in " + phase.id);
+        }
+    }
+
+    public static void EveryDrawingOfTheSceneryIsInTheCatalog()
+    {
+        GameData data = Program.LoadGame();
+        SceneryLooks looks = Program.LoadLooks();
+        HashSet<string> catalog = Program.DrawingsInCatalog();
+        var used = new HashSet<string> { "bridge_h", "bridge_v", "water_wave", "lily", "lily_flower", "crossing_h", "crossing_v" };
+        foreach (PhaseLook look in data.phases.Select(looks.Of))
+        {
+            used.UnionWith(look.fixedDetails.Concat(look.surroundings).Select(p => p.sprite));
+            used.UnionWith(look.details.SelectMany(d => d.sprites));
+            used.UnionWith(look.otherLooks.Select(o => o.sprite));
+            if (look.roadsideSprite != "")
+                used.Add(look.roadsideSprite);
+            True(look.fixedDetails.Concat(look.surroundings).All(p => p.scale > 0), "a scale is missing in " + look.id);
+            True(look.otherLooks.All(o => data.phases.Any(p => p.scenery.props.Contains(o.prop))), "unknown prop in " + look.id);
+            foreach (string color in new[] { look.waterEdge, look.waterShore, look.waterDeep, look.waterMid, look.waterHighlight })
+                Equal(data.phases.First(p => p.id == look.id).scenery.maxLakes > 0, color.StartsWith("#"), "colours of the water of " + look.id);
+        }
+        Equal("", string.Join(" ", used.Where(id => !catalog.Contains(id))), "missing in the Catalog");
+        Equal("", string.Join(" ", catalog.Where(id => !used.Contains(id))), "drawings that nothing uses");
+    }
+
+    private static MapPicture Draw(GameData data, SceneryLooks looks, PhaseData phase, PhaseMap map, int seed) =>
+        new MapPicture(data.run, map, looks.Of(phase), seed, id => new Box(-1.5f, -1f, 1.5f, 1f));
+
+    /// <summary>The two cells that a piece of road joins.</summary>
+    private static Cell[] Sides(RoadPiece piece)
+    {
+        Cell c = piece.Cell;
+        Cell north = new Cell(c.x, c.y + 1), south = new Cell(c.x, c.y - 1), east = new Cell(c.x + 1, c.y), west = new Cell(c.x - 1, c.y);
+        return piece.Shape switch
+        {
+            RoadShape.Horizontal => new[] { east, west },
+            RoadShape.Vertical => new[] { north, south },
+            RoadShape.NorthEast => new[] { north, east },
+            RoadShape.NorthWest => new[] { north, west },
+            RoadShape.SouthEast => new[] { south, east },
+            _ => new[] { south, west }
+        };
+    }
+
+    private static string Describe(MapPicture picture) => string.Join(" ",
+        picture.Details.Concat(picture.WaterDetails).Concat(picture.RoadDetails).Concat(picture.Surroundings)
+            .Select(d => $"{d.Sprite} {d.Position.X} {d.Position.Y} {d.Scale} {d.Angle}").Concat(picture.PropSprites)
+            .Concat(picture.Road.Select(p => p.Cell.ToString())));
+
     private static string Describe(PhaseMap map) => string.Join(" ", map.Route.Cells) + " / " +
         string.Join(" ", map.Props.Select(p => p.id + p.cell)) + " / " + string.Join(" ", map.Water);
 

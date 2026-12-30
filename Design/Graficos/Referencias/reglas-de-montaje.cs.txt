@@ -1,0 +1,50 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using KingOfTheStreet.Core;
+// Recompone cada fase usando solo las piezas del paquete, con las mismas reglas que explica la guía.
+static class Compose{
+ const int C=64,OX=320,OY=96; record Sp(double W,double H,double Px,double Py,double Ppu);
+ static double X(double c)=>OX+(c+.5)*C; static double Y(double c)=>OY+(11.5-c)*C;
+ public static void Run(string root,string outDir,Dictionary<string,PhaseMap> maps){
+  var sp=File.ReadAllLines(root+"/atlas/pieces.txt").Select(l=>l.Split('|')).ToDictionary(p=>p[0]+"",p=>new Sp(D(p[1]),D(p[2]),D(p[3]),D(p[4]),D(p[5])));
+  var phases=new List<object>();
+  foreach(var id in new[]{"house","street","park","countryside"}){var m=maps[id];var h=new StringBuilder();var r=new Random(5);
+   var (tint,edge,shore,deep,mid,hi)=id switch{"house"=>("#4A2A3A","","","","",""),"street"=>("#2E3150","","","","",""),"park"=>("#1F4A3A","#4E8A3B","#E9D39A","#3E9FD0","#55B8E4","#5FC1E9"),_=>("#5A2F2A","#8C7A34","#C99A56","#3B8FB8","#4FA9CF","#5CB8DD")};
+   var details=id switch{"house"=>Array.Empty<Det>(),"street"=>new[]{new Det(new[]{"crack"},26,.22),new Det(new[]{"puddle"},7,.55),new Det(new[]{"leaf_orange","leaf_ochre","leaf_brown"},28,.15),new Det(new[]{"manhole"},5,.4)},
+     "park"=>new[]{new Det(new[]{"tuft_green"},150,.15),new Det(new[]{"flower_white","flower_pink","flower_yellow","flower_purple"},70,.2),new Det(new[]{"pebble"},16,.22)},_=>new[]{new Det(new[]{"tuft_olive"},12,.6),new Det(new[]{"stubble"},230,.15),new Det(new[]{"flower_red","flower_white"},26,.2)}};
+   var (side,chance)=id switch{"park"=>("pebble",.35),"countryside"=>("tuft_dry",.35),_=>("",0d)};
+   void Put(string n,double cx,double cy,double k=1,string ex=""){var q=sp[n];double w=q.W/q.Ppu*C*k,hh=q.H/q.Ppu*C*k;h.Append(FormattableString.Invariant($"<img src=\"../kit/{n}.png\" style=\"position:absolute;left:{X(cx)-q.Px*w:0.##}px;top:{Y(cy)-(1-q.Py)*hh:0.##}px;width:{w:0.##}px;height:{hh:0.##}px;{ex}\">\n"));}
+   var cells=new List<Cell>();{int L=(int)Math.Round(m.Route.Length);for(int i=0;i<=L;i++){var p=m.Route.PositionAt(i);cells.Add(new Cell((int)Math.Round(p.X),(int)Math.Round(p.Y)));}}
+   void Ext(bool first){for(int i=0;i<12;i++){var a=first?cells[0]:cells[^1];var b=first?cells[1]:cells[^2];var n=new Cell(2*a.x-b.x,2*a.y-b.y);if(first)cells.Insert(0,n);else cells.Add(n);}} Ext(true);Ext(false);
+   var road=new HashSet<Cell>(cells);var water=new HashSet<Cell>(m.Water);
+   // El río sigue fuera de la cuadrícula.
+   var rects=Rects(m.Water);
+   bool Near(double x,double y,double pad)=>cells.Any(c=>Math.Abs(c.x-x)<.5+pad&&Math.Abs(c.y-y)<.5+pad)||rects.Any(q=>x>q.x0-.7-pad&&x<q.x1+.7+pad&&y>q.y0-.7-pad&&y<q.y1+.7+pad);
+   h.Append("<div style=\"position:absolute;inset:0;background:url(../kit/Scenery/ground_"+id+".png) 320px 96px/512px 512px\"></div>\n");
+   if(id=="house"){Put("Scenery/Details/window_light",3.4,9.5);Put("Scenery/Details/window_light",12.4,9.5);}
+   foreach(var d in details)for(int i=0;i<d.count;i++){double x=r.NextDouble()*30-5.5,y=r.NextDouble()*17-4;if(!Near(x,y,d.margin))Put("Scenery/Details/"+d.sprites[r.Next(d.sprites.Length)],x,y,1,d.sprites[0].StartsWith("leaf")?$"transform:rotate({r.Next(360)}deg)":"");}
+   if(rects.Count>0)foreach(var(col,g,dy) in new[]{(edge,9d,3d),(shore,6,0),(deep,-3,0),(mid,-3,7),(hi,-15,8)})foreach(var q in rects){double x=X(q.x0-.5)-g,y=Y(q.y1+.5)-g+dy,w=(q.x1-q.x0+1)*C+2*g,hh=(q.y1-q.y0+1)*C+2*g;h.Append(FormattableString.Invariant($"<div style=\"position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{hh}px;box-sizing:border-box;-webkit-mask-box-image:url(../kit/Scenery/water_shape.png) 60 60 60 60 fill / 30px;background:{col}\"></div>\n"));}
+   foreach(var c in water)if(!road.Contains(c)){int k=r.Next(12);if(k<6)Put("Scenery/Details/water_wave",c.x,c.y+r.NextDouble()*.4-.2);else if(k<8)Put("Scenery/Details/"+(k==6?"lily":"lily_flower"),c.x+r.NextDouble()*.3-.15,c.y+r.NextDouble()*.3-.15);}
+   for(int i=1;i<cells.Count-1;i++){var c=cells[i];string s="";foreach(var o in new[]{cells[i-1],cells[i+1]})s+=o.x>c.x?"e":o.x<c.x?"w":o.y>c.y?"n":"s";string kind=s is "ew" or "we"?"h":s is "ns" or "sn"?"v":s is "ne" or "en"?"ne":s is "nw" or "wn"?"nw":s is "se" or "es"?"se":"sw";
+    Put($"Scenery/road_{id}_{kind}",c.x,c.y);if(water.Contains(c))Put("Scenery/bridge_"+(kind=="v"?"v":"h"),c.x,c.y);}
+   for(int i=1;i<cells.Count-1;i++)if(side!=""&&!Wet(cells[i]))for(int j=0;j<3;j++)if(r.NextDouble()<chance&&cells[i-1].x-cells[i+1].x==0|| r.NextDouble()<chance&&cells[i-1].y-cells[i+1].y==0){bool v=cells[i-1].x==cells[i+1].x;if(!v&&cells[i-1].y!=cells[i+1].y)continue;double o=(r.Next(2)*2-1)*.46,t=(j-1)*.33;Put("Scenery/Details/"+side,cells[i].x+(v?o:t),cells[i].y+(v?t:o));}
+   bool Wet(Cell c)=>rects.Any(q=>c.x>=q.x0-1&&c.x<=q.x1+1&&c.y>=q.y0-1&&c.y<=q.y1+1);
+   if(id=="street"){int done=0;for(int i=16;i<cells.Count-16&&done<2;i++){var q=Enumerable.Range(i-2,5).Select(k=>cells[k]).ToList();bool hor=q.All(c=>c.y==q[0].y),ver=q.All(c=>c.x==q[0].x);if(hor||ver){Put("Scenery/Details/crossing_"+(hor?"h":"v"),cells[i].x,cells[i].y);done++;i+=12;}}}
+   h.Append($"<div style=\"position:absolute;left:320px;top:96px;width:1280px;height:768px;border-radius:24px;box-shadow:0 0 0 2000px {tint}3D\"></div>\n");
+   {var q=sp["Scenery/top_"+id];double w=q.W/q.Ppu*C,hh=q.H/q.Ppu*C;h.Append(FormattableString.Invariant($"<div style=\"position:absolute;left:0;top:-32px;width:1920px;height:{hh}px;background:url(../kit/Scenery/top_{id}.png) 0 0/{w}px {hh}px\"></div>\n"));}
+   var around=new List<object>();
+   foreach(var(x,y,k,svg) in new Art(null,3).Sides(id)){string n=Name(id,x,y,svg);double cx=Math.Round((x-OX)/C-.5,2),cy=Math.Round(11.5-(y-OY)/C,2);around.Add(new{sprite=n,x=cx,y=cy,scale=k});
+     var q=sp["Scenery/Surroundings/"+n];double w=q.W/q.Ppu*k,hh=q.H/q.Ppu*k,l=cx-q.Px*w,b=cy-q.Py*hh;
+     if(cells.Any(c=>c.x+.5>l+.2&&c.x-.5<l+w-.2&&c.y+.5>b+.2&&c.y-.5<b+hh-.2)||rects.Any(z=>z.x1+.6>l+.2&&z.x0-.6<l+w-.2&&z.y1+.6>b+.2&&z.y0-.6<b+hh-.2))continue;Put("Scenery/Surroundings/"+n,cx,cy,k);}
+   if(id=="countryside")h.Append("<img src=\"../kit/Scenery/sunset.png\" style=\"position:absolute;left:0;top:0;width:1920px;height:1080px\">\n");
+   foreach(var p in m.Props)Put("Props/"+p.id,p.cell.x,p.cell.y,1.15);
+   File.WriteAllText($"{outDir}/{id}.dc.html","<!doctype html><body style=\"margin:0;overflow:hidden\"><div style=\"position:relative;width:1920px;height:1080px;overflow:hidden\">"+h+"</div></body>");
+   phases.Add(new{id,tint,tintAlpha=.24,waterEdge=edge,waterShore=shore,waterDeep=deep,waterMid=mid,waterHighlight=hi,details=details.Select(d=>new{d.sprites,d.count,d.margin}),roadsideSprite=side,roadsideChance=chance,surroundings=around});}
+  File.WriteAllText(root+"/scenery.json",JsonSerializer.Serialize(new{phases},new JsonSerializerOptions{WriteIndented=true}));}
+ record Det(string[] sprites,int count,double margin);
+ static double D(string s)=>double.Parse(s,System.Globalization.CultureInfo.InvariantCulture);
+ static string Name(string id,double x,double y,string svg)=>Art.Named(svg);
+ // Todos los rectángulos máximos de agua: al solaparse, las uniones quedan limpias.
+ static List<(int x0,int y0,int x1,int y1)> Rects(IReadOnlyCollection<Cell> water){var w=new HashSet<Cell>(water);var o=new HashSet<(int,int,int,int)>();
+  bool Full(int a,int b,int c,int d){for(int x=a;x<=c;x++)for(int y=b;y<=d;y++)if(!w.Contains(new Cell(x,y)))return false;return true;}
+  foreach(var c in w)for(int x1=c.x;w.Contains(new Cell(x1,c.y));x1++)for(int y1=c.y;Full(c.x,c.y,x1,y1);y1++)if(!Full(c.x-1,c.y,x1,y1)&&!Full(c.x,c.y-1,x1,y1)&&!Full(c.x,c.y,x1+1,y1)&&!Full(c.x,c.y,x1,y1+1))o.Add((c.x,c.y,x1,y1));
+  return o.Select(q=>{var(a,b,c,d)=q;if(a==0&&c==19){a=-8;c=27;}if(b==0&&d==11){b=-8;d=19;}return(a,b,c,d);}).ToList();}
+}
