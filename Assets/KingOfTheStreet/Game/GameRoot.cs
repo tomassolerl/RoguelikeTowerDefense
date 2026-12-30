@@ -42,6 +42,20 @@ namespace KingOfTheStreet.Game
         private TroopData dragged;
         /// <summary>The troop whose ability waits for the player to choose where it lands.</summary>
         private Troop aiming;
+        /// <summary>The distracted troop that the player is dragging to another cell.</summary>
+        private Troop movedTroop;
+        /// <summary>The prop that the player is dragging: its place in the map. Negative means none.</summary>
+        private int movedProp = -1;
+        /// <summary>Whether what is being dragged has left its cell. Until then, it may be only a click.</summary>
+        private bool leftItsCell;
+        /// <summary>Whether this run has already explained what a distracted troop is. It does it only once.</summary>
+        private bool explainedDistraction;
+        /// <summary>Whether the run is stopped until the player moves the first distracted troop.</summary>
+        private bool waitsForTroop;
+        /// <summary>Whether the run is stopped until the player moves a prop, or chooses not to.</summary>
+        private bool waitsForProp;
+        /// <summary>The speed that the run had before it stopped to wait for the player.</summary>
+        private int speedBefore;
 
         private void Awake()
         {
@@ -99,6 +113,11 @@ namespace KingOfTheStreet.Game
                 ReadKeys(escape);
                 if (!IsPaused)
                     session.Advance(Time.deltaTime * Speeds[speed].scale);
+                // They look at the state, and not at events, so that no way of getting there goes unnoticed.
+                if (!waitsForProp && session.CanMoveProps)
+                    OfferPropMove();
+                if (!explainedDistraction && IsAnyDistracted())
+                    ExplainDistraction();
             }
             else if (escape && dialog.IsOpen && !IsAtMilestone)
             {
@@ -107,10 +126,12 @@ namespace KingOfTheStreet.Game
 
             RefreshCamera(pointer);
             board.Refresh();
-            hud.Refresh(session, Speeds[speed].code, board.Selected, dragged, aiming != null);
+            hud.Refresh(session, Speeds[speed].code, board.Selected, dragged, aiming != null, waitsForProp);
             devTools.Refresh(session);
             if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
+            if ((waitsForTroop || waitsForProp) && !(waitsForTroop && IsAnyDistracted()) && !(waitsForProp && session.CanMoveProps))
+                SetSpeed(speedBefore);
         }
 
         private bool IsAtMilestone => session.IsOver || session.State == SessionState.PhaseCleared;
@@ -148,10 +169,16 @@ namespace KingOfTheStreet.Game
                 return;
             }
 
+            if (movedTroop != null || movedProp >= 0)
+            {
+                ReadMove(pointer, position, cell, overInterface);
+                return;
+            }
+
             if (dragged == null)
             {
                 if (pointer.press.wasPressedThisFrame && !overInterface)
-                    board.Selected = FindTroop(cell);
+                    Press(cell);
                 return;
             }
 
@@ -170,6 +197,51 @@ namespace KingOfTheStreet.Game
             if (allowed)
                 session.PlaceTroop(dragged, cell);
             dragged = null;
+        }
+
+        /// <summary>Selects the troop of the cell. If it can be moved, or there is a prop that can, dragging moves it.</summary>
+        private void Press(Cell cell)
+        {
+            Troop troop = FindTroop(cell);
+            board.Selected = troop;
+            leftItsCell = false;
+            if (troop != null && session.CanMove(troop))
+                movedTroop = troop;
+            else if (troop == null && session.CanMoveProps)
+                movedProp = FindProp(cell);
+        }
+
+        private void ReadMove(Pointer pointer, Vector2 position, Cell cell, bool overInterface)
+        {
+            Troop troop = movedTroop;
+            bool canMove = troop != null ? session.CanMove(troop) : session.CanMoveProps;
+            if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame || !canMove)
+            {
+                StopActions();
+                return;
+            }
+
+            bool fits = !overInterface && (troop != null ? session.CanPlace(troop.Type, cell) : session.CanPlaceProp(movedProp, cell));
+            if (pointer.press.isPressed)
+            {
+                leftItsCell |= !cell.Equals(troop != null ? troop.Cell : session.Map.Props[movedProp].cell);
+                if (!leftItsCell)
+                    return;
+                board.Selected = null;
+                Vector2 place = fits ? new Vector2(cell.x, cell.y) : position;
+                if (troop != null)
+                    board.ShowPreview(troop, place, fits);
+                else
+                    board.ShowProp(movedProp, place, fits);
+                return;
+            }
+
+            if (fits && troop != null)
+                session.MoveTroop(troop, cell);
+            else if (fits)
+                session.MoveProp(movedProp, cell);
+            StopActions();
+            board.Selected = troop;
         }
 
         private void ReadAim(Pointer pointer, Vector2 position, bool overInterface)
@@ -219,6 +291,8 @@ namespace KingOfTheStreet.Game
         {
             dragged = null;
             aiming = null;
+            movedTroop = null;
+            movedProp = -1;
         }
 
         private Troop FindTroop(Cell cell)
@@ -227,6 +301,14 @@ namespace KingOfTheStreet.Game
                 if (troop.Cell.Equals(cell))
                     return troop;
             return null;
+        }
+
+        private int FindProp(Cell cell)
+        {
+            for (int i = 0; i < session.Map.Props.Count; i++)
+                if (session.Map.Props[i].cell.Equals(cell))
+                    return i;
+            return -1;
         }
 
         private void RefreshCamera(Vector2 pointer)
@@ -251,7 +333,57 @@ namespace KingOfTheStreet.Game
             dragged = troop;
         }
 
-        public void ChangeSpeed() => speed = (speed + 1) % Speeds.Length;
+        public void ChangeSpeed()
+        {
+            // The run only goes on once the player moves a prop or chooses not to.
+            if (!waitsForProp)
+                SetSpeed((speed + 1) % Speeds.Length);
+        }
+
+        private void SetSpeed(int index)
+        {
+            speed = index;
+            waitsForTroop = false;
+            waitsForProp = false;
+        }
+
+        /// <summary>Stops the run until the player does something. Then it goes on at the speed that it had.</summary>
+        private void StopToWait()
+        {
+            StopActions();
+            if (!waitsForTroop && !waitsForProp)
+                speedBefore = speed;
+            speed = Array.FindIndex(Speeds, s => s.scale == 0f);
+        }
+
+        private void ExplainDistraction()
+        {
+            explainedDistraction = true;
+            StopToWait();
+            waitsForTroop = true;
+            dialog.Open("dormido.titulo", "dormido.detalle", null, ("dormido.entendido", dialog.Close));
+        }
+
+        // Every time, because the player may not want to. The notice is part of the HUD: the map has to stay in reach.
+        private void OfferPropMove()
+        {
+            StopToWait();
+            waitsForProp = true;
+        }
+
+        public void SkipPropMove()
+        {
+            if (!IsPaused)
+                session.SkipPropMove();
+        }
+
+        private bool IsAnyDistracted()
+        {
+            foreach (Troop troop in session.Troops)
+                if (troop.IsDistracted)
+                    return true;
+            return false;
+        }
 
         public void StartRun() => StartRun(RunSeed.New(), false);
 
@@ -262,7 +394,8 @@ namespace KingOfTheStreet.Game
             session.StateChanged += OnStateChanged;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
-            speed = 0;
+            SetSpeed(0);
+            explainedDistraction = false;
             StopActions();
             menu.SetActive(false);
             hud.Visible = true;
@@ -393,6 +526,8 @@ namespace KingOfTheStreet.Game
             session.ChangeMap(devTools.MapToRepeat(session));
             ShowNewMap();
         }
+
+        public void DistractCat() => session.DistractOne();
 
         public void AddMoney() => session.AddMoney(DevTools.Money);
 

@@ -38,6 +38,12 @@ internal static class Bots
         public bool Impulsive;
         /// <summary>With this many cats, it starts to upgrade them.</summary>
         public int UpgradesFrom = 2;
+        /// <summary>To compare: its cats never get distracted.</summary>
+        public bool NoDistractions;
+        /// <summary>Seconds that it takes to move a distracted cat.</summary>
+        public float Reaction = 3;
+        /// <summary>Whether it moves the prop that lets its cats see most road, whenever it can.</summary>
+        public bool MovesProps;
         /// <summary>If set, it spends its experience on whole branches, in this order.</summary>
         public string UnlockOrder;
     }
@@ -65,6 +71,15 @@ internal static class Bots
 
     private static readonly Player[] Players =
     {
+        new Player { Name = "Attention: good cells, without distractions", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", NoDistractions = true },
+        new Player { Name = "Attention: good cells, moves cats and props", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", MovesProps = true },
+        new Player { Name = "Attention: good cells, moves only cats", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc" },
+        new Player { Name = "Attention: good cells, moves cats after 15 s", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", Reaction = 15 },
+        new Player { Name = "Attention: good cells, moves nothing", Buys = AllFour, Choices = 5, Tier = 5, Branches = "abc", Reaction = float.MaxValue },
+        new Player { Name = "Attention: careless cells, without distractions", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", NoDistractions = true },
+        new Player { Name = "Attention: careless cells, moves cats and props", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", MovesProps = true },
+        new Player { Name = "Attention: careless cells, moves only cats", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc" },
+        new Player { Name = "Attention: careless cells, moves nothing", Buys = AllFour, Choices = 60, Tier = 5, Branches = "abc", Reaction = float.MaxValue },
         new Player { Name = "No cats", Buys = new[] { "basic_cat" }, MaxTroops = 0 },
         new Player { Name = "At most 4 cats", Buys = new[] { "basic_cat", "stone_cat" }, MaxTroops = 4 },
         new Player { Name = "At most 10 cats", Buys = new[] { "basic_cat", "stone_cat" }, MaxTroops = 10 },
@@ -284,6 +299,9 @@ internal static class Bots
                     progress.Unlock(type, upgrade);
                 }
         }
+        if (player.NoDistractions)
+            foreach (PhaseData phase in data.phases)
+                phase.distraction = null;
         var session = new GameSession(data, seed, progress);
         var attacks = data.troops.ToDictionary(t => t.id, _ => 0);
         session.TroopAttacked += t => attacks[t.Type.id]++;
@@ -308,8 +326,22 @@ internal static class Bots
                 resell = player.Resells && session.WaveIndex % 3 == 2;
         };
         int turn = 0;
+        var distracted = new Dictionary<Troop, float>();
         while (!session.IsOver)
         {
+            foreach (Troop troop in session.Troops.Where(t => t.IsDistracted))
+            {
+                distracted.TryGetValue(troop, out float time);
+                distracted[troop] = time + 0.5f;
+                if (time < player.Reaction)
+                    continue;
+                distracted.Remove(troop);
+                List<Cell> cells = BestCells(data, session, troop.Type, player.Choices);
+                if (cells.Count > 0)
+                    session.MoveTroop(troop, cells[random.Next(cells.Count)]);
+            }
+            if (player.MovesProps && session.CanMoveProps && session.State == SessionState.Fighting)
+                MoveProp(data, session);
             if (session.State == SessionState.PhaseCleared)
                 session.StartNextPhase();
             if (player.UnlockOrder != null)
@@ -411,6 +443,49 @@ internal static class Bots
             .ThenByDescending(u => u.branch == branch).FirstOrDefault();
     }
 
+    /// <summary>The free cells that reach most road.</summary>
+    private static List<Cell> BestCells(GameData data, GameSession session, TroopData type, int count) =>
+        (from x in Enumerable.Range(0, data.run.gridWidth)
+         from y in Enumerable.Range(0, data.run.gridHeight)
+         let cell = new Cell(x, y)
+         where session.CanPlace(type, cell)
+         let covered = session.Route.Cells.Count(c =>
+             session.Covers(type, new Point(x, y), new Point(c.x, c.y)))
+         where covered > 0
+         orderby covered descending
+         select cell).Take(count).ToList();
+
+    /// <summary>Moves the prop to the cell around it that lets its cats see most road, unless none improves it.</summary>
+    private static void MoveProp(GameData data, GameSession session)
+    {
+        PhaseMap map = session.Map;
+        // Without the weights of the difficulty, which would be worked out for each map.
+        var run = new RunData { gridWidth = data.run.gridWidth, gridHeight = data.run.gridHeight, propRadius = data.run.propRadius };
+        int Seen(int moved, Cell to)
+        {
+            var with = new PhaseMap(run, map.Route, map.Water, map.Props.Select((p, i) => i == moved ? new PropData { id = p.id, cell = to } : p).ToArray());
+            return session.Troops.Sum(t => map.Route.Cells.Count(c =>
+            {
+                var road = new Point(c.x, c.y);
+                return t.Position.DistanceTo(road) <= session.RangeOf(t.Data) && with.CanSee(t.Position, road);
+            }));
+        }
+        int best = Seen(-1, default), prop = -1;
+        Cell place = default;
+        for (int i = 0; i < map.Props.Count; i++)
+            foreach (Cell cell in session.PlacesForProp(i))
+            {
+                int seen = Seen(i, cell);
+                if (seen <= best)
+                    continue;
+                (best, prop, place) = (seen, i, cell);
+            }
+        if (prop >= 0)
+            session.MoveProp(prop, place);
+        else
+            session.SkipPropMove();
+    }
+
     /// <summary>Buys one troop. Returns false when it cannot.</summary>
     private static bool Buy(GameData data, GameSession session, Player player, Random random, ref int turn)
     {
@@ -426,15 +501,7 @@ internal static class Bots
             }
             if (!session.CanAfford(type))
                 return false;
-            var best = (from x in Enumerable.Range(0, data.run.gridWidth)
-                        from y in Enumerable.Range(0, data.run.gridHeight)
-                        let cell = new Cell(x, y)
-                        where session.CanPlace(type, cell)
-                        let covered = session.Route.Cells.Count(c =>
-                            session.Covers(type, new Point(x, y), new Point(c.x, c.y)))
-                        where covered > 0
-                        orderby covered descending
-                        select cell).Take(player.Choices).ToList();
+            List<Cell> best = BestCells(data, session, type, player.Choices);
             turn++;
             // There is no cell for it, such as a water troop on a map without water.
             if (best.Count == 0)

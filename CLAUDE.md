@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0 y la 0.4.0 están en `main`, con los escenarios nuevos. Los valores de equilibrio de la 0.4.0 siguen siendo provisionales.
+- **Estado:** Tomás dio por finalizada la 0.4.0 el 30/12/2026. En curso, la 0.4.1: gatos que se distraen y obstáculos que se mueven.
 
 ## Líneas rojas
 
@@ -79,12 +79,30 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - El camino no se cruza ni se toca consigo mismo, y puede entrar y salir por cualquier lado. Es una propuesta de Claude.
 - Cada mapa sale de un número. La misma fase con el mismo número da el mismo mapa.
 
+### Gatos que se distraen (0.4.1, decidido por Tomás el 29 y el 30/12/2026)
+
+- De vez en cuando, al azar, un gato se distrae y deja de atacar hasta que el jugador lo arrastra a otra casilla libre donde quepa, la que sea. También se puede mover en mitad de una oleada. Los demás gatos no se pueden mover.
+- El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído. Decidido por Tomás el 30/12/2026.
+- El primero de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola a la velocidad que tenía antes. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
+- Pasa en 1 a 6 oleadas por fase, y más en cada fase. A la vez pueden estar distraídos 1 gato en la Casa y la Calle, 2 en el Parque y 3 en el Campo. En el modo libre, cada vez más según el tiempo o la puntuación.
+- Provisional: Casa de 1 a 2 oleadas, Calle de 2 a 3, Parque de 3 a 5 y Campo de 4 a 6. Nunca en la primera oleada de la fase, y siempre cuando ha salido entre el 10 y el 70 % de los enemigos.
+- Provisional: moverlo es gratis y no reinicia su habilidad activa, que mientras tanto no se puede usar. Al terminar la oleada sigue distraído. Un gato sin otra casilla donde quepa no se distrae.
+- La seed decide las oleadas, el momento y cuántos gatos. Cuáles son depende también de los que haya en el mapa.
+- En las simulaciones, quien coloca bien y mueve al gato en unos 3 segundos gana el 69 % de las veces, frente al 79 % sin distracciones; si tarda 15 segundos, el 48 %, y si no lo mueve nunca, el 2 %. Colocando sin fijarse, el 30 % con y sin distracciones. La primera victoria llega entre las partidas 42 y 47.
+
+### Obstáculos que se mueven (0.4.1, decidido por Tomás el 29/12/2026)
+
+- El jugador puede mover un obstáculo en la oleada 3 de cada fase y otro en la 7, a una casilla de al lado: las 8 de alrededor, diagonales incluidas. El camino no cambia bajo ningún concepto, de momento.
+- Al empezar la cuenta atrás de esas oleadas, la partida se pone en pausa y un aviso, sobre la zona de la tienda, ofrece moverlo o pulsar «Omitir». Sale en las dos oleadas de todas las fases, salvo si ningún obstáculo tiene sitio. Al moverlo u omitirlo, la partida sigue sola a la velocidad que tenía antes. Decidido por Tomás el 30/12/2026.
+- Provisional: es gratis y solo va a tierra libre, no al agua ni al camino. Mientras espera, el botón de velocidad no reanuda la partida.
+- En las simulaciones apenas cambia las victorias.
+
 ### Seed de la partida (decidida por Tomás el 29/12/2026)
 
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - Cuando haya varios jefes por fase, el jefe también dependerá de la seed.
-- La seed lleva su versión delante, como `5-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas o las oleadas, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `6-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -165,7 +183,7 @@ También son provisionales estas lecturas:
 | Entrada | Acción |
 |---|---|
 | Clic izquierdo | Tienda, pausa, seleccionar, mejorar y vender tropa |
-| Mantener clic izquierdo y arrastrar | Colocar una tropa; al soltar en un lugar no válido se cancela la compra |
+| Mantener clic izquierdo y arrastrar | Colocar una tropa; al soltar en un lugar no válido se cancela la compra. También mueve un gato distraído y, en las oleadas 3 y 7, un obstáculo |
 | Clic derecho | Cancelar el arrastre |
 | Rueda | Zoom |
 | T / D / U | Tienda / vender tropa / mejoras de la tropa |
@@ -193,7 +211,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | 0.1.0 | Movimiento de enemigos, ataque de tropas, fases de combate, interfaz inicial | 8 semanas |
 | 0.2.0 | Clases de tropas y sus mecánicas, ataque según el entorno, dificultad progresiva | 12 semanas |
 | 0.3.0 | Todas las interfaces y mejora individual de tropas | 4 semanas |
-| **0.4.0** | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
+| 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
+| **0.4.1** | Gatos que se distraen y obstáculos que se mueven. Añadida por Tomás el 30/12/2026 | Sin definir |
 | 0.5.0 | Modo libre. El resto, sin definir | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).

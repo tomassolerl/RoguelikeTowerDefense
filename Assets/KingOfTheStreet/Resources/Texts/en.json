@@ -102,6 +102,34 @@
       "value": "Next wave in {0}"
     },
     {
+      "key": "hud.gato_distraido",
+      "value": "A cat fell asleep: drag it to another cell"
+    },
+    {
+      "key": "dormido.titulo",
+      "value": "A cat fell asleep!"
+    },
+    {
+      "key": "dormido.detalle",
+      "value": "While it sleeps, it neither attacks nor uses its ability.\nDrag it to another free cell to wake it up."
+    },
+    {
+      "key": "dormido.entendido",
+      "value": "Got it"
+    },
+    {
+      "key": "obstaculo.titulo",
+      "value": "You can move one obstacle"
+    },
+    {
+      "key": "obstaculo.detalle",
+      "value": "Drag one to a free cell around it. The road does not change."
+    },
+    {
+      "key": "obstaculo.omitir",
+      "value": "Skip"
+    },
+    {
       "key": "velocidad.parado",
       "value": "Paused"
     },
@@ -172,6 +200,10 @@
     {
       "key": "desarrollo.dinero",
       "value": "+{0} Felipesos"
+    },
+    {
+      "key": "desarrollo.distraer",
+      "value": "Put a cat to sleep"
     },
     {
       "key": "desarrollo.otro_mapa",

@@ -16,7 +16,8 @@
     "experienceFloor": 0.02,
     "burstInterval": 0.1,
     "bumpDistance": 0.4,
-    "generation": 5,
+    "propMoveWaves": [3, 7],
+    "generation": 6,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -253,6 +254,7 @@
         "robot_vacuum"
       ],
       "boostLevel": 2,
+      "distraction": { "minWaves": 1, "maxWaves": 2, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 1 },
       "waves": [
         { "points": 10, "spawnInterval": 1.0, "health": 2.25, "boost": 2.25, "variantChance": 0.15, "variantPower": 1.0, "reward": 25 },
         { "points": 11, "spawnInterval": 0.98, "health": 3.5, "boost": 2.67, "variantChance": 0.16, "variantPower": 1.01, "reward": 25 },
@@ -281,6 +283,7 @@
         "robot_vacuum"
       ],
       "boostLevel": 3,
+      "distraction": { "minWaves": 2, "maxWaves": 3, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 1 },
       "waves": [
         { "points": 18, "spawnInterval": 0.85, "health": 16.5, "boost": 3, "variantChance": 0.27, "variantPower": 1.1, "reward": 25 },
         { "points": 19, "spawnInterval": 0.83, "health": 19.26, "boost": 3.22, "variantChance": 0.28, "variantPower": 1.11, "reward": 25 },
@@ -310,6 +313,7 @@
         "robot_vacuum"
       ],
       "boostLevel": 4,
+      "distraction": { "minWaves": 3, "maxWaves": 5, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 2 },
       "waves": [
         { "points": 26, "spawnInterval": 0.7, "health": 41.08, "boost": 4, "variantChance": 0.39, "variantPower": 1.21, "reward": 25 },
         { "points": 27, "spawnInterval": 0.69, "health": 45.55, "boost": 4.33, "variantChance": 0.4, "variantPower": 1.22, "reward": 25 },
@@ -339,6 +343,7 @@
         "robot_vacuum"
       ],
       "boostLevel": 5,
+      "distraction": { "minWaves": 4, "maxWaves": 6, "firstWave": 2, "minMoment": 0.1, "maxMoment": 0.7, "maxCats": 3 },
       "waves": [
         { "points": 33, "spawnInterval": 0.55, "health": 11.4, "boost": 1, "variantChance": 0.51, "variantPower": 1.31, "reward": 50 },
         { "points": 33, "spawnInterval": 0.54, "health": 11.4, "boost": 1, "variantChance": 0.52, "variantPower": 1.32, "reward": 50 },
