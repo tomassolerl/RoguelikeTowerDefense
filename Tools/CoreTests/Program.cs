@@ -81,6 +81,24 @@ internal static class Program
         return Regex.Matches(list, @"- id: (\w+)\s+sprite: \{fileID: 21300000,").Select(match => match.Groups[1].Value).ToHashSet();
     }
 
+    /// <summary>What the scene and every prefab have, as Unity saves it.</summary>
+    public static string SceneAndPrefabs() => string.Join("\n", new[] { "*.unity", "*.prefab" }
+        .SelectMany(type => Directory.GetFiles(Assets, type, SearchOption.AllDirectories))
+        .Select(File.ReadAllText));
+
+    /// <summary>The entries of a list in a component of the scene or of a prefab.</summary>
+    public static string[] ListInScene(string field) => Regex.Match(SceneAndPrefabs(), @"\n  " + field + @":\n((?:  - .*\n(?:    .*\n)*)+)")
+        .Groups[1].Value.Split("\n").Where(line => line.StartsWith("  - ")).Select(line => line.Substring(4)).ToArray();
+
+    /// <summary>The sprites of a folder that neither the scene nor the prefabs use.</summary>
+    public static IEnumerable<string> UnusedSprites(string folder)
+    {
+        string used = SceneAndPrefabs();
+        return Directory.GetFiles(Path.Combine(Assets, "Resources", "Sprites", folder), "*.png", SearchOption.AllDirectories)
+            .Where(file => !used.Contains(Regex.Match(File.ReadAllText(file + ".meta"), @"guid: (\w+)").Groups[1].Value))
+            .Select(Path.GetFileNameWithoutExtension);
+    }
+
     /// <summary>Every string in the Unity code that has the shape of a text code.</summary>
     public static IEnumerable<string> TextKeysInCode() =>
         Directory.GetFiles(Path.Combine(Assets, "Game"), "*.cs")

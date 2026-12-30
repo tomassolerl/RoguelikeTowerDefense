@@ -107,7 +107,7 @@ namespace KingOfTheStreet.Game
 
             RefreshCamera(pointer);
             board.Refresh();
-            hud.Refresh(session, Speeds[speed].code, board.Selected, aiming != null);
+            hud.Refresh(session, Speeds[speed].code, board.Selected, dragged, aiming != null);
             devTools.Refresh(session);
             if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
@@ -288,12 +288,6 @@ namespace KingOfTheStreet.Game
                 dialog.SetDetail(check == SeedCheck.OtherGeneration ? "seed.otra_version" : "seed.no_valida", data.run.generation);
         }
 
-        private void CopySeed()
-        {
-            GUIUtility.systemCopyBuffer = SeedText;
-            dialog.SetDetail("seed.copiada", SeedText);
-        }
-
         private void ShowMenu()
         {
             dialog.Close();
@@ -309,9 +303,9 @@ namespace KingOfTheStreet.Game
         public void OpenPause()
         {
             StopActions();
-            dialog.Open("pausa.titulo", session.IsPractice ? "seed.valor_practica" : "seed.valor", new object[] { SeedText },
-                ("pausa.continuar", dialog.Close), ("seed.copiar", CopySeed), ("menu.mejoras", OpenUpgrades), ("menu.ajustes", OpenSettings),
-                ("menu.principal", ShowMenu));
+            dialog.Open("pausa.titulo", session.IsPractice ? "seed.practica" : null, null,
+                ("pausa.continuar", dialog.Close), ("menu.mejoras", OpenUpgrades), ("menu.ajustes", OpenSettings), ("menu.principal", ShowMenu));
+            dialog.ShowSeed(SeedText);
         }
 
         // Both open over the screen that is there, so closing them returns to it.
@@ -319,7 +313,7 @@ namespace KingOfTheStreet.Game
 
         public void OpenSettings() => ShowSettings(Screen.fullScreen);
 
-        private void ShowSettings(bool fullScreen) => settings.Open("menu.ajustes", null, null,
+        private void ShowSettings(bool fullScreen) => settings.OpenPlain("menu.ajustes",
             ("menu.idioma", NextLanguage),
             (fullScreen ? "ajustes.pantalla_completa" : "ajustes.ventana", () =>
             {
@@ -340,9 +334,9 @@ namespace KingOfTheStreet.Game
                 dialog.Open("fin.fase_titulo", "fin.fase_detalle", new object[0],
                     ("fin.siguiente_fase", StartNextPhase), ("menu.principal", ShowMenu));
             else if (state == SessionState.Won)
-                OpenEnd("fin.victoria_titulo", "fin.victoria_detalle", session.PhaseCount, SeedText);
+                OpenEnd("fin.victoria_titulo", "fin.victoria_detalle", session.PhaseCount);
             else
-                OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", "fin.derrota_detalle", session.PhaseIndex + 1, session.WaveIndex + 1, SeedText);
+                OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", "fin.derrota_detalle", session.PhaseIndex + 1, session.WaveIndex + 1);
         }
 
         private void OpenEnd(string titleCode, string detailCode, params object[] detailArgs)
@@ -350,10 +344,11 @@ namespace KingOfTheStreet.Game
             int seed = session.Seed;
             if (session.IsPractice)
                 dialog.Open(titleCode, detailCode, detailArgs, ("seed.repetir", () => StartRun(seed, true)),
-                    ("fin.partida_nueva", StartRun), ("seed.copiar", CopySeed), ("menu.principal", ShowMenu));
+                    ("fin.partida_nueva", StartRun), ("menu.principal", ShowMenu));
             else
                 dialog.Open(titleCode, detailCode, detailArgs,
-                    ("fin.jugar_otra_vez", StartRun), ("seed.copiar", CopySeed), ("menu.principal", ShowMenu));
+                    ("fin.jugar_otra_vez", StartRun), ("menu.principal", ShowMenu));
+            dialog.ShowSeed(SeedText);
         }
 
         private void StartNextPhase()

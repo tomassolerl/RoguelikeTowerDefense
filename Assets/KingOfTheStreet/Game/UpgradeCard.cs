@@ -1,59 +1,81 @@
-using KingOfTheStreet.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace KingOfTheStreet.Game
 {
-    /// <summary>An upgrade of the tree. A click unlocks it with experience or, during a run, buys it.</summary>
+    /// <summary>What the lower part of an upgrade card shows.</summary>
+    public enum UpgradeLook
+    {
+        /// <summary>A button that unlocks it or buys it.</summary>
+        Action,
+        /// <summary>The player already has it.</summary>
+        Done,
+        /// <summary>How much of its experience the player has.</summary>
+        Saving,
+        /// <summary>A text, such as its price.</summary>
+        Plain,
+        /// <summary>A text over a dull card: something else comes first, or it is out of reach.</summary>
+        Locked
+    }
+
+    /// <summary>An upgrade of the tree. Its button unlocks it with experience or, during a run, buys it.</summary>
     public sealed class UpgradeCard : MonoBehaviour
     {
         [Tooltip("Tier and branch, such as 1 or 3a.")]
         [SerializeField] private string id;
-        [SerializeField] private Button button;
         [SerializeField] private Image background;
+        [Tooltip("Behind the cat. It takes the colour that the Catalog gives to the cat.")]
+        [SerializeField] private Image portrait;
         [SerializeField] private Image picture;
         [SerializeField] private LocalizedText title;
         [SerializeField] private Text detail;
+        [Tooltip("The frame that shows while it waits for the second click that unlocks it.")]
+        [SerializeField] private GameObject confirming;
+
+        [Header("Lower part")]
+        [SerializeField] private Button button;
+        [SerializeField] private Text buttonLabel;
+        [Tooltip("Holds the check and the state.")]
+        [SerializeField] private GameObject stateRow;
+        [SerializeField] private GameObject check;
         [SerializeField] private Text state;
+        [Tooltip("Holds the bar and its text.")]
+        [SerializeField] private GameObject saving;
+        [Tooltip("What fills the bar. Its right anchor moves.")]
+        [SerializeField] private RectTransform savingFill;
+        [SerializeField] private Text savingText;
 
-        [Header("Background")]
-        [SerializeField] private Color available = Color.white;
-        [Tooltip("While it waits for the second click that unlocks it.")]
-        [SerializeField] private Color confirming = Color.white;
-        [SerializeField] private Color bought = Color.white;
-        [SerializeField] private Color reachable = Color.white;
-        [SerializeField] private Color unreachable = Color.white;
-
-        [Header("Text of the state")]
-        [SerializeField] private Color availableText = Color.black;
+        [Header("Within reach, and locked")]
+        [SerializeField] private Sprite normalCard;
+        [SerializeField] private Sprite lockedCard;
+        [SerializeField] private Color lockedPortrait = Color.white;
+        [SerializeField] private Color lockedPicture = Color.white;
+        [SerializeField] private Color doneText = Color.black;
         [SerializeField] private Color otherText = Color.black;
 
         public string Id => id;
         public Button Button => button;
 
-        public void Show(Sprite sprite, string detailText, string stateText, UpgradeState newState,
-            bool canUnlock, bool isConfirming)
+        /// <param name="color">The one of the cat.</param>
+        /// <param name="saved">With <see cref="UpgradeLook.Saving"/>, how much of the experience there is, from 0 to 1.</param>
+        public void Show(Sprite sprite, Color color, string detailText, UpgradeLook look, string text, float saved, bool isConfirming)
         {
+            bool isLocked = look == UpgradeLook.Locked;
+            background.sprite = isLocked ? lockedCard : normalCard;
+            portrait.color = isLocked ? lockedPortrait : color;
             picture.sprite = sprite;
+            picture.color = isLocked ? lockedPicture : Color.white;
             title.Set("mejora.nombre", id.ToUpperInvariant());
             detail.text = detailText;
-            state.text = stateText;
-            bool canClick = newState == UpgradeState.Available || canUnlock;
-            state.color = canClick ? availableText : otherText;
-            button.enabled = canClick;
-            background.color = isConfirming ? confirming : canUnlock && newState != UpgradeState.Bought ? reachable : ColorOf(newState);
-        }
+            confirming.SetActive(isConfirming);
 
-        private Color ColorOf(UpgradeState newState)
-        {
-            switch (newState)
-            {
-                case UpgradeState.Available: return available;
-                case UpgradeState.Bought: return bought;
-                case UpgradeState.Closed:
-                case UpgradeState.Locked: return unreachable;
-                default: return reachable;
-            }
+            button.gameObject.SetActive(look == UpgradeLook.Action);
+            saving.SetActive(look == UpgradeLook.Saving);
+            stateRow.SetActive(look != UpgradeLook.Action && look != UpgradeLook.Saving);
+            buttonLabel.text = savingText.text = state.text = text;
+            check.SetActive(look == UpgradeLook.Done);
+            state.color = look == UpgradeLook.Done ? doneText : otherText;
+            savingFill.anchorMax = new Vector2(Mathf.Clamp01(saved), 1f);
         }
     }
 }

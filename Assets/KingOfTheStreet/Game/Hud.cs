@@ -9,12 +9,24 @@ namespace KingOfTheStreet.Game
     /// <summary>What the player sees over the map during a run.</summary>
     public sealed class Hud : MonoBehaviour
     {
+        [Serializable]
+        private sealed class SpeedIcon
+        {
+            [Tooltip("Code of the text of the speed.")]
+            public string code;
+            public Sprite sprite;
+        }
+
         [Header("Heights, in canvas units, that the camera keeps clear")]
         [SerializeField] private float topHeight = 96f;
         [SerializeField] private float shopHeight = 216f;
 
         [Header("Top bar")]
         [SerializeField] private Text speed;
+        [SerializeField] private Image speedIcon;
+        [SerializeField] private SpeedIcon[] speedIcons;
+        [Tooltip("Holds the message. It hides when there is nothing to say.")]
+        [SerializeField] private GameObject messageBox;
         [SerializeField] private Text message;
         [SerializeField] private Text phase;
         [SerializeField] private Text wave;
@@ -22,6 +34,15 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Text money;
         [Tooltip("Seconds that a notice stays.")]
         [SerializeField] private float noticeTime = 5f;
+
+        [Header("Dots of the waves")]
+        [Tooltip("One for each wave, in order. The last one is the boss.")]
+        [SerializeField] private Image[] waveDots;
+        [SerializeField] private Color clearedWave = Color.white;
+        [SerializeField] private Color currentWave = Color.white;
+        [SerializeField] private Color pendingWave = Color.white;
+        [Tooltip("The last wave, until it is cleared.")]
+        [SerializeField] private Color bossWave = Color.white;
 
         [Header("Shop")]
         [Tooltip("The cards are created inside, one for each troop of balance.json.")]
@@ -53,7 +74,7 @@ namespace KingOfTheStreet.Game
             foreach (TroopData troop in data.troops)
             {
                 ShopCard card = Instantiate(cardPrefab, shop);
-                card.Init(troop, catalog.CatOf(troop.id).Plain, pickTroop);
+                card.Init(troop, catalog.CatOf(troop.id).Plain, catalog.CardColorOf(troop.id), pickTroop);
                 cards.Add(card);
             }
             troopPanel.Init(catalog);
@@ -74,29 +95,49 @@ namespace KingOfTheStreet.Game
         }
 
         /// <param name="selected">The troop whose panel is open, or null.</param>
+        /// <param name="dragged">The troop that the player is placing, or null.</param>
         /// <param name="isAiming">Whether the player is choosing where an ability lands.</param>
-        public void Refresh(GameSession session, string speedCode, Troop selected, bool isAiming)
+        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming)
         {
             troopPanel.Refresh(session, selected);
             speed.text = Texts.Get(speedCode);
+            speedIcon.sprite = Array.Find(speedIcons, i => i.code == speedCode).sprite;
             phase.text = Texts.Get("hud.fase", session.PhaseIndex + 1, Texts.Get(session.Phase.nameKey));
             wave.text = Texts.Get("hud.oleada", session.WaveIndex + 1, session.Phase.waves.Length);
-            escaped.text = Texts.Get("hud.escapados", session.Escaped, session.MaxEscaped);
-            money.text = Texts.Get("hud.dinero", session.Money);
+            escaped.text = Texts.Get("hud.escapados_cifra", session.Escaped, session.MaxEscaped);
+            money.text = Texts.Get("hud.cifra", session.Money);
+            message.text = MessageOf(session, isAiming);
+            messageBox.SetActive(message.text != "");
 
+            for (int i = 0; i < waveDots.Length; i++)
+            {
+                waveDots[i].gameObject.SetActive(i < session.Phase.waves.Length);
+                waveDots[i].color = WaveColor(session, i);
+            }
+            foreach (ShopCard card in cards)
+                card.Refresh(session, dragged);
+        }
+
+        private string MessageOf(GameSession session, bool isAiming)
+        {
             if (isAiming)
-                message.text = Texts.Get("habilidad.elegir");
-            else if (Time.unscaledTime < noticeEnd)
-                message.text = notice;
-            else if (session.State == SessionState.Waiting)
-                message.text = session.Troops.Count == 0
+                return Texts.Get("habilidad.elegir");
+            if (Time.unscaledTime < noticeEnd)
+                return notice;
+            if (session.State == SessionState.Waiting)
+                return session.Troops.Count == 0
                     ? Texts.Get("tienda.ayuda")
                     : Texts.Get("hud.siguiente_oleada", Mathf.CeilToInt(session.WaitTime));
-            else
-                message.text = session.IsPractice ? Texts.Get("seed.practica") : "";
+            return session.IsPractice ? Texts.Get("seed.practica") : "";
+        }
 
-            foreach (ShopCard card in cards)
-                card.Refresh(session);
+        private Color WaveColor(GameSession session, int wave)
+        {
+            if (wave < session.WaveIndex || session.State is SessionState.PhaseCleared or SessionState.Won)
+                return clearedWave;
+            if (wave == session.Phase.waves.Length - 1)
+                return bossWave;
+            return wave == session.WaveIndex ? currentWave : pendingWave;
         }
     }
 }

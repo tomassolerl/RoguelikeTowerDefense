@@ -20,9 +20,9 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Botones de desarrollo
 
-A la derecha de la tienda hay seis botones para probar el juego: generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
+Abajo a la derecha hay seis botones para probar el juego: generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
 
-A su izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
+Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 
 Los dos botones de mapa empiezan de nuevo la fase actual y devuelven lo gastado en gatos. «Repetir mapa» muestra el número del mapa actual. Para repetir otro, escribe su número en `Map To Repeat`, en el componente `Dev Tools` del objeto `Development`, dentro de `Canvas`; con 0 repite el actual. También se puede cambiar con el juego en marcha. Cada número da un mapa distinto en cada fase, y la consola anota todos los que salen.
 
@@ -41,7 +41,8 @@ Todo está en `Assets/KingOfTheStreet`:
 - `Resources/Data/balance.json`: tropas, enemigos, mapas, oleadas y economía.
 - `Resources/Data/scenery.json`: cómo se decora el mapa de cada fase. No cambia las reglas.
 - `Resources/Texts`: un archivo por idioma. El código pide cada texto con `Texts.Get("menu.jugar")`.
-- `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery`, y sus originales en SVG, en `Design/Graficos/Fuentes`.
+- `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery` y los de la interfaz, en `Interface`. Sus originales en SVG están en `Design/Graficos/Fuentes`.
+- `Fonts`: las tipografías, con su licencia. Son los únicos recursos de terceros.
 
 ## Editar la escena y los prefabs
 
@@ -50,13 +51,26 @@ Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el j
 - **Pantallas:** están dentro de `Canvas`. Casi todas se guardan desactivadas: marca la casilla que hay junto a su nombre para verlas y editarlas, y desmarca `Menu` si las tapa. No importa cómo las dejes, porque el juego siempre empieza por el logo y el menú.
 - **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab.
 - **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las pestañas de las mejoras, una por tropa de `balance.json`. Las tarjetas del árbol de mejoras sí están en la escena.
+  - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura.
+  - Los dibujos de `Sprites/Interface` van en modo **Sliced** con `Pixels Per Unit Multiplier` 1. La sombra está dentro del dibujo, así que el recuadro mide unas unidades más que lo que se ve.
+  - El color de detrás de cada gato se elige en `Card Colors`, en `Catalog`.
+  - Los puntos de las oleadas y sus colores están en `HUD`, y las líneas del árbol, en `Upgrades`.
 - **Escenarios:** el suelo (`Ground`), la sombra de fuera de la cuadrícula (`Shade`, que `Grid mask` recorta) y la franja superior (`Top strip`) están dentro de `Board`, y la luz del atardecer (`Screen light`), dentro de la cámara. El agua, el camino, los puentes, los detalles y los adornos se crean en cada fase dentro de `Board/Map`, con los prefabs de `Prefabs/Board`. El `Order in Layer` de cada uno decide qué capa va encima.
 - **Dibujos de cada fase:** el suelo, la franja, la luz y las seis piezas del camino se eligen en `Grounds`, en el componente `Catalog` del objeto `Game`. En `Drawings`, el mismo componente relaciona cada nombre de `scenery.json` con su dibujo.
 - **Encuadre:** `Top Height` y `Shop Height`, en `HUD`, son el espacio que la cámara deja libre arriba y abajo.
 - **Textos:** el componente `Localized Text` guarda el código del texto. Lo que se lee en el editor es solo una muestra: el juego lo cambia por el texto de `Resources/Texts`.
 - **Botones:** su `On Click` llama a los métodos de `GameRoot`.
 
-El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Una tropa, un enemigo, una decoración, un proyectil o una fase nuevos se añaden también ahí.
+El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Cada tropa necesita además su color en `Card Colors`. Una tropa, un enemigo, una decoración, un proyectil o una fase nuevos se añaden también ahí.
+
+## Licencias
+
+| Recurso | Autoría | Licencia |
+|---|---|---|
+| Lilita One (`LilitaOne-Regular.ttf`) | Juan Montoreano | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/LilitaOne-OFL.txt) |
+| Nunito ExtraBold (`Nunito-ExtraBold.ttf`) | The Nunito Project Authors | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/Nunito-OFL.txt) |
+
+Vienen de [Google Fonts](https://github.com/google/fonts). Nunito se publica como fuente variable, que el texto de Unity no admite: este archivo es su peso 800. La licencia permite el uso comercial dentro del juego, pero no vender las fuentes por separado, y su texto debe acompañarlas.
 
 ## Ajustar las tropas y los mapas
 

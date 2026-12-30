@@ -1455,6 +1455,32 @@ internal static class Tests
         Equal(SessionState.Won, session.State, "after the end");
     }
 
+    public static void InterfaceMatchesTheData()
+    {
+        GameData data = Program.LoadGame();
+        int dots = Program.ListInScene("waveDots").Length;
+        True(data.phases.All(p => p.waves.Length == dots), "each wave needs its dot: there are " + dots);
+        Equal(UpgradeData.MaxTier, Program.ListInScene("levelSteps").Length, "steps of the troop panel");
+        Equal("", string.Join(" ", data.troops.Select(t => "id: " + t.id).Except(Program.ListInScene("cardColors"))), "cats without colour");
+        Equal("", string.Join(" ", Program.UnusedSprites("Interface")), "sprites that nothing uses");
+    }
+
+    public static void AnUpgradeFollowsTheOneBeforeInItsBranch()
+    {
+        GameData data = Program.LoadGame();
+        TroopData cat = data.Troop("basic_cat");
+        UpgradeData Of(string id) => cat.upgrades.First(u => u.Id == id);
+        var progress = new Progress();
+        True(progress.FollowsUnlocked(cat, Of("1")), "the first one");
+        True(!progress.FollowsUnlocked(cat, Of("2")), "the second one, at the start");
+        progress.Add(cat.id, 10000000);
+        foreach (string id in new[] { "1", "2", "3a" })
+            True(progress.Unlock(cat, Of(id)), id);
+        True(progress.FollowsUnlocked(cat, Of("4a")), "same branch");
+        True(progress.FollowsUnlocked(cat, Of("3b")), "start of another branch");
+        True(!progress.FollowsUnlocked(cat, Of("4b")), "another branch");
+    }
+
     public static void BothLanguagesHaveEveryText()
     {
         GameData data = Program.LoadGame();

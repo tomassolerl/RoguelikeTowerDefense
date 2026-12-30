@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using KingOfTheStreet.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,12 +7,31 @@ namespace KingOfTheStreet.Game
     /// <summary>What a troop on the map has, and what can be done with it. It stands to the right of the map.</summary>
     public sealed class TroopPanel : MonoBehaviour
     {
+        [Tooltip("Behind the cat. It takes the colour that the Catalog gives to the cat.")]
+        [SerializeField] private Image portrait;
         [SerializeField] private Image picture;
         [SerializeField] private Text title;
+        [Tooltip("What fills each of the steps, from the first upgrade to the last.")]
+        [SerializeField] private GameObject[] levelSteps;
         [SerializeField] private Text level;
-        [SerializeField] private Text details;
+
+        [Header("Details. The row of each one hides when the troop does not have it")]
+        [SerializeField] private Text damage;
+        [SerializeField] private Text slow;
+        [SerializeField] private Text attackSpeed;
+        [SerializeField] private Text range;
+        [SerializeField] private Text experience;
+
+        [Header("Ability")]
         [SerializeField] private Button ability;
+        [SerializeField] private Image abilityBackground;
+        [SerializeField] private Sprite abilityReady;
+        [SerializeField] private Sprite abilityWaiting;
         [SerializeField] private Text abilityLabel;
+        [SerializeField] private Color abilityReadyText = Color.black;
+        [SerializeField] private Color abilityWaitingText = Color.white;
+
+        [Header("Sale")]
         [SerializeField] private Text sellLabel;
 
         private Catalog catalog;
@@ -28,35 +46,44 @@ namespace KingOfTheStreet.Game
                 return;
 
             picture.sprite = catalog.CatOf(troop.Type.id).PictureOf(troop);
+            portrait.color = catalog.CardColorOf(troop.Type.id);
             title.text = Texts.Get(troop.Type.nameKey);
+            for (int i = 0; i < levelSteps.Length; i++)
+                levelSteps[i].SetActive(i < troop.Level);
             level.text = troop.Branch == ""
                 ? Texts.Get("tropa.nivel", troop.Level, UpgradeData.MaxTier)
                 : Texts.Get("tropa.nivel_rama", troop.Level, UpgradeData.MaxTier, troop.Branch.ToUpperInvariant());
-            details.text = Describe(session, troop);
+            Describe(session, troop);
             sellLabel.text = Texts.Get("tropa.vender", session.SellValue(troop));
 
             AbilityData active = session.AbilityOf(troop);
             ability.gameObject.SetActive(active != null);
             if (active == null)
                 return;
-            ability.interactable = session.CanUseAbility(troop);
+            bool canUse = session.CanUseAbility(troop);
+            ability.interactable = canUse;
+            abilityBackground.sprite = canUse ? abilityReady : abilityWaiting;
+            abilityLabel.color = canUse ? abilityReadyText : abilityWaitingText;
             abilityLabel.text = troop.AbilityWait > 0f
                 ? Texts.Get("habilidad.espera", Texts.Get(active.nameKey), Mathf.CeilToInt(troop.AbilityWait))
                 : Texts.Get("habilidad.usar", Texts.Get(active.nameKey));
         }
 
-        private static string Describe(GameSession session, Troop troop)
+        private void Describe(GameSession session, Troop troop)
         {
             TroopData values = troop.Data;
-            var lines = new List<string>();
-            if (values.damage > 0f)
-                lines.Add(Texts.Get("tropa.dano", values.damage));
-            if (values.slow > 0f)
-                lines.Add(Texts.Get("tropa.ralentiza", values.slow, values.slowTime));
-            lines.Add(Texts.Get("tropa.velocidad", values.attackInterval));
-            lines.Add(session.ReachesWholeMap(values) ? Texts.Get("tropa.alcance_total") : Texts.Get("tropa.alcance", values.range));
-            lines.Add(Texts.Get("tropa.experiencia", session.Progress.ExperienceOf(troop.Type.id)));
-            return string.Join("\n", lines);
+            ShowDetail(damage, values.damage > 0f ? Texts.Get("tropa.dano", values.damage) : "");
+            ShowDetail(slow, values.slow > 0f ? Texts.Get("tropa.ralentiza", values.slow, values.slowTime) : "");
+            ShowDetail(attackSpeed, Texts.Get("tropa.velocidad", values.attackInterval));
+            ShowDetail(range, session.ReachesWholeMap(values) ? Texts.Get("tropa.alcance_total") : Texts.Get("tropa.alcance", values.range));
+            ShowDetail(experience, Texts.Get("tropa.experiencia", session.Progress.ExperienceOf(troop.Type.id)));
+        }
+
+        // The label is inside its row, next to the icon.
+        private static void ShowDetail(Text label, string text)
+        {
+            label.text = text;
+            label.transform.parent.gameObject.SetActive(text != "");
         }
     }
 }

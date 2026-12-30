@@ -6,6 +6,18 @@
       "value": "King of the Street"
     },
     {
+      "key": "menu.titulo_arriba",
+      "value": "King"
+    },
+    {
+      "key": "menu.titulo_medio",
+      "value": "of the"
+    },
+    {
+      "key": "menu.titulo_abajo",
+      "value": "Street"
+    },
+    {
       "key": "menu.jugar",
       "value": "Play"
     },
@@ -27,11 +39,19 @@
     },
     {
       "key": "hud.escapados",
-      "value": "Escaped {0}/{1}"
+      "value": "Escaped"
+    },
+    {
+      "key": "hud.escapados_cifra",
+      "value": "{0}/{1}"
     },
     {
       "key": "hud.dinero",
-      "value": "{0} Felipesos"
+      "value": "Felipesos"
+    },
+    {
+      "key": "hud.cifra",
+      "value": "{0:N0}"
     },
     {
       "key": "fase.casa",
@@ -127,7 +147,7 @@
     },
     {
       "key": "fin.victoria_detalle",
-      "value": "You cleared all {0} phases.\nSeed: {1}"
+      "value": "You cleared all {0} phases."
     },
     {
       "key": "fin.derrota_titulo",
@@ -139,7 +159,7 @@
     },
     {
       "key": "fin.derrota_detalle",
-      "value": "You reached phase {0}, wave {1}.\nSeed: {2}"
+      "value": "You reached phase {0}, wave {1}."
     },
     {
       "key": "desarrollo.ultima_oleada",
@@ -359,7 +379,7 @@
     },
     {
       "key": "mejora.experiencia",
-      "value": "Experience: {0:N0} / {1:N0}"
+      "value": "{0:N0} / {1:N0}"
     },
     {
       "key": "mejora.proximamente",
@@ -426,16 +446,12 @@
       "value": "Seed: {0}"
     },
     {
-      "key": "seed.valor_practica",
-      "value": "Practice run\nSeed: {0}"
-    },
-    {
       "key": "seed.copiar",
       "value": "Copy seed"
     },
     {
       "key": "seed.copiada",
-      "value": "Seed copied: {0}"
+      "value": "Copied"
     },
     {
       "key": "seed.repetir",
