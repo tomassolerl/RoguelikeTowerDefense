@@ -20,6 +20,26 @@ PrefabInstance:
       propertyPath: id
       value: robot_vacuum
       objectReference: {fileID: 0}
+    - target: {fileID: 6109064507202430963, guid: 0c4db2e84287ad04f951192581282ca3, type: 3}
+      propertyPath: variants.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109064507202430963, guid: 0c4db2e84287ad04f951192581282ca3, type: 3}
+      propertyPath: variants.Array.data[0].id
+      value: tough
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109064507202430963, guid: 0c4db2e84287ad04f951192581282ca3, type: 3}
+      propertyPath: variants.Array.data[1].id
+      value: fast
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109064507202430963, guid: 0c4db2e84287ad04f951192581282ca3, type: 3}
+      propertyPath: variants.Array.data[0].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: cc73abe99eba409f822a87dc52e17fd9, type: 3}
+    - target: {fileID: 6109064507202430963, guid: 0c4db2e84287ad04f951192581282ca3, type: 3}
+      propertyPath: variants.Array.data[1].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: c1b49f1bd278fadc27a004fdfb9c9161, type: 3}
     - target: {fileID: 6816108134626909667, guid: 0c4db2e84287ad04f951192581282ca3, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.8

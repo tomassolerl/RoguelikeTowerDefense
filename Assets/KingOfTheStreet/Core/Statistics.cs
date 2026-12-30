@@ -53,6 +53,16 @@ namespace KingOfTheStreet.Core
         /// <param name="variant">Null for the plain enemy.</param>
         public int WeakenedOf(EnemyData enemy, VariantData variant) => CountOf(weakened, IdOf(enemy, variant));
 
+        /// <summary>Of any kind. The bosses are told as one, though some of them are variants in the endless mode.</summary>
+        public int WeakenedOf(EnemyData enemy)
+        {
+            int total = 0;
+            foreach (KeyValuePair<string, int> pair in weakened)
+                if (pair.Key == enemy.id || pair.Key.StartsWith(enemy.id + ".", StringComparison.Ordinal))
+                    total += pair.Value;
+            return total;
+        }
+
         internal void AddRun() => Runs++;
         internal void AddCleared(PhaseData phase) => Add(phases, phase.id, 1);
         internal void AddPlaced(TroopData type) => Add(placed, type.id, 1);

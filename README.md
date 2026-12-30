@@ -461,7 +461,7 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 ### Lo que viene
 
-- **0.7.1:** jefes nuevos, con un efecto propio cada uno, y enemigos comunes nuevos. Empieza por los jefes de la Casa.
+- **0.7.1:** jefes nuevos, con un efecto propio cada uno, y enemigos comunes nuevos. Los 4 jefes de la Casa ya están: caniche, fregona y coche teledirigido se suman al robot aspirador. Sus reglas están en «Jefes», en [CLAUDE.md](CLAUDE.md).
 - **Sin versión asignada:** tutorial, animaciones y sonido.
 
 Los diseños de los seis gatos nuevos están en [Design/Gatos](Design/Gatos), y sus reglas, en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md):
@@ -494,7 +494,7 @@ Los de los seis gatos nuevos y las ramas B y C del flotador salen de `Design/Gat
 
 ### Botones de desarrollo
 
-A la izquierda hay once botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, saltar de fase, sumar 10000 Felipesos, borrar el récord guardado y reiniciarlo todo. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
+A la izquierda hay doce botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, elegir qué jefe sale y verlo con su aviso, saltar de fase, sumar 10000 Felipesos, borrar el récord guardado y reiniciarlo todo. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
 
 «Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias, récord ni estadísticas. Actúa al momento, sin pedir confirmación. No cambia los ajustes, y la partida en curso sigue con los gatos que ya están en el mapa.
 
@@ -602,13 +602,17 @@ Una rama sin mejoras saldría en el juego como «Próximamente». Las habilidade
 
 ## Progreso guardado
 
-La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito y las estadísticas se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
+La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas y los jefes ya vistos se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 
 Cada oleada se genera al empezar, con la semilla de la partida. Todo se configura en `balance.json`:
 
 - `enemies`: los enemigos y los jefes. `nameKey` es el código de su nombre, que sale en las estadísticas.
+  - `detailKey`, solo en los jefes: el código de la frase de su aviso.
+  - `dashes`, `dashSpeed`, `dashTime` y `dashFree`: cuántos acelerones da un jefe, por cuánto multiplican su velocidad, sus segundos y las últimas casillas del camino en las que no da ninguno.
+  - `shoveChance`: probabilidad de que mueva a cada gato pegado al camino.
+  - `sleepShare` y `sleepCats`: parte de los gatos que duerme como mucho, y cuántos a la vez.
 - `variants`: tipos especiales de enemigo, con su nombre (`nameKey`), que recibe el del enemigo, y multiplicadores de vida (`health`), velocidad (`speed`) y tamaño (`size`). Su dibujo se asigna en el prefab del enemigo, en `Variants`. Con `enemy`, solo la tiene ese enemigo; con `fliesHigh`, vuela alto.
 - `patterns`: formas de salir de un grupo, con su tamaño, el tiempo entre enemigos (`gap`) y la pausa posterior (`pause`).
 - `enemies` de cada fase: qué enemigos comunes salen y con qué frecuencia.
@@ -625,7 +629,8 @@ El modo infinito está en `endless`. Sus oleadas no se escriben una a una: salen
 - `jumpEvery`: cada cuántas oleadas hay un salto, que se mantiene en las siguientes. En cada uno, `jumpPoints` multiplica los puntos y `jumpInterval`, el tiempo entre enemigos, para que salgan más juntos y no solo durante más rato.
 - `escapeFactor`: por cuánto se multiplica lo que suma cada presa escapada.
 - `bossEvery`, `lateBossFrom` y `lateBossEvery`: cada cuántas oleadas sale un jefe, hasta cuál, y cada cuántas desde ahí. Se elige entre los de todas las fases. `bossHealth` multiplica su vida.
-- `naps`: cómo se duermen los gatos. `maxShare` es la parte que puede estar dormida a la vez; `minMoments` y `maxMoments`, cuántas veces seguidas se duerme alguno, con `minGap` a `maxGap` segundos entre ellas; `minRest` y `maxRest`, los segundos de descanso. Cada `wavesPerMoment` oleadas hay una vez más.
+- `bossVariantChance`, `moreBossVariants` y `maxBossVariants`: probabilidad de que el primer jefe salga con variante, lo que sube con cada jefe y su máximo.
+- `naps`: cómo se duermen los gatos. `maxShare` es la parte que puede estar dormida a la vez; `minMoments` y `maxMoments`, cuántas veces seguidas se duerme alguno, con `minGap` a `maxGap` segundos entre ellas; `minRest` y `maxRest`, los segundos de descanso. Cada `wavesPerMoment` oleadas hay una vez más. `catRest` son los segundos que pasan desde que un gato se despierta hasta que puede volver a dormirse.
 
 ## Probar las reglas sin Unity
 
@@ -637,10 +642,11 @@ dotnet run -c Release --project Tools/CoreTests -- --balance
 dotnet run -c Release --project Tools/CoreTests -- --balance "All four"
 dotnet run -c Release --project Tools/CoreTests -- --experience
 dotnet run -c Release --project Tools/CoreTests -- --maps
+dotnet run -c Release --project Tools/CoreTests -- --bosses
 dotnet run -c Release --project Tools/CoreTests -- --career
 dotnet run -c Release --project Tools/CoreTests -- --endless
 dotnet run -c Release --project Tools/CoreTests -- --new-cats
 dotnet run -c Release --project Tools/CoreTests -- --experience --with-new-cats
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El séptimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos cuentan con que el jugador ya ha encontrado los gatos nuevos: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El octavo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. Los dos últimos cuentan con que el jugador ya ha encontrado los gatos nuevos: cuántas partidas se ganan al añadir cada uno, y cuántas piden sus ramas.

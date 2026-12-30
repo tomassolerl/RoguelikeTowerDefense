@@ -226,6 +226,14 @@
       "value": "Ir a la oleada {0}"
     },
     {
+      "key": "desarrollo.jefe",
+      "value": "Jefe: {0}"
+    },
+    {
+      "key": "desarrollo.jefe_azar",
+      "value": "al azar"
+    },
+    {
       "key": "desarrollo.saltar_fase",
       "value": "Saltar fase"
     },
@@ -856,6 +864,38 @@
     {
       "key": "enemigo.robot_aspirador",
       "value": "Robot aspirador"
+    },
+    {
+      "key": "enemigo.caniche",
+      "value": "Caniche"
+    },
+    {
+      "key": "enemigo.fregona",
+      "value": "Fregona"
+    },
+    {
+      "key": "enemigo.coche_teledirigido",
+      "value": "Coche teledirigido"
+    },
+    {
+      "key": "jefe.robot_aspirador",
+      "value": "Es el más lento y el que más aguanta."
+    },
+    {
+      "key": "jefe.caniche",
+      "value": "En dos momentos del camino pega un acelerón."
+    },
+    {
+      "key": "jefe.fregona",
+      "value": "Al pasar, puede empujar a los gatos de al lado a otra casilla junto al camino."
+    },
+    {
+      "key": "jefe.coche_teledirigido",
+      "value": "Mientras recorre el camino, puede dormir hasta a la mitad de tus gatos."
+    },
+    {
+      "key": "jefe.titulo",
+      "value": "¡Llega un jefe!"
     },
     {
       "key": "enemigo.con_sarten",

@@ -37,6 +37,12 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--bosses"))
+        {
+            Bots.ReportBosses(LoadGame, int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "400"));
+            return 0;
+        }
+
         if (args.Contains("--endless"))
         {
             Bots.ReportEndless(LoadGame, 100);
@@ -97,6 +103,10 @@ internal static class Program
         string path = Path.Combine(Assets, "Resources", "Sprites", name + ".png");
         return File.Exists(path) && File.Exists(path + ".meta");
     }
+
+    /// <summary>What the scene and the prefabs call a sprite.</summary>
+    public static string GuidOf(string sprite) =>
+        Regex.Match(File.ReadAllText(Path.Combine(Assets, "Resources", "Sprites", sprite + ".png.meta")), @"guid: (\w+)").Groups[1].Value;
 
     /// <summary>The ids of the drawings that the Catalog of the scene has.</summary>
     public static HashSet<string> DrawingsInCatalog()

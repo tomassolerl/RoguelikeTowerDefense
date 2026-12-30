@@ -9,6 +9,8 @@ namespace KingOfTheStreet.Game
         public const int Money = 10000;
 
         [SerializeField] private TextButton lastWaveButton;
+        [Tooltip("Chooses the boss that comes.")]
+        [SerializeField] private TextButton bossButton;
         [SerializeField] private TextButton moneyButton;
         [SerializeField] private TextButton repeatMapButton;
         [Tooltip("Map that the repeat button builds. It can be changed while playing. With 0, it repeats the current one.")]
@@ -28,7 +30,12 @@ namespace KingOfTheStreet.Game
         public void Init()
         {
             moneyButton.SetText("desarrollo.dinero", Money);
+            ShowBoss(null);
         }
+
+        /// <param name="boss">Null for the one of the seed.</param>
+        public void ShowBoss(EnemyData boss) =>
+            bossButton.SetText("desarrollo.jefe", Texts.Get(boss == null ? "desarrollo.jefe_azar" : boss.nameKey));
 
         /// <summary>The map that the repeat button builds.</summary>
         public int MapToRepeat(GameSession session) => mapToRepeat > 0 ? mapToRepeat : session.MapSeed;

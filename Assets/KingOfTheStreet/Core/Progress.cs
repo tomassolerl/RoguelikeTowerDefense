@@ -23,6 +23,8 @@ namespace KingOfTheStreet.Core
         public PhaseEntries[] entries;
         /// <summary>Since version 5.</summary>
         public StatisticsFile statistics;
+        /// <summary>The bosses that the player has already seen, by id. Since version 6.</summary>
+        public string[] bosses;
     }
 
     /// <summary>How many times the player has entered a phase since they last found a cat there.</summary>
@@ -49,13 +51,14 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
         private readonly Dictionary<string, List<string>> unlocked = new Dictionary<string, List<string>>();
 
         private readonly List<string> cats = new List<string>();
+        private readonly List<string> bosses = new List<string>();
         private readonly Dictionary<string, int> entries = new Dictionary<string, int>();
 
         /// <summary>Throws an exception when the file is broken or comes from a later version of the game.</summary>
@@ -80,6 +83,9 @@ namespace KingOfTheStreet.Core
                 progress.AddCat(cat);
             foreach (PhaseEntries phase in file.entries ?? new PhaseEntries[0])
                 progress.entries[phase.phase] = Math.Max(0, phase.count);
+            // Before version 6 there was no list, so the notice of each boss comes once more.
+            foreach (string boss in file.bosses ?? new string[0])
+                progress.MeetBoss(boss);
             if (file.version == 1)
                 progress.KeepReachedTiers(data.troops);
             progress.Statistics = file.version < 5
@@ -113,7 +119,7 @@ namespace KingOfTheStreet.Core
             return new ProgressFile
             {
                 version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record, cats = cats.ToArray(), entries = phases.ToArray(),
-                statistics = Statistics.ToFile()
+                statistics = Statistics.ToFile(), bosses = bosses.ToArray()
             };
         }
 
@@ -161,6 +167,7 @@ namespace KingOfTheStreet.Core
             experience.Clear();
             unlocked.Clear();
             ResetCats();
+            bosses.Clear();
             Wins = 0;
             ResetRecord();
             Statistics = new Statistics();
@@ -170,6 +177,15 @@ namespace KingOfTheStreet.Core
         {
             if (!cats.Contains(id))
                 cats.Add(id);
+        }
+
+        /// <summary>Call it when a boss comes out. Returns whether it is the first time that the player sees it.</summary>
+        public bool MeetBoss(string id)
+        {
+            if (bosses.Contains(id))
+                return false;
+            bosses.Add(id);
+            return true;
         }
 
         /// <summary>Runs in which the last phase was cleared.</summary>
