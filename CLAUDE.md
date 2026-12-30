@@ -483,6 +483,13 @@ Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad va
 
 Música ambiental relajada. Los efectos serán caseros, de stock o a medida. Llegan en la 0.8.0.
 
+- Una música por fase, 5 en total con la del modo infinito, todas de la familia de «Patio de vecinos». Decidido por Tomás el 30/12/2026.
+- Cada música tiene tres capas que suenan a la vez: calma, oleada y jefe.
+- Los 23 efectos los eligió Tomás el 30/12/2026, entre los que propuso Claude.
+- Las pistas están en `Resources/Audio`, pero el juego todavía no las usa: el sonido entra en la 0.8.0. `Design/Sonido` tiene la lista y el código que las genera.
+- **Hasta que Tomás diga que se pasa a la 0.8.0, no se tiene en cuenta `Design/Sonido/PROMPT.md`:** ni se sigue, ni se prepara código para el sonido, ni se le pregunta por lo que deja abierto. Cerrar la versión anterior no basta. Decidido por Tomás el 30/12/2026.
+- Todo recurso de sonido debe ser gratuito y permitir el uso comercial. La licencia de cada uno está en «Licencias», en `README.md`. El juego se distribuirá al menos en Itch.io, sin buscar beneficio. Decidido por Tomás el 30/12/2026.
+
 ## Hoja de ruta (§2.9)
 
 | Versión | Alcance | Estimación |
