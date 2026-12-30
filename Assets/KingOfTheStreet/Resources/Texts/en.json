@@ -776,6 +776,98 @@
     {
       "key": "habilidad.gran_ola_detalle",
       "value": "Runs back along the road: deals {0} damage, soaks and pushes {3} cells, or {4} if it is a boss. Cooldown: {1} s"
+    },
+    {
+      "key": "menu.estadisticas",
+      "value": "Statistics"
+    },
+    {
+      "key": "estadisticas.general",
+      "value": "General"
+    },
+    {
+      "key": "estadisticas.gatos",
+      "value": "Cats"
+    },
+    {
+      "key": "estadisticas.enemigos",
+      "value": "Enemies"
+    },
+    {
+      "key": "estadisticas.jefes",
+      "value": "Bosses"
+    },
+    {
+      "key": "estadisticas.partidas",
+      "value": "Runs played"
+    },
+    {
+      "key": "estadisticas.fase_superada",
+      "value": "Times cleared: {0}"
+    },
+    {
+      "key": "estadisticas.ronda",
+      "value": "Highest wave"
+    },
+    {
+      "key": "estadisticas.ronda_valor",
+      "value": "{0}, wave {1}"
+    },
+    {
+      "key": "estadisticas.ninguna",
+      "value": "None yet"
+    },
+    {
+      "key": "estadisticas.pulsa_gato",
+      "value": "Click a cat to see its upgrades"
+    },
+    {
+      "key": "estadisticas.compradas",
+      "value": "Times you have bought each upgrade"
+    },
+    {
+      "key": "estadisticas.total_enemigos",
+      "value": "Enemies weakened: {0:N0}"
+    },
+    {
+      "key": "estadisticas.total_jefes",
+      "value": "Bosses weakened: {0:N0}"
+    },
+    {
+      "key": "estadisticas.colocado",
+      "value": "Times placed"
+    },
+    {
+      "key": "estadisticas.comprada",
+      "value": "Times bought"
+    },
+    {
+      "key": "estadisticas.debilitado",
+      "value": "Times weakened"
+    },
+    {
+      "key": "enemigo.raton",
+      "value": "Mouse"
+    },
+    {
+      "key": "enemigo.pajaro",
+      "value": "Bird"
+    },
+    {
+      "key": "enemigo.robot_aspirador",
+      "value": "Robot vacuum"
+    },
+    {
+      "key": "enemigo.con_sarten",
+      "value": "{0} with a pan"
+    },
+    {
+      "key": "enemigo.con_cinta",
+      "value": "{0} with a headband"
+    },
+    {
+      "key": "enemigo.vuelo_alto",
+      "value": "{0} flying high"
     }
   ]
 }

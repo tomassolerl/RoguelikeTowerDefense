@@ -37,6 +37,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private NewCatNotice newCatNotice;
         [SerializeField] private CollectionScreen collection;
         [SerializeField] private UpgradesScreen upgrades;
+        [SerializeField] private StatisticsScreen statistics;
         [SerializeField] private StartScreens startScreens;
 
         private GameData data;
@@ -69,13 +70,14 @@ namespace KingOfTheStreet.Game
         {
             data = JsonUtility.FromJson<GameData>(Resources.Load<TextAsset>("Data/balance").text);
             store = new ProgressStore();
-            progress = store.Load(data.troops);
+            progress = store.Load(data);
 
             board.Init(JsonUtility.FromJson<SceneryLooks>(Resources.Load<TextAsset>("Data/scenery").text));
             boardCamera.Init(data.run.gridWidth, data.run.gridHeight);
             hud.Init(data, catalog, PickTroop);
             devTools.Init();
             collection.Init(data, catalog, progress, type => upgrades.Open(progress, type));
+            statistics.Init(data, catalog, progress);
             upgrades.Init(data, catalog, () =>
             {
                 store.Save(progress);
@@ -87,6 +89,7 @@ namespace KingOfTheStreet.Game
             settings.Close();
             upgrades.Close();
             collection.Close();
+            statistics.Close();
             newCatNotice.Hide();
             ShowMenu();
             StartCoroutine(startScreens.Play());
@@ -119,6 +122,11 @@ namespace KingOfTheStreet.Game
             else if (escape && collection.IsOpen)
             {
                 collection.Close();
+                escape = false;
+            }
+            else if (escape && statistics.IsOpen)
+            {
+                statistics.GoBack();
                 escape = false;
             }
             else if (escape && settings.IsOpen)
@@ -516,6 +524,9 @@ namespace KingOfTheStreet.Game
 
         // Both open over the screen that is there, so closing them returns to it.
         public void OpenCollection() => collection.Open();
+
+        /// <summary>Only from the main menu.</summary>
+        public void OpenStatistics() => statistics.Open();
 
         public void OpenSettings() => ShowSettings(Screen.fullScreen);
 

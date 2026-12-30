@@ -1115,7 +1115,7 @@ internal static class Tests
 
         progress.Reset("melee");
         // The same as closing the game and opening it again.
-        Progress read = Progress.FromFile(progress.ToFile(), data.troops);
+        Progress read = Progress.FromFile(progress.ToFile(), data);
         Equal(0, read.ExperienceOf("melee"), "saved experience");
         True(type.upgrades.All(u => !read.IsUnlocked(type, u)), "nothing comes back from the file");
 
@@ -1149,7 +1149,7 @@ internal static class Tests
             new TroopProgress { id = "melee", experience = 100 },
             new TroopProgress { id = "thrower", experience = 40 }
         } };
-        Progress read = Progress.FromFile(old, data.troops);
+        Progress read = Progress.FromFile(old, data);
         Equal(100, read.ExperienceOf("melee"), "experience");
         Equal(40, read.ExperienceOf("thrower"), "a type without upgrades");
         foreach (UpgradeData upgrade in type.upgrades)
@@ -1158,7 +1158,7 @@ internal static class Tests
         read.Unlock(type, type.upgrades[0]);
         ProgressFile file = read.ToFile();
         Equal(Progress.CurrentVersion, file.version, "version");
-        Equal(100, Progress.FromFile(file, data.troops).ExperienceOf("melee"), "not converted twice");
+        Equal(100, Progress.FromFile(file, data).ExperienceOf("melee"), "not converted twice");
     }
 
     public static void EachTroopOnTheMapLowersTheExperience()
@@ -1266,7 +1266,7 @@ internal static class Tests
         GameData data = WithUpgrades(Small(), "melee");
         TroopData type = data.Troop("melee");
         var old = new ProgressFile { version = 2, troops = new[] { new TroopProgress { id = "melee", experience = 55, upgrades = new[] { "1", "2", "3b" } } } };
-        Progress read = Progress.FromFile(old, data.troops);
+        Progress read = Progress.FromFile(old, data);
         Equal(55, read.ExperienceOf("melee"), "experience");
         Equal("1 2 3b", string.Join(" ", type.upgrades.Where(u => read.IsUnlocked(type, u)).Select(u => u.Id)), "upgrades");
         Equal(0, read.Wins + read.Record, "wins and record");
@@ -1289,7 +1289,7 @@ internal static class Tests
         session = StartEndless(data, progress);
         RunUntil(session, () => session.IsOver);
         True(!session.IsNewRecord, "the same wave is not a new record");
-        Progress read = Progress.FromFile(progress.ToFile(), data.troops);
+        Progress read = Progress.FromFile(progress.ToFile(), data);
         Equal(2, read.Wins, "wins in the file");
         Equal(2, read.Record, "record in the file");
 
@@ -1311,7 +1311,7 @@ internal static class Tests
         GameData data = WithUpgrades(Small(), "melee");
         TroopData type = data.Troop("melee");
         progress.Unlock(type, type.upgrades[0]);
-        Progress read = Progress.FromFile(progress.ToFile(), data.troops);
+        Progress read = Progress.FromFile(progress.ToFile(), data);
         True(read.IsUnlocked(type, type.upgrades[0]) && !read.IsUnlocked(type, type.upgrades[1]), "only the unlocked upgrade");
         Equal(117, read.ExperienceOf("melee"), "experience");
         Equal(7, read.ExperienceOf("from_another_version"), "unknown type");
@@ -1320,7 +1320,7 @@ internal static class Tests
         foreach (ProgressFile bad in new[] { null, new ProgressFile(), new ProgressFile { version = 99, troops = new TroopProgress[0] } })
         {
             bool refused = false;
-            try { Progress.FromFile(bad, data.troops); }
+            try { Progress.FromFile(bad, data); }
             catch (Exception) { refused = true; }
             True(refused, "a broken or later file must not pass as an empty one");
         }
@@ -1999,6 +1999,8 @@ internal static class Tests
             .Concat(Program.TextKeysInScene())
             .Concat(data.phases.Append(data.endless.phase).Select(p => p.nameKey))
             .Concat(data.troops.Select(t => t.nameKey))
+            .Concat(data.enemies.Select(e => e.nameKey))
+            .Concat(data.variants.Select(v => v.nameKey))
             .Concat(data.troops.Where(t => !string.IsNullOrEmpty(t.unlockPhase)).Select(t => t.detailKey))
             .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))
             .Concat(data.abilities.SelectMany(a => new[] { a.nameKey, a.textKey })));
@@ -2591,7 +2593,7 @@ internal static class Tests
         Equal(cat, found, "the cat found");
         True(savedInTime, "it was not there when the progress is saved");
         True(session.CanBuy(cat) && session.PlaceTroop(cat, new Cell(4, 4)) != null, "not bought");
-        True(Progress.FromFile(progress.ToFile(), data.troops).Has(cat), "not kept");
+        True(Progress.FromFile(progress.ToFile(), data).Has(cat), "not kept");
         True(new Progress().Has(data.troops[0]), "the first cats are always there");
     }
 
@@ -2671,7 +2673,7 @@ internal static class Tests
             entries = data.phases.Select(p => new PhaseEntries { phase = p.id, count = 7 }).ToArray(),
             troops = data.troops.Select(t => new TroopProgress { id = t.id, experience = 55, upgrades = new[] { "1" } }).ToArray()
         };
-        Progress progress = Progress.FromFile(full, data.troops);
+        Progress progress = Progress.FromFile(full, data);
         progress.ResetAll();
         ProgressFile file = progress.ToFile();
         Equal("0 0 0 0 0", $"{file.troops.Length} {file.cats.Length} {file.entries.Length} {file.wins} {file.record}", "what is saved");
@@ -2682,10 +2684,136 @@ internal static class Tests
     {
         GameData data = WithCatsToFind();
         var old = new ProgressFile { version = 3, wins = 2, record = 14, troops = new[] { new TroopProgress { id = "melee", experience = 55, upgrades = new[] { "1" } } } };
-        Progress read = Progress.FromFile(old, data.troops);
+        Progress read = Progress.FromFile(old, data);
         Equal(55, read.ExperienceOf("melee"), "experience");
         Equal("2 14", read.Wins + " " + read.Record, "wins and record");
         True(read.Has(data.troops[0]) && !read.Has(data.Troop("one")), "cats");
         Equal(0, read.EntriesTo("phase1"), "entries");
+    }
+
+    // ---- Statistics
+
+    private static string Describe(Statistics statistics, GameData data) =>
+        $"{statistics.Runs} runs; " + string.Join(" ", data.phases.Select(statistics.ClearedOf)) + $"; {statistics.FarthestPhase} {statistics.FarthestWave}; " +
+        string.Join(" ", data.troops.Select(statistics.PlacedOf));
+
+    public static void StatisticsCountWhatThePlayerDoes()
+    {
+        GameData data = WithUpgrades(Small(), "melee");
+        TroopData type = data.Troop("melee");
+        UpgradeData first = Array.Find(type.upgrades, u => u.Id == "1"), second = Array.Find(type.upgrades, u => u.Id == "2");
+        var progress = new Progress();
+        Statistics statistics = progress.Statistics;
+        var session = new GameSession(data, 1, progress) { AllUnlocked = true };
+        session.AddMoney(100000);
+        int weakened = 0;
+        session.EnemyWeakened += e => weakened++;
+        Troop troop = session.PlaceTroop(type, new Cell(0, 4));
+        True(troop != null && session.Upgrade(troop, first) && !session.Upgrade(troop, first), "bought once");
+        Equal(0, statistics.Runs, "runs before the first wave");
+        session.Sell(troop);
+        troop = session.PlaceTroop(type, new Cell(0, 4));
+        True(session.Upgrade(troop, first) && session.Upgrade(troop, second), "bought");
+        True(session.PlaceTroop(type, new Cell(0, 4)) == null, "the cell is taken");
+        for (int x = 1; x < 9; x++)
+            session.PlaceTroop(type, new Cell(x, 4));
+        RunUntil(session, () => session.State == SessionState.PhaseCleared || session.IsOver);
+        Equal(SessionState.PhaseCleared, session.State, "state");
+        Equal(1, statistics.Runs, "runs");
+        Equal(10, statistics.PlacedOf(type), "placed, with the one that was sold");
+        Equal("2 1", statistics.BoughtOf(type, first) + " " + statistics.BoughtOf(type, second), "upgrades");
+        int counted = data.enemies.Sum(e => statistics.WeakenedOf(e, null) + data.variants.Sum(v => statistics.WeakenedOf(e, v)));
+        True(weakened > 0 && counted == weakened, $"{counted} counted of {weakened} weakened");
+        Equal(1, data.Bosses().Sum(b => statistics.WeakenedOf(b, null)), "bosses");
+        Equal(1, statistics.ClearedOf(data.phases[0]), "phases cleared");
+        Equal(data.phases[0].id + " " + data.phases[0].waves.Length, statistics.FarthestPhase + " " + statistics.FarthestWave, "farthest wave");
+
+        // The next run does not get as far.
+        session = new GameSession(data, 1, progress);
+        RunUntil(session, () => session.State == SessionState.Fighting);
+        Equal(2, statistics.Runs, "runs after another one");
+        Equal(data.phases[0].waves.Length, statistics.FarthestWave, "farthest wave after another run");
+        Equal(Describe(statistics, data), Describe(Progress.FromFile(progress.ToFile(), data).Statistics, data), "after saving");
+        Equal(statistics.BoughtOf(type, first), Progress.FromFile(progress.ToFile(), data).Statistics.BoughtOf(type, first), "upgrades after saving");
+    }
+
+    public static void StatisticsTellTheVariantsApart()
+    {
+        GameData data = Program.LoadGame();
+        var progress = new Progress();
+        var session = new GameSession(data, 5, progress) { AllUnlocked = true };
+        var seen = new Dictionary<string, int>();
+        session.EnemyWeakened += e => seen[e.Data.id + "/" + e.Variant?.id] = seen.GetValueOrDefault(e.Data.id + "/" + e.Variant?.id) + 1;
+        TroopData type = data.Troop("stone_cat");
+        // In the park there are birds too.
+        for (int phase = 0; phase < 2; phase++)
+        {
+            session.SkipPhase();
+            session.StartNextPhase();
+        }
+        session.AddMoney(1000000);
+        for (int x = 0; x < data.run.gridWidth; x++)
+            for (int y = 0; y < data.run.gridHeight; y++)
+            {
+                Troop troop = session.PlaceTroop(type, new Cell(x, y));
+                foreach (string id in new[] { "1", "2", "3a", "4a", "5a" })
+                    if (troop != null)
+                        session.Upgrade(troop, Array.Find(type.upgrades, u => u.Id == id));
+            }
+        RunUntil(session, () => session.State == SessionState.PhaseCleared || session.IsOver);
+        Statistics statistics = progress.Statistics;
+        foreach (EnemyData enemy in data.CommonEnemies().Concat(data.Bosses()))
+            foreach (VariantData variant in data.VariantsOf(enemy).Append(null))
+                Equal(seen.GetValueOrDefault(enemy.id + "/" + variant?.id), statistics.WeakenedOf(enemy, variant), enemy.id + "/" + variant?.id);
+        True(new[] { "mouse/", "mouse/tough", "mouse/fast", "bird/", "bird/high" }.All(seen.ContainsKey), "too few kinds: " + string.Join(" ", seen.Keys));
+        Equal("mouse bird", string.Join(" ", data.CommonEnemies().Select(e => e.id)), "common enemies");
+        Equal("robot_vacuum", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
+        Equal("tough fast; tough fast high", string.Join("; ", data.CommonEnemies().Select(e => string.Join(" ", data.VariantsOf(e).Select(v => v.id)))), "variants");
+    }
+
+    public static void TheEndlessModeCountsForTheStatistics()
+    {
+        GameData data = Small(health: 1000);
+        var progress = new Progress();
+        GameSession session = StartEndless(data, progress);
+        RunUntil(session, () => session.IsOver);
+        Equal(data.endless.phase.id + " " + progress.Record, progress.Statistics.FarthestPhase + " " + progress.Statistics.FarthestWave, "farthest wave");
+        True(data.phases.All(p => progress.Statistics.ClearedOf(p) == 1), "phases cleared");
+    }
+
+    public static void ChosenSeedsLeaveNoStatistics()
+    {
+        GameData data = WithUpgrades(Small(health: 1000), "melee");
+        var progress = new Progress();
+        GameSession session = StartEndless(data, progress, true);
+        session.AllUnlocked = true;
+        session.AddMoney(1000);
+        TroopData type = data.Troop("melee");
+        Troop troop = session.PlaceTroop(type, new Cell(0, 4));
+        True(troop != null && session.Upgrade(troop, type.upgrades[0]), "a troop with an upgrade");
+        RunUntil(session, () => session.IsOver);
+        StatisticsFile file = progress.ToFile().statistics;
+        Equal("0 0 0 0 0 0", $"{file.runs} {file.phases.Length} {file.placed.Length} {file.upgrades.Length} {file.weakened.Length} {file.farthestWave}", "what is saved");
+    }
+
+    public static void ProgressOfVersion4StartsTheStatisticsWithWhatIsKnown()
+    {
+        GameData data = Program.LoadGame();
+        ProgressFile Old(int wins, int record) => new ProgressFile
+        {
+            version = 4, wins = wins, record = record, cats = new[] { "kite_cat" }, entries = new[] { new PhaseEntries { phase = "park", count = 7 } },
+            troops = new[] { new TroopProgress { id = "basic_cat", experience = 55, upgrades = new[] { "1" } } },
+            // What JsonUtility leaves when the file has none.
+            statistics = new StatisticsFile()
+        };
+        Progress read = Progress.FromFile(Old(3, 14), data);
+        Equal("3 runs; 3 3 3 3; night 14; 0 0 0 0 0 0 0 0 0 0", Describe(read.Statistics, data), "with wins and a record");
+        TroopData basic = data.Troop("basic_cat");
+        Equal("55 True True 7 3 14", $"{read.ExperienceOf("basic_cat")} {read.IsUnlocked(basic, basic.upgrades[0])} {read.Has(data.Troop("kite_cat"))} {read.EntriesTo("park")} {read.Wins} {read.Record}", "the rest");
+        Equal("1 runs; 1 1 1 1; countryside 10; 0 0 0 0 0 0 0 0 0 0", Describe(Progress.FromFile(Old(1, 0), data).Statistics, data), "with one win");
+        Equal("0 runs; 0 0 0 0;  0; 0 0 0 0 0 0 0 0 0 0", Describe(Progress.FromFile(Old(0, 0), data).Statistics, data), "without wins");
+        Equal("3 runs; 3 3 3 3; night 14; 0 0 0 0 0 0 0 0 0 0", Describe(Progress.FromFile(read.ToFile(), data).Statistics, data), "not converted twice");
+        read.ResetAll();
+        Equal("0 runs; 0 0 0 0;  0; 0 0 0 0 0 0 0 0 0 0", Describe(read.Statistics, data), "after the reset for development");
     }
 }

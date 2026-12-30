@@ -21,6 +21,8 @@ namespace KingOfTheStreet.Core
         public string[] cats;
         /// <summary>Since version 4.</summary>
         public PhaseEntries[] entries;
+        /// <summary>Since version 5.</summary>
+        public StatisticsFile statistics;
     }
 
     /// <summary>How many times the player has entered a phase since they last found a cat there.</summary>
@@ -47,7 +49,7 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
@@ -57,8 +59,8 @@ namespace KingOfTheStreet.Core
         private readonly Dictionary<string, int> entries = new Dictionary<string, int>();
 
         /// <summary>Throws an exception when the file is broken or comes from a later version of the game.</summary>
-        /// <param name="types">The troops of the game, needed to convert older files.</param>
-        public static Progress FromFile(ProgressFile file, TroopData[] types)
+        /// <param name="data">Needed to convert older files.</param>
+        public static Progress FromFile(ProgressFile file, GameData data)
         {
             if (file == null || file.version < 1 || file.troops == null)
                 throw new FormatException("The progress file is broken.");
@@ -79,7 +81,10 @@ namespace KingOfTheStreet.Core
             foreach (PhaseEntries phase in file.entries ?? new PhaseEntries[0])
                 progress.entries[phase.phase] = Math.Max(0, phase.count);
             if (file.version == 1)
-                progress.KeepReachedTiers(types);
+                progress.KeepReachedTiers(data.troops);
+            progress.Statistics = file.version < 5
+                ? Statistics.FromOlder(data, progress.Wins, progress.Record)
+                : Statistics.FromFile(file.statistics);
             return progress;
         }
 
@@ -107,7 +112,8 @@ namespace KingOfTheStreet.Core
                 phases.Add(new PhaseEntries { phase = pair.Key, count = pair.Value });
             return new ProgressFile
             {
-                version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record, cats = cats.ToArray(), entries = phases.ToArray()
+                version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record, cats = cats.ToArray(), entries = phases.ToArray(),
+                statistics = Statistics.ToFile()
             };
         }
 
@@ -157,6 +163,7 @@ namespace KingOfTheStreet.Core
             ResetCats();
             Wins = 0;
             ResetRecord();
+            Statistics = new Statistics();
         }
 
         private void AddCat(string id)
@@ -169,6 +176,8 @@ namespace KingOfTheStreet.Core
         public int Wins { get; private set; }
         /// <summary>Wave of the endless mode in which the best run was lost, counting from 1. Zero for none.</summary>
         public int Record { get; private set; }
+
+        public Statistics Statistics { get; private set; } = new Statistics();
 
         public void AddWin() => Wins++;
 

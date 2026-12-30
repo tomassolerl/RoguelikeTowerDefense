@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.6.5, que ya está en `main`. La siguiente es la 0.7.0, que está en [lo que viene](#lo-que-viene).
+**Situación a 30/12/2026:** la última versión terminada es la 0.6.5, que ya está en `main`. La 0.7.0 está en marcha, y lo que lleva está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -434,7 +434,7 @@ Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás
 
 ### Lo que viene
 
-- **0.7.0:** enemigos y jefes nuevos, y una pestaña de estadísticas.
+- **0.7.0:** una pantalla de estadísticas, que ya está hecha, y enemigos y jefes nuevos, que faltan.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
 
 Los diseños de los seis gatos nuevos están en [Design/Gatos](Design/Gatos), y sus reglas, en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md):
@@ -469,7 +469,7 @@ Los de los seis gatos nuevos y las ramas B y C del flotador salen de `Design/Gat
 
 A la izquierda hay once botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, saltar de fase, sumar 10000 Felipesos, borrar el récord guardado y reiniciarlo todo. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
 
-«Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias ni récord. Actúa al momento, sin pedir confirmación. No cambia los ajustes, y la partida en curso sigue con los gatos que ya están en el mapa.
+«Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias, récord ni estadísticas. Actúa al momento, sin pedir confirmación. No cambia los ajustes, y la partida en curso sigue con los gatos que ya están en el mapa.
 
 Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 
@@ -499,7 +499,7 @@ Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el j
 
 - **Pantallas:** están dentro de `Canvas`. Casi todas se guardan desactivadas: marca la casilla que hay junto a su nombre para verlas y editarlas, y desmarca `Menu` si las tapa. No importa cómo las dejes, porque el juego siempre empieza por el logo y el menú.
 - **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab. El ovillo y las tres zetas del gato dormido son `Yarn` y `Sleep`, dentro de `Cat`; los dos se guardan desactivados.
-- **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las de la colección, una por tropa de `balance.json`. Las que llevan candado y «Próximamente» completan los huecos de `Cat Places`, en el componente `Catalog` del objeto `Game`: son 10, los mismos en la tienda y en la colección. El aviso de gato nuevo es `New cat notice`, dentro de `Canvas`. Las tarjetas del árbol de mejoras sí están en la escena.
+- **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las de la colección, una por tropa de `balance.json`. Las que llevan candado y «Próximamente» completan los huecos de `Cat Places`, en el componente `Catalog` del objeto `Game`: son 10, los mismos en la tienda y en la colección. El aviso de gato nuevo es `New cat notice`, dentro de `Canvas`. Las tarjetas del árbol de mejoras sí están en la escena. Las de las estadísticas son `Statistics card`, y las líneas de su apartado general, `Statistics row`: el juego las crea dentro de `Statistics`, en `Canvas`.
   - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura. `Yellow button`, también variante, es para lo que solo existe durante el desarrollo.
   - Los dibujos de `Sprites/Interface` van en modo **Sliced** con `Pixels Per Unit Multiplier` 1. La sombra está dentro del dibujo, así que el recuadro mide unas unidades más que lo que se ve.
   - El color de detrás de cada gato se elige en `Card Colors`, en `Catalog`.
@@ -575,13 +575,14 @@ Una rama sin mejoras saldría en el juego como «Próximamente». Las habilidade
 
 ## Progreso guardado
 
-La experiencia, las mejoras canjeadas, las victorias y el récord del modo infinito se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
+La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito y las estadísticas se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 
 Cada oleada se genera al empezar, con la semilla de la partida. Todo se configura en `balance.json`:
 
-- `variants`: tipos especiales de enemigo, con multiplicadores de vida (`health`), velocidad (`speed`) y tamaño (`size`). Su dibujo se asigna en el prefab del enemigo, en `Variants`. Con `enemy`, solo la tiene ese enemigo; con `fliesHigh`, vuela alto.
+- `enemies`: los enemigos y los jefes. `nameKey` es el código de su nombre, que sale en las estadísticas.
+- `variants`: tipos especiales de enemigo, con su nombre (`nameKey`), que recibe el del enemigo, y multiplicadores de vida (`health`), velocidad (`speed`) y tamaño (`size`). Su dibujo se asigna en el prefab del enemigo, en `Variants`. Con `enemy`, solo la tiene ese enemigo; con `fliesHigh`, vuela alto.
 - `patterns`: formas de salir de un grupo, con su tamaño, el tiempo entre enemigos (`gap`) y la pausa posterior (`pause`).
 - `enemies` de cada fase: qué enemigos comunes salen y con qué frecuencia.
 - `waves` de cada fase: `points` limita cuántos enemigos salen, `health` multiplica su vida y `variantChance` es la probabilidad de que un enemigo sea especial y `variantPower` multiplica lo que gana la variante.

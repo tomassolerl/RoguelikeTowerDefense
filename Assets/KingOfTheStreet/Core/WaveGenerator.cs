@@ -86,7 +86,7 @@ namespace KingOfTheStreet.Core
                     if (i == 0 || pattern.mixed)
                     {
                         enemy = data.Enemy(PickEnemy(phase.enemies, random));
-                        variant = PickVariant(data.variants, enemy, wave.variantChance, random);
+                        variant = PickVariant(data.VariantsOf(enemy), wave.variantChance, random);
                     }
                     if (variant != null && variant.points > points)
                         variant = null;
@@ -129,11 +129,10 @@ namespace KingOfTheStreet.Core
             throw new InvalidOperationException();
         }
 
-        private static VariantData PickVariant(VariantData[] variants, EnemyData enemy, float chance, Random random)
+        private static VariantData PickVariant(VariantData[] options, float chance, Random random)
         {
             if (random.NextDouble() >= chance)
                 return null;
-            VariantData[] options = Array.FindAll(variants, v => string.IsNullOrEmpty(v.enemy) || v.enemy == enemy.id);
             return options.Length > 0 ? options[random.Next(options.Length)] : null;
         }
     }

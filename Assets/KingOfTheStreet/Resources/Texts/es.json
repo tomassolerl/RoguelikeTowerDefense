@@ -776,6 +776,98 @@
     {
       "key": "habilidad.gran_ola_detalle",
       "value": "Recorre el camino hacia atrás: hace {0} de daño, moja y empuja {3} casillas, o {4} si es un jefe. Recarga: {1} s"
+    },
+    {
+      "key": "menu.estadisticas",
+      "value": "Estadísticas"
+    },
+    {
+      "key": "estadisticas.general",
+      "value": "General"
+    },
+    {
+      "key": "estadisticas.gatos",
+      "value": "Gatos"
+    },
+    {
+      "key": "estadisticas.enemigos",
+      "value": "Enemigos"
+    },
+    {
+      "key": "estadisticas.jefes",
+      "value": "Jefes"
+    },
+    {
+      "key": "estadisticas.partidas",
+      "value": "Partidas jugadas"
+    },
+    {
+      "key": "estadisticas.fase_superada",
+      "value": "Veces superada: {0}"
+    },
+    {
+      "key": "estadisticas.ronda",
+      "value": "Ronda más alta"
+    },
+    {
+      "key": "estadisticas.ronda_valor",
+      "value": "{0}, oleada {1}"
+    },
+    {
+      "key": "estadisticas.ninguna",
+      "value": "Ninguna todavía"
+    },
+    {
+      "key": "estadisticas.pulsa_gato",
+      "value": "Pulsa un gato para ver sus mejoras"
+    },
+    {
+      "key": "estadisticas.compradas",
+      "value": "Veces que has comprado cada mejora"
+    },
+    {
+      "key": "estadisticas.total_enemigos",
+      "value": "Enemigos debilitados: {0:N0}"
+    },
+    {
+      "key": "estadisticas.total_jefes",
+      "value": "Jefes debilitados: {0:N0}"
+    },
+    {
+      "key": "estadisticas.colocado",
+      "value": "Veces colocado"
+    },
+    {
+      "key": "estadisticas.comprada",
+      "value": "Veces comprada"
+    },
+    {
+      "key": "estadisticas.debilitado",
+      "value": "Veces debilitado"
+    },
+    {
+      "key": "enemigo.raton",
+      "value": "Ratón"
+    },
+    {
+      "key": "enemigo.pajaro",
+      "value": "Pájaro"
+    },
+    {
+      "key": "enemigo.robot_aspirador",
+      "value": "Robot aspirador"
+    },
+    {
+      "key": "enemigo.con_sarten",
+      "value": "{0} con sartén"
+    },
+    {
+      "key": "enemigo.con_cinta",
+      "value": "{0} con cinta"
+    },
+    {
+      "key": "enemigo.vuelo_alto",
+      "value": "{0} de vuelo alto"
     }
   ]
 }
