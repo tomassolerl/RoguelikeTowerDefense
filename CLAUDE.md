@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0 y la 0.6.5 están terminadas y en `main`. La 0.7.0 está en marcha: primero las estadísticas y después los enemigos y los jefes, que diseña Tomás. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5 y la 0.7.0 están terminadas y en `main`. La siguiente es la 0.7.1, con los jefes y los enemigos nuevos, que diseña Tomás. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -276,7 +276,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
   - **Enemigos:** total de debilitados y cuántos de cada subtipo, sin contar los jefes.
   - **Jefes:** veces que se ha debilitado a cada uno.
 - Una partida cuenta como jugada al empezar su primera oleada. Un gato vendido sigue contando como colocado, y sus mejoras, como compradas.
-- La ronda más alta es la última que se ha empezado a jugar, y las del modo infinito van por delante de las de las fases. Provisional: cuenta aunque se salga al menú, así que puede ser mayor que el récord, que solo cuenta al perder.
+- La ronda más alta es la última que se ha empezado a jugar, y las del modo infinito van por delante de las de las fases. Cuenta aunque se salga al menú, así que puede ser mayor que el récord, que solo cuenta al perder. Lo propuso Claude y Tomás lo aceptó el 30/12/2026.
 - El modo infinito suma en todo. Una partida con una seed introducida no suma nada.
 - De lo jugado antes de la 0.7.0 solo se conoce lo guardado: cada victoria cuenta como una partida y como las 4 fases superadas, y el récord, como ronda más alta. Lo demás empieza en 0.
 - Los enemigos, los jefes y las variantes nuevos aparecen solos, a partir de `balance.json`. Necesitan su nombre, en `nameKey`.
@@ -378,7 +378,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | **0.5.0** | Coste de cada rama según su fuerza, colección de gatos y modo libre. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.6.0** | Gatos Bolos, Músico y Puntero Láser, tienda nueva, candados, desbloqueo y aviso de gato nuevo. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.6.5** | Gatos Surfista, Cometa y OVNI, y ramas B y C del flotador. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.7.0** | Enemigos y jefes nuevos, y pestaña de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.0** | Pantalla de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.1** | Jefes nuevos, empezando por los de la Casa, y enemigos comunes nuevos. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 
