@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2 y la 0.7.3 están terminadas y en `main`. Los jefes del Campo y los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3 y la 0.7.4 están terminadas y en `main`. Los enemigos nuevos los definirá Tomás más adelante. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -43,7 +43,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 | 1 | Casa | Plano, pocos obstáculos | Robot aspirador, caniche, fregona, coche teledirigido |
 | 2 | Calle | Decoración que tapa la visión | Camión de la basura, repartidor, coche con música, peatón con paraguas |
 | 3 | Parque | Elementos naturales, como agua, y algunos obstáculos | Cuervo, niño, bulldog, señor de la perrera |
-| 4 | Campo | Decoración y elementos naturales | De momento, el robot aspirador. Ejemplos del GDD: lobo, cazador |
+| 4 | Campo | Decoración y elementos naturales | Lobo, espantapájaros, tractor, oso goloso |
 | Libre | Campo de noche | Mapa nuevo, oleadas infinitas | Sin definir |
 
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
@@ -103,7 +103,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - El jefe de cada fase y los momentos de su efecto también dependen de la seed, con su propia secuencia. A qué gatos afecta depende también de los que haya en el mapa.
-- La seed lleva su versión delante, como `9-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `10-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -268,9 +268,10 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión, de 1 casilla de ancho y 12 de daño, que atraviesa a todos los que estén en línea.
 - **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, hace 60 de daño, moja a todos y los empuja 4 casillas, o 1 al jefe, cada 40 s. No alcanza a los pájaros altos.
 
-### Jefes (0.7.1, 0.7.2 y 0.7.3, decididos por Tomás el 30/12/2026)
+### Jefes (de la 0.7.1 a la 0.7.4, decididos por Tomás el 30/12/2026)
 
-- Cada fase tendrá 4 jefes, 16 en total, con un efecto propio cada uno. Están los 4 de la Casa, los 4 de la Calle y los 4 del Parque. Los del Campo los definirá Tomás, y hasta entonces sale en él el robot aspirador.
+- Cada fase tiene 4 jefes, 16 en total, con un efecto propio cada uno. El robot aspirador solo sale en la Casa.
+- El cazador que el GDD pone como ejemplo queda fuera, por PEGI 7. Decidido por Tomás el 30/12/2026.
 - También habrá al menos 6 enemigos comunes nuevos, con las mismas variantes que los ratones y los pájaros. Los definirá Tomás.
 - Los diseños están en `Design/Jefes`. `Fuentes/bosses.js` tiene los dibujos en SVG, y `Fuentes/variants.js`, la sartén y la cinta de sus variantes, que dibujó Claude y Tomás aceptó el 30/12/2026; `variantes.png` las muestra. No son código del juego. El dibujo normal del robot aspirador no cambia.
 
@@ -341,6 +342,36 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes: la mitad de quienes colocan bien pierde hacia la oleada 10. Ninguna partida pasó de la 16, así que sus variantes no se han podido medir.
 - En partidas completas simuladas, llega al Campo el 91 % colocando bien y el 71 % sin fijarse; con el robot aspirador, el 98 y el 83 %. Las victorias pasan del 65 al 60 % y del 28 al 27 %.
 - Los diseños son de Tomás. La sartén y la cinta de las variantes y el bostezo del niño los dibujó Claude en `Fuentes/park-variants.js`; `variantes-parque.png` los muestra. Tomás los aceptó el 30/12/2026.
+
+**Jefes del Campo (0.7.4, decididos por Tomás el 30/12/2026).** Sale uno de los cuatro, según la seed; el robot aspirador ya no sale en el Campo.
+
+| Jefe | Vida de base | Velocidad | Efecto |
+|---|---|---|---|
+| Lobo | 52 | 0,85 | Se para a aullar 3 veces, 2 segundos cada una: los demás enemigos corren un 30 % más durante 4 segundos |
+| Espantapájaros | 41 | 0,8 | Los gatos a 2 casillas o menos no pueden usar su habilidad activa, y su recarga se para |
+| Tractor | 69 | 0,65 | Levanta polvo a 1,5 casillas alrededor de por donde pasa, que dura 4 segundos y resta 1 casilla de alcance |
+| Oso goloso | 54 | 0,75; sin tarro, 0,86 | Se para a comer 3 veces, 3 segundos cada una, y recupera un 5 % de su vida. Puede perder el tarro |
+
+- **Cifras, aceptadas por Tomás el 30/12/2026:** en su encargo tenían 48, 48, 60 y 50 de vida. Con ellas, el espantapájaros era mucho más difícil que los demás, y el tractor, más fácil que el robot aspirador. Claude cambió solo la vida. En las simulaciones solo cuenta el jefe: no se pierde por presas escapadas ni por los jefes anteriores. Van en este orden: lobo, espantapájaros, tractor y oso.
+
+  | Gatos | Robot aspirador | Parque, ahora | Campo, encargo | Campo, ahora |
+  |---|---|---|---|---|
+  | Bien colocados | 83 % | 91 a 93 % | 82, 66, 88 y 82 % | 76, 75, 82 y 78 % |
+  | Sin fijarse | 76 % | 81 a 85 % | 79, 64, 83 y 77 % | 76, 72, 74 y 72 % |
+  | Bien colocados, todos en la rama C | 96 % | — | 95, 82, 97 y 95 % | 94, 86, 94 y 93 % |
+  | 9 sin fijarse | 94 % | 91 a 94 % | 96, 93, 95 y 95 % | 94, 95, 89 y 94 % |
+
+- Son los más difíciles de la partida, salvo con 9 gatos como mucho: quien compra pocos llega con más gatos al máximo, y entonces salen como los del Parque. Contra quien depende de las habilidades, el espantapájaros sigue siendo el más difícil, con unos 8 puntos de diferencia.
+- En 400 partidas completas simuladas, las victorias pasan del 55 al 52 % colocando bien y del 25 al 23 % sin fijarse. Llega al Campo la misma gente: el 91 y el 73 %.
+- La primera victoria llega entre las partidas 47 y 60, igual que en la 0.7.3. La subida respecto a las 42 a 47 de la 0.4.1 viene de cambios anteriores, no de estos jefes.
+- **Lobo:** aúlla una vez en cada tercio del camino, nunca en las 5 últimas casillas. A él no le acelera. Los enemigos que salen durante esos 4 segundos también corren más, por el tiempo que quede. Si además algo los ralentiza, se aplican las dos cosas.
+- **Espantapájaros:** los gatos siguen atacando. La distancia se mide desde la casilla del gato, y en los que se mueven cuenta su base. Al alejarse, la recarga sigue por donde iba. Una habilidad que ya está en marcha termina. El Músico no protege de él, y tampoco puede usar «Concierto» si lo tiene cerca. Tiene cabeza de calabaza para no confundirse con el de la decoración, que no cambia.
+- **Tractor:** el polvo no se acumula ni deja a nadie con menos de 1 casilla, y los gatos que alcanzan todo el mapa se quedan en alcance largo. En los gatos de agua cuenta su casilla. A los voladores no les afecta; al Músico sí, y su ayuda llega menos lejos. Al Gato Bolos le acorta el recorrido de la bola. Provisional: el polvo que ya está levantado se queda hasta que se acaba, aunque se debilite al jefe.
+- **Oso:** come una vez en cada tercio del camino, nunca en las 5 últimas casillas, y nunca pasa de su vida máxima. Si en una de esas paradas le quitan un 8 % de su vida total, contando quemaduras y manchas, se le cae el tarro para siempre: deja de comer, no vuelve a pararse ni a curarse y va un 15 % más rápido.
+- Empujar o hacer retroceder al lobo o al oso mientras están parados los mueve, pero siguen aullando o comiendo.
+- **En pantalla:** el lobo y el oso cambian de dibujo, y los enemigos que corren más dejan líneas de velocidad. La habilidad bloqueada se ve en su botón y con una marca sobre el gato. Al elegir un gato dentro del polvo, su círculo de alcance sale en rojo y reducido.
+- **Modo infinito:** los cuatro entran en el sorteo, con las reglas de variantes de los de la Casa. En las simulaciones dura lo mismo que antes: la mitad de quienes colocan bien pierde hacia la oleada 10. Ninguna partida pasó de la 16, así que sus variantes no se han podido medir.
+- Los diseños son de Tomás. La sartén y la cinta de las variantes los dibujó Claude en `Fuentes/field-variants.js`; `variantes-campo.png` las muestra. Tomás los aceptó el 30/12/2026.
 
 ### Estadísticas (0.7.0, decididas por Tomás el 30/12/2026)
 
@@ -456,6 +487,7 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | **0.7.1** | Los 4 jefes de la Casa. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.2** | Los 4 jefes de la Calle. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.7.3** | Los 4 jefes del Parque. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.7.4** | Los 4 jefes del Campo. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 

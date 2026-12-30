@@ -254,12 +254,16 @@ internal static class Bots
             new Player { Name = "careless cells, no cat that reaches high", Choices = 60, Buys = new[] { "basic_cat", "float_cat", "sick_cat" }, NoHighFlyers = true },
             new Player { Name = $"careless cells, {few + 2} cats, no cat that reaches high", Choices = 60, MaxTroops = few + 2, Buys = new[] { "basic_cat", "float_cat", "sick_cat" }, NoHighFlyers = true },
             new Player { Name = $"beside the road, {few + 2} cats, none that a child leaves alone", Choices = 60, MaxTroops = few + 2, Buys = new[] { "stone_cat", "sick_cat" }, BesideRoad = true },
-            new Player { Name = $"beside the road, {few + 2} cats", Choices = 60, MaxTroops = few + 2, BesideRoad = true }
+            new Player { Name = $"beside the road, {few + 2} cats", Choices = 60, MaxTroops = few + 2, BesideRoad = true },
+            // Every cat depends on its ability.
+            new Player { Name = "careless cells, only branch c", Choices = 60, Branches = "c" },
+            new Player { Name = "good cells, only branch c", Choices = 5, Branches = "c" }
         }.Where(p => filter == "" || filter.Split('|').Contains(p.Name)))
         {
             player.Buys ??= AllFour;
             player.Tier = tier;
-            player.Branches = "abc";
+            if (player.Branches != "c")
+                player.Branches = "abc";
             player.LastPhase = phase;
             Console.WriteLine($"Upgrades up to {tier}, {player.Name}:");
             // The robot vacuum too, which was the only boss until each phase had its own.

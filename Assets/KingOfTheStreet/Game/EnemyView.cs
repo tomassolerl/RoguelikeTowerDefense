@@ -63,6 +63,14 @@ namespace KingOfTheStreet.Game
         [Tooltip("How much it grows with hardly any health left.")]
         [SerializeField] private float rageGrowth = 0.15f;
 
+        [Header("Only for the ones that stand still")]
+        [Tooltip("How it looks while it howls, as plain and as each variant. Empty for the others.")]
+        [SerializeField] private Picture[] howling;
+        [Tooltip("The same, while it eats.")]
+        [SerializeField] private Picture[] eating;
+        [Tooltip("The same, once it has dropped its pot.")]
+        [SerializeField] private Picture[] angry;
+
         /// <summary>For the marks that it leaves behind when it runs.</summary>
         public SpriteRenderer Body => body;
 
@@ -76,11 +84,17 @@ namespace KingOfTheStreet.Game
         /// <summary>Null for the ones that do not have it.</summary>
         private Sprite flyingPicture;
         private Sprite tiredPicture;
+        private Sprite howlingPicture;
+        private Sprite eatingPicture;
+        private Sprite angryPicture;
         private SpriteRenderer shadowView;
         private SpriteRenderer captiveView;
         private SpriteRenderer netView;
         /// <summary>From 0, on the road, to 1.</summary>
         private float rise;
+
+        /// <summary>Seconds until the next stroke behind it, while it hurries.</summary>
+        internal float StrokeWait;
 
         /// <summary>Whether it came to play, so nothing that looks like a hit is drawn on it.</summary>
         public bool IsHappy => tiredPicture != null;
@@ -109,6 +123,12 @@ namespace KingOfTheStreet.Game
                 flyingPicture = OtherPicture(flying, enemy);
             if (tired != null && tired.Length > 0)
                 tiredPicture = OtherPicture(tired, enemy);
+            if (howling != null && howling.Length > 0)
+                howlingPicture = OtherPicture(howling, enemy);
+            if (eating != null && eating.Length > 0)
+                eatingPicture = OtherPicture(eating, enemy);
+            if (angry != null && angry.Length > 0)
+                angryPicture = OtherPicture(angry, enemy);
             if (shadow != null)
             {
                 // Beside it, and not inside, because it stays on the road.
@@ -154,6 +174,10 @@ namespace KingOfTheStreet.Game
                 body.sprite = enemy.HasUmbrella ? openPicture : closedPicture;
             if (flyingPicture != null)
                 body.sprite = enemy.IsFlying ? flyingPicture : openPicture;
+            if (howlingPicture != null)
+                body.sprite = enemy.IsHowling ? howlingPicture : openPicture;
+            if (eatingPicture != null)
+                body.sprite = enemy.IsEating ? eatingPicture : enemy.HasLostPot ? angryPicture : openPicture;
             rise = Mathf.MoveTowards(rise, enemy.IsFlying ? 1f : 0f, Time.deltaTime / takeOffTime);
             joltLeft = Mathf.Max(0f, joltLeft - Time.deltaTime);
             if (Mathf.Abs(ahead) > 0.01f)

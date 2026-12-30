@@ -650,7 +650,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("9 988b4c7c5174e304", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("10 19da7c0eec4ad177", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -1964,7 +1964,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("9 65cf15b652e1a723", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
+        Equal("10 ac2771dfa65dddc9", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()
@@ -2306,7 +2306,7 @@ internal static class Tests
     {
         GameData data = Program.LoadGame(), before = Program.LoadGame();
         Equal("garbage_truck courier loud_car pedestrian", string.Join(" ", data.phases[1].bosses), "bosses of the street");
-        Equal("robot_vacuum", string.Join(" ", data.phases.Skip(3).SelectMany(p => p.bosses).Distinct()), "bosses of the other phases");
+        True(!data.phases.Skip(1).SelectMany(p => p.bosses).Contains("robot_vacuum"), "the robot vacuum comes out of the house");
         CheckBosses(data, before, 1);
     }
 
@@ -2734,6 +2734,421 @@ internal static class Tests
             RunUntil(session, () => session.State == SessionState.PhaseCleared || session.IsOver);
         }
         True(caught > 20, "too few to tell: " + caught);
+    }
+
+    public static void TheBossOfTheCountrysideComesFromTheSeedAndChangesNothingElse()
+    {
+        GameData data = Program.LoadGame(), before = Program.LoadGame();
+        Equal("wolf scarecrow tractor bear", string.Join(" ", data.phases[3].bosses), "bosses of the countryside");
+        Equal(16, data.phases.SelectMany(p => p.bosses).Distinct().Count(), "different bosses in the run");
+        CheckBosses(data, before, 3);
+    }
+
+    private static EnemyData Wolf() => new EnemyData { howls = 3, howlTime = 2, howlFree = 5, howlHaste = 0.3f, howlHasteTime = 4 };
+    private static EnemyData Scarecrow() => new EnemyData { silenceRange = 2 };
+    private static EnemyData Tractor() => new EnemyData { dustRadius = 1.5f, dustTime = 4, dustLoss = 1, dustLeast = 1, dustFar = 4 };
+    private static EnemyData Bear() => new EnemyData { meals = 3, mealTime = 3, mealFree = 5, mealHealth = 0.05f, potDamage = 0.08f, potHaste = 0.15f };
+
+    /// <summary>Checks that a boss stands still once in each third of the road, never near the food, and then goes on.</summary>
+    private static void CheckStops(Func<EnemyData> create, Func<Enemy, bool> isStanding, float seconds)
+    {
+        var places = new HashSet<string>();
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            string Stops()
+            {
+                var session = new GameSession(Alone(WithBoss(create())), seed);
+                Enemy boss = WaitForBoss(session);
+                var starts = new List<float>();
+                float time = 0, still = 0, last = boss.Distance;
+                while (!session.IsOver)
+                {
+                    bool was = isStanding(boss);
+                    session.Advance(GameSession.Step);
+                    if (!was)
+                    {
+                        Near(0.8f * GameSession.Step, boss.Distance - last, 0.0001f, "it walks");
+                        if (isStanding(boss))
+                            starts.Add(boss.Distance);
+                    }
+                    else
+                    {
+                        Equal(last, boss.Distance, "it moves while it stands still");
+                        still += GameSession.Step;
+                    }
+                    last = boss.Distance;
+                    time += GameSession.Step;
+                }
+                Equal(3, starts.Count, "stops");
+                for (int i = 0; i < 3; i++)
+                    True(starts[i] >= 20 * i / 3f - 0.05f && starts[i] <= Math.Min(15.05f, 20 * (i + 1) / 3f + 0.05f), "one in each third: " + string.Join(" ", starts));
+                Near(3 * seconds, still, 0.1f, "seconds");
+                Near(20 / 0.8f + 3 * seconds, time, 0.3f, "the whole road");
+                return string.Join(" ", starts);
+            }
+            string first = Stops();
+            Equal(first, Stops(), "the same seed");
+            places.Add(first);
+        }
+        True(places.Count > 35, "the seed does not change the places");
+    }
+
+    public static void TheWolfStandsStillToHowlOnceInEachThirdAndGoesOn() => CheckStops(Wolf, b => b.IsHowling, 2);
+
+    public static void TheBearStandsStillToEatOnceInEachThirdAndGoesOn() => CheckStops(Bear, b => b.IsEating, 3);
+
+    /// <summary>A wolf that howls, with mice before it.</summary>
+    private static GameSession AtTheHowl(int mice, out Enemy wolf)
+    {
+        GameData data = WithBoss(Wolf());
+        data.phases[0].waves[0].points = mice;
+        var session = new GameSession(data, 1);
+        Enemy boss = null;
+        session.BossHowled += b => boss = b;
+        RunUntil(session, () => boss != null);
+        wolf = boss;
+        return session;
+    }
+
+    public static void TheHowlHurriesEveryoneElseForAWhile()
+    {
+        GameSession session = AtTheHowl(3, out Enemy wolf);
+        Enemy[] mice = session.Enemies.Where(e => !e.IsBoss).ToArray();
+        Equal(3, mice.Length, "mice");
+        float[] from = mice.Select(m => m.Distance).ToArray();
+        session.Advance(1);
+        for (int i = 0; i < mice.Length; i++)
+            Near(1.3f * 1.3f, mice[i].Distance - from[i], 0.03f, "speed of a mouse");
+        True(mice.All(m => m.IsHurried) && !wolf.IsHurried, "who hurries");
+        // Something slows one of them down, and both things count.
+        mice[0].Slow(0.5f, 10, 0, 0);
+        float before = mice[0].Distance;
+        session.Advance(1);
+        Near(1.3f * 1.3f * 0.5f, mice[0].Distance - before, 0.03f, "speed of the one that is slow");
+        session.Advance(1);
+        True(!wolf.IsHowling && !wolf.IsHurried, "the wolf");
+        Near(0.8f, wolf.CurrentSpeed, 0.001f, "it goes on at its speed");
+        True(mice.All(m => m.IsHurried), "they stop too soon");
+        session.Advance(1.05f);
+        True(mice.All(m => !m.IsHurried), "they do not stop");
+        Near(1.3f, mice[1].CurrentSpeed, 0.001f, "speed afterwards");
+    }
+
+    public static void WhoComesOutDuringTheHowlHurriesForWhatIsLeft()
+    {
+        GameData real = Program.LoadGame();
+        real.run.maxEscaped = int.MaxValue;
+        real.Enemy("wolf").health = 1e9f;
+        // The boss comes out last, so the bags of a truck stand in for the ones that come out during the howl.
+        real.Enemy("wolf").bagEvery = 1;
+        (real.Enemy("wolf").bagEnemy, real.Enemy("wolf").minBag, real.Enemy("wolf").maxBag, real.Enemy("wolf").bagGap) = ("mouse", 2, 2, 1);
+        var run = new GameSession(real, 1) { OnlyBoss = "wolf" };
+        for (int i = 0; i < 3; i++)
+        {
+            run.SkipPhase();
+            run.StartNextPhase();
+        }
+        run.SkipToBossWave();
+        Enemy wolf = null;
+        run.BossHowled += b => wolf = b;
+        RunUntil(run, () => wolf != null);
+        var known = new HashSet<Enemy>(run.Enemies);
+        var late = new List<Enemy>();
+        for (float t = GameSession.Step; t < 3.9f; t += GameSession.Step)
+        {
+            run.Advance(GameSession.Step);
+            foreach (Enemy enemy in run.Enemies.Where(known.Add))
+            {
+                late.Add(enemy);
+                True(enemy.IsHurried, "one that comes out after " + t);
+            }
+        }
+        True(late.Count > 0, "nobody came out");
+        run.Advance(0.2f);
+        True(late.All(e => !e.IsHurried), "they hurry for longer than the rest");
+    }
+
+    public static void AHitMovesTheOnesThatStandStillButTheyGoOn()
+    {
+        foreach (EnemyData kind in new[] { Wolf(), Bear() })
+        {
+            GameData data = Alone(WithBoss(kind));
+            TroopData type = data.Troop("melee");
+            (type.push, type.pushInterval, type.range, type.attackInterval) = (0.3f, 1, 30, 0.5f);
+            var session = new GameSession(data, 1);
+            session.PlaceTroop(type, new Cell(0, 0));
+            Enemy boss = WaitForBoss(session);
+            RunUntil(session, () => boss.IsStanding);
+            float from = boss.Distance;
+            session.Advance(1.5f);
+            True(boss.IsStanding, "it is interrupted");
+            True(boss.Distance < from - 0.2f, "it is not pushed");
+            session.Advance(1.6f);
+            True(!boss.IsStanding, "it never ends");
+        }
+    }
+
+    public static void NobodyNearTheScarecrowUsesItsAbilityAndTheCooldownStops()
+    {
+        GameData data = With(WithBoss(Scarecrow()), Music(), Kite());
+        data.phases[0].waves[0].points = 0;
+        data.abilities = new[] { new AbilityData { id = "all", aim = AbilityData.AimEveryone, cooldown = 100 } };
+        foreach (TroopData type in data.troops)
+            type.ability = "all";
+        var session = new GameSession(data, 1);
+        session.AddMoney(1000);
+        Troop near = session.PlaceTroop(data.Troop("melee"), new Cell(8, 4)), far = session.PlaceTroop(data.Troop("melee"), new Cell(8, 8));
+        // A musician does not protect it.
+        session.PlaceTroop(data.Troop("music"), new Cell(9, 4));
+        Troop kite = session.PlaceTroop(data.Troop("kite"), new Cell(4, 9));
+        session.CenterTroop(kite, new Point(4, 7));
+        Enemy boss = WaitForBoss(session);
+        near.AbilityWait = far.AbilityWait = 50;
+        int attacks = 0;
+        session.TroopAttacked += t => attacks += t == near && session.IsSilenced(near) ? 1 : 0;
+        float time = 0, silenced = 0;
+        bool overIt = false;
+        while (true)
+        {
+            float before = near.AbilityWait;
+            bool wasNear = session.IsSilenced(near);
+            session.Advance(GameSession.Step);
+            if (session.IsOver)
+                break;
+            time += GameSession.Step;
+            foreach (Troop troop in new[] { near, far, kite })
+                Equal(boss.Position.DistanceTo(troop.Position) <= 2.5f, session.IsSilenced(troop), "silence on " + troop.Type.id);
+            overIt |= !session.IsSilenced(kite) && boss.Position.DistanceTo(kite.Body) <= 2.5f;
+            Near(wasNear ? 0f : GameSession.Step, before - near.AbilityWait, 0.0005f, "the wait");
+            silenced += wasNear ? GameSession.Step : 0f;
+            if (session.IsSilenced(near))
+            {
+                float wait = near.AbilityWait;
+                near.AbilityWait = 0;
+                True(!session.CanUseAbility(near) && !session.UseAbility(near), "it uses its ability");
+                near.AbilityWait = wait;
+            }
+        }
+        True(overIt, "the kite never flew near it, away from its base");
+        True(silenced > 4, "too short: " + silenced);
+        True(attacks > 5, "it does not attack");
+        Near(50 - time, far.AbilityWait, 0.1f, "the wait of the one far away");
+        Near(50 - time + silenced, near.AbilityWait, 0.1f, "the wait goes on where it was");
+    }
+
+    public static void AnAbilityThatIsAlreadyGoingEndsNearTheScarecrow()
+    {
+        GameData data = With(Alone(WithBoss(Scarecrow())), Kite());
+        data.abilities = new[] { new AbilityData { id = "whirl", aim = AbilityData.AimSelf, cooldown = 30, haste = 2, duration = 8 } };
+        data.Troop("kite").ability = "whirl";
+        var session = new GameSession(data, 1);
+        Troop kite = session.PlaceTroop(data.Troop("kite"), new Cell(6, 4));
+        Enemy boss = WaitForBoss(session);
+        RunUntil(session, () => boss.Distance > 4f);
+        True(!session.IsSilenced(kite) && session.UseAbility(kite), "refused");
+        float time = 0;
+        bool silenced = false;
+        RunUntil(session, () =>
+        {
+            time += GameSession.Step;
+            silenced |= kite.IsHasty && session.IsSilenced(kite);
+            return !kite.IsHasty;
+        });
+        True(silenced, "the scarecrow never got near");
+        Near(8, time, 0.1f, "seconds of the ability");
+    }
+
+    public static void InTheDustTheCatsLoseACellOfRangeForAWhile()
+    {
+        GameData data = With(Alone(WithBoss(Tractor())), Music(), Kite(), Bowling());
+        data.phases[0].water = new[] { new Area { x = 0, y = 6, width = 20, height = 1 } };
+        data.troops = data.troops.Append(new TroopData { id = "sniper", cost = 10, damage = 1, attackInterval = 1, range = 100, target = "first" })
+            .Append(new TroopData { id = "tiny", cost = 10, damage = 1, attackInterval = 1, range = 0.75f, target = "first" }).ToArray();
+        var session = new GameSession(data, 1);
+        session.AddMoney(1000);
+        // The range that each one has, and the one that it has inside. The half cell is what every range adds.
+        var cats = new List<(Troop troop, float usual, float inside)>
+        {
+            (session.PlaceTroop(data.Troop("thrower"), new Cell(8, 4)), 4.5f, 3.5f),
+            (session.PlaceTroop(data.Troop("melee"), new Cell(9, 4)), 1.5f, 1.5f),
+            (session.PlaceTroop(data.Troop("music"), new Cell(14, 4)), 2.5f, 1.5f),
+            (session.PlaceTroop(data.Troop("kite"), new Cell(3, 4)), 1f, 1f),
+            (session.PlaceTroop(data.Troop("float"), new Cell(5, 6)), 1.5f, 1.5f),
+            (session.PlaceTroop(data.Troop("bowling"), new Cell(17, 4)), 5.5f, 4.5f),
+            (session.PlaceTroop(data.Troop("sniper"), new Cell(18, 4)), 100.5f, 4.5f),
+            (session.PlaceTroop(data.Troop("tiny"), new Cell(19, 4)), 1.25f, 1.25f),
+            (session.PlaceTroop(data.Troop("thrower"), new Cell(8, 2)), 4.5f, 4.5f)
+        };
+        Enemy boss = WaitForBoss(session);
+        var time = new float[cats.Count];
+        while (!session.IsOver)
+        {
+            session.Advance(GameSession.Step);
+            for (int i = 0; i < cats.Count; i++)
+            {
+                (Troop troop, float usual, float inside) = cats[i];
+                Near(session.IsInDust(troop) ? inside : usual, session.RangeOf(troop), 0.001f, "range of " + troop.Type.id);
+                time[i] += session.IsInDust(troop) ? GameSession.Step : 0f;
+            }
+        }
+        Equal(0f, time[3], "seconds of the one that flies");
+        Equal(0f, time[8], "seconds of the one far away");
+        // It covers the 2.24 cells near the cat in 2.8 seconds, and the last cloud lasts four more.
+        Near(2.24f / 0.8f + 4, time[0], 0.65f, "seconds in the dust");
+        Equal(0, new GameSession(data, 1).Dust.Count, "dust in another run");
+    }
+
+    public static void TheDustAlsoCutsWhatTheCatsReach()
+    {
+        // The cat is two cells away from the road, so without one cell of range it hits nobody.
+        GameData data = Alone(WithBoss(Tractor()));
+        data.enemies[1].dustRadius = 2.1f;
+        data.Troop("melee").range = 2;
+        var session = new GameSession(data, 1);
+        Troop cat = session.PlaceTroop(data.Troop("melee"), new Cell(8, 3));
+        WaitForBoss(session);
+        int inside = 0, outside = 0;
+        session.TroopAttacked += _ =>
+        {
+            if (session.IsInDust(cat))
+                inside++;
+            else
+                outside++;
+        };
+        RunUntil(session, () => session.IsOver);
+        Equal(0, inside, "attacks in the dust");
+        True(outside > 0, "it never attacks");
+    }
+
+    public static void TheMusicReachesLessInTheDust()
+    {
+        GameData data = With(Alone(WithBoss(Tractor())), Music());
+        data.Troop("music").rangeBonus = 1;
+        var session = new GameSession(data, 1);
+        session.AddMoney(1000);
+        Troop musician = session.PlaceTroop(data.Troop("music"), new Cell(8, 4)), beside = session.PlaceTroop(data.Troop("thrower"), new Cell(9, 4));
+        Troop two = session.PlaceTroop(data.Troop("thrower"), new Cell(8, 2));
+        True(session.Helps(musician, beside) && session.Helps(musician, two), "before the dust");
+        WaitForBoss(session);
+        RunUntil(session, () => session.IsInDust(musician));
+        True(session.Helps(musician, beside) && !session.Helps(musician, two), "in the dust");
+        RunUntil(session, () => session.IsInDust(beside));
+        // What the music adds and what the dust takes away.
+        Near(4.5f, session.RangeOf(beside), 0.001f, "range of the one that it helps");
+        RunUntil(session, () => !session.IsInDust(musician));
+        True(session.Helps(musician, two), "after the dust");
+    }
+
+    public static void NoCatHasLessThanOneCellInTheDust()
+    {
+        GameData data = Program.LoadWithNewCats();
+        data.run.maxEscaped = int.MaxValue;
+        data.Enemy("tractor").health = 1e9f;
+        int checkedCats = 0;
+        for (int seed = 1; seed <= 15; seed++)
+        {
+            var session = new GameSession(data, seed) { OnlyBoss = "tractor", AllUnlocked = true };
+            for (int i = 0; i < 3; i++)
+            {
+                session.SkipPhase();
+                session.StartNextPhase();
+            }
+            session.AddMoney(10000000);
+            var random = new Random(seed);
+            for (int i = 0; i < 150; i++)
+            {
+                Troop troop = session.PlaceTroop(data.troops[i % data.troops.Length], new Cell(random.Next(20), random.Next(12)));
+                string branch = "abc"[random.Next(3)].ToString();
+                for (int tier = 1; troop != null && tier <= i % 6; tier++)
+                    session.Upgrade(troop, troop.Type.upgrades.First(u => u.tier == tier && (string.IsNullOrEmpty(u.branch) || u.branch == branch)));
+            }
+            session.SkipToBossWave();
+            WaitForBoss(session);
+            for (int i = 0; i < 60; i++)
+            {
+                session.Advance(0.5f);
+                foreach (Troop troop in session.Troops.Where(session.IsInDust))
+                {
+                    checkedCats++;
+                    float range = session.RangeOf(troop) - data.run.rangeOffset;
+                    True(!troop.Data.flies && range >= Math.Min(1, troop.Data.range) - 0.001f, troop.Type.id + " has " + range);
+                    True(!session.ReachesWholeMap(troop.Data) || Math.Abs(range - 4) < 0.001f, "the one that reaches the whole map has " + range);
+                }
+            }
+        }
+        True(checkedCats > 500, "too few to tell: " + checkedCats);
+    }
+
+    public static void TheBearGetsHealthBackWhileItEatsButNeverMoreThanItHad()
+    {
+        foreach (float left in new[] { 0.5f, 0.98f, 1f })
+        {
+            var session = new GameSession(Alone(WithBoss(Bear())), 1);
+            Enemy boss = WaitForBoss(session);
+            boss.Health = boss.MaxHealth * left;
+            RunUntil(session, () => boss.IsEating);
+            float before = boss.Health;
+            session.Advance(1.5f);
+            Near(Math.Min(boss.MaxHealth, before + boss.MaxHealth * 0.025f), boss.Health, boss.MaxHealth * 0.001f, "half of a meal");
+            RunUntil(session, () =>
+            {
+                True(boss.Health <= boss.MaxHealth, "more than it had");
+                return !boss.IsEating;
+            });
+            float after = boss.Health;
+            Near(Math.Min(boss.MaxHealth, before + boss.MaxHealth * 0.05f), after, boss.MaxHealth * 0.001f, "a whole meal");
+            session.Advance(0.3f);
+            Equal(after, boss.Health, "it goes on after the meal");
+            True(!boss.HasLostPot, "it drops the pot by itself");
+        }
+    }
+
+    public static void EnoughDamageInAMealMakesTheBearDropItsPotForGood()
+    {
+        foreach (string damage in new[] { "burn", "stain", "too little", "between meals" })
+        {
+            var session = new GameSession(Alone(WithBoss(Bear())), 1);
+            Enemy boss = WaitForBoss(session);
+            int dropped = 0;
+            session.PotDropped += b => dropped += b == boss ? 1 : 0;
+            if (damage == "between meals")
+            {
+                boss.Burn(boss.MaxHealth * 0.5f, 1, 0);
+                session.Advance(1.1f);
+                True(!boss.HasLostPot, "it drops it while it walks");
+                continue;
+            }
+            RunUntil(session, () => boss.IsEating);
+            float share = damage == "too little" ? 0.02f : 0.05f;
+            if (damage == "stain")
+                boss.Slow(0.5f, 3, boss.MaxHealth * share, 0);
+            else
+                boss.Burn(boss.MaxHealth * share, 3, 0);
+            session.Advance(1.4f);
+            True(boss.IsEating && !boss.HasLostPot, "too soon");
+            if (damage == "too little")
+            {
+                // The next meal starts from zero.
+                RunUntil(session, () => !boss.IsEating);
+                RunUntil(session, () => boss.IsEating);
+                boss.Burn(boss.MaxHealth * share, 3, 0);
+                RunUntil(session, () => !boss.IsEating);
+                Equal(0, dropped, "pots");
+                continue;
+            }
+            session.Advance(0.4f);
+            True(boss.HasLostPot && !boss.IsEating, "it goes on eating");
+            session.Advance(2);
+            float health = boss.Health, from = boss.Distance;
+            session.Advance(1);
+            Near(0.8f * 1.15f, boss.Distance - from, 0.02f, "speed without the pot");
+            RunUntil(session, () =>
+            {
+                True(!boss.IsEating && boss.Health == health, "it eats again");
+                return session.IsOver;
+            });
+            Equal(1, dropped, "pots");
+        }
     }
 
     private static EnemyData Truck() => new EnemyData { bagEvery = 6, bagEnemy = "mouse", minBag = 2, maxBag = 3, bagGap = 0.4f };
@@ -3903,7 +4318,7 @@ internal static class Tests
             Equal(seen.Where(s => s.Key.StartsWith(enemy.id + "/")).Sum(s => s.Value), statistics.WeakenedOf(enemy), "all of " + enemy.id);
         True(new[] { "mouse/", "mouse/tough", "mouse/fast", "bird/", "bird/high" }.All(seen.ContainsKey), "too few kinds: " + string.Join(" ", seen.Keys));
         Equal("mouse bird", string.Join(" ", data.CommonEnemies().Select(e => e.id)), "common enemies");
-        Equal("robot_vacuum poodle mop toy_car garbage_truck courier loud_car pedestrian crow kid bulldog dog_catcher", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
+        Equal("robot_vacuum poodle mop toy_car garbage_truck courier loud_car pedestrian crow kid bulldog dog_catcher wolf scarecrow tractor bear", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
         Equal("tough fast; tough fast high", string.Join("; ", data.CommonEnemies().Select(e => string.Join(" ", data.VariantsOf(e).Select(v => v.id)))), "variants");
     }
 

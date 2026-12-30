@@ -366,6 +366,10 @@
       "value": "{0}: {1} s"
     },
     {
+      "key": "habilidad.bloqueada",
+      "value": "Ability blocked"
+    },
+    {
       "key": "habilidad.elegir",
       "value": "Choose where it lands. Right click: cancel"
     },
@@ -420,6 +424,10 @@
     {
       "key": "tropa.alcance_total",
       "value": "Range: whole map"
+    },
+    {
+      "key": "tropa.alcance_polvo",
+      "value": "Range in the dust: {0}"
     },
     {
       "key": "tropa.ralentiza",
@@ -620,6 +628,10 @@
     {
       "key": "tropa.recorrido",
       "value": "Roll: {0}"
+    },
+    {
+      "key": "tropa.recorrido_polvo",
+      "value": "Roll in the dust: {0}"
     },
     {
       "key": "tropa.ritmo",
@@ -918,6 +930,22 @@
       "value": "Dog catcher"
     },
     {
+      "key": "enemigo.lobo",
+      "value": "Wolf"
+    },
+    {
+      "key": "enemigo.espantapajaros",
+      "value": "Scarecrow"
+    },
+    {
+      "key": "enemigo.tractor",
+      "value": "Tractor"
+    },
+    {
+      "key": "enemigo.oso",
+      "value": "Greedy bear"
+    },
+    {
       "key": "jefe.robot_aspirador",
       "value": "It is the slowest and the toughest."
     },
@@ -964,6 +992,22 @@
     {
       "key": "jefe.perrera",
       "value": "He takes a cat beside the road away in his net. After a few seconds, the cat escapes and goes back to its cell."
+    },
+    {
+      "key": "jefe.lobo",
+      "value": "From time to time it stops to howl, and every other enemy runs faster for a few seconds."
+    },
+    {
+      "key": "jefe.espantapajaros",
+      "value": "The cats near it cannot use their ability, and its cooldown stops. They keep attacking as usual."
+    },
+    {
+      "key": "jefe.tractor",
+      "value": "It is slow and tough. It raises a cloud of dust, and the cats inside lose range for a few seconds."
+    },
+    {
+      "key": "jefe.oso",
+      "value": "It stops to eat honey and gets health back. Hurt it enough while it eats and it drops the pot: it gets angry and runs faster, but it no longer heals."
     },
     {
       "key": "jefe.titulo",

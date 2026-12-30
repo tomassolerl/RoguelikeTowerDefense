@@ -19,6 +19,8 @@ namespace KingOfTheStreet.Core
         private readonly Queue<float> umbrellas = new Queue<float>();
         private readonly Queue<float> flights = new Queue<float>();
         private readonly Queue<float> catches = new Queue<float>();
+        private readonly Queue<float> howls = new Queue<float>();
+        private readonly Queue<float> meals = new Queue<float>();
 
         /// <summary>To choose who is affected.</summary>
         internal Random Random { get; }
@@ -60,6 +62,9 @@ namespace KingOfTheStreet.Core
             Spread(umbrellas, data.umbrellas, boss.Speed * (1f - data.umbrellaSlow) * data.umbrellaTime, data.umbrellaFree, route, places);
             Spread(flights, data.flights, boss.Speed * data.flightTime, data.flightFree, route, places);
             Spread(catches, data.catches, boss.Speed * data.catchTime, 0f, route, places);
+            // It stands still meanwhile, so they take up no road.
+            Spread(howls, data.howls, 0f, data.howlFree, route, places);
+            Spread(meals, data.meals, 0f, data.mealFree, route, places);
         }
 
         /// <summary>One place in each equal part of the road, with room to finish in it and before the last stretch.</summary>
@@ -85,6 +90,10 @@ namespace KingOfTheStreet.Core
         internal bool FliesAt(float distance) => Passes(flights, distance);
 
         internal bool CatchesAt(float distance) => Passes(catches, distance);
+
+        internal bool HowlsAt(float distance) => Passes(howls, distance);
+
+        internal bool EatsAt(float distance) => Passes(meals, distance);
 
         internal bool LeavesParcelAt(float distance) => Passes(parcels, distance);
 

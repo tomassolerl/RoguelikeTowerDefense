@@ -493,6 +493,43 @@ namespace KingOfTheStreet.Core
         public int catches;
         /// <summary>Seconds that it takes each one.</summary>
         public float catchTime;
+
+        /// <summary>Times that it stands still to howl, one in each equal part of the road, at a point that comes from the seed. The other enemies hurry.</summary>
+        public int howls;
+        /// <summary>Seconds that it stands still each time.</summary>
+        public float howlTime;
+        /// <summary>In cells: the last stretch of the road, in which it never howls.</summary>
+        public float howlFree;
+        /// <summary>With 0.3, the others go 30 % faster. It does not hurry itself.</summary>
+        public float howlHaste;
+        /// <summary>Seconds that they hurry, from the start of the howl. The ones that come out meanwhile, only for what is left.</summary>
+        public float howlHasteTime;
+
+        /// <summary>In cells: the troops this close to it cannot use their ability, and its cooldown stops.</summary>
+        public float silenceRange;
+
+        /// <summary>In cells: how far from the road that it covers its dust gets. See <see cref="Dust"/>.</summary>
+        public float dustRadius;
+        /// <summary>Seconds that the dust lasts in each place.</summary>
+        public float dustTime;
+        /// <summary>In cells: the range that a troop loses inside, down to <see cref="dustLeast"/>. The ones that fly lose none.</summary>
+        public float dustLoss;
+        public float dustLeast;
+        /// <summary>In cells: the range inside for a troop that reaches the whole map.</summary>
+        public float dustFar;
+
+        /// <summary>Times that it stands still to eat from its pot, one in each equal part of the road, at a point that comes from the seed. It gets health back.</summary>
+        public int meals;
+        /// <summary>Seconds that it eats each time.</summary>
+        public float mealTime;
+        /// <summary>In cells: the last stretch of the road, in which it never eats.</summary>
+        public float mealFree;
+        /// <summary>From 0 to 1: the share of its whole health that it gets back in each meal, little by little.</summary>
+        public float mealHealth;
+        /// <summary>From 0 to 1: with this share of its whole health in damage during one meal, it drops the pot for good.</summary>
+        public float potDamage;
+        /// <summary>With 0.15, it goes 15 % faster without its pot.</summary>
+        public float potHaste;
     }
 
     /// <summary>
