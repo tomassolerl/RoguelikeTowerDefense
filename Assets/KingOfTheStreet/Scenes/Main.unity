@@ -23933,6 +23933,8 @@ GameObject:
   - component: {fileID: 593232863705254553}
   - component: {fileID: 91683497197757817}
   - component: {fileID: 704172865510103030}
+  - component: {fileID: 618204417730955101}
+  - component: {fileID: 731550296648120377}
   m_Layer: 0
   m_Name: Sound
   m_TagString: Untagged
@@ -23968,123 +23970,424 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.GameSound
   music: {fileID: 704172865510103030}
+  loops: {fileID: 618204417730955101}
+  ambient: {fileID: 731550296648120377}
   sourcePrefab: {fileID: 520839292843429799, guid: 2b9db6a3d23cb378ac84d2263d1b053e, type: 3}
   sounds:
   - effect: 1
     clip: {fileID: 8300000, guid: e86f77f3499448159995a61544b41fee, type: 3}
     volume: 0.5
     varies: 0
+    gap: 0
     always: 0
   - effect: 2
     clip: {fileID: 8300000, guid: 16172d2ea3ed44f997de16caa4b0ca33, type: 3}
     volume: 0.8
     varies: 1
+    gap: 0
     always: 0
   - effect: 3
     clip: {fileID: 8300000, guid: d62fed964d434bd9a636065cc5f94952, type: 3}
     volume: 0.8
     varies: 0
+    gap: 0
     always: 0
   - effect: 4
     clip: {fileID: 8300000, guid: 542cd5d6ae344ae68a81b4087d0a32c7, type: 3}
     volume: 0.7
     varies: 0
+    gap: 0
     always: 0
   - effect: 5
     clip: {fileID: 8300000, guid: 45df9436f02c482cbb94dff0deea43d1, type: 3}
     volume: 0.6
     varies: 0
+    gap: 0
     always: 0
   - effect: 6
     clip: {fileID: 8300000, guid: e960579c7ae54c8384805194e1d173cd, type: 3}
     volume: 0.7
     varies: 1
+    gap: 0
     always: 0
   - effect: 7
     clip: {fileID: 8300000, guid: 2798ccd278e243b5b2d587b879136a43, type: 3}
     volume: 0.45
     varies: 1
+    gap: 0
     always: 0
   - effect: 8
     clip: {fileID: 8300000, guid: 4ab24c90fed94874bb1d84d008c1870d, type: 3}
     volume: 0.5
     varies: 1
+    gap: 0
     always: 0
   - effect: 9
     clip: {fileID: 8300000, guid: b5d814e3d6f047ed821101111579973d, type: 3}
     volume: 0.55
     varies: 1
+    gap: 0
     always: 0
   - effect: 10
     clip: {fileID: 8300000, guid: fa1d3a21dfb1485b9379eb682e17a058, type: 3}
     volume: 0.5
     varies: 1
+    gap: 0
     always: 0
   - effect: 11
     clip: {fileID: 8300000, guid: 33b394b3ed7c48c3a1332daef90849bb, type: 3}
     volume: 0.7
     varies: 1
+    gap: 0
     always: 0
   - effect: 12
     clip: {fileID: 8300000, guid: 9084d48cd1dd438687a59837cff8cf97, type: 3}
     volume: 0.35
     varies: 1
+    gap: 0
     always: 0
   - effect: 13
     clip: {fileID: 8300000, guid: a2dc8be31ee3467abcc7106f025ba77c, type: 3}
     volume: 0.6
     varies: 1
+    gap: 0
     always: 0
   - effect: 14
     clip: {fileID: 8300000, guid: 84258959a09b4593a848381919016c32, type: 3}
     volume: 0.6
     varies: 1
+    gap: 0
     always: 0
   - effect: 15
     clip: {fileID: 8300000, guid: 1b32fd2eb43044daa9ad54ccfe10c00a, type: 3}
     volume: 0.75
     varies: 1
+    gap: 0
     always: 0
   - effect: 16
     clip: {fileID: 8300000, guid: 4f67cf24b0494a77b20a70d187c9b1bd, type: 3}
     volume: 0.8
     varies: 0
+    gap: 0
     always: 1
   - effect: 17
     clip: {fileID: 8300000, guid: 6419fda5da574dedbddc66cad6f7aea8, type: 3}
     volume: 0.8
     varies: 0
+    gap: 0
     always: 1
   - effect: 18
     clip: {fileID: 8300000, guid: e37bf2260bef4c9880c5b484937c3c28, type: 3}
     volume: 0.9
     varies: 0
+    gap: 0
     always: 1
   - effect: 19
     clip: {fileID: 8300000, guid: 014cb31652e84af299e69382022ca1d6, type: 3}
     volume: 0.85
     varies: 1
-    always: 0
+    gap: 0
+    always: 1
   - effect: 20
     clip: {fileID: 8300000, guid: 2d92c090796f466ca25b66338d91426c, type: 3}
     volume: 0.65
     varies: 1
+    gap: 0
     always: 0
   - effect: 21
     clip: {fileID: 8300000, guid: 3221cc2037aa4e119653e155d7e261f8, type: 3}
     volume: 0.9
     varies: 0
+    gap: 0
     always: 1
   - effect: 22
     clip: {fileID: 8300000, guid: 082123722c3d4206ae948ad644027e75, type: 3}
     volume: 0.9
     varies: 0
+    gap: 0
     always: 1
   - effect: 23
     clip: {fileID: 8300000, guid: 8607bbed3a8249229c99f89ba377b948, type: 3}
     volume: 0.8
     varies: 0
+    gap: 0
     always: 1
+  - effect: 24
+    clip: {fileID: 8300000, guid: 5703b17c612e4a77a97df417d3747f14, type: 3}
+    volume: 0.4
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 25
+    clip: {fileID: 8300000, guid: 4efb2dbef8c24a9e8514dc5a524b4690, type: 3}
+    volume: 0.45
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 26
+    clip: {fileID: 8300000, guid: 360ea1a16652471ca298a989abf51bab, type: 3}
+    volume: 0.45
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 27
+    clip: {fileID: 8300000, guid: 23094e34697a416e9f22d2259161d00a, type: 3}
+    volume: 0.45
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 28
+    clip: {fileID: 8300000, guid: f4cf916ecb3f4c76b2bf724e2328e714, type: 3}
+    volume: 0.55
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 29
+    clip: {fileID: 8300000, guid: 11973a6e5c85466d80881118eba53f1c, type: 3}
+    volume: 0.85
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 30
+    clip: {fileID: 8300000, guid: 63e39fe2001941b59dc93d5a0f7089ab, type: 3}
+    volume: 0.9
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 31
+    clip: {fileID: 8300000, guid: ab5752d7c63f4fda942372bea6f67502, type: 3}
+    volume: 0.8
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 32
+    clip: {fileID: 8300000, guid: 68cff38aaf5b494da2cca4455497e4eb, type: 3}
+    volume: 0.85
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 33
+    clip: {fileID: 8300000, guid: b4dda3e8bdb04052853317980e3bdd51, type: 3}
+    volume: 0.9
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 34
+    clip: {fileID: 8300000, guid: a9c5557154e7427ea71563efeeb7e383, type: 3}
+    volume: 0.7
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 35
+    clip: {fileID: 8300000, guid: 911c5c66f47d4aa39cd8c4e2252bea2d, type: 3}
+    volume: 0.9
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 36
+    clip: {fileID: 8300000, guid: d97cd578a3de4da5a05b6e94284d9345, type: 3}
+    volume: 0.8
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 37
+    clip: {fileID: 8300000, guid: 10a885e92e794200ac0388f7923b5513, type: 3}
+    volume: 0.85
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 38
+    clip: {fileID: 8300000, guid: 3d9f42f4b71147678e7938901770c0bc, type: 3}
+    volume: 0.9
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 39
+    clip: {fileID: 8300000, guid: f6d4649c00734867b050e9900a125767, type: 3}
+    volume: 0.9
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 40
+    clip: {fileID: 8300000, guid: 8715244e83c242cf9ce168454f10fd41, type: 3}
+    volume: 0.65
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 41
+    clip: {fileID: 8300000, guid: 125f44273da44e2787c3909be318ac08, type: 3}
+    volume: 0.65
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 42
+    clip: {fileID: 8300000, guid: 99abb0964a784e108f6e1679138e77a6, type: 3}
+    volume: 0.6
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 43
+    clip: {fileID: 8300000, guid: 64f62bbb0d9a47f18fa6cb0c1cdf8f83, type: 3}
+    volume: 0.65
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 44
+    clip: {fileID: 8300000, guid: cdfb10b9dc1045a09ddc8f26ef9304ac, type: 3}
+    volume: 0.6
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 45
+    clip: {fileID: 8300000, guid: 3c3b2df6b5db4bb395e9556273d2f345, type: 3}
+    volume: 0.7
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 46
+    clip: {fileID: 8300000, guid: 155da5d3c532423b8e7333be551043aa, type: 3}
+    volume: 0.65
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 47
+    clip: {fileID: 8300000, guid: 61319c47399541c090bf1e8728a236f4, type: 3}
+    volume: 0.6
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 48
+    clip: {fileID: 8300000, guid: 12dae59396fa44a3a525f5d3a902f44b, type: 3}
+    volume: 0.7
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 49
+    clip: {fileID: 8300000, guid: 5c42beb6b0824438a623bcd41af243ed, type: 3}
+    volume: 0.7
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 50
+    clip: {fileID: 8300000, guid: 6f70fc272c694e24aa5a0ba6149b3881, type: 3}
+    volume: 0.75
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 51
+    clip: {fileID: 8300000, guid: 2c025154f7c84e588a3c2ae90506634a, type: 3}
+    volume: 0.7
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 52
+    clip: {fileID: 8300000, guid: c8359f7c55774204b91f135215a19df1, type: 3}
+    volume: 0.6
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 53
+    clip: {fileID: 8300000, guid: 553e9768df23404082e4eb142b2ac28c, type: 3}
+    volume: 0.75
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 54
+    clip: {fileID: 8300000, guid: 3cef66706e764a219e22a664a1484a39, type: 3}
+    volume: 0.55
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 55
+    clip: {fileID: 8300000, guid: 86c1aa9ccf16463f803d601b9ad81492, type: 3}
+    volume: 0.45
+    varies: 1
+    gap: 1.5
+    always: 0
+  - effect: 56
+    clip: {fileID: 8300000, guid: 4a552e209c96403181383922bff25956, type: 3}
+    volume: 0.5
+    varies: 1
+    gap: 2
+    always: 0
+  - effect: 57
+    clip: {fileID: 8300000, guid: fb7da05facc0471dba004d5739c1fea5, type: 3}
+    volume: 0.5
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 58
+    clip: {fileID: 8300000, guid: 7b9069227b7e440facc546407ec4f1e5, type: 3}
+    volume: 0.5
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 59
+    clip: {fileID: 8300000, guid: a1bbb4c0e7d54c468278c79bb590c0cc, type: 3}
+    volume: 0.55
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 60
+    clip: {fileID: 8300000, guid: 3390dc47d19a47058487170e7b8b699f, type: 3}
+    volume: 0.5
+    varies: 1
+    gap: 0
+    always: 0
+  - effect: 61
+    clip: {fileID: 8300000, guid: e4ef3d05c6a944268d4bc4e169a1f6c5, type: 3}
+    volume: 0.5
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 62
+    clip: {fileID: 8300000, guid: ced6301ef6484f6aa9886e5f5330aa56, type: 3}
+    volume: 0.8
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 63
+    clip: {fileID: 8300000, guid: a3d35aed2ad8464582812f3cab994549, type: 3}
+    volume: 0.95
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 64
+    clip: {fileID: 8300000, guid: c166de4369a840828f8b4b5f84ae2827, type: 3}
+    volume: 0.85
+    varies: 0
+    gap: 0
+    always: 1
+  - effect: 65
+    clip: {fileID: 8300000, guid: 1fc9d616f0e34e389c8dbf71b14297cf, type: 3}
+    volume: 0.6
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 66
+    clip: {fileID: 8300000, guid: 4e8b2339423d4ffdab22248d9df386c6, type: 3}
+    volume: 0.65
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 67
+    clip: {fileID: 8300000, guid: 2af1cba627eb47f2bc095427a9b73a44, type: 3}
+    volume: 0.5
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 68
+    clip: {fileID: 8300000, guid: 385ad8c7efde48c6baf820f8d1744533, type: 3}
+    volume: 0.5
+    varies: 0
+    gap: 0
+    always: 0
+  - effect: 69
+    clip: {fileID: 8300000, guid: 700303d7816d40f0821c2fdeec5a5be6, type: 3}
+    volume: 0.7
+    varies: 0
+    gap: 0
+    always: 0
   attacks:
   - id: basic_cat
     effect: 7
@@ -24099,16 +24402,42 @@ MonoBehaviour:
   - id: laser_cat
     effect: 12
   - id: surf_cat
-    effect: 10
+    effect: 25
   - id: kite_cat
-    effect: 7
+    effect: 24
   - id: ufo_cat
-    effect: 12
+    effect: 26
+  hits:
+  - id: stone_cat
+    effect: 27
+  - id: bowling_cat
+    effect: 28
+  abilities:
+  - id: hunt
+    effect: 29
+  - id: bombardment
+    effect: 30
+  - id: bile
+    effect: 31
+  - id: big_wave
+    effect: 32
+  - id: strike
+    effect: 33
+  - id: red_dot
+    effect: 34
+  - id: concert
+    effect: 35
+  - id: whirl
+    effect: 36
+  - id: party
+    effect: 37
+  - id: mothership
+    effect: 38
   weakened:
   - id: mouse
     effect: 13
   - id: trench_coat
-    effect: 13
+    effect: 54
   - id: coat_mouse
     effect: 13
   - id: hamster
@@ -24125,7 +24454,26 @@ MonoBehaviour:
     effect: 14
   - id: chick
     effect: 14
+  appeared:
+  - id: pigeon
+    effect: 55
+  - id: duck
+    effect: 56
+  - id: chick
+    effect: 60
+  shruggedOff:
+  - id: duck
+    effect: 56
+  shoves:
+  - id: mop
+    effect: 41
+  - id: kid
+    effect: 47
   meowDelay: 0.15
+  bossDelay: 1.2
+  recordDelay: 1.5
+  dangerShare: 0.8
+  whisperGap: 8
   lowestPitch: 0.93
   highestPitch: 1.07
   gap: 0.06
@@ -24147,10 +24495,83 @@ MonoBehaviour:
   sourcePrefab: {fileID: 520839292843429799, guid: 2b9db6a3d23cb378ac84d2263d1b053e, type: 3}
   folder: Audio/Music/
   menuMusic: street
+  rhythms:
+  - id: house
+    beatsPerMinute: 98
+  - id: street
+    beatsPerMinute: 104
+  - id: park
+    beatsPerMinute: 94
+  - id: countryside
+    beatsPerMinute: 116
+  - id: night
+    beatsPerMinute: 86
   layerFade: 0.5
   tuneFade: 1
   bossPitch: 1.06
   pausedShare: 0.5
+--- !u!114 &618204417730955101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538542883126619881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b870bc0ea94d476495140ab9c9abb16c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LoopPlayer
+  music: {fileID: 704172865510103030}
+  sourcePrefab: {fileID: 520839292843429799, guid: 2b9db6a3d23cb378ac84d2263d1b053e, type: 3}
+  loops:
+  - id: robot_vacuum
+    clip: {fileID: 8300000, guid: 19ba72a8ed704ed69f473ed9b3c2fab7, type: 3}
+    volume: 0.28
+    change: 0
+    lowestShare: 0.5
+    highestPitch: 1.5
+    beatsPerMinute: 0
+  - id: loud_car
+    clip: {fileID: 8300000, guid: 269eabfa5a734b1cb55a2ddcff2ce582, type: 3}
+    volume: 0.45
+    change: 1
+    lowestShare: 0.5
+    highestPitch: 1.5
+    beatsPerMinute: 110.24
+  - id: tractor
+    clip: {fileID: 8300000, guid: 82c5674ad61d4f0383c521916829a55d, type: 3}
+    volume: 0.35
+    change: 0
+    lowestShare: 0.5
+    highestPitch: 1.5
+    beatsPerMinute: 0
+  - id: hamster
+    clip: {fileID: 8300000, guid: 82d7c011fb364dbb9fe53f0bbc78e8d9, type: 3}
+    volume: 0.25
+    change: 2
+    lowestShare: 0.5
+    highestPitch: 1.5
+    beatsPerMinute: 0
+  fade: 0.3
+--- !u!114 &731550296648120377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538542883126619881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c46d34fd8b54e3f996719f4497d5a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.AmbientPlayer
+  sourcePrefab: {fileID: 520839292843429799, guid: 2b9db6a3d23cb378ac84d2263d1b053e, type: 3}
+  path: Audio/Ambient/ambient_
+  volume: 0.3
+  fade: 1
+  pausedShare: 0.5
+  pauseFade: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

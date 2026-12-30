@@ -187,6 +187,10 @@ namespace KingOfTheStreet.Core
         public event Action<int> PropMoved;
         /// <summary>A hit with splash: where, and its radius in cells.</summary>
         public event Action<Point, float> Splashed;
+        /// <summary>The attack of a type of troop has hit an enemy. Once for each shot, however many it reaches, and not if it bounces off.</summary>
+        public event Action<Enemy, TroopData> AttackLanded;
+        /// <summary>A ball has touched an enemy, also if it bounces off. Once for each enemy.</summary>
+        public event Action<Enemy, Ball> BallTouched;
         /// <summary>A troop used its ability, and where. For the ones that reach everyone, on the troop itself.</summary>
         public event Action<Troop, Point> AbilityUsed;
         /// <summary>A type of troop has just earned enough experience to unlock an upgrade of a tier.</summary>
@@ -1414,6 +1418,7 @@ namespace KingOfTheStreet.Core
                     bool reaches = CanReach(ball.Source, enemy) || ball.IsAbility && IsLate(enemy, ball.Source) && enemy.BurrowedAt >= ball.Born;
                     if (!enemy.IsActive || !reaches || !ball.Touches(enemy, BallRadius))
                         continue;
+                    BallTouched?.Invoke(enemy, ball);
                     if (ball.IsAbility)
                         Strike(enemy, ball);
                     else if (!Bounces(enemy, ball.Source))
@@ -1460,7 +1465,10 @@ namespace KingOfTheStreet.Core
             if (troop.splashRadius <= 0f)
             {
                 if (lands)
+                {
                     Affect(target, troop);
+                    AttackLanded?.Invoke(target, troop);
+                }
                 return;
             }
 
@@ -1474,7 +1482,12 @@ namespace KingOfTheStreet.Core
             int most = troop.splashTargets > 0 ? Math.Min(others.Count, troop.splashTargets - 1) : others.Count;
             for (int i = 0; i < most; i++)
                 if (isAbility || !Bounces(others[i], troop))
+                {
                     Affect(others[i], troop);
+                    lands = true;
+                }
+            if (lands)
+                AttackLanded?.Invoke(target, troop);
         }
 
         /// <summary>Call it once for each usual attack that lands on an enemy, lasers aside. If it is true, the attack does nothing to it.</summary>

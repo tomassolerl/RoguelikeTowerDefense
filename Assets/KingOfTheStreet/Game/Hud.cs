@@ -64,6 +64,9 @@ namespace KingOfTheStreet.Game
         private string notice = "";
         private float noticeEnd;
 
+        /// <summary>The player has just opened the shop, or closed it.</summary>
+        public event Action<bool> ShopToggled;
+
         public float TopHeight => topHeight;
         public float ShopHeight => shopHeight;
 
@@ -101,6 +104,7 @@ namespace KingOfTheStreet.Game
             bool open = !shop.gameObject.activeSelf;
             shop.gameObject.SetActive(open);
             shopTab.anchoredPosition = new Vector2(shopTab.anchoredPosition.x, open ? openTabHeight : closedTabHeight);
+            ShopToggled?.Invoke(open);
         }
 
         /// <summary>Shows a message for a few seconds.</summary>

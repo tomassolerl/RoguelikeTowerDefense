@@ -89,6 +89,9 @@ namespace KingOfTheStreet.Game
                 collection.Refresh();
             }, sound);
 
+            hud.ShopToggled += open => sound.Play(open ? Effect.ShopOpen : Effect.ShopClose);
+            enemyNotice.Shown += () => sound.Play(Effect.EnemyNew);
+
             // Whatever the scene was saved with, the game starts in the menu.
             settings.Close();
             upgrades.Close();
