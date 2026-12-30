@@ -99,6 +99,18 @@ internal static class Program
             .Select(Path.GetFileNameWithoutExtension);
     }
 
+    /// <summary>The names of the buttons that sit in a Development object of the scene and do not come from that prefab.</summary>
+    public static IEnumerable<string> DevelopmentButtonsWithout(string prefab)
+    {
+        string guid = Regex.Match(File.ReadAllText(Path.Combine(Assets, "Prefabs", "Interface", prefab + ".prefab.meta")), @"guid: (\w+)").Groups[1].Value;
+        string[] parts = File.ReadAllText(Path.Combine(Assets, "Scenes", "Main.unity")).Split("\n--- ");
+        var parents = parts.Where(p => p.Contains("\n  m_Name: Development\n"))
+            .Select(p => Regex.Match(p, @"component: \{fileID: (\d+)\}").Groups[1].Value).ToHashSet();
+        return parts.Where(p => parents.Contains(Regex.Match(p, @"m_TransformParent: \{fileID: (\d+)\}").Groups[1].Value))
+            .Where(p => !Regex.IsMatch(p, @"m_SourcePrefab: .*guid: " + guid))
+            .Select(p => Regex.Match(p, @"propertyPath: m_Name\s+value: (.*)").Groups[1].Value);
+    }
+
     /// <summary>Every string in the Unity code that has the shape of a text code.</summary>
     public static IEnumerable<string> TextKeysInCode() =>
         Directory.GetFiles(Path.Combine(Assets, "Game"), "*.cs")

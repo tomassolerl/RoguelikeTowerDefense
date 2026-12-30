@@ -1666,6 +1666,9 @@ internal static class Tests
         Equal("", string.Join(" ", Program.UnusedSprites("Interface")), "sprites that nothing uses");
     }
 
+    public static void DevelopmentButtonsAreYellow() =>
+        Equal("", string.Join(" ", Program.DevelopmentButtonsWithout("Yellow button")), "development buttons that look like the final ones");
+
     public static void AnUpgradeFollowsTheOneBeforeInItsBranch()
     {
         GameData data = Program.LoadGame();

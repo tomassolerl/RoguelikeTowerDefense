@@ -315,7 +315,7 @@ Los dos botones de mapa empiezan de nuevo la fase actual y devuelven lo gastado 
 
 En la pantalla de mejoras hay otros tres, que solo afectan al tipo de gato que se está viendo: dos suman 1000 y 500.000 de experiencia, y el tercero la deja a 0 y vuelve a bloquear sus mejoras canjeadas. Los tres cambian el progreso guardado. Los gatos que ya están en el mapa conservan lo que han comprado.
 
-Todos estos botones solo se ven en el editor y en las compilaciones con **Development Build** marcado.
+Todos estos botones, y el recuadro con la dificultad, son de amarillo chillón, para distinguirlos de lo que saldrá en la versión final. Solo se ven en el editor y en las compilaciones con **Development Build** marcado.
 
 ## Estructura
 
@@ -338,7 +338,7 @@ Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el j
 - **Pantallas:** están dentro de `Canvas`. Casi todas se guardan desactivadas: marca la casilla que hay junto a su nombre para verlas y editarlas, y desmarca `Menu` si las tapa. No importa cómo las dejes, porque el juego siempre empieza por el logo y el menú.
 - **Gatos y enemigos:** `Prefabs/Cats` y `Prefabs/Enemies`. Lo que cambies en `Cat` o en `Enemy` pasa a todos los suyos. Cada gato tiene su dibujo base en el Sprite Renderer y uno por mejora en `Upgrades`; cada enemigo, uno por variante en `Variants`. El tamaño es la escala del prefab. El ovillo y las tres zetas del gato dormido son `Yarn` y `Sleep`, dentro de `Cat`; los dos se guardan desactivados.
 - **Tarjetas y botones:** `Prefabs/Interface`. El juego crea al empezar las tarjetas de la tienda y las de la colección, una por tropa de `balance.json`. Los huecos con candado de la colección son `Locked Cats`, en `Collection`, dentro de `Canvas`. Las tarjetas del árbol de mejoras sí están en la escena.
-  - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura.
+  - `Text button` es el botón normal. `Red button` (acción principal), `Green button` (mejorar, canjear y comprar) y `Blue button` (copiar la seed) son variantes suyas: lo que cambies en `Text button` pasa a las tres, salvo el dibujo, la letra y la altura. `Yellow button`, también variante, es para lo que solo existe durante el desarrollo.
   - Los dibujos de `Sprites/Interface` van en modo **Sliced** con `Pixels Per Unit Multiplier` 1. La sombra está dentro del dibujo, así que el recuadro mide unas unidades más que lo que se ve.
   - El color de detrás de cada gato se elige en `Card Colors`, en `Catalog`.
   - El aviso para mover un obstáculo es `Prop notice`, dentro de `HUD`. Los puntos de las oleadas y sus colores están en `HUD`, y las líneas del árbol, en `Upgrades`.
