@@ -40,6 +40,9 @@ namespace KingOfTheStreet.Core
         /// <summary>The special kinds of a common enemy.</summary>
         public VariantData[] VariantsOf(EnemyData enemy) => Array.FindAll(variants, v => string.IsNullOrEmpty(v.enemy) || v.enemy == enemy.id);
 
+        /// <summary>The special kinds that a boss can be in the endless mode. None of them flies high.</summary>
+        public VariantData[] BossVariants() => Array.FindAll(variants, v => string.IsNullOrEmpty(v.enemy) && !v.fliesHigh);
+
         /// <summary>Null when the troop has no active ability.</summary>
         public AbilityData AbilityOf(TroopData troop) => string.IsNullOrEmpty(troop.ability)
             ? null
@@ -414,6 +417,25 @@ namespace KingOfTheStreet.Core
         public float speed;
         public int reward;
         public int escapeCount;
+        /// <summary>Code of a line that says what it does. Only the bosses need it.</summary>
+        public string detailKey;
+
+        // What the bosses do. Zero in all of them for an enemy that only walks.
+
+        /// <summary>Times that it runs, one in each equal part of the road, at a point that comes from the seed.</summary>
+        public int dashes;
+        /// <summary>Multiplies its speed while it runs.</summary>
+        public float dashSpeed;
+        /// <summary>Seconds that it runs each time.</summary>
+        public float dashTime;
+        /// <summary>In cells: the last stretch of the road, in which it never runs.</summary>
+        public float dashFree;
+        /// <summary>From 0 to 1: how likely it is to move each cat beside the road to another cell beside it, the first time that it goes by.</summary>
+        public float shoveChance;
+        /// <summary>From 0 to 1: the most cats that it puts to sleep in its way, of all that are on the map.</summary>
+        public float sleepShare;
+        /// <summary>Most cats that it puts to sleep at the same moment.</summary>
+        public int sleepCats;
     }
 
     /// <summary>
@@ -553,6 +575,12 @@ namespace KingOfTheStreet.Core
         public int lateBossEvery;
         /// <summary>Multiplies the health of the bosses, on top of that of the wave.</summary>
         public float bossHealth;
+        /// <summary>From 0 to 1: how likely the first boss is to be a variant. It only happens in this mode.</summary>
+        public float bossVariantChance;
+        /// <summary>Added to it for each boss after the first...</summary>
+        public float moreBossVariants;
+        /// <summary>...up to this.</summary>
+        public float maxBossVariants;
         /// <summary>Multiplies what each enemy that reaches the food adds to the count of the escaped.</summary>
         public int escapeFactor;
         public NapData naps;
@@ -576,12 +604,24 @@ namespace KingOfTheStreet.Core
 
         /// <param name="index">Starts at zero.</param>
         public bool HasBoss(int index) => (index + 1) % (index + 1 <= lateBossFrom ? bossEvery : lateBossEvery) == 0;
+
+        /// <param name="index">The wave that the boss closes. Starts at zero.</param>
+        public float BossVariantChanceAt(int index)
+        {
+            int before = 0;
+            for (int wave = 0; wave < index; wave++)
+                if (HasBoss(wave))
+                    before++;
+            return Math.Min(maxBossVariants, bossVariantChance + moreBossVariants * before);
+        }
     }
 
     /// <summary>How the cats fall asleep in the endless mode. See <see cref="Naps"/>.</summary>
     [Serializable]
     public sealed class NapData
     {
+        /// <summary>Seconds before a cat that has woken up can fall asleep again, whatever the reason. The player is not told about it.</summary>
+        public float catRest;
         /// <summary>From 0 to 1: the most cats asleep at once, of all that are on the map.</summary>
         public float maxShare;
         /// <summary>Most cats that fall asleep at the same moment.</summary>

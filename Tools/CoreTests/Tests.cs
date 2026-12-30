@@ -596,7 +596,7 @@ internal static class Tests
             text.Append(string.Join(" ", session.Distractions.Select(d => $"{d.Wave}/{d.Moment}/{d.Cats}")));
             play(session);
             for (int wave = 0; wave < session.Phase.waves.Length; wave++)
-                text.Append(Describe(WaveGenerator.Create(data, session.Phase, wave, new SeededRandom(seed, session.PhaseIndex, wave + 1))));
+                text.Append(Describe(WaveGenerator.Create(data, session.Phase, wave, new SeededRandom(seed, session.PhaseIndex, wave + 1), new SeededRandom(seed, session.PhaseIndex, wave + 1, 0))));
             session.SkipPhase();
             if (session.State != SessionState.PhaseCleared)
                 return text.ToString();
@@ -646,11 +646,11 @@ internal static class Tests
     public static void TheGenerationIsRaisedWhenTheSameSeedGivesAnotherRun()
     {
         GameData data = Program.LoadGame();
-        string run = DescribeRun(data, 1, s => { }) + DescribeRun(data, 999999999, s => { });
+        string run = string.Concat(new[] { 1, 2, 3, 999999999 }.Select(seed => DescribeRun(data, seed, s => { })));
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("6 acc17731e06b1037", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("7 1c905a4467011abc", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -720,6 +720,13 @@ internal static class Tests
         foreach (string enemy in data.phases.SelectMany(p => p.enemies).Select(e => e.enemy).Distinct())
             foreach (VariantData variant in data.variants.Where(v => string.IsNullOrEmpty(v.enemy) || v.enemy == enemy))
                 True(Program.HasSprite(enemy + "_" + variant.id), "no picture of " + enemy + "_" + variant.id);
+        string scene = Program.SceneAndPrefabs();
+        foreach (EnemyData boss in data.Bosses())
+        {
+            True(scene.Contains("value: " + boss.id + "\n"), "no prefab of " + boss.id);
+            foreach (string sprite in data.BossVariants().Select(v => boss.id + "_" + v.id).Prepend(boss.id))
+                True(Program.HasSprite(sprite) && scene.Contains(Program.GuidOf(sprite)), "no picture of " + sprite + " in the prefabs");
+        }
     }
 
     private static string Describe(IEnumerable<Spawn> wave) =>
@@ -731,7 +738,7 @@ internal static class Tests
         foreach (PhaseData phase in data.phases)
             for (int wave = 0; wave < phase.waves.Length; wave++)
             {
-                string Make(int seed) => Describe(WaveGenerator.Create(data, phase, wave, new Random(seed)));
+                string Make(int seed) => Describe(WaveGenerator.Create(data, phase, wave, new Random(seed), new Random(seed)));
                 Equal(20, Enumerable.Range(0, 20).Select(Make).Distinct().Count(), $"different waves in {phase.id} {wave + 1}");
                 Equal(Make(7), Make(7), "same seed");
             }
@@ -744,7 +751,7 @@ internal static class Tests
             for (int wave = 0; wave < phase.waves.Length; wave++)
                 for (int seed = 0; seed < 50; seed++)
                 {
-                    List<Spawn> spawns = WaveGenerator.Create(data, phase, wave, new Random(seed));
+                    List<Spawn> spawns = WaveGenerator.Create(data, phase, wave, new Random(seed), new Random(seed));
                     int common = wave == phase.waves.Length - 1 ? spawns.Count - 1 : spawns.Count;
                     Equal(phase.waves[wave].points, spawns.Take(common).Sum(s => s.Variant?.points ?? 1), "points");
                 }
@@ -773,7 +780,7 @@ internal static class Tests
         WaveData wave = data.phases[0].waves[0];
         wave.variantChance = 1;
         wave.variantPower = 1.5f;
-        List<Spawn> spawns = WaveGenerator.Create(data, data.phases[0], 0, new Random(1));
+        List<Spawn> spawns = WaveGenerator.Create(data, data.phases[0], 0, new Random(1), new Random(1));
         Spawn tough = spawns.First(s => s.Variant?.id == "tough"), fast = spawns.First(s => s.Variant?.id == "fast");
         Equal(50f, tough.Health, "tough health");
         Near(0.65f, tough.Speed, 0.001f, "tough speed");
@@ -786,7 +793,7 @@ internal static class Tests
         GameData data = Program.LoadGame();
         for (int seed = 0; seed < 50; seed++)
             foreach (PhaseData phase in data.phases)
-                True(WaveGenerator.Create(data, phase, 8, new Random(seed))
+                True(WaveGenerator.Create(data, phase, 8, new Random(seed), new Random(seed))
                     .All(s => s.Variant == null || !s.Variant.fliesHigh || s.Enemy.id == "bird"), "something else flies high");
     }
 
@@ -1805,7 +1812,7 @@ internal static class Tests
     {
         GameData data = Small();
         StartEndless(data);
-        List<Spawn> Wave(int index) => WaveGenerator.CreateEndless(data, index, new SeededRandom(1, index));
+        List<Spawn> Wave(int index) => WaveGenerator.CreateEndless(data, index, new SeededRandom(1, index), new SeededRandom(2, index));
         for (int i = 0; i < 6; i++)
         {
             Equal(3 + 2 * i, Wave(i).Count(s => !s.IsBoss), "enemies of wave " + (i + 1));
@@ -1837,7 +1844,7 @@ internal static class Tests
         data.enemies = data.enemies.Append(new EnemyData { id = "other", health = 5, speed = 1, reward = 10, escapeCount = 1 }).ToArray();
         data.phases[1].bosses = new[] { "boss", "other" };
         StartEndless(data);
-        var seen = Enumerable.Range(1, 50).Select(seed => WaveGenerator.CreateEndless(data, 1, new SeededRandom(seed)).Last().Enemy.id);
+        var seen = Enumerable.Range(1, 50).Select(seed => WaveGenerator.CreateEndless(data, 1, new SeededRandom(seed), new SeededRandom(seed)).Last().Enemy.id);
         Equal("boss other", string.Join(" ", seen.Distinct().OrderBy(id => id)), "bosses");
     }
 
@@ -1953,11 +1960,11 @@ internal static class Tests
         }
         // Raise "generation" when they change, as with the rest of the run.
         string run = Describe(MapGenerator.Create(data.run, endless.phase, 5)) + string.Concat(
-            Enumerable.Range(0, 60).Select(w => Describe(WaveGenerator.CreateEndless(data, w, new SeededRandom(1, 4, w + 1)))));
+            Enumerable.Range(0, 60).Select(w => Describe(WaveGenerator.CreateEndless(data, w, new SeededRandom(1, 4, w + 1), new SeededRandom(1, 4, w + 1, 0)))));
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("6 3ef426d66648e1f9", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
+        Equal("7 7bbe1cfc08ed4093", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()
@@ -1967,6 +1974,7 @@ internal static class Tests
         True(data.phases.All(p => p.waves.Length == dots), "each wave needs its dot: there are " + dots);
         Equal(UpgradeData.MaxTier, Program.ListInScene("levelSteps").Length, "steps of the troop panel");
         Equal("", string.Join(" ", data.troops.Select(t => "id: " + t.id).Except(Program.ListInScene("cardColors"))), "cats without colour");
+        Equal("", string.Join(" ", data.Bosses().Select(b => "id: " + b.id).Except(Program.ListInScene("cardColors"))), "bosses without colour");
         Equal("", string.Join(" ", Program.UnusedSprites("Interface")), "sprites that nothing uses");
     }
 
@@ -2000,6 +2008,7 @@ internal static class Tests
             .Concat(data.phases.Append(data.endless.phase).Select(p => p.nameKey))
             .Concat(data.troops.Select(t => t.nameKey))
             .Concat(data.enemies.Select(e => e.nameKey))
+            .Concat(data.Bosses().Select(b => b.detailKey))
             .Concat(data.variants.Select(v => v.nameKey))
             .Concat(data.troops.Where(t => !string.IsNullOrEmpty(t.unlockPhase)).Select(t => t.detailKey))
             .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))
@@ -2017,6 +2026,338 @@ internal static class Tests
             }
         True(spanish.Get("mejora.velocidad", 0.35f).Contains("0,35") && english.Get("mejora.velocidad", 0.35f).Contains("0.35"), "decimals");
         Equal("missing.key", spanish.Get("missing.key"), "fallback");
+    }
+
+    // ---- Bosses
+
+    /// <summary>The last wave of the only phase brings this boss after one mouse, and nobody weakens it.</summary>
+    private static GameData WithBoss(EnemyData boss, int waves = 1)
+    {
+        GameData data = Small(enemies: 1, health: 100000, waves: waves, phases: 1);
+        boss.id = "boss";
+        boss.health = 100000;
+        boss.speed = 0.8f;
+        boss.reward = 10;
+        boss.escapeCount = 1;
+        data.enemies[1] = boss;
+        return data;
+    }
+
+    private static EnemyData Poodle() => new EnemyData { dashes = 2, dashSpeed = 6, dashTime = 0.5f, dashFree = 5 };
+    private static EnemyData Mop(float chance) => new EnemyData { shoveChance = chance };
+    private static EnemyData ToyCar() => new EnemyData { sleepShare = 0.5f, sleepCats = 2 };
+
+    private static Enemy WaitForBoss(GameSession session)
+    {
+        RunUntil(session, () => session.Enemies.Any(e => e.IsBoss));
+        return session.Enemies.First(e => e.IsBoss);
+    }
+
+    public static void ThePoodleRunsOnceInEachHalfAndNeverAtTheEnd()
+    {
+        // The road is 21 cells long, and the food is on the cell 20.
+        var places = new HashSet<string>();
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            string Dashes()
+            {
+                var session = new GameSession(WithBoss(Poodle()), seed);
+                Enemy boss = WaitForBoss(session);
+                var starts = new List<float>();
+                float last = boss.Distance, covered = 0;
+                bool ran = false;
+                while (!session.IsOver)
+                {
+                    session.Advance(GameSession.Step);
+                    if (boss.IsDashing && !ran)
+                        starts.Add(boss.Distance);
+                    if (ran)
+                    {
+                        covered += boss.Distance - last;
+                        True(boss.Distance <= 15.1f, "it runs near the food, at " + boss.Distance);
+                    }
+                    ran = boss.IsDashing;
+                    last = boss.Distance;
+                }
+                Equal(2, starts.Count, "runs");
+                True(starts[0] >= 1 && starts[0] < 10 && starts[1] >= 10, "one in each half: " + string.Join(" ", starts));
+                Near(2 * 2.4f, covered, 0.2f, "cells covered");
+                return string.Join(" ", starts);
+            }
+            string first = Dashes();
+            Equal(first, Dashes(), "the same seed");
+            places.Add(first);
+        }
+        True(places.Count > 35, "the seed does not change the places");
+    }
+
+    public static void SlownessAlsoSlowsTheRunOfThePoodle()
+    {
+        GameData data = WithBoss(Poodle());
+        var session = new GameSession(data, 1);
+        Enemy boss = WaitForBoss(session);
+        boss.Slow(0.5f, 1000, 0, 0);
+        RunUntil(session, () => boss.IsDashing);
+        float from = boss.Distance;
+        RunUntil(session, () => !boss.IsDashing);
+        Near(1.2f, boss.Distance - from, 0.1f, "cells covered");
+    }
+
+    public static void TheMopMovesCatsOnceToTheNearestCellBesideTheRoad()
+    {
+        GameData data = With(WithBoss(Mop(1)), Kite());
+        var session = new GameSession(data, 1);
+        session.AddMoney(1000);
+        Troop near = session.PlaceTroop(data.Troop("melee"), new Cell(8, 4)), far = session.PlaceTroop(data.Troop("melee"), new Cell(8, 3));
+        Troop next = session.PlaceTroop(data.Troop("melee"), new Cell(9, 4)), kite = session.PlaceTroop(data.Troop("kite"), new Cell(14, 6));
+        Point center = kite.Center;
+        var moves = new List<string>();
+        session.TroopShoved += (t, from) => moves.Add($"({from.X}, {from.Y}) {t.Cell}");
+        session.DistractOne();
+        Troop asleep = session.Troops.Single(t => t.IsDistracted);
+        RunUntil(session, () => session.IsOver);
+        Equal(new Cell(8, 3), far.Cell, "one that does not touch the road");
+        Equal(3, moves.Count, "moves: " + string.Join("; ", moves));
+        Equal("(8, 4) (7, 4)", moves[0], "the nearest free cell");
+        True(session.Troops.All(t => t == far || Math.Abs(t.Cell.y - 5) == 1), "away from the road");
+        Equal(session.Troops.Count, session.Troops.Select(t => t.Cell).Distinct().Count(), "two in the same cell");
+        Near(kite.Cell.x - 14, kite.Center.X - center.X, 0.01f, "the way of the kite moves with its base");
+        True(asleep.IsDistracted, "being moved woke it up");
+        True(near.Cell.x == 7 && next.Cell.x != 9, "cells");
+    }
+
+    public static void TheMopMovesOneOfEachFourCats()
+    {
+        int moved = 0, cats = 0;
+        for (int seed = 1; seed <= 60; seed++)
+        {
+            GameData data = WithBoss(Mop(0.25f));
+            var session = new GameSession(data, seed);
+            session.AddMoney(10000);
+            for (int x = 1; x < 19; x += 2)
+                session.PlaceTroop(data.Troop("melee"), new Cell(x, 4));
+            cats += session.Troops.Count;
+            session.TroopShoved += (t, from) => moved++;
+            RunUntil(session, () => session.IsOver);
+        }
+        Near(0.25f, (float)moved / cats, 0.05f, "share of the cats");
+    }
+
+    public static void TheMopLeavesACatWithoutRoomAndKeepsItsAbility()
+    {
+        GameData data = WithBoss(Mop(1));
+        // One cell of water beside the road, and another one far away.
+        data.phases[0].water = new[] { new Area { x = 4, y = 4, width = 1, height = 1 }, new Area { x = 4, y = 1, width = 1, height = 1 } };
+        var session = new GameSession(data, 1);
+        Troop alone = session.PlaceTroop(data.Troop("float"), new Cell(4, 4)), cat = session.PlaceTroop(data.Troop("melee"), new Cell(8, 4));
+        Enemy boss = WaitForBoss(session);
+        cat.AbilityWait = 1000;
+        RunUntil(session, () => session.IsOver);
+        Equal(new Cell(4, 4), alone.Cell, "the water cat");
+        True(!cat.Cell.Equals(new Cell(8, 4)), "the other one stays");
+        True(cat.AbilityWait > 900 && cat.AbilityWait < 1000, "the wait of its ability");
+    }
+
+    public static void TheToyCarPutsHalfOfTheCatsToSleepLittleByLittle()
+    {
+        foreach (int cats in new[] { 1, 2, 5, 8, 11 })
+            foreach (bool wakes in new[] { false, true })
+                for (int seed = 1; seed <= 10; seed++)
+                {
+                    GameData data = WithBoss(ToyCar());
+                    var session = new GameSession(data, seed);
+                    session.AddMoney(10000);
+                    for (int x = 0; x < cats; x++)
+                        session.PlaceTroop(data.Troop("melee"), new Cell(x, 0));
+                    Enemy boss = WaitForBoss(session);
+                    var slept = new List<Troop>();
+                    var moments = new List<float>();
+                    int now = 0;
+                    session.TroopDistracted += t => { slept.Add(t); now++; };
+                    while (!session.IsOver)
+                    {
+                        now = 0;
+                        session.Advance(GameSession.Step);
+                        True(now <= 2, "too many at once");
+                        if (now > 0)
+                            moments.Add(boss.Distance);
+                        if (wakes)
+                            foreach (Troop troop in session.Troops.Where(t => t.IsDistracted).ToArray())
+                                True(session.MoveTroop(troop, new Cell(troop.Cell.x, troop.Cell.y + 1)), "it does not wake up");
+                    }
+                    Equal(cats / 2, slept.Count, "asleep, of " + cats);
+                    Equal(slept.Count, slept.Distinct().Count(), "twice the same");
+                    True(cats < 8 || moments.Last() - moments[0] > 3, "all of them at the same place");
+                }
+    }
+
+    public static void TheToyCarCountsTheCatsThatWereAlreadyAsleep()
+    {
+        GameData data = WithBoss(ToyCar());
+        var session = new GameSession(data, 1);
+        session.AddMoney(10000);
+        for (int x = 0; x < 6; x++)
+            session.PlaceTroop(data.Troop("melee"), new Cell(x, 0));
+        session.DistractOne();
+        session.DistractOne();
+        RunUntil(session, () => session.IsOver);
+        Equal(3, session.Troops.Count(t => t.IsDistracted), "asleep, of 6");
+    }
+
+    public static void ACatSleepsOnceInEachWaveOfAPhase()
+    {
+        GameData data = WithBoss(ToyCar(), waves: 2);
+        data.phases[0].distraction = new DistractionData { minWaves = 1, maxWaves = 1, firstWave = 2, minMoment = 0, maxMoment = 0, maxCats = 2 };
+        int both = 0;
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            var session = new GameSession(data, seed);
+            session.AddMoney(1000);
+            for (int x = 0; x < 2; x++)
+                session.PlaceTroop(data.Troop("melee"), new Cell(x, 0));
+            // One of an earlier wave does not count.
+            session.DistractOne();
+            var slept = new List<(Troop troop, int wave)>();
+            session.TroopDistracted += t => slept.Add((t, session.WaveIndex));
+            while (!session.IsOver)
+            {
+                session.Advance(GameSession.Step);
+                foreach (Troop troop in session.Troops.Where(t => t.IsDistracted).ToArray())
+                    session.MoveTroop(troop, new Cell(troop.Cell.x, troop.Cell.y == 0 ? 1 : 0));
+            }
+            True(slept.All(s => s.wave == 1), "wave");
+            Equal(slept.Count, slept.Distinct().Count(), "the same cat twice in a wave, with the seed " + seed);
+            both += slept.Count == 2 ? 1 : 0;
+        }
+        True(both > 0, "nobody could have slept twice");
+    }
+
+    public static void InTheEndlessModeACatRestsAMinuteAwake()
+    {
+        GameData data = WithoutBoss(Small(maxEscaped: 1000000));
+        GameSession session = StartEndless(data);
+        data.endless.naps.catRest = 60;
+        data.endless.intervalGrowth = 1;
+        // Without the wait, the same cat would sleep every few seconds.
+        data.endless.naps.minRest = data.endless.naps.maxRest = 5;
+        session.AddMoney(1000);
+        Troop[] cats = Enumerable.Range(0, 2).Select(x => session.PlaceTroop(data.Troop("melee"), new Cell(x, 0))).ToArray();
+        float time = 0;
+        var awake = cats.ToDictionary(c => c, _ => -1000f);
+        var gaps = new List<float>();
+        session.TroopDistracted += t => gaps.Add(time - awake[t]);
+        for (; time < 1200; time += GameSession.Step)
+        {
+            session.Advance(GameSession.Step);
+            foreach (Troop troop in cats.Where(t => t.IsDistracted))
+            {
+                True(session.MoveTroop(troop, new Cell(troop.Cell.x, troop.Cell.y == 0 ? 1 : 0)), "it does not wake up");
+                awake[troop] = time;
+            }
+        }
+        True(gaps.Count > 10, "they hardly sleep: " + gaps.Count);
+        True(gaps.Min() >= 59.9f, "asleep again after " + gaps.Min() + " s");
+        True(gaps.Where(g => g < 1000).Min() < 90, "they wait too long");
+    }
+
+    public static void BossesAreVariantsOnlyInTheEndlessMode()
+    {
+        GameData data = Program.LoadGame();
+        for (int seed = 1; seed <= 200; seed++)
+            foreach (PhaseData phase in data.phases)
+            {
+                Spawn boss = WaveGenerator.Create(data, phase, 9, new SeededRandom(seed), new SeededRandom(seed, 1)).Last();
+                True(boss.IsBoss && boss.Variant == null, "a variant in " + phase.id);
+            }
+        Equal("0.20 0.30 0.40 0.50 0.60 0.60 0.60", string.Join(" ", new[] { 9, 19, 29, 39, 49, 54, 59 }
+            .Select(w => FormattableString.Invariant($"{data.endless.BossVariantChanceAt(w):0.00}"))), "chance of each boss");
+        foreach (var (wave, chance) in new[] { (9, 0.2f), (49, 0.6f) })
+        {
+            const int runs = 2000;
+            Spawn[] bosses = Enumerable.Range(1, runs)
+                .Select(seed => WaveGenerator.CreateEndless(data, wave, new SeededRandom(1), new SeededRandom(seed)).Last()).ToArray();
+            Near(chance, (float)bosses.Count(b => b.Variant != null) / runs, 0.04f, "variants in wave " + (wave + 1));
+            Equal("fast tough", string.Join(" ", bosses.Where(b => b.Variant != null).Select(b => b.Variant.id).Distinct().OrderBy(v => v)), "variants");
+            Near(0.5f, (float)bosses.Count(b => b.Variant?.id == "tough") / bosses.Count(b => b.Variant != null), 0.07f, "tough ones");
+            foreach (var one in bosses.GroupBy(b => b.Enemy.id))
+            {
+                Near(0.25f, (float)one.Count() / runs, 0.05f, "how often comes " + one.Key);
+                Spawn plain = one.First(b => b.Variant == null), tough = one.First(b => b.Variant?.id == "tough"), fast = one.First(b => b.Variant?.id == "fast");
+                True(tough.Health > plain.Health && tough.Speed < plain.Speed && fast.Health < plain.Health && fast.Speed > plain.Speed, "values of " + one.Key);
+            }
+        }
+    }
+
+    public static void TheBossOfTheHouseComesFromTheSeedAndChangesNothingElse()
+    {
+        GameData data = Program.LoadGame(), before = Program.LoadGame();
+        Equal("robot_vacuum poodle mop toy_car", string.Join(" ", data.phases[0].bosses), "bosses of the house");
+        Equal("robot_vacuum", string.Join(" ", data.phases.Skip(1).SelectMany(p => p.bosses).Distinct()), "bosses of the other phases");
+        before.phases[0].bosses = new[] { "robot_vacuum" };
+        var seen = new Dictionary<string, int>();
+        for (int seed = 1; seed <= 400; seed++)
+        {
+            List<Spawn> Last(GameData from) => WaveGenerator.Create(from, from.phases[0], 9, new SeededRandom(seed, 0, 10), new SeededRandom(seed, 0, 10, 0));
+            List<Spawn> wave = Last(data);
+            Equal(Describe(wave), Describe(Last(data)), "the same seed");
+            Equal(Describe(Last(before).SkipLast(1)), Describe(wave.SkipLast(1)), "the rest of the wave");
+            True(wave.Last().IsBoss, "no boss");
+            string boss = wave.Last().Enemy.id;
+            seen[boss] = seen.GetValueOrDefault(boss) + 1;
+        }
+        Equal(4, seen.Count, "different bosses");
+        True(seen.Values.All(n => n > 70 && n < 130), "how often each one comes: " + string.Join(" ", seen));
+        // The one that comes is the one of the seed, with or without cats.
+        for (int seed = 1; seed <= 8; seed++)
+        {
+            var bosses = new HashSet<string>();
+            foreach (bool withCat in new[] { false, true })
+            {
+                var session = new GameSession(data, seed);
+                if (withCat)
+                    for (int x = 0; x < 20 && session.Troops.Count == 0; x++)
+                        session.PlaceTroop(data.Troop("basic_cat"), new Cell(x, 0));
+                session.SkipToBossWave();
+                bosses.Add(WaitForBoss(session).Data.id);
+            }
+            Equal(WaveGenerator.Create(data, data.phases[0], 9, new SeededRandom(1), new SeededRandom(seed, 0, 10, 0)).Last().Enemy.id, string.Join(" ", bosses), "boss");
+        }
+    }
+
+    public static void EachBossIsShownOnceAndRemembered()
+    {
+        GameData data = Program.LoadGame();
+        var progress = new Progress();
+        Equal("True False True", $"{progress.MeetBoss("mop")} {progress.MeetBoss("mop")} {progress.MeetBoss("poodle")}", "first time");
+        ProgressFile file = progress.ToFile();
+        Equal("False True", $"{Progress.FromFile(file, data).MeetBoss("mop")} {Progress.FromFile(file, data).MeetBoss("toy_car")}", "after saving");
+        progress.ResetAll();
+        True(progress.MeetBoss("mop"), "after the reset for development");
+
+        var session = new GameSession(data, 3);
+        var seen = new List<Enemy>();
+        session.BossAppeared += seen.Add;
+        session.SkipToBossWave();
+        Enemy boss = WaitForBoss(session);
+        session.Advance(5);
+        True(seen.Count == 1 && seen[0] == boss, "the notice of the boss");
+    }
+
+    public static void ProgressOfVersion5KeepsEverything()
+    {
+        GameData data = Program.LoadGame();
+        var older = new ProgressFile
+        {
+            version = 5, wins = 2, record = 7, cats = new[] { "kite_cat" }, entries = new[] { new PhaseEntries { phase = "park", count = 4 } },
+            troops = new[] { new TroopProgress { id = "basic_cat", experience = 9, upgrades = new[] { "1" } } },
+            statistics = new StatisticsFile { runs = 11, weakened = new[] { new Tally { id = "robot_vacuum", count = 5 } } }
+        };
+        Progress read = Progress.FromFile(older, data);
+        TroopData basic = data.Troop("basic_cat");
+        Equal("9 True True 4 2 7 11 5", $"{read.ExperienceOf("basic_cat")} {read.IsUnlocked(basic, basic.upgrades[0])} {read.Has(data.Troop("kite_cat"))} " +
+            $"{read.EntriesTo("park")} {read.Wins} {read.Record} {read.Statistics.Runs} {read.Statistics.WeakenedOf(data.Enemy("robot_vacuum"))}", "what it had");
+        True(read.MeetBoss("robot_vacuum"), "nobody knows yet which bosses it had seen");
+        Equal(6, read.ToFile().version, "version");
     }
 
     // ---- New cats: how they work
@@ -2610,7 +2951,7 @@ internal static class Tests
     {
         GameData data = Program.LoadGame();
         Equal(data.troops.Length, Program.ListInScene("cats").Length, "prefabs in the Catalog");
-        Equal(string.Join(" ", data.troops.Select(t => "id: " + t.id)), string.Join(" ", Program.ListInScene("cardColors")), "colours in the Catalog");
+        Equal(string.Join(" ", data.troops.Select(t => "id: " + t.id).Concat(data.Bosses().Select(b => "id: " + b.id))), string.Join(" ", Program.ListInScene("cardColors")), "colours in the Catalog");
         foreach (TroopData troop in data.troops)
             True(Regex.IsMatch(Program.SceneAndPrefabs(), "propertyPath: id\\s+value: " + troop.id + "\\s"), "no prefab of " + troop.id);
         True(Program.ListInScene("projectiles").Contains("id: " + data.Troop("bowling_cat").projectile), "no prefab of the ball");
@@ -2765,9 +3106,11 @@ internal static class Tests
         foreach (EnemyData enemy in data.CommonEnemies().Concat(data.Bosses()))
             foreach (VariantData variant in data.VariantsOf(enemy).Append(null))
                 Equal(seen.GetValueOrDefault(enemy.id + "/" + variant?.id), statistics.WeakenedOf(enemy, variant), enemy.id + "/" + variant?.id);
+        foreach (EnemyData enemy in data.CommonEnemies())
+            Equal(seen.Where(s => s.Key.StartsWith(enemy.id + "/")).Sum(s => s.Value), statistics.WeakenedOf(enemy), "all of " + enemy.id);
         True(new[] { "mouse/", "mouse/tough", "mouse/fast", "bird/", "bird/high" }.All(seen.ContainsKey), "too few kinds: " + string.Join(" ", seen.Keys));
         Equal("mouse bird", string.Join(" ", data.CommonEnemies().Select(e => e.id)), "common enemies");
-        Equal("robot_vacuum", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
+        Equal("robot_vacuum poodle mop toy_car", string.Join(" ", data.Bosses().Select(e => e.id)), "bosses");
         Equal("tough fast; tough fast high", string.Join("; ", data.CommonEnemies().Select(e => string.Join(" ", data.VariantsOf(e).Select(v => v.id)))), "variants");
     }
 

@@ -6,14 +6,15 @@ using UnityEngine.UI;
 
 namespace KingOfTheStreet.Game
 {
-    /// <summary>Says that the player has found a cat. It covers the whole screen, and a click anywhere closes it.</summary>
+    /// <summary>Says that the player has found a cat, or that a boss comes for the first time. It covers the whole screen, and a click anywhere closes it.</summary>
     public sealed class NewCatNotice : MonoBehaviour, IPointerClickHandler
     {
-        [Tooltip("Behind the cat. It takes the colour that the Catalog gives to the cat.")]
+        [SerializeField] private LocalizedText title;
+        [Tooltip("Behind the cat. It takes the colour that the Catalog gives to the cat or to the boss.")]
         [SerializeField] private Image portrait;
         [SerializeField] private Image picture;
         [SerializeField] private LocalizedText catName;
-        [Tooltip("What the cat does.")]
+        [Tooltip("What the cat or the boss does.")]
         [SerializeField] private LocalizedText detail;
         [Tooltip("Seconds in which clicks do not count, so that one meant for something else does not close it.")]
         [SerializeField] private float deafTime = 0.5f;
@@ -23,14 +24,21 @@ namespace KingOfTheStreet.Game
 
         public bool IsOpen => gameObject.activeSelf;
 
-        public void Open(TroopData cat, Sprite sprite, Color color, Action newOnClose)
+        public void Open(TroopData cat, Sprite sprite, Color color, Action newOnClose) =>
+            Open("gatonuevo.titulo", cat.nameKey, cat.detailKey, sprite, color, newOnClose);
+
+        public void Open(EnemyData boss, Sprite sprite, Color color) =>
+            Open("jefe.titulo", boss.nameKey, boss.detailKey, sprite, color, null);
+
+        private void Open(string titleKey, string nameKey, string detailKey, Sprite sprite, Color color, Action newOnClose)
         {
+            title.Set(titleKey);
             onClose = newOnClose;
             portrait.color = color;
             picture.sprite = sprite;
-            catName.Set(cat.nameKey);
-            detail.gameObject.SetActive(!string.IsNullOrEmpty(cat.detailKey));
-            detail.Set(cat.detailKey);
+            catName.Set(nameKey);
+            detail.gameObject.SetActive(!string.IsNullOrEmpty(detailKey));
+            detail.Set(detailKey);
             openedAt = Time.unscaledTime;
             gameObject.SetActive(true);
         }

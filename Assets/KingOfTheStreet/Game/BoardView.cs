@@ -108,6 +108,17 @@ namespace KingOfTheStreet.Game
         [Tooltip("Between one note of a cat and the next.")]
         [SerializeField] private float noteEvery = 1.4f;
 
+        [Header("What the bosses do")]
+        [Tooltip("Seconds between the marks that one leaves behind when it runs.")]
+        [SerializeField] private float ghostEvery = 0.07f;
+        [Tooltip("Seconds that each mark takes to fade out.")]
+        [SerializeField] private float ghostTime = 0.4f;
+        [SerializeField, Range(0f, 1f)] private float ghostAlpha = 0.45f;
+        [Tooltip("The wave of one that puts cats to sleep: its colour, the cells that it reaches and its seconds.")]
+        [SerializeField] private Color lull = new Color(0.97f, 0.77f, 0.25f, 0.5f);
+        [SerializeField] private float lullRadius = 4f;
+        [SerializeField] private float lullTime = 0.8f;
+
         private readonly Dictionary<Enemy, EnemyView> enemies = new Dictionary<Enemy, EnemyView>();
         private readonly Dictionary<Troop, TroopView> troops = new Dictionary<Troop, TroopView>();
         private readonly Dictionary<Projectile, SpriteRenderer> projectiles = new Dictionary<Projectile, SpriteRenderer>();
@@ -120,6 +131,7 @@ namespace KingOfTheStreet.Game
         private SpriteRenderer center;
         private SpriteRenderer arrow;
         private float noteWait;
+        private float ghostWait;
         /// <summary>In the order of the map, with the size of each one.</summary>
         private readonly List<(SpriteRenderer view, Vector3 size)> props = new List<(SpriteRenderer, Vector3)>();
         private readonly List<SpriteRenderer> propPlaces = new List<SpriteRenderer>();
@@ -145,6 +157,8 @@ namespace KingOfTheStreet.Game
             session.Splashed += OnSplashed;
             session.AbilityUsed += OnAbilityUsed;
             session.PropMoved += OnPropMoved;
+            session.TroopShoved += OnTroopShoved;
+            session.BossLulled += OnBossLulled;
             BuildMap(data.run);
         }
 
@@ -160,6 +174,8 @@ namespace KingOfTheStreet.Game
                 session.Splashed -= OnSplashed;
                 session.AbilityUsed -= OnAbilityUsed;
                 session.PropMoved -= OnPropMoved;
+                session.TroopShoved -= OnTroopShoved;
+                session.BossLulled -= OnBossLulled;
             }
             StopAllCoroutines();
             foreach (Transform child in map)
@@ -548,9 +564,46 @@ namespace KingOfTheStreet.Game
                 // It faces where it goes, also when a hit pushes it back.
                 view.Refresh(enemy, session.Route.PositionAt(enemy.Distance + 0.1f).X - enemy.Position.X,
                     ToVector(session.Route.PositionAt(enemy.LandingDistance)));
+                if (enemy.IsDashing)
+                    LeaveGhosts(view);
             }
             RemoveUnseen(enemies);
         }
+
+        /// <summary>Copies of an enemy that runs, which fade out where it was.</summary>
+        private void LeaveGhosts(EnemyView view)
+        {
+            ghostWait -= Time.deltaTime;
+            if (ghostWait > 0f)
+                return;
+            ghostWait = ghostEvery;
+            StartCoroutine(FadeGhost(view.Body));
+        }
+
+        private IEnumerator FadeGhost(SpriteRenderer body)
+        {
+            SpriteRenderer view = Instantiate(splash, units);
+            view.sprite = body.sprite;
+            view.flipX = body.flipX;
+            view.sortingOrder = body.sortingOrder - 1;
+            view.transform.localPosition = body.transform.localPosition;
+            view.transform.localScale = body.transform.localScale;
+            view.color = Color.white;
+            for (float t = 0f; t < ghostTime; t += Time.deltaTime)
+            {
+                SetAlpha(view, ghostAlpha * (1f - t / ghostTime));
+                yield return null;
+            }
+            Destroy(view.gameObject);
+        }
+
+        private void OnTroopShoved(Troop troop, Point from)
+        {
+            if (troops.TryGetValue(troop, out TroopView view))
+                view.SlideFrom(ToVector(from));
+        }
+
+        private void OnBossLulled(Enemy boss) => StartCoroutine(FadeSplash(boss.Position, lullRadius, lullTime, lull));
 
         private void RefreshTroops()
         {
@@ -770,18 +823,19 @@ namespace KingOfTheStreet.Game
             Destroy(view.gameObject);
         }
 
-        private void OnSplashed(Point center, float radius) => StartCoroutine(FadeSplash(center, radius));
+        private void OnSplashed(Point center, float radius) => StartCoroutine(FadeSplash(center, radius, splashTime, splash.color));
 
         // Shows how far a hit reaches.
-        private IEnumerator FadeSplash(Point center, float radius)
+        private IEnumerator FadeSplash(Point center, float radius, float time, Color color)
         {
             SpriteRenderer view = Instantiate(splash, units);
             view.transform.localPosition = ToVector(center);
-            for (float t = 0f; t < splashTime; t += Time.deltaTime)
+            view.color = color;
+            for (float t = 0f; t < time; t += Time.deltaTime)
             {
-                float progress = t / splashTime;
+                float progress = t / time;
                 view.transform.localScale = Vector3.one * (radius * 2f * Mathf.Lerp(0.5f, 1f, progress));
-                SetAlpha(view, splash.color.a * (1f - progress));
+                SetAlpha(view, color.a * (1f - progress));
                 yield return null;
             }
             Destroy(view.gameObject);

@@ -78,6 +78,8 @@ namespace KingOfTheStreet.Core
         public Progress Progress { get; }
         /// <summary>Only for development: makes every upgrade available in this run, whatever the experience.</summary>
         public bool AllUnlocked { get; set; }
+        /// <summary>Only for development: the boss that comes in every wave that has one. Null for the one of the seed.</summary>
+        public string OnlyBoss { get; set; }
         public SessionState State { get; private set; } = SessionState.Waiting;
         public int Money { get; private set; }
         public int Escaped { get; private set; }
@@ -137,6 +139,12 @@ namespace KingOfTheStreet.Core
         public event Action<Enemy> EnemyEscaped;
         public event Action<Troop> TroopAttacked;
         public event Action<Troop> TroopDistracted;
+        /// <summary>A boss has just come out.</summary>
+        public event Action<Enemy> BossAppeared;
+        /// <summary>A boss moved a troop: from where. It goes on asleep if it was.</summary>
+        public event Action<Troop, Point> TroopShoved;
+        /// <summary>A boss put some troops to sleep.</summary>
+        public event Action<Enemy> BossLulled;
         /// <summary>The player moved a prop: its place in <see cref="PhaseMap.Props"/>.</summary>
         public event Action<int> PropMoved;
         /// <summary>A hit with splash: where, and its radius in cells.</summary>
@@ -317,16 +325,25 @@ namespace KingOfTheStreet.Core
         {
             if (!CanMove(troop) || !CanPlace(troop.Type, cell))
                 return false;
+            Take(troop, cell);
+            WakeUp(troop);
+            return true;
+        }
+
+        /// <param name="staysInTheAir">Only its base moves at once, and the cat flies to its new way.</param>
+        private void Take(Troop troop, Cell cell, bool staysInTheAir = false)
+        {
             Point from = troop.Position;
             troop.Cell = cell;
             // What it goes round moves with its base.
             troop.Center = new Point(troop.Center.X + cell.x - from.X, troop.Center.Y + cell.y - from.Y);
-            troop.body = troop.Position;
+            if (!staysInTheAir)
+                troop.body = troop.Position;
             Reroute(troop);
             troop.Beams.Clear();
-            troop.IsDistracted = false;
-            return true;
         }
+
+        private void WakeUp(Troop troop) => troop.WakeUp(IsEndless ? data.endless.naps.catRest : 0f);
 
         public bool CanMove(Troop troop) => IsPlaying && troop.IsDistracted && troops.Contains(troop);
 
@@ -428,7 +445,7 @@ namespace KingOfTheStreet.Core
                 concertHaste = ability.haste;
                 concertLeft = ability.duration;
                 foreach (Troop other in troops)
-                    other.IsDistracted = false;
+                    WakeUp(other);
                 AbilityUsed?.Invoke(troop, troop.Position);
                 return true;
             }
@@ -595,11 +612,11 @@ namespace KingOfTheStreet.Core
             EndPhase();
         }
 
-        /// <summary>Only for development: distracts one troop now, whatever the limit of the phase.</summary>
+        /// <summary>Only for development: distracts one troop now, whatever the limits of the phase and of the troop.</summary>
         public void DistractOne()
         {
             if (IsPlaying)
-                Distract(1, new Random());
+                Distract(1, new Random(), true);
         }
 
         /// <summary>Only for development.</summary>
@@ -623,7 +640,10 @@ namespace KingOfTheStreet.Core
         private void RunStep()
         {
             foreach (Troop troop in troops)
+            {
                 troop.AbilityWait = Math.Max(0f, troop.AbilityWait - Step);
+                troop.RestLeft = Math.Max(0f, troop.RestLeft - Step);
+            }
             MoveTroops();
             if (State == SessionState.Waiting)
             {
@@ -663,8 +683,8 @@ namespace KingOfTheStreet.Core
             // Each wave has its own random numbers, so that skipping one does not change the next.
             var random = new SeededRandom(Seed, PhaseIndex, WaveIndex + 1);
             List<Spawn> spawns = IsEndless
-                ? WaveGenerator.CreateEndless(data, WaveIndex, random)
-                : WaveGenerator.Create(data, Phase, WaveIndex, random);
+                ? WaveGenerator.CreateEndless(data, WaveIndex, random, BossRandom(0), OnlyBoss)
+                : WaveGenerator.Create(data, Phase, WaveIndex, random, BossRandom(0), OnlyBoss);
             foreach (Spawn spawn in spawns)
                 spawnQueue.Enqueue(spawn);
             waveSize = spawnQueue.Count;
@@ -674,6 +694,9 @@ namespace KingOfTheStreet.Core
             SetState(SessionState.Fighting);
         }
 
+        /// <summary>The boss of each wave has its own random numbers: first, the ones that choose it, and then the ones of what it does.</summary>
+        private Random BossRandom(int use) => new SeededRandom(Seed, PhaseIndex, WaveIndex + 1, use);
+
         private void SpawnEnemies()
         {
             if (spawnQueue.Count == 0)
@@ -681,10 +704,14 @@ namespace KingOfTheStreet.Core
             spawnTimer -= Step;
             if (spawnTimer > 0f)
                 return;
-            enemies.Add(new Enemy(spawnQueue.Dequeue(), Route.PositionAt(0f)));
+            Spawn spawn = spawnQueue.Dequeue();
+            var enemy = new Enemy(spawn, Route.PositionAt(0f), spawn.IsBoss ? new BossPlan(spawn, Route, troops.Count, BossRandom(1)) : null);
+            enemies.Add(enemy);
             if (spawnQueue.Count > 0)
                 spawnTimer += spawnQueue.Peek().Delay;
             DistractTroops();
+            if (enemy.IsBoss)
+                BossAppeared?.Invoke(enemy);
         }
 
         /// <summary>Call it once for each enemy that comes out.</summary>
@@ -708,20 +735,25 @@ namespace KingOfTheStreet.Core
             Distract(Math.Min(cats, room), naps.Random);
         }
 
-        private void Distract(int count, Random random)
+        /// <summary>Returns how many fall asleep.</summary>
+        /// <param name="always">Also the ones that have slept a short while ago.</param>
+        private int Distract(int count, Random random, bool always = false)
         {
             // A troop with nowhere to go would never attack again.
-            List<Troop> candidates = troops.FindAll(t => !t.IsDistracted && !IsKeptAwake(t) && HasRoom(t.Type));
-            for (int i = 0; i < count && candidates.Count > 0; i++)
+            List<Troop> candidates = troops.FindAll(t => !t.IsDistracted && (always || IsRested(t)) && !IsKeptAwake(t) && HasRoom(t.Type));
+            int done = 0;
+            for (; done < count && candidates.Count > 0; done++)
             {
                 Troop troop = candidates[random.Next(candidates.Count)];
                 candidates.Remove(troop);
-                troop.IsDistracted = true;
-                troop.ShotsLeft = 0;
-                troop.Beams.Clear();
+                troop.FallAsleep(WaveIndex);
                 TroopDistracted?.Invoke(troop);
             }
+            return done;
         }
+
+        /// <summary>In the phases, a troop falls asleep at most once in each wave. In the endless mode, it only needs some time awake.</summary>
+        private bool IsRested(Troop troop) => IsEndless ? troop.RestLeft <= 0f : troop.SleptInWave != WaveIndex;
 
         private bool HasRoom(TroopData type)
         {
@@ -739,6 +771,8 @@ namespace KingOfTheStreet.Core
                 enemy.Distance += enemy.CurrentSpeed * Step;
                 enemy.Position = Route.PositionAt(enemy.Distance);
                 float damage = enemy.PassTime(Step);
+                if (enemy.Plan != null)
+                    Follow(enemy);
                 if (damage > 0f)
                     LoseHealth(enemy, damage);
                 if (!enemy.IsActive)
@@ -757,6 +791,62 @@ namespace KingOfTheStreet.Core
                     return;
                 }
             }
+        }
+
+        /// <summary>What a boss does where it is now.</summary>
+        private void Follow(Enemy boss)
+        {
+            BossPlan plan = boss.Plan;
+            if (plan.DashesAt(boss.Distance))
+                boss.Dash();
+            if (boss.Data.shoveChance > 0f)
+                Shove(boss);
+            int cats = plan.SleepersAt(boss.Distance);
+            if (cats == 0)
+                return;
+            // Half of the cats, counting the ones that were already asleep, and also the ones that the player has woken up.
+            int most = (int)(troops.Count * boss.Data.sleepShare);
+            int room = Math.Min(most - plan.Slept, most - troops.FindAll(t => t.IsDistracted).Count);
+            int done = Distract(Math.Min(cats, room), plan.Random);
+            plan.Slept += done;
+            if (done > 0)
+                BossLulled?.Invoke(boss);
+        }
+
+        /// <summary>It tries once with each troop, the first time that it goes by.</summary>
+        private void Shove(Enemy boss)
+        {
+            var cell = new Cell((int)Math.Round(boss.Position.X), (int)Math.Round(boss.Position.Y));
+            foreach (Troop troop in troops)
+            {
+                if (Math.Abs(troop.Cell.x - cell.x) + Math.Abs(troop.Cell.y - cell.y) != 1 || !boss.Plan.Passed.Add(troop) ||
+                    boss.Plan.Random.NextDouble() >= boss.Data.shoveChance)
+                    continue;
+                Cell? to = NearestBesideRoad(troop);
+                if (to == null)
+                    continue;
+                Point from = troop.Position;
+                Take(troop, to.Value, troop.Data.flies && !troop.IsDistracted);
+                TroopShoved?.Invoke(troop, from);
+            }
+        }
+
+        /// <summary>The nearest free cell where the troop fits and that touches the road. Null if there is none.</summary>
+        private Cell? NearestBesideRoad(Troop troop)
+        {
+            Cell? best = null;
+            float distance = float.MaxValue;
+            for (int x = 0; x < data.run.gridWidth; x++)
+                for (int y = 0; y < data.run.gridHeight; y++)
+                {
+                    var cell = new Cell(x, y);
+                    float away = troop.Position.DistanceTo(new Point(x, y));
+                    if (away >= distance || !CanPlace(troop.Type, cell) || Route.Beside(cell) == null)
+                        continue;
+                    best = cell;
+                    distance = away;
+                }
+            return best;
         }
 
         private void SpreadStains()

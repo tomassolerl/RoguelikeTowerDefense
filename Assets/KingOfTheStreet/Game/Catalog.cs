@@ -48,7 +48,7 @@ namespace KingOfTheStreet.Game
         }
 
         [SerializeField] private TroopView[] cats;
-        [Tooltip("What goes behind each cat in the shop, its panel and the upgrades.")]
+        [Tooltip("What goes behind each cat in the shop, its panel and the upgrades, and behind each boss in its notice.")]
         [SerializeField] private CardColor[] cardColors;
         [Tooltip("Places for cats in the shop and in the collection. The ones that balance.json does not fill say that a cat is coming.")]
         [SerializeField, Min(0)] private int catPlaces = 10;

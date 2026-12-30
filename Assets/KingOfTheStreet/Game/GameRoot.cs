@@ -471,6 +471,8 @@ namespace KingOfTheStreet.Game
             session.StateChanged += OnStateChanged;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             session.CatFound += AnnounceCat;
+            session.BossAppeared += AnnounceBoss;
+            devTools.ShowBoss(null);
             hud.LockCards(progress);
             Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
             SetSpeed(0);
@@ -608,6 +610,16 @@ namespace KingOfTheStreet.Game
             newCatNotice.Open(cat, catalog.CatOf(cat.id).Plain, catalog.CardColorOf(cat.id), () => hud.BreakPadlock(cat));
         }
 
+        /// <summary>Only the first time that the player sees each one, whatever the run. It stops the run as the one of a new cat.</summary>
+        private void AnnounceBoss(Enemy boss)
+        {
+            if (!progress.MeetBoss(boss.Data.id))
+                return;
+            store.Save(progress);
+            StopActions();
+            newCatNotice.Open(boss.Data, catalog.EnemyOf(boss.Data.id).PictureOf(boss.Variant), catalog.CardColorOf(boss.Data.id));
+        }
+
         private void ShowNewMap()
         {
             Debug.Log("Map of " + session.Phase.id + ": " + session.MapSeed);
@@ -619,6 +631,16 @@ namespace KingOfTheStreet.Game
         {
             StopActions();
             session.SkipToBossWave();
+        }
+
+        /// <summary>Goes through the bosses, and then back to the one of the seed. It counts from the next wave that starts.</summary>
+        public void NextBoss()
+        {
+            EnemyData[] bosses = data.Bosses();
+            int next = Array.FindIndex(bosses, b => b.id == session.OnlyBoss) + 1;
+            EnemyData boss = next < bosses.Length ? bosses[next] : null;
+            session.OnlyBoss = boss?.id;
+            devTools.ShowBoss(boss);
         }
 
         public void SkipPhase()
