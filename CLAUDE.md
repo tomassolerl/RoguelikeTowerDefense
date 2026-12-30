@@ -222,6 +222,10 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
+- **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.
+  - En «Historia de las versiones», su apartado recoge lo añadido, los valores, los cambios durante el desarrollo y lo comprobado.
+  - En «Resumen del desarrollo» se ponen al día la situación, la tabla de versiones, lo que tiene el juego y los cambios respecto al GDD.
+  - Se hace antes de empezar el trabajo de la versión nueva, o en su primer pull request.
 - **Pruebas:** todo cambio en las reglas lleva las suyas. Se pasan con `dotnet run --project Tools/CoreTests`; el README explica cómo simular partidas para ver el equilibrio.
 
 ## Pendiente de decidir
