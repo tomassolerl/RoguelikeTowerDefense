@@ -870,6 +870,10 @@
       "value": "Veces comprada"
     },
     {
+      "key": "estadisticas.por_descubrir",
+      "value": "Por descubrir"
+    },
+    {
       "key": "estadisticas.debilitado",
       "value": "Veces debilitado"
     },

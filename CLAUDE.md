@@ -390,6 +390,11 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - El modo infinito suma en todo. Una partida con una seed introducida no suma nada.
 - De lo jugado antes de la 0.7.0 solo se conoce lo guardado: cada victoria cuenta como una partida y como las 4 fases superadas, y el récord, como ronda más alta. Lo demás empieza en 0.
 - El ratón de gabardina y el pollito tienen cada uno su propio registro, aparte de los ratones con gabardina y de la gallina. Decidido por Tomás el 30/12/2026.
+- **Por descubrir (0.7.5, decidido por Tomás el 30/12/2026):** lo que lleva candado enseña solo su silueta y, en vez del nombre, «Por descubrir».
+  - Un enemigo común se descubre al debilitarlo por primera vez; un jefe, al verlo en una partida, aunque no se le debilite. Un gato, al encontrarlo, como hasta ahora.
+  - Provisional: cada subtipo va por separado. Debilitar un ratón no descubre el ratón con sartén.
+  - Los gatos sin encontrar dicen «Por descubrir» solo aquí; en la tienda y en la Colección, «Por desbloquear».
+  - Cuenta lo que ya estaba guardado. Lo que se debilita con una seed introducida no se descubre, porque esas partidas no suman; ver a un jefe sí, igual que en su aviso.
 - Los enemigos, los jefes y las variantes nuevos aparecen solos, a partir de `balance.json`. Necesitan su nombre, en `nameKey`.
 
 ### Mapa y medidas (§9)

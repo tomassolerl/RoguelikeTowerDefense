@@ -196,6 +196,13 @@ namespace KingOfTheStreet.Core
         /// <summary>The same for the common ones.</summary>
         public bool MeetEnemy(string id) => Meet(enemies, id);
 
+        /// <summary>Whether the statistics show this kind of a common enemy: the player has weakened it.</summary>
+        /// <param name="variant">Null for the plain one.</param>
+        public bool HasDiscovered(EnemyData enemy, VariantData variant) => Statistics.WeakenedOf(enemy, variant) > 0;
+
+        /// <summary>Whether the statistics show a boss: it is enough to have seen it. Files from before version 6 only say which ones were weakened.</summary>
+        public bool HasDiscoveredBoss(EnemyData boss) => bosses.Contains(boss.id) || Statistics.WeakenedOf(boss) > 0;
+
         private static bool Meet(List<string> known, string id)
         {
             if (known.Contains(id))

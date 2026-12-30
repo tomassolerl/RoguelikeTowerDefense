@@ -4844,4 +4844,36 @@ internal static class Tests
         Equal("9 1 3 4 False", $"{read.ExperienceOf("basic_cat")} {read.Wins} {read.Record} {read.Statistics.Runs} {read.MeetBoss("mop")}", "what it had");
         Equal("False True True", $"{read.MeetEnemy("mouse")} {read.MeetEnemy("bird")} {read.MeetEnemy("duck")}", "enemies to announce");
     }
+
+    public static void TheStatisticsOnlyShowWhatIsDiscovered()
+    {
+        GameData data = Program.LoadGame();
+        EnemyData mouse = data.Enemy("mouse"), duck = data.Enemy("duck");
+        VariantData tough = data.variants.First(v => v.id == "tough");
+        var fresh = new Progress();
+        True(data.CommonEnemies().All(e => data.VariantsOf(e).Append(null).All(v => !fresh.HasDiscovered(e, v))), "a new player knows an enemy");
+        True(data.Bosses().All(b => !fresh.HasDiscoveredBoss(b)), "a new player knows a boss");
+
+        // Seeing a common enemy is not enough, but seeing a boss is. Each kind goes on its own.
+        fresh.MeetEnemy("mouse");
+        fresh.MeetBoss("mop");
+        True(!fresh.HasDiscovered(mouse, null), "it was only seen");
+        Equal("mop", string.Join(" ", data.Bosses().Where(fresh.HasDiscoveredBoss).Select(b => b.id)), "bosses");
+        fresh.Statistics.AddWeakened(new Enemy(new Spawn(mouse, tough, data.phases[0].waves[0], data.phases[0], 0), new Point(0, 0)));
+        True(fresh.HasDiscovered(mouse, tough) && !fresh.HasDiscovered(mouse, null) && !fresh.HasDiscovered(duck, tough), "kinds");
+        Progress read = Progress.FromFile(fresh.ToFile(), data);
+        True(read.HasDiscovered(mouse, tough) && read.HasDiscoveredBoss(data.Enemy("mop")), "after saving");
+
+        // What the player already had: before version 6, only the bosses that were weakened are known.
+        foreach (int version in new[] { 5, 6 })
+        {
+            Progress older = Progress.FromFile(new ProgressFile
+            {
+                version = version, troops = new TroopProgress[0], bosses = version < 6 ? null : new[] { "wolf" },
+                statistics = new StatisticsFile { weakened = new[] { new Tally { id = "mouse", count = 5 }, new Tally { id = "robot_vacuum", count = 1 } } }
+            }, data);
+            True(older.HasDiscovered(mouse, null) && !older.HasDiscovered(mouse, tough), "enemies of version " + version);
+            Equal(version < 6 ? "robot_vacuum" : "robot_vacuum wolf", string.Join(" ", data.Bosses().Where(older.HasDiscoveredBoss).Select(b => b.id)), "bosses of version " + version);
+        }
+    }
 }

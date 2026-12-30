@@ -870,6 +870,10 @@
       "value": "Times bought"
     },
     {
+      "key": "estadisticas.por_descubrir",
+      "value": "Undiscovered"
+    },
+    {
       "key": "estadisticas.debilitado",
       "value": "Times weakened"
     },
