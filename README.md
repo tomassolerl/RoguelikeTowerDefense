@@ -4,9 +4,9 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 ## Resumen del desarrollo
 
-El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 4 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
+El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 7 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.5.0, que ya está en `main`. La 0.6.0 está en curso: su contenido está en [lo que viene](#lo-que-viene).
+**Situación a 30/12/2026:** la última versión terminada es la 0.6.0, que ya está en `main`. La 0.6.5 está en curso: su contenido está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -17,11 +17,12 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.4.0](#040-mapas-al-azar-seed-y-equilibrio) | Mapas al azar, seed, equilibrio, escenarios e interfaz nuevos | [7](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/7), [8](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/8) y [9](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/9) | 78 | En `main`, 30/12/2026 |
 | [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) | Gatos que se distraen y obstáculos que se mueven | [10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10) | 85 | En `main`, 30/12/2026 |
 | [0.5.0](#050-modo-infinito-colección-y-costes-por-rama) | Modo infinito, colección de gatos y costes por rama | [12](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/12), [13](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/13), [14](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/14) y [15](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/15) | 101 | En `main`, 30/12/2026 |
+| [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo) | Gatos Bolos, Músico y Puntero Láser, tienda nueva y desbloqueo de gatos | [16](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/16), [17](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/17), [18](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/18) y [19](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/19) | 118 | En `main`, 30/12/2026 |
 
 ### Qué tiene el juego hoy
 
 - **Partida:** Casa, Calle, Parque y Campo. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
-- **Gatos:** básico, lanza piedras, enfermo y flotador. Cada uno admite hasta 5 mejoras. Los tres primeros tienen 3 ramas; el flotador, una.
+- **Gatos:** básico, lanza piedras, enfermo y flotador desde el principio. Bolos, Músico y Puntero Láser se encuentran jugando. Cada uno admite hasta 5 mejoras y tiene 3 ramas, salvo el flotador, que tiene una.
 - **Enemigos:** ratón, pájaro y robot aspirador, que es el jefe de las 4 fases. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
 - **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre. La colección reúne los gatos y sus ramas.
 - **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
@@ -41,13 +42,14 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | Jefe que llega a la meta | — | Se pierde la partida al momento |
 | Daño de Caza y Bombardeo | 15 y 10 | 100 y 150, provisionales |
 | Presas escapadas en el modo infinito | — | Cada enemigo que llega suma 5 |
+| Gatos que alcanzan a los pájaros altos | — | Lanza piedras y Puntero Láser |
 | Desniveles del mapa | Sí | Fuera, de momento |
 
 Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este documento cuenta cómo se llegó hasta ellas.
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras) y [oleadas](#ajustar-las-oleadas)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -344,9 +346,57 @@ Con estos valores, ninguna partida simulada pasó de la oleada 28, así que no s
 
 **Comprobado:** 101 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás dio por buenas la colección y los botones amarillos, jugó unas 16 oleadas de la primera versión del modo infinito y pidió cerrar la 0.5.0 el 30/12/2026. Queda por comprobar en el editor si el juego va fluido en las oleadas altas: en las simulaciones llega a haber más de 900 enemigos a la vez.
 
+### 0.6.0: tres gatos nuevos, tienda y desbloqueo
+
+[PR 16](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/16), [PR 17](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/17), [PR 18](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/18) y [PR 19](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/19), 30/12/2026.
+
+**Los gatos (PR 17 y PR 19).** Las cifras y las mejoras las propuso Claude y las aprobó Tomás. La tabla completa está en «Gatos nuevos», en [CLAUDE.md](CLAUDE.md).
+
+| Gato | Se encuentra en | Precio | Qué hace | Habilidad |
+|---|---|---|---|---|
+| Bolos | Calle | 130 | Lanza una bola que rueda por el camino, en contra de los enemigos, y golpea a todos hasta frenarse. Solo se coloca pegado al camino | «Pleno»: una bola recorre todo el camino |
+| Puntero Láser | Parque | 140 | Su daño sube mientras no cambia de objetivo | «Punto rojo»: el enemigo más adelantado retrocede |
+| Músico | Parque | 120 | No ataca: los gatos a su alcance atacan más rápido | «Concierto»: despierta a todos y les da más ritmo un rato |
+
+Cada mejora tiene su dibujo, hecho por Claude a partir de los diseños de Tomás:
+
+![Aspecto de los tres gatos y de cada mejora](Design/Gatos/mejoras-0.6.0.png)
+
+**Desbloqueo (PR 17).** Al entrar en una zona con gatos por encontrar hay 1 posibilidad entre 50 de que aparezca uno, y en la entrada 31 sale seguro. La cuenta es de cada zona y vuelve a empezar con cada gato. Con una seed introducida no se desbloquea nada ni suma la cuenta.
+
+**Tienda, candados y aviso (PR 18)**
+
+- La tienda ocupa todo el ancho y tiene sitio para 10 gatos.
+- Seis candados anuncian los que faltan, en la tienda y en la colección. «Por desbloquear» son los que ya se pueden encontrar; «Próximamente», los que aún no están en el juego.
+- El aviso «¡Nuevo gato!» pausa la partida y se cierra con un clic. El candado deja paso a la tarjeta, y el gato se puede comprar ya en esa partida.
+
+![Aviso de gato nuevo y tienda después de cerrarlo](Design/Historia/0.6.0-tienda-y-aviso.jpg)
+
+**Progreso guardado.** Pasa a la versión 4, que añade los gatos encontrados y las entradas en cada zona. Las versiones anteriores se convierten sin perder nada.
+
+**Equilibrio.** Son 100 partidas simuladas de cada tipo, con todas las mejoras abiertas. En cada gato, el rango va de su peor rama a la mejor.
+
+| Equipo | Gana colocando bien | Gana sin fijarse |
+|---|---|---|
+| Los cuatro gatos de antes | 68 % | 29 % |
+| Con Bolos | 85 a 94 % | 30 a 38 % |
+| Con Puntero Láser | 63 a 86 % | 35 a 59 % |
+| Con Músico | 85 a 91 % | 26 a 44 % |
+| Los siete a la vez | 61 % | 16 % |
+
+Con los siete, el dinero se reparte demasiado. La primera rama de cada gato nuevo pide entre 36 y 50 partidas. Queda por revisar jugando que los gatos de antes tardan más en ganar experiencia si se usan más tipos: con Bolos, el básico pasa de unas 43 a unas 72 partidas.
+
+**Cambios durante el desarrollo**
+
+- El gato enfermo, su mancha y «Bilis» ya no alcanzan a los pájaros altos. De los gatos de antes, solo los alcanza el lanza piedras, por decisión de Tomás.
+- Tomás pidió que la experiencia del Músico no tuviera picos. Gana la media de lo que ganan los gatos a los que ayuda, en lugar del 80, 50 o 15 % según cuántos fueran.
+
+**Para desarrollar (PR 18).** Botones nuevos, «Encontrar un gato» y «Perder los gatos». Todos los amarillos pasan a la izquierda, porque la tienda los taparía.
+
+**Comprobado:** 118 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la probó en el editor, la dio por buena y pidió cerrarla el 30/12/2026.
+
 ### Lo que viene
 
-- **0.6.0:** gatos Bolos, Músico y Puntero Láser, una tienda a todo el ancho con candados, el desbloqueo de gatos y el aviso de gato nuevo.
 - **0.6.5:** gatos Surfista, Cometa y OVNI, y las ramas B y C del flotador.
 - **0.7.0:** enemigos y jefes nuevos, y una pestaña de estadísticas.
 - **Sin versión asignada:** tutorial, animaciones y sonido.

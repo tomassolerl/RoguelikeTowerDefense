@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1 y la 0.5.0 están terminadas y en `main`. La 0.6.0 está en curso desde el 30/12/2026: su contenido y el de la 0.6.5 están en «Gatos nuevos». Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0 y la 0.6.0 están terminadas y en `main`. La 0.6.5 está en curso desde el 30/12/2026: su contenido está en «Gatos nuevos». Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
