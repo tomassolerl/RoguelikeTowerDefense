@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0 y la 0.4.1 están terminadas y en `main`. En curso, la 0.5.0: costes por rama, colección y modo libre. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1 y la 0.5.0 están terminadas y en `main`. Tomás dirá qué lleva la 0.6.0; hasta entonces no se empieza. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -49,7 +49,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
 - La dificultad de una fase arranca donde terminó la anterior.
 - Hay una animación al inicio y otra en cada cambio de fase.
-- Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». El modo libre queda para la 0.5.0 y los desniveles de §2.1, fuera de momento. Decidido por Tomás el 29/12/2026.
+- Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». Los desniveles de §2.1 quedan fuera, de momento. Decidido por Tomás el 29/12/2026.
 
 ### Dificultad (decidida por Tomás el 29/12/2026)
 
@@ -137,7 +137,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Valores provisionales, en `endless`, en `balance.json`: 40 enemigos en la oleada 1 y 5 más en cada una; cada 5 oleadas, el total se multiplica por 1,5 y el tiempo entre enemigos, por 0,6; la vida sube un 13 % por oleada, y empieza en algo más de un tercio de la última del Campo; los jefes tienen el doble de vida que les daría la oleada, y cada una paga 2000 Felipesos, para poder colocar más gatos.
 - Provisional: los gatos se duermen en rachas de 2 o 3 momentos, con 3 a 8 segundos entre ellos y 1 o 2 gatos en cada uno. Después descansan de 60 a 120 segundos. Cada 10 oleadas, las rachas tienen un momento más. Solo cuenta el tiempo de oleada.
 - Provisional: los obstáculos se mueven solo en las oleadas 3 y 7, como en una fase.
-- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 19, a los 15 minutos a velocidad lenta, y uno de cada diez pasa de la 23. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 16; colocando sin fijarse, antes de la 10. Con el equipo con el que lo probó Tomás, 11 gatos al máximo comprados con el botón de dinero y ninguno más, los primeros escapan hacia la 16 y se pierde hacia la 17.
+- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 19, a los 15 minutos a velocidad lenta, y uno de cada diez pasa de la 23. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 16; colocando sin fijarse, antes de la 10. Con el equipo con el que lo probó Tomás, 11 gatos al máximo comprados con el botón de dinero y ninguno más, los primeros escapan hacia la 16 y se pierde hacia la 17. Ninguna partida pasó de la 28, así que no se llega a los jefes cada 5 oleadas; Tomás lo dejó así de momento el 30/12/2026, para revisarlo más adelante.
 
 ### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
 
@@ -239,6 +239,8 @@ Música ambiental relajada. Los efectos serán caseros, de stock o a medida.
 | 0.4.0 | Motor de mapas procedurales y restricciones por dificultad | 6 semanas |
 | **0.4.1** | Gatos que se distraen y obstáculos que se mueven. Añadida por Tomás el 30/12/2026 | Sin definir |
 | **0.5.0** | Coste de cada rama según su fuerza, colección de gatos y modo libre. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.6.0** | Por decidir | Sin definir |
+| **0.7.0** | Enemigos y jefes nuevos, y pestaña de estadísticas. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: PC. Móviles y Switch son una posibilidad futura, sin versión asignada (§2.2).
 

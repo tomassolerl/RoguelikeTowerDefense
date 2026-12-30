@@ -4,9 +4,9 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 ## Resumen del desarrollo
 
-El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 4 tipos de gato con mejoras, progreso que se conserva entre partidas y mapas distintos cada vez.
+El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 4 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 30/12/2026:** la última versión terminada es la 0.4.1, que ya está en `main`. La 0.5.0 está en curso: costes por rama, colección de gatos y modo libre.
+**Situación a 30/12/2026:** la última versión terminada es la 0.5.0, que ya está en `main`. El contenido de la 0.6.0 está por decidir.
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -16,14 +16,15 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.3.0](#030-mejoras-e-interfaces) | Mejoras por ramas, experiencia guardada, menús y escena editable | [5](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/5) y [6](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/6) | 58 | En `main`, 29/12/2026 |
 | [0.4.0](#040-mapas-al-azar-seed-y-equilibrio) | Mapas al azar, seed, equilibrio, escenarios e interfaz nuevos | [7](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/7), [8](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/8) y [9](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/9) | 78 | En `main`, 30/12/2026 |
 | [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) | Gatos que se distraen y obstáculos que se mueven | [10](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/10) | 85 | En `main`, 30/12/2026 |
-| [0.5.0](#lo-que-viene) | Costes por rama, colección y modo libre | — | — | En curso |
+| [0.5.0](#050-modo-infinito-colección-y-costes-por-rama) | Modo infinito, colección de gatos y costes por rama | [12](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/12), [13](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/13), [14](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/14) y [15](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/15) | 101 | En `main`, 30/12/2026 |
 
 ### Qué tiene el juego hoy
 
 - **Partida:** Casa, Calle, Parque y Campo. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
 - **Gatos:** básico, lanza piedras, enfermo y flotador. Cada uno admite hasta 5 mejoras. Los tres primeros tienen 3 ramas; el flotador, una.
 - **Enemigos:** ratón, pájaro y robot aspirador, que es el jefe de las 4 fases. Los ratones y los pájaros tienen variantes resistentes y rápidas, y hay pájaros que vuelan alto.
-- **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre.
+- **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre. La colección reúne los gatos y sus ramas.
+- **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
 - **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed permite repetirlos.
 - **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
 - **Idiomas:** español de España e inglés, con cambio sin reiniciar.
@@ -39,13 +40,14 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | Experiencia por rama | De 11⁵ a 14⁵ puntos | La que pida entre 30 y 50 partidas |
 | Jefe que llega a la meta | — | Se pierde la partida al momento |
 | Daño de Caza y Bombardeo | 15 y 10 | 100 y 150, provisionales |
+| Presas escapadas en el modo infinito | — | Cada enemigo que llega suma 5 |
 | Desniveles del mapa | Sí | Fuera, de momento |
 
 Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este documento cuenta cómo se llegó hasta ellas.
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras) y [oleadas](#ajustar-las-oleadas)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -279,11 +281,75 @@ Colocando sin fijarse, se gana el 30 % con y sin distracciones. La primera victo
 
 **Comprobado:** 85 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás la probó en el editor y la dio por buena el 30/12/2026. El reparto de oleadas con distracciones sigue siendo provisional.
 
+### 0.5.0: modo infinito, colección y costes por rama
+
+[PR 12](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/12), [PR 13](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/13), [PR 14](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/14) y [PR 15](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/15), 30/12/2026.
+
+**Colección (PR 12).** Sustituye al botón «Mejoras» del menú principal y del de pausa. Muestra una tarjeta por gato, y cada una abre sus ramas. Seis huecos con una silueta y un candado anuncian los gatos que faltan. En una partida, las ramas se siguen abriendo desde el propio gato.
+
+![Colección, con 4 gatos y 6 huecos con candado](Design/Historia/0.5.0-coleccion.jpg)
+
+**Coste en experiencia de cada rama (PR 12).** Las ramas más fuertes en las simulaciones cuestan más y las más flojas, menos. Las mejoras 1 y 2 y el flotador no cambian, y lo ya canjeado se conserva.
+
+| Rama | Mejora 3 | Mejora 4 | Mejora 5 |
+|---|---|---|---|
+| Básico A | 7100 | 45.400 | 260.000 |
+| Básico B | 6035 | 38.590 | 221.000 |
+| Básico C | 7810 | 49.940 | 286.000 |
+| Lanza piedras A | 6545 | 48.600 | 279.000 |
+| Lanza piedras B | 7527 | 55.890 | 320.850 |
+| Lanza piedras C | 5236 | 38.880 | 223.200 |
+| Enfermo A | 1322 | 7475 | 55.200 |
+| Enfermo B | 1150 | 6500 | 48.000 |
+| Enfermo C | 978 | 5525 | 40.800 |
+
+**Modo infinito (PR 14 y PR 15)**
+
+- Al ganar la fase 4, el jugador puede seguir en el Campo de noche. Recupera lo gastado en gatos, conserva las presas escapadas y empieza en pausa.
+- No hay tope de enemigos: cada oleada trae más y con más vida, y cada 5 hay un salto claro que se mantiene.
+- Cada enemigo que llega a la comida suma 5 escapados en vez de 1. El límite sigue en 100.
+- Sale un jefe cada 10 oleadas hasta la 50 y cada 5 desde ahí, al azar entre los de todas las fases. Hoy solo existe el robot aspirador.
+- Los gatos se duermen a rachas, con descansos de 1 a 2 minutos. Pueden llegar a estar dormidos a la vez el 75 %.
+- No da experiencia.
+- El récord es la oleada en la que se pierde. Se ve en el menú principal y al perder. Las partidas con seed no cuentan, y salir sin perder tampoco lo guarda.
+
+![Campo de noche](Design/Historia/0.5.0-campo-de-noche.jpg)
+
+| Valor provisional | Modo infinito |
+|---|---|
+| Enemigos | 40 en la oleada 1 y 5 más en cada una; cada 5 oleadas, el total × 1,5 |
+| Tiempo entre enemigos | 0,45 s al empezar; baja un 2 % por oleada y un 40 % en cada salto |
+| Vida | Sube un 13 % por oleada |
+| Felipesos por oleada | 2000 |
+
+**Progreso guardado.** Pasa a la versión 3, que añade las victorias y el récord. Las versiones anteriores se convierten sin perder nada. Las victorias todavía no se muestran.
+
+**Equilibrio.** Son 100 partidas simuladas de cada tipo, a velocidad lenta. Las tres primeras filas cuentan solo las que ganan la fase 4.
+
+| Forma de jugar | Llegan | La mitad pierde antes de la oleada | Uno de cada diez pasa de la |
+|---|---|---|---|
+| Coloca bien | 65 | 19 | 23 |
+| Coloca bien y tarda 15 segundos en mover a los dormidos | 47 | 16 | 21 |
+| Coloca sin fijarse | 29 | 10 | 14 |
+| Empieza con 11 gatos al máximo y no compra más | 100 | 17 | 20 |
+
+Con estos valores, ninguna partida simulada pasó de la oleada 28, así que no se llega a la 50, desde la que los jefes salen cada 5. Tomás lo dejó así de momento, para revisarlo más adelante.
+
+**Cambios durante el desarrollo**
+
+- Tomás subió un 15 % la mejora 3 del enfermo y bajó un 15 % la del lanza piedras, en todas sus ramas.
+- La primera versión del modo infinito era mucho más suave: 5 enemigos más por oleada, sin saltos, con un 5,5 % más de vida. Tomás jugó unas 16 oleadas con 11 gatos al máximo sin dificultad, y pidió los saltos y los 5 escapados por enemigo. En las simulaciones, la oleada en la que pierde la mitad bajó de la 42 a la 19.
+
+**Para desarrollar (PR 13 y PR 15).** Todo lo que es solo de desarrollo se ve de amarillo chillón, a petición de Tomás. Botón nuevo, «Borrar récord».
+
+**Comprobado:** 101 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Tomás dio por buenas la colección y los botones amarillos, jugó unas 16 oleadas de la primera versión del modo infinito y pidió cerrar la 0.5.0 el 30/12/2026. Queda por comprobar en el editor si el juego va fluido en las oleadas altas: en las simulaciones llega a haber más de 900 enemigos a la vez.
+
 ### Lo que viene
 
-- **0.5.0, en curso:** coste de cada rama según su fuerza, colección de gatos y modo libre, con oleadas infinitas en el Campo de noche.
+- **0.6.0:** por decidir.
+- **0.7.0:** enemigos y jefes nuevos, y una pestaña de estadísticas.
 - **Sin versión asignada:** tutorial, animaciones y sonido.
-- **Por diseñar:** más gatos, enemigos y jefes, y las ramas B y C del flotador.
+- **Por diseñar, sin versión asignada:** los 6 gatos que faltan, y las ramas B y C del flotador.
 
 Los puntos abiertos están en «Pendiente de decidir», en [CLAUDE.md](CLAUDE.md).
 
@@ -307,7 +373,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 
 ### Botones de desarrollo
 
-Abajo a la derecha hay siete botones para probar el juego: dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, saltar de fase y sumar 10000 Felipesos.
+Abajo a la derecha hay siete botones para probar el juego: dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, saltar de fase y sumar 10000 Felipesos. En el menú principal, «Borrar récord» quita el récord guardado.
 
 Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 
