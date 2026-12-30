@@ -107,7 +107,7 @@
     },
     {
       "key": "hud.mover_obstaculo",
-      "value": "Puedes mover un obstáculo: arrástralo"
+      "value": "Arrastra un obstáculo a una casilla de al lado"
     },
     {
       "key": "dormido.titulo",
@@ -120,6 +120,22 @@
     {
       "key": "dormido.entendido",
       "value": "Entendido"
+    },
+    {
+      "key": "obstaculo.titulo",
+      "value": "Puedes mover un obstáculo"
+    },
+    {
+      "key": "obstaculo.detalle",
+      "value": "Arrastra uno a una casilla libre de las que lo rodean.\nEl camino no cambia."
+    },
+    {
+      "key": "obstaculo.mover",
+      "value": "Mover uno"
+    },
+    {
+      "key": "obstaculo.omitir",
+      "value": "Omitir"
     },
     {
       "key": "velocidad.parado",

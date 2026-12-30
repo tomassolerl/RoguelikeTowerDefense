@@ -42,7 +42,7 @@ internal static class Bots
         public bool NoDistractions;
         /// <summary>Seconds that it takes to move a distracted cat.</summary>
         public float Reaction = 3;
-        /// <summary>Whether it moves the prop that hides most road from its cats, whenever it can.</summary>
+        /// <summary>Whether it moves the prop that lets its cats see most road, whenever it can.</summary>
         public bool MovesProps;
         /// <summary>If set, it spends its experience on whole branches, in this order.</summary>
         public string UnlockOrder;
@@ -455,25 +455,35 @@ internal static class Bots
          orderby covered descending
          select cell).Take(count).ToList();
 
-    /// <summary>Takes the prop that hides most road from the cats to the free cell farthest from the road.</summary>
+    /// <summary>Moves the prop to the cell around it that lets its cats see most road, unless none improves it.</summary>
     private static void MoveProp(GameData data, GameSession session)
     {
         PhaseMap map = session.Map;
-        int Seen(PhaseMap on) => session.Troops.Sum(t => session.Route.Cells.Count(c =>
+        // Without the weights of the difficulty, which would be worked out for each map.
+        var run = new RunData { gridWidth = data.run.gridWidth, gridHeight = data.run.gridHeight, propRadius = data.run.propRadius };
+        int Seen(int moved, Cell to)
         {
-            var to = new Point(c.x, c.y);
-            return t.Position.DistanceTo(to) <= session.RangeOf(t.Data) && on.CanSee(t.Position, to);
-        }));
-        int worst = Enumerable.Range(0, map.Props.Count).OrderByDescending(i =>
-            Seen(new PhaseMap(data.run, map.Route, map.Water, map.Props.Where((_, other) => other != i).ToArray()))).First();
-        var cells = (from x in Enumerable.Range(0, data.run.gridWidth)
-                     from y in Enumerable.Range(0, data.run.gridHeight)
-                     let cell = new Cell(x, y)
-                     where session.CanPlaceProp(cell)
-                     orderby map.Route.Cells.Min(c => new Point(x, y).DistanceTo(new Point(c.x, c.y))) descending
-                     select cell).ToList();
-        if (cells.Count > 0)
-            session.MoveProp(worst, cells[0]);
+            var with = new PhaseMap(run, map.Route, map.Water, map.Props.Select((p, i) => i == moved ? new PropData { id = p.id, cell = to } : p).ToArray());
+            return session.Troops.Sum(t => map.Route.Cells.Count(c =>
+            {
+                var road = new Point(c.x, c.y);
+                return t.Position.DistanceTo(road) <= session.RangeOf(t.Data) && with.CanSee(t.Position, road);
+            }));
+        }
+        int best = Seen(-1, default), prop = -1;
+        Cell place = default;
+        for (int i = 0; i < map.Props.Count; i++)
+            foreach (Cell cell in session.PlacesForProp(i))
+            {
+                int seen = Seen(i, cell);
+                if (seen <= best)
+                    continue;
+                (best, prop, place) = (seen, i, cell);
+            }
+        if (prop >= 0)
+            session.MoveProp(prop, place);
+        else
+            session.SkipPropMove();
     }
 
     /// <summary>Buys one troop. Returns false when it cannot.</summary>

@@ -593,6 +593,7 @@ MonoBehaviour:
   movable: {r: 1, g: 0.85, b: 0.4, a: 1}
   movableGrowth: 0.1
   movableBeats: 1
+  propPlace: {r: 0.35, g: 0.85, b: 0.45, a: 0.55}
   splashTime: 0.2
   bombTime: 0.35
 --- !u!4 &453437682

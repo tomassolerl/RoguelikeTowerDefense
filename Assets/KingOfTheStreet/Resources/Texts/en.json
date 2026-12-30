@@ -107,7 +107,7 @@
     },
     {
       "key": "hud.mover_obstaculo",
-      "value": "You can move one obstacle: drag it"
+      "value": "Drag an obstacle to a cell next to it"
     },
     {
       "key": "dormido.titulo",
@@ -120,6 +120,22 @@
     {
       "key": "dormido.entendido",
       "value": "Got it"
+    },
+    {
+      "key": "obstaculo.titulo",
+      "value": "You can move one obstacle"
+    },
+    {
+      "key": "obstaculo.detalle",
+      "value": "Drag one to a free cell around it.\nThe road does not change."
+    },
+    {
+      "key": "obstaculo.mover",
+      "value": "Move one"
+    },
+    {
+      "key": "obstaculo.omitir",
+      "value": "Skip"
     },
     {
       "key": "velocidad.parado",

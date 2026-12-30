@@ -83,7 +83,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 - De vez en cuando, al azar, un gato se distrae y deja de atacar hasta que el jugador lo arrastra a otra casilla libre donde quepa, la que sea. También se puede mover en mitad de una oleada. Los demás gatos no se pueden mover.
 - El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído. Decidido por Tomás el 30/12/2026.
-- El primero de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola en lento. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
+- El primero de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola a la velocidad que tenía antes. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
 - Pasa en 1 a 6 oleadas por fase, y más en cada fase. A la vez pueden estar distraídos 1 gato en la Casa y la Calle, 2 en el Parque y 3 en el Campo. En el modo libre, cada vez más según el tiempo o la puntuación.
 - Provisional: Casa de 1 a 2 oleadas, Calle de 2 a 3, Parque de 3 a 5 y Campo de 4 a 6. Nunca en la primera oleada de la fase, y siempre cuando ha salido entre el 10 y el 70 % de los enemigos.
 - Provisional: moverlo es gratis y no reinicia su habilidad activa, que mientras tanto no se puede usar. Al terminar la oleada sigue distraído. Un gato sin otra casilla donde quepa no se distrae.
@@ -92,8 +92,9 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 ### Obstáculos que se mueven (0.4.1, decidido por Tomás el 29/12/2026)
 
-- El jugador puede mover un obstáculo en la oleada 3 de cada fase y otro en la 7. El camino no cambia bajo ningún concepto, de momento.
-- Provisional: se puede desde la cuenta atrás de esa oleada hasta que termina, es gratis, y lo que no se usa se pierde. Va a cualquier casilla de tierra libre, no al agua ni al camino.
+- El jugador puede mover un obstáculo en la oleada 3 de cada fase y otro en la 7, a una casilla de al lado: las 8 de alrededor, diagonales incluidas. El camino no cambia bajo ningún concepto, de momento.
+- Al empezar la cuenta atrás de esas oleadas, la partida se pone en pausa y un aviso ofrece moverlo u omitirlo. Sale en las dos oleadas de todas las fases, salvo si ningún obstáculo tiene sitio. Al moverlo u omitirlo, la partida sigue sola a la velocidad que tenía antes. Decidido por Tomás el 30/12/2026.
+- Provisional: es gratis y solo va a tierra libre, no al agua ni al camino. Si el jugador reanuda con el botón de velocidad sin haberlo omitido, puede moverlo hasta que termine la oleada; después se pierde.
 - En las simulaciones apenas cambia las victorias.
 
 ### Seed de la partida (decidida por Tomás el 29/12/2026)

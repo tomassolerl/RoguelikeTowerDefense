@@ -70,6 +70,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float movableGrowth = 0.1f;
         [Tooltip("Beats per second.")]
         [SerializeField] private float movableBeats = 1f;
+        [Tooltip("Paints the cells where the one that is dragged can go.")]
+        [SerializeField] private Color propPlace = Color.white;
 
         [Header("Seconds")]
         [SerializeField] private float splashTime = 0.2f;
@@ -81,6 +83,7 @@ namespace KingOfTheStreet.Game
         private readonly Dictionary<Stain, SpriteRenderer> stains = new Dictionary<Stain, SpriteRenderer>();
         /// <summary>In the order of the map, with the size of each one.</summary>
         private readonly List<(SpriteRenderer view, Vector3 size)> props = new List<(SpriteRenderer, Vector3)>();
+        private readonly List<SpriteRenderer> propPlaces = new List<SpriteRenderer>();
         private readonly List<SpriteRenderer> hidden = new List<SpriteRenderer>();
         private readonly HashSet<object> seen = new HashSet<object>();
         private readonly List<object> gone = new List<object>();
@@ -128,6 +131,7 @@ namespace KingOfTheStreet.Game
             projectiles.Clear();
             stains.Clear();
             props.Clear();
+            propPlaces.Clear();
             hidden.Clear();
             foodBowl.enabled = false;
             ground.enabled = false;
@@ -187,6 +191,21 @@ namespace KingOfTheStreet.Game
             view.transform.localScale = size;
             view.color = fits ? Color.white : forbidden;
             view.sortingOrder = HighFlyerOrder;
+
+            List<Cell> places = session.PlacesForProp(index);
+            for (int i = 0; i < places.Count; i++)
+            {
+                if (i == propPlaces.Count)
+                {
+                    // The same square that paints the road, as large as a cell.
+                    SpriteRenderer square = Instantiate(hiddenRoad, map);
+                    square.transform.localScale = Vector3.one * 0.94f;
+                    square.color = propPlace;
+                    propPlaces.Add(square);
+                }
+                propPlaces[i].enabled = true;
+                propPlaces[i].transform.localPosition = new Vector3(places[i].x, places[i].y);
+            }
         }
 
         /// <summary>Shows where an ability would land. Call it after <see cref="Refresh"/>.</summary>
@@ -346,6 +365,8 @@ namespace KingOfTheStreet.Game
         // The ones that the player can move beat, so that they are noticed.
         private void RefreshProps()
         {
+            foreach (SpriteRenderer square in propPlaces)
+                square.enabled = false;
             float beat = session.CanMoveProps ? (1f - Mathf.Cos(Time.time * movableBeats * 2f * Mathf.PI)) / 2f : 0f;
             for (int i = 0; i < props.Count; i++)
             {

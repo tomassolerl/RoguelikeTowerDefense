@@ -10,7 +10,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 |---|---|
 | Arrastrar con el clic izquierdo | Colocar un gato desde la tienda |
 | Arrastrar un gato dormido | Moverlo a otra casilla, para que se despierte y vuelva a atacar |
-| Arrastrar un obstáculo | Moverlo, en las oleadas 3 y 7 de cada fase. Late mientras se puede |
+| Arrastrar un obstáculo | Moverlo a una casilla de al lado, en las oleadas 3 y 7 de cada fase. Late mientras se puede, y las casillas donde cabe se pintan de verde |
 | Clic derecho | Cancelar el arrastre |
 | Clic en un gato | Abrir su panel: valores, mejoras, venta y habilidad activa. También se ve su alcance. En rojo, el camino que le tapa la decoración |
 | U o botón de mejoras | Árbol de mejoras del gato elegido |

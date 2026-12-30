@@ -51,7 +51,11 @@ namespace KingOfTheStreet.Game
         /// <summary>Whether this run has already explained what a distracted troop is. It does it only once.</summary>
         private bool explainedDistraction;
         /// <summary>Whether the run is stopped until the player moves the first distracted troop.</summary>
-        private bool waitsForMove;
+        private bool waitsForTroop;
+        /// <summary>Whether the run is stopped until the player moves a prop, or chooses not to.</summary>
+        private bool waitsForProp;
+        /// <summary>The speed that the run had before it stopped to wait for the player.</summary>
+        private int speedBefore;
 
         private void Awake()
         {
@@ -121,8 +125,8 @@ namespace KingOfTheStreet.Game
             devTools.Refresh(session);
             if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
-            if (waitsForMove && !IsAnyDistracted())
-                SetSpeed("velocidad.lento");
+            if ((waitsForTroop || waitsForProp) && !(waitsForTroop && IsAnyDistracted()) && !(waitsForProp && session.CanMoveProps))
+                SetSpeed(speedBefore);
         }
 
         private bool IsAtMilestone => session.IsOver || session.State == SessionState.PhaseCleared;
@@ -212,7 +216,7 @@ namespace KingOfTheStreet.Game
                 return;
             }
 
-            bool fits = !overInterface && (troop != null ? session.CanPlace(troop.Type, cell) : session.CanPlaceProp(cell));
+            bool fits = !overInterface && (troop != null ? session.CanPlace(troop.Type, cell) : session.CanPlaceProp(movedProp, cell));
             if (pointer.press.isPressed)
             {
                 leftItsCell |= !cell.Equals(troop != null ? troop.Cell : session.Map.Props[movedProp].cell);
@@ -324,16 +328,22 @@ namespace KingOfTheStreet.Game
             dragged = troop;
         }
 
-        public void ChangeSpeed()
+        public void ChangeSpeed() => SetSpeed((speed + 1) % Speeds.Length);
+
+        private void SetSpeed(int index)
         {
-            speed = (speed + 1) % Speeds.Length;
-            waitsForMove = false;
+            speed = index;
+            waitsForTroop = false;
+            waitsForProp = false;
         }
 
-        private void SetSpeed(string code)
+        /// <summary>Stops the run until the player does something. Then it goes on at the speed that it had.</summary>
+        private void StopToWait()
         {
-            speed = Array.FindIndex(Speeds, s => s.code == code);
-            waitsForMove = false;
+            StopActions();
+            if (!waitsForTroop && !waitsForProp)
+                speedBefore = speed;
+            speed = Array.FindIndex(Speeds, s => s.scale == 0f);
         }
 
         private void OnTroopDistracted(Troop troop)
@@ -341,10 +351,21 @@ namespace KingOfTheStreet.Game
             if (explainedDistraction)
                 return;
             explainedDistraction = true;
-            StopActions();
-            SetSpeed("velocidad.parado");
-            waitsForMove = true;
+            StopToWait();
+            waitsForTroop = true;
             dialog.Open("dormido.titulo", "dormido.detalle", null, ("dormido.entendido", dialog.Close));
+        }
+
+        // Every time, because the player may not want to.
+        private void OfferPropMove()
+        {
+            StopToWait();
+            waitsForProp = true;
+            dialog.Open("obstaculo.titulo", "obstaculo.detalle", null, ("obstaculo.mover", dialog.Close), ("obstaculo.omitir", () =>
+            {
+                session.SkipPropMove();
+                dialog.Close();
+            }));
         }
 
         private bool IsAnyDistracted()
@@ -365,7 +386,7 @@ namespace KingOfTheStreet.Game
             session.TroopDistracted += OnTroopDistracted;
             session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
-            SetSpeed("velocidad.lento");
+            SetSpeed(0);
             explainedDistraction = false;
             StopActions();
             menu.SetActive(false);
@@ -430,6 +451,8 @@ namespace KingOfTheStreet.Game
         private void OnStateChanged(SessionState state)
         {
             store.Save(progress);
+            if (state == SessionState.Waiting && session.CanMoveProps)
+                OfferPropMove();
             if (state == SessionState.Waiting || state == SessionState.Fighting)
                 return;
 

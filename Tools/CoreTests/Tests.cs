@@ -1554,30 +1554,49 @@ internal static class Tests
         int moved = -1;
         session.PropMoved += i => moved = i;
 
-        True(!session.MoveProp(0, new Cell(5, 10)), "moved in the first wave");
+        True(!session.MoveProp(0, new Cell(5, 7)), "moved in the first wave");
+        session.SkipPropMove();
         RunUntil(session, () => session.WaveIndex == 1);
-        foreach (Cell cell in new[] { new Cell(5, 5), new Cell(9, 6), new Cell(5, 6), new Cell(5, 8), new Cell(1, 1), new Cell(20, 3) })
+        True(session.CanMoveProps, "skipping in another wave counts");
+        foreach (Cell cell in new[] { new Cell(5, 5), new Cell(4, 5), new Cell(5, 6), new Cell(5, 8), new Cell(7, 6), new Cell(3, 7), new Cell(9, 6) })
             True(!session.MoveProp(0, cell), "moved to " + cell);
-        var from = new Point(5, 7);
+        Equal("(4, 6) (4, 7) (5, 7) (6, 6) (6, 7)", string.Join(" ", session.PlacesForProp(0)), "around it, without the road");
+        var from = new Point(5, 8);
         True(!session.Map.CanSee(from, new Point(5, 5)), "it hides nothing");
-        True(session.MoveProp(0, new Cell(5, 10)), "refused");
+        True(session.MoveProp(0, new Cell(6, 7)), "refused");
         Equal(0, moved, "event");
         True(session.Map.CanSee(from, new Point(5, 5)), "it still hides the road");
         True(session.CanPlace(data.Troop("melee"), new Cell(5, 6)), "its old cell is taken");
-        True(!session.CanPlace(data.Troop("melee"), new Cell(5, 10)), "its new cell is free");
-        Equal("(5, 10) (9, 6)", string.Join(" ", session.Map.Props.Select(p => p.cell)), "props");
+        True(!session.CanPlace(data.Troop("melee"), new Cell(6, 7)), "its new cell is free");
+        Equal("(6, 7) (9, 6)", string.Join(" ", session.Map.Props.Select(p => p.cell)), "props");
         Equal(new Cell(5, 6), props[0].cell, "the data changed");
         Equal(road, string.Join(" ", session.Route.Cells), "road");
 
-        True(!session.MoveProp(1, new Cell(9, 10)), "moved two in a wave");
+        True(!session.MoveProp(1, new Cell(9, 7)), "moved two in a wave");
         RunUntil(session, () => session.WaveIndex == 2);
         True(!session.CanMoveProps, "moved in the third wave");
         RunUntil(session, () => session.WaveIndex == 3);
-        True(session.MoveProp(1, new Cell(9, 10)), "refused in the last wave");
+        True(session.CanMoveProps, "not in the last wave");
+        session.SkipPropMove();
+        True(!session.CanMoveProps && !session.MoveProp(1, new Cell(9, 7)), "moved after skipping");
 
         session.SkipPhase();
         True(!session.CanMoveProps, "moved after the phase");
         Equal("3,7", string.Join(",", Program.LoadGame().run.propMoveWaves), "waves of the game");
+    }
+
+    public static void PropsMoveOnlyToFreeLandAroundThem()
+    {
+        GameData data = Small();
+        data.run.propMoveWaves = new[] { 1 };
+        data.phases[0].props = new[] { new PropData { id = "tree", cell = new Cell(0, 0) }, new PropData { id = "tree", cell = new Cell(1, 0) } };
+        data.phases[0].water = new[] { new Area { x = 0, y = 1, width = 3, height = 1 } };
+        var session = new GameSession(data, 1);
+        Equal(0, session.PlacesForProp(0).Count, "water, another prop and the edge");
+        Equal("(2, 0)", string.Join(" ", session.PlacesForProp(1)), "beside it");
+        True(session.CanMoveProps, "one has room");
+        session.PlaceTroop(data.Troop("melee"), new Cell(2, 0));
+        True(!session.CanMoveProps, "nobody has room");
     }
 
     public static void DevelopmentShortcuts()

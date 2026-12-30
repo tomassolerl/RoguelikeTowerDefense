@@ -45,7 +45,7 @@ namespace KingOfTheStreet.Core
         private float spawnTimer;
         private List<Distraction> distractions;
         private int waveSize;
-        /// <summary>The last wave of this phase in which the player moved a prop. Negative if there is none.</summary>
+        /// <summary>The last wave of this phase in which the player moved a prop, or chose not to. Negative if there is none.</summary>
         private int propMoveWave;
 
         /// <param name="seed">The same one gives the same maps and the same enemies, whatever the player does.</param>
@@ -89,9 +89,24 @@ namespace KingOfTheStreet.Core
         public IReadOnlyList<Stain> Stains => stains;
         /// <summary>When cats get distracted in this phase. They come from the seed, and the player is not told in advance.</summary>
         public IReadOnlyList<Distraction> Distractions => distractions;
-        /// <summary>Whether the player may move a prop now. It lasts from the wait for the wave until its end, for one prop.</summary>
-        public bool CanMoveProps => IsPlaying && data.run.propMoveWaves != null && Map.Props.Count > 0 &&
-            propMoveWave != WaveIndex && Array.IndexOf(data.run.propMoveWaves, WaveIndex + 1) >= 0;
+        /// <summary>
+        /// Whether the player may move a prop now, and any has room. It lasts from the wait for the wave until its end, for one prop.
+        /// </summary>
+        public bool CanMoveProps
+        {
+            get
+            {
+                if (!IsPropWave)
+                    return false;
+                for (int i = 0; i < Map.Props.Count; i++)
+                    if (PlacesForProp(i).Count > 0)
+                        return true;
+                return false;
+            }
+        }
+
+        private bool IsPropWave => IsPlaying && data.run.propMoveWaves != null && propMoveWave != WaveIndex &&
+            Array.IndexOf(data.run.propMoveWaves, WaveIndex + 1) >= 0;
         public bool IsOver => State == SessionState.Won || State == SessionState.Lost;
 
         private bool IsPlaying => State == SessionState.Waiting || State == SessionState.Fighting;
@@ -154,14 +169,39 @@ namespace KingOfTheStreet.Core
 
         public bool CanMove(Troop troop) => IsPlaying && troop.IsDistracted && troops.Contains(troop);
 
-        /// <summary>Whether a prop may go there now. The road never changes, so it cannot go on it.</summary>
-        public bool CanPlaceProp(Cell cell) =>
-            CanMoveProps && Map.AllowsProp(cell) && !troops.Exists(t => t.Cell.Equals(cell));
+        /// <summary>
+        /// Where a prop may go now: the free cells of land around it, also diagonally. The road never changes, so it cannot go on it.
+        /// </summary>
+        /// <param name="index">Its place in <see cref="PhaseMap.Props"/>.</param>
+        public List<Cell> PlacesForProp(int index)
+        {
+            var places = new List<Cell>();
+            if (!IsPropWave)
+                return places;
+            Cell from = Map.Props[index].cell;
+            for (int x = from.x - 1; x <= from.x + 1; x++)
+                for (int y = from.y - 1; y <= from.y + 1; y++)
+                {
+                    var cell = new Cell(x, y);
+                    if (Map.AllowsProp(cell) && !troops.Exists(t => t.Cell.Equals(cell)))
+                        places.Add(cell);
+                }
+            return places;
+        }
+
+        public bool CanPlaceProp(int index, Cell cell) => PlacesForProp(index).Contains(cell);
+
+        /// <summary>The player does not want to move a prop in this wave.</summary>
+        public void SkipPropMove()
+        {
+            if (IsPropWave)
+                propMoveWave = WaveIndex;
+        }
 
         /// <param name="index">Its place in <see cref="PhaseMap.Props"/>.</param>
         public bool MoveProp(int index, Cell cell)
         {
-            if (!CanPlaceProp(cell))
+            if (!CanPlaceProp(index, cell))
                 return false;
             Map.MoveProp(index, cell);
             propMoveWave = WaveIndex;
