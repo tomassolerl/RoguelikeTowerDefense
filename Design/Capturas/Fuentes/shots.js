@@ -1,0 +1,11 @@
+// Capturas con rótulo. Cada una: fotograma, centro del rótulo, escala y textos (título, líneas)
+const SH={
+ '1-casa':{t:'house',f:'0150',x:960,y:140,k:.8,es:['¡Defiende tu comida!','Coloca gatos junto al camino y frena a ratones y pájaros'],en:['Defend your food!','Place cats by the path and stop the mice and birds']},
+ '2-calle':{t:'street',f:'0100',x:440,y:700,k:.8,es:['¡Mejora a tus gatos!','5 niveles y 3 ramas distintas','para cada gato'],en:['Upgrade your cats!','5 levels and 3 different branches','for every cat']},
+ '3-parque':{t:'park',f:'0100',x:1010,y:928,k:.86,es:['Cada partida, un mapa nuevo','El camino, el agua y los obstáculos salen al azar'],en:['A new map every run','Random paths, water and obstacles']},
+ '4-campo':{t:'field',f:'0052',x:1470,y:885,k:.8,es:['10 gatos contra 16 jefes','¿Cuál te tocará al final de cada fase?'],en:['10 cats vs 16 bosses','Which one is waiting at the end of each phase?']},
+ '5-infinito':{t:'night',f:'0110',x:1590,y:155,k:.8,es:['Modo infinito','Gana las 4 fases y aguanta','todo lo que puedas'],en:['Endless mode','Beat all 4 phases and hold out','as long as you can']}};
+const tw=(s,z,f)=>{const c=tw.c||(tw.c=document.createElement('canvas').getContext('2d'));c.font=z+'px '+f;return c.measureText(s).width};
+const info=(s,l)=>{const [h,...b]=s[l],w=tw(h,84,'Lilita')+130,sw=Math.max(...b.map(q=>tw(q,44,'Lilita')))+90,sh=b.length*54+44;
+ return `<g transform="translate(${s.x},${s.y}) scale(${s.k})"><rect x="${-sw/2}" y="40" width="${sw}" height="${sh}" rx="20" fill="#FFF1D2" ${S(10)}/>${b.map((q,i)=>`<text y="${116+i*54}" font-family="Lilita" font-size="44" text-anchor="middle" fill="#4A2A78">${q}</text>`).join('')}
+ <g transform="rotate(-1.5)">${[-1,1].map(q=>`<g transform="scale(${q},1)">${p(`M${w/2-30} -34 L${w/2+58} -34 L${w/2+30} 16 L${w/2+58} 66 L${w/2-30} 66 Z`,'#4A2A78',10)}</g>`).join('')}<rect x="${-w/2}" y="-62" width="${w}" height="124" rx="18" fill="#7A45B8" ${S(12)}/><rect x="${-w/2+16}" y="-50" width="${w-32}" height="12" rx="6" fill="#A878DE"/><text y="31" font-family="Lilita" font-size="84" text-anchor="middle" fill="#FFD85C" stroke="${K}" stroke-width="18" stroke-linejoin="round" paint-order="stroke">${h}</text>${spark(-w/2+20,-60,26)}${spark(w/2-30,-58,22)}</g></g>`};
