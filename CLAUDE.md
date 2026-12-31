@@ -133,7 +133,9 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - El jefe de cada fase y los momentos de su efecto también dependen de la seed, con su propia secuencia. A qué gatos afecta depende también de los que haya en el mapa.
-- La seed lleva su versión delante, como `13-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
+- El jugador la ve y la escribe como un código de 8 números y letras mayúsculas, como `BHTKPM61`. Pedido por Tomás el 31/12/2026; sustituye al formato `13-482913057`.
+- Provisional, propuesto por Claude: no usa las letras I, L, O ni U, que se confunden con 1, 0 y V. Al escribirla valen las minúsculas, y la I, la L y la O cuentan como el número al que se parecen. El último carácter detecta los errores al copiarla.
+- El código lleva dentro la versión, que no se ve. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -554,7 +556,7 @@ Pedidas por Tomás el 31/12/2026, tras probar el juego. Las cifras las propuso C
 
 - Su velocidad baja de 1,2 a 1. Decidido por Tomás el 31/12/2026, a la espera de lo que opinen los jugadores. En el Parque escapaba el 11 % de los patos colocando bien, frente al 4 % de los ratones y los pájaros; ahora, el 7 %. En el Campo, del 11 al 4 %.
 - Con las mejoras que pide cada fase, el Parque y el Campo se superan igual que antes, y con un nivel menos, nunca. En 200 partidas completas, las victorias pasan del 61 al 71 % colocando bien y del 24 al 31 % sin fijarse, cerca del 74 y el 29 % de la 0.4.0.
-- Las seeds pasan a empezar por `12-`.
+- Las seeds pasan a la versión 12.
 
 **Revisión del equilibrio**
 
@@ -575,7 +577,7 @@ Los cambios los propuso Claude tras simular el juego entero, y Tomás los aprob�
 - **Partida normal:** apenas cambia. Con los cuatro gatos iniciales y las ramas abiertas, en 400 partidas y con el mismo jugador simulado, se gana el 74 % antes y el 78 % ahora colocando bien, y el 37 y el 41 % sin fijarse. Ese jugador reparte los gatos entre las ramas, como obliga a hacer el límite. El de antes las repetía y ganaba menos: del 63 al 67 % y del 30 al 28 %, con los mismos cambios y sin el límite. Por eso no se pueden comparar las cifras de uno con las del otro.
 - **Primera victoria:** con los cuatro iniciales, entre las partidas 32 y 47 colocando bien y entre la 45 y la 59 sin fijarse. La primera rama, entre 24 y 45 partidas y entre 25 y 56.
 - **Gatos que se encuentran jugando:** quien coloca bien y usa todos en cuanto los encuentra gana por primera vez entre las partidas 35 y 77. Quien coloca sin fijarse, casi nunca antes de la 100: 3 de 12 jugadores simulados. Repartir la partida entre diez tipos reparte también la experiencia. Queda por decidir si se hace algo.
-- Las seeds pasan a empezar por `13-`.
+- Las seeds pasan a la versión 13.
 
 **Publicación (decidido por Tomás el 31/12/2026)**
 

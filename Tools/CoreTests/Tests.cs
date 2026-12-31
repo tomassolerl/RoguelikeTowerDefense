@@ -803,9 +803,69 @@ internal static class Tests
             Equal(SeedCheck.Valid, RunSeed.Read(" " + RunSeed.Format(3, made) + " ", 3, out seed), "check");
             Equal(made, seed, "seed");
         }
-        Equal(SeedCheck.OtherGeneration, RunSeed.Read("2-55", 3, out seed), "another generation");
-        foreach (string text in new[] { null, "", "-", "55", "3-", "-55", "3-0", "3-abc", "3-1-1", "3-9999999999", "3--5" })
+        foreach (int made in new[] { 1, 2, RunSeed.Max })
+            foreach (int generation in new[] { 1, 3, RunSeed.MaxGeneration })
+            {
+                string code = RunSeed.Format(generation, made);
+                Equal(SeedCheck.Valid, RunSeed.Read(code, generation, out seed), "check of " + code);
+                Equal(made, seed, "seed of " + code);
+            }
+        Equal(SeedCheck.OtherGeneration, RunSeed.Read(RunSeed.Format(2, 55), 3, out seed), "another generation");
+        Equal(0, seed, "seed of another generation");
+        foreach (string text in new[] { null, "", "-", "55", "13-482913057", "00000000", "ABCDEFG", "ABCDEFGHJ", "ABCD-FGH", "ABCDÑFGH" })
             Equal(SeedCheck.NotASeed, RunSeed.Read(text, 3, out seed), "check of " + text);
+    }
+
+    public static void ASeedIsEightDigitsAndCapitalLetters()
+    {
+        var starts = new HashSet<string>();
+        for (int made = 1; made <= 500; made++)
+        {
+            string code = RunSeed.Format(13, made);
+            Equal(8, code.Length, "length of " + code);
+            True(code.All(c => c >= '0' && c <= '9' || c >= 'A' && c <= 'Z'), code + " has other characters");
+            starts.Add(code.Substring(0, 3));
+        }
+        True(starts.Count > 400, "the seeds of a version start alike: " + starts.Count);
+        True(Program.LoadGame().run.generation <= RunSeed.MaxGeneration, "the generation does not fit in the seed");
+        foreach (string language in Languages)
+        {
+            string example = new TextTable(Program.Load<TextFile>("Resources/Texts/" + language + ".json")).Get("seed.ejemplo");
+            True(RunSeed.Read(example.Substring(example.Length - 8), 1, out _) != SeedCheck.NotASeed, "example of " + language);
+        }
+    }
+
+    public static void ASeedForgivesCaseAndLettersThatLookLikeDigits()
+    {
+        for (int made = 1; made <= 500; made++)
+        {
+            string code = RunSeed.Format(13, made);
+            foreach (string typed in new[] { code.ToLowerInvariant(), code.Replace('0', 'O').Replace('1', 'I'), code.Replace('0', 'o').Replace('1', 'l') })
+            {
+                Equal(SeedCheck.Valid, RunSeed.Read(typed, 13, out int seed), "check of " + typed);
+                Equal(made, seed, "seed of " + typed);
+            }
+        }
+    }
+
+    public static void ASeedWithATypoIsNotValid()
+    {
+        for (int made = 1; made <= 50; made++)
+        {
+            string code = RunSeed.Format(13, made);
+            for (int i = 0; i < code.Length; i++)
+            {
+                foreach (char c in "0123456789ABCDEFGHJKMNPQRSTVWXYZ".Where(c => c != code[i]))
+                    Equal(SeedCheck.NotASeed, RunSeed.Read(code.Substring(0, i) + c + code.Substring(i + 1), 13, out _), code + " with " + c);
+                for (int j = i + 1; j < code.Length; j++)
+                {
+                    char[] swapped = code.ToCharArray();
+                    (swapped[i], swapped[j]) = (swapped[j], swapped[i]);
+                    if (code[i] != code[j])
+                        Equal(SeedCheck.NotASeed, RunSeed.Read(new string(swapped), 13, out _), code + " swapped");
+                }
+            }
+        }
     }
 
     public static void PracticeGivesNoExperience()

@@ -48,6 +48,8 @@ namespace KingOfTheStreet.Game
         public void Ask(string titleCode, string detailCode, params (string code, Action action)[] options)
         {
             Open(titleCode, detailCode, null, options);
+            // The seeds, which are the only thing that it asks for, have no small letters.
+            input.onValidateInput = (text, place, added) => char.ToUpperInvariant(added);
             Answer = "";
             input.gameObject.SetActive(true);
             input.ActivateInputField();

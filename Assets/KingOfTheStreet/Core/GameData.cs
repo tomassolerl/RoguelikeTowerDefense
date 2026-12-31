@@ -132,7 +132,7 @@ namespace KingOfTheStreet.Core
         public int[] propMoveWaves;
 
         /// <summary>
-        /// Version of the maps and waves, which every seed carries. Raise it when a change in the rules or in this file gives
+        /// Version of the maps and waves, which every seed carries inside. Raise it when a change in the rules or in this file gives
         /// another run for the same seed: a test warns about it.
         /// </summary>
         public int generation;

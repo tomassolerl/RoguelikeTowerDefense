@@ -553,7 +553,7 @@
     },
     {
       "key": "seed.ejemplo",
-      "value": "例如：1-482913057"
+      "value": "例如：BHTKPM61"
     },
     {
       "key": "seed.pegar",
@@ -565,7 +565,7 @@
     },
     {
       "key": "seed.otra_version",
-      "value": "这个种子来自游戏的其他版本，已无法重现同一局。\n当前版本的种子以{0}-开头。"
+      "value": "这个种子来自游戏的其他版本，已无法重现同一局。"
     },
     {
       "key": "seed.valor",

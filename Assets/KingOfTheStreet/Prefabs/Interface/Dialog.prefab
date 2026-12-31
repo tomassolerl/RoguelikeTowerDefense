@@ -715,7 +715,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Por ejemplo: 5-482913057"
+  m_Text: "Por ejemplo: BHTKPM61"
 --- !u!114 &686325222473796997
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1109,7 +1109,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Seed: 5-482913057"
+  m_Text: "Seed: BHTKPM61"
 --- !u!114 &1012991276161643769
 MonoBehaviour:
   m_ObjectHideFlags: 0

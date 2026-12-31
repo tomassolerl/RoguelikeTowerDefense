@@ -685,7 +685,7 @@ namespace KingOfTheStreet.Game
             if (check == SeedCheck.Valid)
                 StartRun(seed, true);
             else
-                dialog.SetDetail(check == SeedCheck.OtherGeneration ? "seed.otra_version" : "seed.no_valida", data.run.generation);
+                dialog.SetDetail(check == SeedCheck.OtherGeneration ? "seed.otra_version" : "seed.no_valida");
         }
 
         private void ShowMenu() => Tell(story.BeforeMenu(session), OpenMenu);

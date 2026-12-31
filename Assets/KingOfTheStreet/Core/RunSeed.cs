@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 namespace KingOfTheStreet.Core
 {
@@ -12,34 +11,100 @@ namespace KingOfTheStreet.Core
     }
 
     /// <summary>
-    /// What the player sees of a run, such as 1-482913057: the generation, which is the version of the maps and waves, and
-    /// the number that all of them come from. The same seed always gives the same run.
+    /// What the player sees of a run: a code of 8 digits and capital letters, such as BHTKPM61. Inside it are the generation,
+    /// which is the version of the maps and waves, and the number that all of them come from. The same seed always gives the
+    /// same run.
     /// </summary>
     public static class RunSeed
     {
-        /// <summary>Nine digits at most.</summary>
-        public const int Max = 999999999;
+        public const int Length = 8;
+
+        public const int Max = (1 << SeedBits) - 1;
+
+        /// <summary>The code has no room for a higher one.</summary>
+        public const int MaxGeneration = (1 << GenerationBits) - 1;
+
+        // 32 characters, 5 bits each. I, L, O and U are out, because they look like 1, 1, 0 and V.
+        private const string Characters = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+        private const int CharacterBits = 5;
+
+        // Together they fill all the characters but the last one, which is the check.
+        private const int SeedBits = 28;
+        private const int GenerationBits = 7;
+        private const int Bits = SeedBits + GenerationBits;
+        private const ulong Mask = (1UL << Bits) - 1;
+
+        // The first one can be any odd number. The second one undoes it: in the last 35 bits, their product is 1.
+        private const ulong Mixer = 0x17F4A7C15UL;
+        private const ulong Unmixer = 0x19937733DUL;
 
         public static int New() => new Random().Next(1, Max + 1);
 
-        public static string Format(int generation, int seed) =>
-            generation.ToString(CultureInfo.InvariantCulture) + "-" + seed.ToString(CultureInfo.InvariantCulture);
+        public static string Format(int generation, int seed)
+        {
+            if (generation < 1 || generation > MaxGeneration)
+                throw new ArgumentOutOfRangeException(nameof(generation));
+            if (seed < 1 || seed > Max)
+                throw new ArgumentOutOfRangeException(nameof(seed));
+            ulong number = Mix((ulong)generation << SeedBits | (uint)seed);
+            var code = new char[Length];
+            int check = 0;
+            for (int i = 0; i < Length - 1; i++)
+            {
+                int value = (int)(number >> (Length - 2 - i) * CharacterBits) & 31;
+                code[i] = Characters[value];
+                check = NextCheck(check, value);
+            }
+            code[Length - 1] = Characters[check];
+            return new string(code);
+        }
 
+        /// <param name="text">Small letters count as capitals, and I, L and O as the digits that they look like.</param>
         /// <param name="generation">The one of this version of the game.</param>
         public static SeedCheck Read(string text, int generation, out int seed)
         {
             seed = 0;
-            string[] parts = (text ?? "").Trim().Split('-');
-            if (parts.Length != 2 || !TryNumber(parts[0], out int from) || !TryNumber(parts[1], out int number) || number > Max)
+            string code = (text ?? "").Trim().ToUpperInvariant().Replace('I', '1').Replace('L', '1').Replace('O', '0');
+            if (code.Length != Length)
+                return SeedCheck.NotASeed;
+            ulong number = 0;
+            int check = 0;
+            for (int i = 0; i < Length; i++)
+            {
+                int value = Characters.IndexOf(code[i]);
+                if (value < 0 || i == Length - 1 && value != check)
+                    return SeedCheck.NotASeed;
+                if (i == Length - 1)
+                    break;
+                number = number << CharacterBits | (uint)value;
+                check = NextCheck(check, value);
+            }
+            number = Unmix(number);
+            int from = (int)(number >> SeedBits);
+            int made = (int)(number & Max);
+            if (from == 0 || made == 0)
                 return SeedCheck.NotASeed;
             if (from != generation)
                 return SeedCheck.OtherGeneration;
-            seed = number;
+            seed = made;
             return SeedCheck.Valid;
         }
 
-        private static bool TryNumber(string text, out int number) =>
-            int.TryParse(text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out number) && number > 0;
+        // Without it, all the codes of a version would start the same, and those of seeds in a row would be almost equal.
+        private static ulong Mix(ulong number) => Fold(number * Mixer & Mask) * Mixer & Mask;
+
+        private static ulong Unmix(ulong number) => Fold(number * Unmixer & Mask) * Unmixer & Mask;
+
+        // It undoes itself, because it moves more than half of the bits.
+        private static ulong Fold(ulong number) => number ^ number >> Bits / 2 + 1;
+
+        // The check changes with any single wrong character, and when two of them swap places: each place counts a
+        // different power of 2 in the field of 32 elements, whose polynomial is x^5 + x^2 + 1.
+        private static int NextCheck(int check, int value)
+        {
+            int next = (check ^ value) << 1;
+            return next > 31 ? next ^ 37 : next;
+        }
     }
 
     /// <summary>
