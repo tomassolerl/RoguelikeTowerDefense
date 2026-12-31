@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 31/12/2026:** la 1.0, la primera versión pública, está terminada y en `main`, y publicada para Windows en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 31/12/2026:** la 1.0, la primera versión pública, está publicada para Windows en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La 1.1, la versión web para PC y móvil, está terminada, y Tomás la ha probado en un proyecto aparte de itch.io. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.8.6](#086-escenas-de-la-historia) | 6 escenas que cuentan la historia, con sus sonidos | [40](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/40) | 251 | En `main`, 31/12/2026 |
 | [0.9.0](#090-tutorial) | Tutorial jugable y una frase sobre cada gato en la tienda | [41](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/41) | 258 | En `main`, 31/12/2026 |
 | [1.0](#10-equilibrio-idiomas-y-publicación) | Equilibrio revisado, inicio de fase en pausa, chino y japonés, seeds de 8 caracteres y publicación en itch.io | [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48) | 274 | En `main`, 31/12/2026 |
+| [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | Terminada, 31/12/2026 |
 
 ### Qué tiene el juego hoy
 
@@ -47,6 +48,8 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Tutorial:** la primera vez, el Gato básico enseña a jugar en una partida corta y fácil. Se puede saltar y repetir desde el menú.
 - **Animaciones:** gatos, enemigos y jefes se mueven según lo que hacen: andan, vuelan, atacan, respiran, se duermen o se distraen.
 - **Sonido:** una música por fase, que crece con la oleada y con el jefe, un ambiente para cada zona y efectos para los gatos, las habilidades, los enemigos, los jefes y los botones. La música y los efectos tienen cada uno su volumen en Ajustes.
+- **Plataformas:** Windows y navegador, en PC y en móvil. En el móvil se juega en horizontal y con el dedo.
+- **Código de la partida:** todo el progreso cabe en un texto que se copia y se carga desde Ajustes, para no perderlo o seguir en otro dispositivo.
 - **Idiomas:** inglés, con el que empieza, español de España, chino simplificado y japonés, con cambio sin reiniciar.
 
 ### Qué ha cambiado respecto al GDD
@@ -71,7 +74,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs), [compilar la versión web](#compilar-la-versión-web) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -840,13 +843,63 @@ El formato del progreso guardado no cambia: sigue en la versión 9.
 - Con los diez gatos en juego, la primera rama del básico y del flotador llega hacia las 60 partidas, por encima de las 50 que quiere Tomás. Falta decidir si se baja su coste en experiencia.
 - Las traducciones al chino y al japonés son de Claude, y falta que las revise alguien nativo.
 
+### 1.1: versión web para PC y móvil
+
+[PR 50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50), 31/12/2026.
+
+El juego se puede jugar en un navegador, en el PC y en el móvil. Las reglas, el equilibrio y las seeds no cambian.
+
+**Añadido**
+
+- **Guardado en el navegador:** no depende de la dirección del juego, que itch.io cambia con cada versión. Además de los momentos de siempre, guarda cada 10 segundos durante la partida.
+- **Código de la partida:** se copia y se carga desde los ajustes del menú principal, también en Windows. Guarda todo, estadísticas incluidas, y pregunta antes de sustituir el progreso que haya.
+- **Móvil:** un dedo arrastra y dos amplían el mapa. La tienda se esconde al sacar un gato, que se ve por encima del dedo, y los textos ya no hablan de clics. Solo se juega en horizontal: en vertical, un aviso pide girar el móvil.
+- **Aviso en iPhone y iPad:** el navegador puede borrar la partida al cerrarse, así que el menú ofrece copiar el código. Fue idea de Tomás.
+- **Navegador:** página de carga propia, sin botón de salir, y el sonido se calla al cambiar de pestaña.
+- **Rendimiento:** con muchos personajes en el mapa, se turnan para cambiar de postura.
+- **Compilación:** un menú de Unity prepara el archivo para itch.io, como explica [compilar la versión web](#compilar-la-versión-web). La compilación se hizo en el ordenador de Tomás y no está en el repositorio.
+
+El formato del progreso guardado no cambia: sigue en la versión 9.
+
+**Valores**
+
+| Qué | Valor |
+|---|---|
+| Botones, indicadores y paneles de la partida en el móvil | Un 20 % más grandes |
+| Diálogos en el móvil | Hasta un 25 % más grandes |
+| Personajes en movimiento a partir de los que se turnan, solo en la web | 60 |
+
+| Partidas jugadas | Código al principio | Código al cerrar |
+|---|---|---|
+| 1 | Unos 700 caracteres | Unos 40 |
+| 5 | Unos 1200 | Unos 75 |
+| 20 | Unos 1750 | Unos 130 |
+| 60 | Unos 2100 | De 170 a 200 |
+
+Las longitudes salen de partidas simuladas.
+
+**Cambios durante el desarrollo**
+
+- El botón de pantalla completa de itch.io dejaba el juego parado, porque le quitaba el foco. Ahora lo recupera.
+- En el iPhone, la música no empezaba hasta entrar en una partida. Ahora empieza al primer toque.
+- El código de la partida era demasiado largo. Tomás pidió entre 12 y 16 caracteres, pero todo el progreso no cabe en tan pocos. Se dejó unas 12 veces más corto, sin perder nada, y los largos se siguen pudiendo cargar.
+
+**Comprobado:** 285 pruebas y compilación del código con las librerías de Unity 6000.7.1f1. Tomás probó la versión web en el PC, con Brave, y en un iPhone, con Chrome, y la dio por buena el 31/12/2026.
+
+**Limitaciones**
+
+- En el iPhone, Chrome borra la partida al cerrarse: hay que copiar el código antes. Es el motivo de la 1.2.
+- El iPhone solo permite la pantalla completa para vídeos.
+- No se ha probado en un móvil Android ni en Safari.
+- Las pantallas de mejoras, colección y estadísticas no son más grandes en el móvil.
+
 ### Lo que viene
 
-La siguiente versión la decidió Tomás el 30/12/2026, y está en curso desde el 31/12/2026.
+La siguiente versión la decidió Tomás el 31/12/2026. No está empezada.
 
 | Versión | Qué traerá |
 |---|---|
-| 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
+| 1.2 | Un servidor que guarda la partida del jugador, para no perderla al cerrar el navegador. Servirá para la web y para Windows, y quien juegue con el código podrá pasar su partida. Falta decidir cómo se identifica el jugador |
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
 

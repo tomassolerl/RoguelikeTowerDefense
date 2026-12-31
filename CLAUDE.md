@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0 y la 1.0 están terminadas y en `main`. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026. La 1.1, la versión web, está en curso desde ese día. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0 y la 1.1 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entra en `main` con el PR 50. La siguiente es la 1.2, sin empezar. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -591,7 +591,7 @@ Los cambios los propuso Claude tras simular el juego entero, y Tomás los aprob�
 
 ### Versión web y móvil (1.1)
 
-Las decisiones las aprobó Tomás el 31/12/2026, a propuesta de Claude; el aviso de iPhone fue idea suya. Lo demás es provisional, y falta probarlo en un navegador y en un móvil.
+Las decisiones las aprobó Tomás el 31/12/2026, a propuesta de Claude; el aviso de iPhone fue idea suya. Tomás la probó en el PC, con Brave, y en un iPhone, con Chrome, y la dio por buena ese día. Lo marcado como provisional se queda así. No se ha probado en Android ni en Safari.
 
 - **Móvil:** solo en horizontal. En vertical, un aviso pide girarlo y todo se para, también las escenas.
 - **Tienda:** se esconde al sacar un gato, y el mapa ocupa su sitio. En PC no cambia nada.
@@ -719,9 +719,10 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.6** | Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
 | **0.9.0** | Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los cambios están en «Mejoras de la 1.0». Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
-| **1.1** | En curso. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.1** | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador. Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
+| **1.2** | Sin empezar. Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que hoy van en un código. Decidido por Tomás el 31/12/2026 | Sin definir |
 
-Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
+Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. La 1.2 une el progreso de las dos. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 
 ## Técnica
 
@@ -783,6 +784,13 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 **De la 0.6.0 y la 0.6.5**
 
 - Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos». Con los diez gatos en juego, colocando bien, la primera rama del básico y del flotador llega hacia las 60 partidas, por encima de las 50 que quiere Tomás.
+
+**De la 1.2**
+
+- Cómo se identifica el jugador: con un código propio o con usuario y contraseña.
+- Si se le pide un correo, que no se guardaría, solo para enviarle su código. Idea de Tomás.
+- En qué esquina de la pantalla de inicio se ve el código. Que se vea ahí, en un recuadro, ya lo decidió Tomás.
+- Qué datos se guardan y cómo encaja con la línea roja 8, que prohíbe recoger datos del jugador.
 
 **Sin fecha**
 
