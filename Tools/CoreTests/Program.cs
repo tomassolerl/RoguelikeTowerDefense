@@ -118,6 +118,9 @@ internal static class Program
     public static T Load<T>(string path) => JsonSerializer.Deserialize<T>(
         File.ReadAllText(Path.Combine(Assets, path)), new JsonSerializerOptions { IncludeFields = true });
 
+    /// <param name="prefab">Its folder and its name.</param>
+    public static string ReadPrefab(string prefab) => File.ReadAllText(Path.Combine(Assets, "Prefabs", prefab + ".prefab"));
+
     public static bool HasSprite(string name)
     {
         string path = Path.Combine(Assets, "Resources", "Sprites", name + ".png");

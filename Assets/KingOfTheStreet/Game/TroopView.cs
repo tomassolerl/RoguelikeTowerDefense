@@ -9,13 +9,18 @@ namespace KingOfTheStreet.Game
         [Tooltip("The same as in balance.json.")]
         [SerializeField] private string id;
         [SerializeField] private SpriteRenderer body;
+        [Tooltip("What makes the picture breathe, attack and sleep.")]
+        [SerializeField] private PuppetView puppet;
+        [Tooltip("The closed eyes, over the picture, to blink and to sleep. The one called plain is for every upgrade without its own. One without a sprite has its eyes covered.")]
+        [SerializeField] private Picture[] lids;
         [Tooltip("One for each upgrade. The cat shows that of the last one it took.")]
         [SerializeField] private Picture[] upgrades;
         [Tooltip("Where each of its laser beams starts, in cells from the centre. Empty for the cats without them.")]
         [SerializeField] private Vector2[] muzzles;
-        [SerializeField] private float attackTime = 0.18f;
-        [Tooltip("How much it grows when it attacks.")]
-        [SerializeField] private float attackGrowth = 0.18f;
+        [Tooltip("Seconds that it takes to strike and to come back.")]
+        [SerializeField] private float attackTime = 0.35f;
+        [Tooltip("How flat it gets when it is placed, moved or upgraded, before it bounces back.")]
+        [SerializeField, Range(0f, 1f)] private float landing = 0.8f;
         [SerializeField] private float leapTime = 0.45f;
         [Tooltip("Seconds that it takes to slide to another cell when a boss moves it.")]
         [SerializeField] private float slideTime = 0.35f;
@@ -42,21 +47,27 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float hastyLean = 25f;
 
         [Header("While it is distracted")]
-        [Tooltip("The ball that it plays with. It rolls from side to side.")]
+        [Tooltip("The ball that it has fallen asleep with.")]
         [SerializeField] private SpriteRenderer yarn;
-        [Tooltip("The three Z over its head, so that the player sees it from afar. They stand in for an animation.")]
+        [Tooltip("One of the Z that rise from its head, so that the player sees it from afar. It is where they start, and as large as they get.")]
         [SerializeField] private SpriteRenderer sleep;
-        [Tooltip("Cells that the ball rolls to each side.")]
-        [SerializeField] private float rollDistance = 0.3f;
-        [Tooltip("Seconds that the ball takes to come and go.")]
-        [SerializeField] private float rollTime = 1.6f;
-        [Tooltip("Degrees that the cat leans after the ball.")]
-        [SerializeField] private float lean = 8f;
+        [Tooltip("How many there are at once, how far they go, in cells, and the seconds that each one takes.")]
+        [SerializeField] private int sleepCount = 3;
+        [SerializeField] private Vector2 sleepWay = new Vector2(0.3f, 0.62f);
+        [SerializeField] private float sleepTime = 2.7f;
+        [Tooltip("Seconds that it takes to fall asleep and to wake up.")]
+        [SerializeField] private float drowsyTime = 0.6f;
 
         private Vector3 size;
-        private Vector3 yarnPlace;
         private Vector3 sleepPlace;
+        private Vector3 sleepSize;
+        private SpriteRenderer[] sleeps;
         private int level;
+        private Cell? cell;
+        private bool wasDistracted;
+        /// <summary>When it was last placed, moved, upgraded or woken up, and how flat that leaves it.</summary>
+        private float shakenAt = float.MinValue;
+        private float shake;
         private float attackLeft;
         private float leapLeft;
         private Vector2 leapTo;
@@ -82,8 +93,13 @@ namespace KingOfTheStreet.Game
         private void Awake()
         {
             size = transform.localScale;
-            yarnPlace = yarn.transform.localPosition;
             sleepPlace = sleep.transform.localPosition;
+            sleepSize = sleep.transform.localScale;
+            sleeps = new SpriteRenderer[Mathf.Max(1, sleepCount)];
+            sleeps[0] = sleep;
+            for (int i = 1; i < sleeps.Length; i++)
+                sleeps[i] = Instantiate(sleep, transform);
+            puppet.Lids = LidsOf("plain");
             if (stand != null)
                 standView = Instantiate(stand, transform.parent);
             if (thread != null)
@@ -105,13 +121,26 @@ namespace KingOfTheStreet.Game
                 Destroy(threadView.gameObject);
         }
 
-        /// <summary>Where one of its beams starts.</summary>
-        public Vector2 MuzzleOf(int beam) =>
-            (Vector2)transform.localPosition + (muzzles.Length == 0 ? Vector2.zero : muzzles[beam % muzzles.Length]);
+        private Sprite LidsOf(string upgrade)
+        {
+            Picture own = System.Array.Find(lids, l => l.id == upgrade) ?? System.Array.Find(lids, l => l.id == "plain");
+            return own?.sprite;
+        }
 
-        public void Attack()
+        /// <summary>Where one of its beams starts. It goes with the hand that holds it.</summary>
+        public Vector2 MuzzleOf(int beam)
+        {
+            Vector2 muzzle = muzzles.Length == 0 ? Vector2.zero : muzzles[beam % muzzles.Length];
+            return (Vector2)transform.localPosition + muzzle + puppet.ShiftAt(muzzle / size.x) * size.x;
+        }
+
+        /// <param name="target">What it attacks. Null for one that only plays.</param>
+        public void Attack(Vector2? target)
         {
             attackLeft = attackTime;
+            Vector2 way = target == null ? Vector2.zero : (target.Value - (Vector2)transform.localPosition).normalized;
+            puppet.State.AimX = way.x;
+            puppet.State.AimY = way.y;
             beamLeft = beamTime;
         }
 
@@ -139,7 +168,20 @@ namespace KingOfTheStreet.Game
             {
                 level = troop.Level;
                 body.sprite = PictureOf(troop);
+                puppet.Lids = LidsOf(troop.Upgrades[level - 1].Id);
+                Shake(landing);
             }
+            // Also the first time, when the player has just placed it. The ones that a boss moves slide there instead.
+            if (cell == null || !cell.Value.Equals(troop.Cell))
+            {
+                cell = troop.Cell;
+                if (slideLeft <= 0f)
+                    Shake(landing);
+            }
+            // It stretches as it wakes up.
+            if (wasDistracted && !troop.IsDistracted)
+                Shake(-landing);
+            wasDistracted = troop.IsDistracted;
             slideLeft = Mathf.Max(0f, slideLeft - Time.deltaTime);
             Vector2 slide = (slideFrom - BoardView.ToVector(troop.Position)) * Mathf.SmoothStep(0f, 1f, slideLeft / slideTime);
             // The ones that are flying do it by themselves. Only their base slides.
@@ -152,12 +194,19 @@ namespace KingOfTheStreet.Game
                 : BoardView.OrderAt(home.y);
             PlaceStand(troop, home, slide);
             attackLeft = Mathf.Max(0f, attackLeft - Time.deltaTime);
-            float swing = Mathf.Sin(attackLeft / attackTime * Mathf.PI);
-            transform.localScale = size * (1f + attackGrowth * swing);
-            Play(troop.IsDistracted);
-            if (troop.IsHasty)
-                transform.localRotation = Quaternion.Euler(0f, 0f, hastyLean * Mathf.Sin(Time.time * 20f));
+            // Little by little, because a fast cat attacks again before it has come back.
+            puppet.State.Strike = Mathf.MoveTowards(puppet.State.Strike, attackLeft > 0f ? Puppet.StrikeAt(1f - attackLeft / attackTime) : 0f, Time.deltaTime * 16f);
+            puppet.State.Squash = shake * Puppet.WobbleAt(Time.time - shakenAt) - 0.5f * away;
+            puppet.State.Asleep = Mathf.MoveTowards(puppet.State.Asleep, troop.IsDistracted ? 1f : 0f, Time.deltaTime / drowsyTime);
+            transform.localRotation = Quaternion.Euler(0f, 0f, troop.IsHasty ? hastyLean * Mathf.Sin(Time.time * 20f) : 0f);
+            ShowSleep(troop.IsDistracted);
             ShowBeam(troop);
+        }
+
+        private void Shake(float strength)
+        {
+            shake = strength;
+            shakenAt = Time.time;
         }
 
         private void PlaceStand(Troop troop, Vector2 home, Vector2 slide)
@@ -189,18 +238,24 @@ namespace KingOfTheStreet.Game
             beamView.color = color;
         }
 
-        private void Play(bool isDistracted)
+        /// <summary>The Z rise one after another, grow and fade out.</summary>
+        private void ShowSleep(bool isDistracted)
         {
             yarn.gameObject.SetActive(isDistracted);
-            sleep.gameObject.SetActive(isDistracted);
-            float side = isDistracted ? Mathf.Sin(Time.time / rollTime * 2f * Mathf.PI) : 0f;
-            transform.localRotation = Quaternion.Euler(0f, 0f, -lean * side);
-            if (!isDistracted)
-                return;
             yarn.sortingOrder = body.sortingOrder + 1;
-            yarn.transform.localPosition = yarnPlace + Vector3.right * (rollDistance * side);
-            yarn.transform.localRotation = Quaternion.Euler(0f, 0f, -150f * side);
-            sleep.transform.localPosition = sleepPlace + Vector3.up * (0.05f * Mathf.Abs(side));
+            for (int i = 0; i < sleeps.Length; i++)
+            {
+                sleeps[i].gameObject.SetActive(isDistracted);
+                if (!isDistracted)
+                    continue;
+                float way = Mathf.Repeat(Time.time / sleepTime + (float)i / sleeps.Length, 1f);
+                var place = new Vector3(sleepWay.x * way + 0.05f * Mathf.Sin(way * 9f), sleepWay.y * way);
+                sleeps[i].transform.localPosition = sleepPlace + place;
+                sleeps[i].transform.localScale = sleepSize * Mathf.Lerp(0.4f, 1f, way);
+                Color color = sleeps[i].color;
+                color.a = Mathf.Clamp01(5f * way) * Mathf.Clamp01(4f - 4f * way);
+                sleeps[i].color = color;
+            }
         }
     }
 }

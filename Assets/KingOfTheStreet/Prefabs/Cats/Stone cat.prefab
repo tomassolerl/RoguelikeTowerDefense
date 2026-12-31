@@ -8,6 +8,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[0].id
+      value: plain
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[0].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: c48fe7e8f1d7b0eb56b4b2b7aa6a3aec, type: 3}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[1].id
+      value: 4c
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[1].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: a3924ea46c95c5246f73282bf26cd858, type: 3}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[2].id
+      value: 5c
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[2].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: a3924ea46c95c5246f73282bf26cd858, type: 3}
     - target: {fileID: 3954753800526359045, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
       propertyPath: m_Name
       value: Stone cat

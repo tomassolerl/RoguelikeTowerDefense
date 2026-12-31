@@ -62,7 +62,7 @@ namespace KingOfTheStreet.Core
         public const string Sway = "sway";
         /// <summary>Beats all the time, but faster downwards.</summary>
         public const string Wing = "wing";
-        /// <summary>Closes to blink and to sleep.</summary>
+        /// <summary>Closes for a moment, to blink. The cats have a drawing for that instead.</summary>
         public const string Eye = "eye";
         /// <summary>Hangs while it sleeps.</summary>
         public const string Head = "head";
@@ -163,6 +163,13 @@ namespace KingOfTheStreet.Core
                 pieces.Add(PieceOf(part));
         }
 
+        /// <summary>Cells that it covers in two steps. 0 for one that does not walk.</summary>
+        public float Stride => motion?.stride ?? 0f;
+
+        /// <summary>For the drawings that have closed eyes apart, to blink and to sleep.</summary>
+        public static bool HasEyesClosed(in MotionState state) =>
+            state.Asleep > 0.5f || NowAndThen(state.Time, 3.7f, 0.16f, state.Seed) > 0f;
+
         public float RestX(int point) => restX[point];
         public float RestY(int point) => restY[point];
 
@@ -255,7 +262,7 @@ namespace KingOfTheStreet.Core
                     forward = state.Strike * (state.AimX == 0f ? 1f : state.AimX);
                     break;
                 case MotionPart.Eye:
-                    float closed = Math.Max(Round(state.Asleep), NowAndThen(state.Time, 3.7f, 0.16f, state.Seed));
+                    float closed = NowAndThen(state.Time, 3.7f, 0.16f, state.Seed);
                     for (int i = 0; i < piece.Points.Length; i++)
                     {
                         int point = piece.Points[i];
@@ -285,6 +292,13 @@ namespace KingOfTheStreet.Core
                 : progress < 0.7f ? 1f - 1.15f * Smooth((progress - 0.2f) / 0.5f)
                 : -0.15f * (1f - Smooth((progress - 0.7f) / 0.3f));
         }
+
+        /// <summary>How flat it is some seconds after it lands or something shakes it: it starts at 1 and bounces until it is still.</summary>
+        public static float WobbleAt(float seconds) =>
+            seconds < 0f || seconds >= WobbleTime ? 0f : Cos(seconds * 2.6f) * (float)Math.Exp(-6f * seconds) * (1f - seconds / WobbleTime);
+
+        /// <summary>Seconds.</summary>
+        public const float WobbleTime = 0.8f;
 
         /// <summary>Goes from 0 to 1 and back once in each period, at a moment that changes.</summary>
         private static float NowAndThen(float time, float period, float length, float seed)

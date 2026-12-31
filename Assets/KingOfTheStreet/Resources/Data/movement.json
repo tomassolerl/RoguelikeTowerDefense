@@ -287,8 +287,6 @@
         { "kind": "head", "x": 128, "y": 85, "rx": 112, "ry": 92, "px": 128, "py": 151, "turn": -6, "dy": -8 },
         { "kind": "ear", "x": 76, "y": 38, "rx": 30, "ry": 36, "px": 82, "py": 62, "turn": 9 },
         { "kind": "ear", "x": 180, "y": 38, "rx": 30, "ry": 36, "px": 174, "py": 62, "turn": -9, "offset": 0.4 },
-        { "kind": "eye", "x": 97, "y": 93, "rx": 26, "ry": 30, "px": 97, "py": 97 },
-        { "kind": "eye", "x": 157, "y": 93, "rx": 26, "ry": 30, "px": 157, "py": 97 },
         { "kind": "sway", "x": 206, "y": 170, "rx": 38, "ry": 52, "px": 172, "py": 198, "turn": 9, "speed": 0.35 },
         { "kind": "arm", "x": 66, "y": 174, "rx": 40, "ry": 34, "px": 92, "py": 180, "turn": -18, "dx": 18, "dy": 9 }
       ] },
@@ -297,16 +295,12 @@
         { "kind": "head", "x": 128, "y": 85, "rx": 112, "ry": 92, "px": 128, "py": 151, "turn": -6, "dy": -8 },
         { "kind": "ear", "x": 76, "y": 38, "rx": 30, "ry": 36, "px": 82, "py": 62, "turn": 9 },
         { "kind": "ear", "x": 180, "y": 38, "rx": 30, "ry": 36, "px": 174, "py": 62, "turn": -9, "offset": 0.4 },
-        { "kind": "eye", "x": 98, "y": 93, "rx": 26, "ry": 30, "px": 98, "py": 97 },
-        { "kind": "eye", "x": 158, "y": 93, "rx": 26, "ry": 30, "px": 158, "py": 97 },
         { "kind": "sway", "x": 206, "y": 170, "rx": 38, "ry": 52, "px": 172, "py": 198, "turn": 9, "speed": 0.35 },
         { "kind": "arm", "x": 60, "y": 182, "rx": 36, "ry": 48, "px": 88, "py": 206, "turn": -20, "dx": 8, "dy": 4 }
       ] },
     { "id": "sick_cat", "stride": 0, "ground": 230, "legTop": 170, "bounce": 0, "hop": 0, "rock": 0, "rattle": 0, "breath": 4, "hover": 0,
       "parts": [
         { "kind": "head", "x": 128, "y": 85, "rx": 112, "ry": 92, "px": 128, "py": 151, "turn": -6, "dy": -8 },
-        { "kind": "eye", "x": 98, "y": 94, "rx": 26, "ry": 30, "px": 98, "py": 98 },
-        { "kind": "eye", "x": 158, "y": 94, "rx": 26, "ry": 30, "px": 158, "py": 98 },
         { "kind": "sway", "x": 206, "y": 178, "rx": 34, "ry": 52, "px": 178, "py": 216, "turn": 8, "speed": 0.25 }
       ] },
     { "id": "float_cat", "stride": 0, "ground": 236, "legTop": 180, "bounce": 0, "hop": 0, "rock": 0, "rattle": 0, "breath": 3, "hover": 4,
@@ -314,8 +308,6 @@
         { "kind": "head", "x": 128, "y": 85, "rx": 112, "ry": 92, "px": 128, "py": 151, "turn": -6, "dy": -8 },
         { "kind": "ear", "x": 76, "y": 38, "rx": 30, "ry": 36, "px": 82, "py": 62, "turn": 9 },
         { "kind": "ear", "x": 180, "y": 38, "rx": 30, "ry": 36, "px": 174, "py": 62, "turn": -9, "offset": 0.4 },
-        { "kind": "eye", "x": 98, "y": 93, "rx": 26, "ry": 30, "px": 98, "py": 97 },
-        { "kind": "eye", "x": 158, "y": 93, "rx": 26, "ry": 30, "px": 158, "py": 97 },
         { "kind": "arm", "x": 88, "y": 164, "rx": 24, "ry": 24, "px": 92, "py": 176, "dx": 14, "dy": 14 }
       ] },
     { "id": "bowling_cat", "stride": 0, "ground": 230, "legTop": 170, "bounce": 0, "hop": 0, "rock": 0, "rattle": 0, "breath": 4, "hover": 0,
@@ -323,16 +315,12 @@
         { "kind": "head", "x": 128, "y": 85, "rx": 112, "ry": 92, "px": 128, "py": 151, "turn": -6, "dy": -8 },
         { "kind": "ear", "x": 76, "y": 38, "rx": 30, "ry": 36, "px": 82, "py": 62, "turn": 9 },
         { "kind": "ear", "x": 180, "y": 38, "rx": 30, "ry": 36, "px": 174, "py": 62, "turn": -9, "offset": 0.4 },
-        { "kind": "eye", "x": 98, "y": 93, "rx": 26, "ry": 30, "px": 98, "py": 97 },
-        { "kind": "eye", "x": 158, "y": 93, "rx": 26, "ry": 30, "px": 158, "py": 97 },
         { "kind": "sway", "x": 206, "y": 170, "rx": 38, "ry": 52, "px": 172, "py": 198, "turn": 9, "speed": 0.35 },
         { "kind": "arm", "x": 66, "y": 184, "rx": 44, "ry": 46, "px": 96, "py": 206, "turn": -16, "dx": 14, "dy": 8 }
       ] },
     { "id": "music_cat", "stride": 0, "ground": 230, "legTop": 170, "bounce": 0, "hop": 0, "rock": 0, "rattle": 0, "breath": 4, "hover": 0,
       "parts": [
         { "kind": "head", "x": 128, "y": 85, "rx": 112, "ry": 92, "px": 128, "py": 151, "turn": -6, "dy": -8 },
-        { "kind": "eye", "x": 98, "y": 95, "rx": 26, "ry": 30, "px": 98, "py": 99 },
-        { "kind": "eye", "x": 158, "y": 95, "rx": 26, "ry": 30, "px": 158, "py": 99 },
         { "kind": "arm", "x": 110, "y": 206, "rx": 32, "ry": 30, "px": 120, "py": 206, "dx": 10, "dy": 12 },
         { "kind": "sway", "x": 228, "y": 152, "rx": 30, "ry": 34, "px": 200, "py": 164, "turn": 3, "speed": 0.7 }
       ] },
@@ -348,8 +336,6 @@
       "parts": [
         { "kind": "head", "x": 128, "y": 80, "rx": 100, "ry": 84, "px": 128, "py": 146, "turn": -6, "dy": -8 },
         { "kind": "ear", "x": 74, "y": 42, "rx": 26, "ry": 30, "px": 80, "py": 62, "turn": 9 },
-        { "kind": "eye", "x": 103, "y": 95, "rx": 22, "ry": 28, "px": 103, "py": 99 },
-        { "kind": "eye", "x": 152, "y": 95, "rx": 22, "ry": 28, "px": 152, "py": 99 },
         { "kind": "sway", "x": 58, "y": 152, "rx": 44, "ry": 30, "px": 92, "py": 164, "turn": 9, "speed": 0.8 },
         { "kind": "sway", "x": 204, "y": 156, "rx": 40, "ry": 40, "px": 168, "py": 166, "turn": -9, "offset": 0.15, "speed": 0.8 },
         { "kind": "arm", "x": 56, "y": 152, "rx": 42, "ry": 30, "px": 92, "py": 164, "turn": -12, "dy": 6 }
@@ -359,16 +345,21 @@
         { "kind": "sway", "x": 128, "y": 54, "rx": 74, "ry": 70, "px": 128, "py": 104, "turn": 4, "speed": 0.6 },
         { "kind": "sway", "x": 88, "y": 206, "rx": 30, "ry": 20, "px": 108, "py": 196, "turn": 14, "speed": 1.6 },
         { "kind": "sway", "x": 182, "y": 206, "rx": 30, "ry": 22, "px": 150, "py": 204, "turn": 10, "speed": 1.1 },
-        { "kind": "sway", "x": 128, "y": 224, "rx": 34, "ry": 20, "px": 128, "py": 206, "turn": 12, "offset": 0.2, "speed": 0.8 },
-        { "kind": "eye", "x": 110, "y": 157, "rx": 14, "ry": 18, "px": 110, "py": 161 },
-        { "kind": "eye", "x": 145, "y": 157, "rx": 14, "ry": 18, "px": 145, "py": 161 }
+        { "kind": "sway", "x": 128, "y": 224, "rx": 34, "ry": 20, "px": 128, "py": 206, "turn": 12, "offset": 0.2, "speed": 0.8 }
       ] },
     { "id": "ufo_cat", "stride": 0, "ground": 256, "legTop": 250, "bounce": 0, "hop": 0, "rock": 0, "rattle": 0, "breath": 2, "hover": 4,
       "parts": [
         { "kind": "sway", "x": 86, "y": 44, "rx": 24, "ry": 34, "px": 98, "py": 68, "turn": 9, "speed": 0.9 },
-        { "kind": "sway", "x": 170, "y": 44, "rx": 24, "ry": 34, "px": 158, "py": 68, "turn": -9, "offset": 0.2, "speed": 0.9 },
-        { "kind": "eye", "x": 107, "y": 107, "rx": 17, "ry": 21, "px": 107, "py": 111 },
-        { "kind": "eye", "x": 148, "y": 107, "rx": 17, "ry": 21, "px": 148, "py": 111 }
+        { "kind": "sway", "x": 170, "y": 44, "rx": 24, "ry": 34, "px": 158, "py": 68, "turn": -9, "offset": 0.2, "speed": 0.9 }
+      ] },
+    { "id": "mound", "stride": 0.5, "ground": 240, "legTop": 190, "bounce": 10, "hop": 0, "rock": 0, "rattle": 5, "breath": 0, "hover": 0,
+      "parts": [
+
+      ] },
+    { "id": "hamster", "stride": 0, "ground": 206, "legTop": 190, "bounce": 0, "hop": 0, "rock": 0, "rattle": 0, "breath": 1, "hover": 0,
+      "parts": [
+        { "kind": "eye", "x": 148, "y": 126, "rx": 17, "ry": 20, "px": 148, "py": 130 },
+        { "kind": "eye", "x": 170, "y": 126, "rx": 14, "ry": 20, "px": 170, "py": 130 }
       ] }
   ]
 }

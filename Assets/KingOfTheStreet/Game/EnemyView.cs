@@ -10,6 +10,8 @@ namespace KingOfTheStreet.Game
         [Tooltip("The same as in balance.json.")]
         [SerializeField] private string id;
         [SerializeField] private SpriteRenderer body;
+        [Tooltip("What makes the picture walk.")]
+        [SerializeField] private PuppetView puppet;
         [Tooltip("One for each variant that it can have.")]
         [SerializeField] private Picture[] variants;
         [Tooltip("Only for the one with an umbrella: how it looks while it is closed, as plain and as each variant. The other pictures have it open.")]
@@ -25,6 +27,14 @@ namespace KingOfTheStreet.Game
         [SerializeField] private Color wet = Color.white;
         [SerializeField] private Color weakened = Color.white;
         [SerializeField] private float weakenedTime = 0.9f;
+        [Tooltip("Cells that it jumps when it is weakened, and seconds until it sits.")]
+        [SerializeField] private float weakenedJump = 0.22f;
+        [SerializeField] private float weakenedFall = 0.28f;
+        [Tooltip("How flat a hit leaves it for a moment, and the share of its health that the hit must take.")]
+        [SerializeField, Range(0f, 1f)] private float flinch = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float flinchDamage = 0.03f;
+        [Tooltip("Most strides per second, so that the legs of one that runs can still be seen.")]
+        [SerializeField] private float topStrides = 5f;
         [Tooltip("Cells that it rises when a cat lifts it.")]
         [SerializeField] private float liftHeight = 0.8f;
         [Tooltip("Degrees that it leans to each side while it dances.")]
@@ -116,6 +126,12 @@ namespace KingOfTheStreet.Game
         private SpriteRenderer netView;
         /// <summary>From 0, on the road, to 1.</summary>
         private float rise;
+        private float lastDistance;
+        private float lastHealth;
+        private bool wasLifted;
+        /// <summary>When it last landed or was hit, and how flat that leaves it.</summary>
+        private float shakenAt = float.MinValue;
+        private float shake;
 
         /// <summary>Seconds until the next stroke behind it, while it hurries.</summary>
         internal float StrokeWait;
@@ -135,6 +151,8 @@ namespace KingOfTheStreet.Game
         public void Init(Enemy enemy)
         {
             size = transform.localScale;
+            lastDistance = enemy.Distance;
+            lastHealth = enemy.Health;
             fullBar = bar.transform.localScale;
             barPlace = bar.transform.localPosition;
             if (enemy.Variant != null)
@@ -222,7 +240,8 @@ namespace KingOfTheStreet.Game
             transform.localPosition = Vector2.Lerp(BoardView.ToVector(enemy.Position), landing, Mathf.SmoothStep(0f, 1f, lifted)) +
                 flockPlace + Vector2.up * (liftHeight * Mathf.Sin(lifted * Mathf.PI) + Height);
             transform.localRotation = Quaternion.Euler(0f, 0f, enemy.IsStopped ? danceLean * Mathf.Sin(Time.time * 9f) : 0f);
-            transform.localScale = Vector3.Scale(size, new Vector3(1f, 1f + 0.06f * Mathf.Sin(enemy.Distance * 9f), 1f)) *
+            Walk(enemy);
+            transform.localScale = size *
                 (1f + joltGrowth * Mathf.Sin(joltLeft / joltTime * Mathf.PI)) * (1f + rageGrowth * enemy.Rage) *
                 (enemy.IsUnderground ? earthSize : 1f);
             body.sortingOrder = enemy.FliesHigh || rise > 0f || enemy.IsLifted ? BoardView.HighFlyerOrder : BoardView.OrderAt(enemy.Position.Y + flockPlace.y);
@@ -240,6 +259,33 @@ namespace KingOfTheStreet.Game
             // It empties towards the left.
             bar.transform.localScale = new Vector3(fullBar.x * health, fullBar.y, fullBar.z);
             bar.transform.localPosition = barPlace + Vector3.left * (fullBar.x * (1f - health) / 2f);
+        }
+
+        /// <summary>Its legs follow the road that it covers, so they stop when it does.</summary>
+        private void Walk(Enemy enemy)
+        {
+            float covered = enemy.Distance - lastDistance, health = lastHealth - enemy.Health;
+            lastDistance = enemy.Distance;
+            lastHealth = enemy.Health;
+            float most = topStrides * Time.deltaTime;
+            // One that something takes back to another place does not walk there.
+            bool walks = covered != 0f && Mathf.Abs(covered) < 0.5f;
+            if (walks)
+                puppet.State.Strides += Mathf.Clamp(puppet.StridesIn(covered), -most, most);
+            puppet.State.Walking = Mathf.MoveTowards(puppet.State.Walking, walks ? 1f : 0f, Time.deltaTime * 6f);
+
+            if (wasLifted && !enemy.IsLifted)
+                Shake(1f);
+            else if (!IsHappy && health > enemy.MaxHealth * flinchDamage && Time.time - shakenAt > 0.25f)
+                Shake(flinch);
+            wasLifted = enemy.IsLifted;
+            puppet.State.Squash = shake * Puppet.WobbleAt(Time.time - shakenAt);
+        }
+
+        private void Shake(float strength)
+        {
+            shake = strength;
+            shakenAt = Time.time;
         }
 
         /// <summary>The marks of the ball, the shadow and what is in the net.</summary>
@@ -263,7 +309,11 @@ namespace KingOfTheStreet.Game
             if (captiveView == null)
                 return;
             captiveView.flipX = netView.flipX = body.flipX;
-            captiveView.transform.localPosition = new Vector3(body.flipX ? -captivePlace.x : captivePlace.x, captivePlace.y);
+            var held = new Vector2(body.flipX ? -captivePlace.x : captivePlace.x, captivePlace.y);
+            // The net sways as he walks, and they go with it.
+            Vector2 sway = puppet.ShiftAt(held);
+            captiveView.transform.localPosition = held + sway;
+            netView.transform.localPosition = net.transform.localPosition + (Vector3)sway;
             captiveView.sortingOrder = body.sortingOrder + 1;
             netView.sortingOrder = body.sortingOrder + 2;
         }
@@ -298,8 +348,10 @@ namespace KingOfTheStreet.Game
                 float progress = t / tiredTime, walked = Mathf.Clamp01(progress * 2f - 1f);
                 if (walked > 0f)
                     body.flipX = side < 0f;
-                float stretch = walked > 0f ? 0.04f * Mathf.Sin(t * 14f) : 0.08f * Mathf.Sin(progress * 2f * Mathf.PI);
-                transform.localScale = Vector3.Scale(size, new Vector3(1f, 1f + stretch, 1f));
+                puppet.State.Walking = Mathf.Clamp01(walked * 8f);
+                puppet.State.Strides += walked > 0f ? 1.6f * Time.deltaTime : 0f;
+                puppet.State.Squash = walked > 0f ? 0f : -0.35f * Mathf.Sin(progress * 2f * Mathf.PI);
+                transform.localScale = size;
                 transform.localPosition = from + Vector3.right * (side * homeDistance * walked);
                 body.color = new Color(1f, 1f, 1f, Mathf.Clamp01(2f - 2f * walked));
                 yield return null;
@@ -313,9 +365,17 @@ namespace KingOfTheStreet.Game
             bar.gameObject.SetActive(false);
             mark.gameObject.SetActive(false);
             dizzy.gameObject.SetActive(true);
-            transform.localScale = Vector3.Scale(size, new Vector3(1.05f, 0.8f, 1f));
+            transform.localScale = size;
+            Vector3 from = transform.localPosition;
+            float side = body.flipX ? 1f : -1f;
+            puppet.State.Walking = 0f;
             for (float t = 0f; t < weakenedTime; t += Time.deltaTime)
             {
+                // It jumps back, lands sitting and stays there, dizzy, until it fades out.
+                float jump = Mathf.Clamp01(t / weakenedFall);
+                transform.localPosition = from + new Vector3(side * weakenedJump * jump, weakenedJump * Mathf.Sin(jump * Mathf.PI));
+                transform.localRotation = Quaternion.Euler(0f, 0f, -side * 10f * Mathf.Sin(jump * Mathf.PI) + (jump < 1f ? 0f : 4f * Mathf.Sin(t * 7f)));
+                puppet.State.Squash = jump < 1f ? -0.4f * Mathf.Sin(jump * Mathf.PI) : 0.7f + 0.8f * Puppet.WobbleAt(t - weakenedFall);
                 float alpha = Mathf.Clamp01(2f - 2f * t / weakenedTime);
                 body.color = new Color(weakened.r, weakened.g, weakened.b, alpha);
                 dizzy.color = new Color(1f, 1f, 1f, alpha);

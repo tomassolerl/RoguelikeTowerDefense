@@ -1081,7 +1081,7 @@ namespace KingOfTheStreet.Game
 
         private void Play(Troop troop)
         {
-            troops[troop].Attack();
+            troops[troop].Attack(null);
             StartCoroutine(RaiseNote(ToVector(troop.Position)));
         }
 
@@ -1149,9 +1149,19 @@ namespace KingOfTheStreet.Game
         private void OnTroopAttacked(Troop troop)
         {
             if (troops.TryGetValue(troop, out TroopView view))
-                view.Attack();
+                view.Attack(NearestTo(troop.Body));
             if (troop.Data.jet > 0f)
                 StartCoroutine(ThrowJet(ToVector(troop.Body), ToVector(troop.JetEnd)));
+        }
+
+        /// <summary>Where a cat that attacks from there looks. The rules do not say which enemies it hits, and this is near enough.</summary>
+        private Vector2? NearestTo(Point from)
+        {
+            Enemy nearest = null;
+            foreach (Enemy enemy in session.Enemies)
+                if (enemy.IsActive && !enemy.IsUnderground && (nearest == null || enemy.Position.DistanceTo(from) < nearest.Position.DistanceTo(from)))
+                    nearest = enemy;
+            return nearest == null ? (Vector2?)null : ToVector(nearest.Position);
         }
 
         private IEnumerator ThrowJet(Vector2 from, Vector2 to)
