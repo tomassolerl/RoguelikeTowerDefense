@@ -146,8 +146,9 @@ namespace KingOfTheStreet.Game
             if (page != null)
                 page.Show(show);
             float shown = show.Time - data.continueAt;
-            more.alpha = show.OffersToContinue ? Mathf.Clamp01(shown / moreTime) : 0f;
             moreMotion.Show(Mathf.Max(0f, shown));
+            // After Show: it writes the alpha of this same CanvasGroup and would undo this one.
+            more.alpha = show.OffersToContinue ? Mathf.Clamp01(shown / moreTime) : 0f;
         }
 
         private void Close()
