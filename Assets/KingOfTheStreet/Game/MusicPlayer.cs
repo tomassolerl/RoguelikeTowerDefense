@@ -134,7 +134,7 @@ namespace KingOfTheStreet.Game
             float beats = current != null ? RecordedBeats(current.name) : 0f;
             if (calm == null || beats <= 0f)
                 return 0.0;
-            return SoundRules.TimeToBeat((double)calm.timeSamples / calm.clip.frequency, beats, calm.pitch, least);
+            return SoundRules.TimeToBeat(calm.time, beats, calm.pitch, least);
         }
 
         private static float ShareOf(int layer, GameSession session) => SoundRules.Plays((MusicLayer)layer, session) ? 1f : 0f;

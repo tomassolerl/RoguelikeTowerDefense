@@ -100,6 +100,8 @@ MonoBehaviour:
   seedText: {fileID: 677454623773860625}
   copyButton: {fileID: 8898426694137947581}
   volumes: {fileID: 388320479302696174}
+  panel: {fileID: 994977859952194733}
+  touchGrowth: 1.25
 --- !u!1 &852150645479493999
 GameObject:
   m_ObjectHideFlags: 0

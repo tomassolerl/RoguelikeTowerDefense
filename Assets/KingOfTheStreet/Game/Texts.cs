@@ -10,13 +10,15 @@ namespace KingOfTheStreet.Game
         /// <summary>The first one is the language of the game until the player chooses another.</summary>
         public static readonly string[] Languages = { "en", "es", "zh-CN", "ja" };
         private const string PreferenceKey = "language";
+        /// <summary>What the code of a text ends in when it is only for those who touch the screen, who have no click or right button.</summary>
+        private const string TouchEnd = "_tactil";
 
         private static string language;
         private static TextTable table;
         private static Font titleFont;
         private static Font bodyFont;
 
-        /// <summary>Raised after the language changes, so that texts on screen can refresh.</summary>
+        /// <summary>Raised after the language changes, or the player goes from the mouse to the screen, so that texts on screen can refresh.</summary>
         public static event Action Changed;
 
         public static string Language
@@ -29,8 +31,8 @@ namespace KingOfTheStreet.Game
             set
             {
                 Load(value);
-                PlayerPrefs.SetString(PreferenceKey, value);
-                PlayerPrefs.Save();
+                Preferences.Set(PreferenceKey, value);
+                Preferences.Save();
                 Changed?.Invoke();
             }
         }
@@ -38,7 +40,8 @@ namespace KingOfTheStreet.Game
         public static string Get(string code, params object[] args)
         {
             EnsureLoaded();
-            return table.Get(code, args);
+            string touch = TouchMode.IsOn && !string.IsNullOrEmpty(code) ? code + TouchEnd : code;
+            return table.Get(table.Has(touch) ? touch : code, args);
         }
 
         /// <summary>The font that the current language needs. Null if those of the scene are enough.</summary>
@@ -49,18 +52,22 @@ namespace KingOfTheStreet.Game
         }
 
         // Static state survives between plays when the editor does not reload the domain.
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Reset()
         {
             table = null;
             Changed = null;
+            TouchMode.Changed -= Refresh;
+            TouchMode.Changed += Refresh;
         }
+
+        private static void Refresh() => Changed?.Invoke();
 
         private static void EnsureLoaded()
         {
             if (table != null)
                 return;
-            string saved = PlayerPrefs.GetString(PreferenceKey, Languages[0]);
+            string saved = Preferences.Get(PreferenceKey, Languages[0]);
             Load(Array.IndexOf(Languages, saved) >= 0 ? saved : Languages[0]);
         }
 

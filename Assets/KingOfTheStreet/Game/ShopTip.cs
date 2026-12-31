@@ -16,7 +16,7 @@ namespace KingOfTheStreet.Game
             detail.Set(troop.detailKey);
             var place = (RectTransform)transform;
             Rect screen = ((RectTransform)place.parent).rect;
-            float half = place.rect.width / 2f;
+            float half = place.rect.width * place.localScale.x / 2f;
             float x = place.parent.InverseTransformPoint(card.TransformPoint(card.rect.center)).x;
             place.anchoredPosition = new Vector2(Mathf.Clamp(x, screen.xMin + half, screen.xMax - half) - screen.center.x, place.anchoredPosition.y);
             gameObject.SetActive(true);

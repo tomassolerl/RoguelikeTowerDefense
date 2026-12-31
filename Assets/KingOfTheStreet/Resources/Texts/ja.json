@@ -1278,6 +1278,78 @@
     {
       "key": "tropa.gato_flotador_detalle",
       "value": "水の上にだけ置ける。近くの敵を強く、すばやくたたく。"
+    },
+    {
+      "key": "habilidad.elegir_tactil",
+      "value": "指をすべらせて、落とす場所で離そう"
+    },
+    {
+      "key": "mejora.confirmar_tactil",
+      "value": "{0:N0}使う？もう一度タップ"
+    },
+    {
+      "key": "gatonuevo.continuar_tactil",
+      "value": "タップしてつづける"
+    },
+    {
+      "key": "estadisticas.pulsa_gato_tactil",
+      "value": "ネコをタップすると強化が見られます"
+    },
+    {
+      "key": "tutorial.elegir_tactil",
+      "value": "強化できるだけの経験値がたまったよ！タップしてね。"
+    },
+    {
+      "key": "movil.girar",
+      "value": "スマホを横向きにしてください"
+    },
+    {
+      "key": "partida.titulo",
+      "value": "データの引き継ぎ"
+    },
+    {
+      "key": "partida.detalle",
+      "value": "このコードにはすべての進行状況が入っています。コピーすると、バックアップや別の端末での続きに使えます。"
+    },
+    {
+      "key": "partida.copiar",
+      "value": "コードをコピー"
+    },
+    {
+      "key": "partida.cargar",
+      "value": "コードを読み込む"
+    },
+    {
+      "key": "partida.aceptar",
+      "value": "OK"
+    },
+    {
+      "key": "partida.copiada",
+      "value": "コピーしました。保存したい場所に貼り付けてください。"
+    },
+    {
+      "key": "partida.sustituir",
+      "value": "進行状況を入れ替えますか？"
+    },
+    {
+      "key": "partida.sustituir_detalle",
+      "value": "コードは正しいです。この端末の進行状況は置き換わります。元には戻せません。"
+    },
+    {
+      "key": "partida.no_valida",
+      "value": "このコードは使えません。全体をコピーして、もう一度お試しください。"
+    },
+    {
+      "key": "partida.otra_version",
+      "value": "新しいバージョンのゲームのコードです。このゲームを更新してください。"
+    },
+    {
+      "key": "iphone.titulo",
+      "value": "データを守ろう"
+    },
+    {
+      "key": "iphone.detalle",
+      "value": "iPhoneやiPadでは、ブラウザを閉じると進行状況が消えることがあります。コードをコピーしておけば、設定から元に戻せます。"
     }
   ]
 }

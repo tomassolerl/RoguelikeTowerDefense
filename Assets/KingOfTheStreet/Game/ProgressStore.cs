@@ -5,12 +5,15 @@ using UnityEngine;
 
 namespace KingOfTheStreet.Game
 {
-    /// <summary>Keeps the progress of the player in a file of their computer. It never overwrites one that it cannot read.</summary>
+    /// <summary>
+    /// Keeps the progress of the player in a file of their computer, or in what the browser keeps for the web version. It never
+    /// overwrites one that it cannot read.
+    /// </summary>
     public sealed class ProgressStore
     {
         private const string FileName = "progress";
 
-        private readonly string path = Path.Combine(Application.persistentDataPath, FileName + ".json");
+        private readonly string path = Browser.IsWeb ? FileName : Path.Combine(Application.persistentDataPath, FileName + ".json");
         private bool canSave = true;
 
         private string Backup => path + ".bak";
@@ -19,7 +22,8 @@ namespace KingOfTheStreet.Game
         {
             try
             {
-                OldSave.Bring(Application.persistentDataPath, Path.GetFileName(path), Path.GetFileName(Backup));
+                if (!Browser.IsWeb)
+                    OldSave.Bring(Application.persistentDataPath, Path.GetFileName(path), Path.GetFileName(Backup));
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
@@ -33,8 +37,9 @@ namespace KingOfTheStreet.Game
             {
                 try
                 {
-                    if (File.Exists(file))
-                        return Progress.FromFile(JsonUtility.FromJson<ProgressFile>(File.ReadAllText(file)), data);
+                    string text = Read(file);
+                    if (text != null)
+                        return Progress.FromFile(JsonUtility.FromJson<ProgressFile>(text), data);
                 }
                 catch (Exception e) when (e is FormatException || e is ArgumentException)
                 {
@@ -56,11 +61,17 @@ namespace KingOfTheStreet.Game
         {
             if (!canSave)
                 return;
+            string text = JsonUtility.ToJson(progress.ToFile());
+            if (Browser.IsWeb)
+            {
+                SaveInBrowser(text);
+                return;
+            }
             try
             {
                 // Written apart and then swapped, so that a power cut cannot leave half a file.
                 string temporary = path + ".tmp";
-                File.WriteAllText(temporary, JsonUtility.ToJson(progress.ToFile()));
+                File.WriteAllText(temporary, text);
                 if (File.Exists(path))
                     File.Replace(temporary, path, Backup);
                 else
@@ -72,8 +83,72 @@ namespace KingOfTheStreet.Game
             }
         }
 
+        /// <summary>The progress as a text that the player can take away.</summary>
+        public static string CodeOf(Progress progress) => SaveCode.Write(JsonUtility.ToJson(progress.ToFile()));
+
+        /// <summary>Reads what <see cref="CodeOf"/> gave, here or on another device.</summary>
+        /// <param name="isLater">Whether it is good, but this version of the game is too old for it.</param>
+        public static bool TryRead(string code, GameData data, out Progress progress, out bool isLater)
+        {
+            progress = null;
+            isLater = false;
+            if (!SaveCode.TryRead(code, out string text))
+                return false;
+            try
+            {
+                progress = Progress.FromFile(JsonUtility.FromJson<ProgressFile>(text), data);
+                return true;
+            }
+            catch (NotSupportedException)
+            {
+                isLater = true;
+                return false;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("The code of the progress is broken: " + e);
+                return false;
+            }
+        }
+
+        /// <summary>Saves another progress over the one that there is, which stays as the backup. From then on it saves nothing: the game has to start again.</summary>
+        public void Replace(Progress progress)
+        {
+            Save(progress);
+            canSave = false;
+        }
+
+        /// <summary>Null if there is none.</summary>
+        private static string Read(string file) =>
+            Browser.IsWeb ? ReadInBrowser(file) : File.Exists(file) ? File.ReadAllText(file) : null;
+
+        private static string ReadInBrowser(string file)
+        {
+            string text = Browser.Read(file);
+            return string.IsNullOrEmpty(text) ? null : text;
+        }
+
+        // The browser writes each one whole or not at all. The backup is only for what a mistake of the game could save.
+        private void SaveInBrowser(string text)
+        {
+            string before = ReadInBrowser(path);
+            if (before == text)
+                return;
+            if (before != null)
+                Browser.Write(Backup, before);
+            if (!Browser.Write(path, text))
+                Debug.LogWarning("The browser does not let the game save the progress.");
+        }
+
         private void KeepBroken(string file)
         {
+            if (Browser.IsWeb)
+            {
+                Browser.Write(file + ".broken", Browser.Read(file) ?? "");
+                // Otherwise the next save would put it over the good backup.
+                Browser.Write(file, "");
+                return;
+            }
             try
             {
                 File.Copy(file, file + ".broken", true);

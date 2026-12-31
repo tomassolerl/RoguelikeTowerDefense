@@ -72,7 +72,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 ### Índice
 
 - **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación) y [lo que viene](#lo-que-viene)
-- **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
+- **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs), [compilar la versión web](#compilar-la-versión-web) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
 
@@ -842,7 +842,7 @@ El formato del progreso guardado no cambia: sigue en la versión 9.
 
 ### Lo que viene
 
-La siguiente versión la decidió Tomás el 30/12/2026. No está empezada: se empieza cuando Tomás lo diga.
+La siguiente versión la decidió Tomás el 30/12/2026, y está en curso desde el 31/12/2026.
 
 | Versión | Qué traerá |
 |---|---|
@@ -1174,7 +1174,20 @@ En el objeto `Sound` de la escena `Main`:
 
 Un botón nuevo suena si lleva el componente `Button Sound`. Los que salen de `Text button` ya lo tienen. Los dos volúmenes de Ajustes son `Volumes`, dentro del prefab `Dialog`.
 
+## Compilar la versión web
+
+Hace falta el módulo «Web Build Support» de Unity, que se añade desde Unity Hub.
+
+- **En el editor:** menú «King of the Street > Build web version».
+- **Sin abrirlo**, desde la carpeta del proyecto y con el editor cerrado: `Unity -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod KingOfTheStreet.Editor.WebBuild.Build -logFile web.log`
+
+Deja el juego en `Builds/Web` y, al lado, `king-of-the-street-web.zip`, que es lo que se sube a itch.io. En su página hay que marcar ese archivo como jugable en el navegador, y activar «Mobile friendly», en horizontal, y el botón de pantalla completa. No funciona abriendo `index.html` con doble clic: necesita un servidor.
+
+La primera vez tarda bastante, porque Unity convierte todos los dibujos y sonidos. Para volver a compilar la de Windows hay que cambiar de plataforma en «Build Profiles».
+
 ## Progreso guardado
+
+En la versión web se guarda en el navegador, como explica «Versión web y móvil», en [CLAUDE.md](CLAUDE.md). En Windows:
 
 La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas, los enemigos y jefes ya vistos, las escenas de la historia ya vistas y si se ha visto el tutorial se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 

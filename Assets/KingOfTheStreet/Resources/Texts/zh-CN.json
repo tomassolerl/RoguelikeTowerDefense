@@ -1278,6 +1278,78 @@
     {
       "key": "tropa.gato_flotador_detalle",
       "value": "只能放在水面上。近距离攻击，又重又快。"
+    },
+    {
+      "key": "habilidad.elegir_tactil",
+      "value": "拖动手指，在落点处松开"
+    },
+    {
+      "key": "mejora.confirmar_tactil",
+      "value": "花费{0:N0}？再点一次"
+    },
+    {
+      "key": "gatonuevo.continuar_tactil",
+      "value": "轻触继续"
+    },
+    {
+      "key": "estadisticas.pulsa_gato_tactil",
+      "value": "轻触一只猫查看它的升级"
+    },
+    {
+      "key": "tutorial.elegir_tactil",
+      "value": "我的经验够升级了！点我一下。"
+    },
+    {
+      "key": "movil.girar",
+      "value": "请将手机横过来玩"
+    },
+    {
+      "key": "partida.titulo",
+      "value": "转移进度"
+    },
+    {
+      "key": "partida.detalle",
+      "value": "这个代码包含你的全部进度。复制它，可以备份，也可以在其他设备上继续玩。"
+    },
+    {
+      "key": "partida.copiar",
+      "value": "复制代码"
+    },
+    {
+      "key": "partida.cargar",
+      "value": "载入代码"
+    },
+    {
+      "key": "partida.aceptar",
+      "value": "确定"
+    },
+    {
+      "key": "partida.copiada",
+      "value": "已复制。请粘贴到你想保存的地方。"
+    },
+    {
+      "key": "partida.sustituir",
+      "value": "要替换你的进度吗？"
+    },
+    {
+      "key": "partida.sustituir_detalle",
+      "value": "代码有效。此设备上保存的进度将被替换，而且无法恢复。"
+    },
+    {
+      "key": "partida.no_valida",
+      "value": "代码无效。请完整复制后重试。"
+    },
+    {
+      "key": "partida.otra_version",
+      "value": "这个代码来自更新的游戏版本。请先更新游戏。"
+    },
+    {
+      "key": "iphone.titulo",
+      "value": "保存你的进度"
+    },
+    {
+      "key": "iphone.detalle",
+      "value": "在iPhone和iPad上，关闭浏览器后进度可能会丢失。请复制代码，之后可在“设置”中恢复。"
     }
   ]
 }

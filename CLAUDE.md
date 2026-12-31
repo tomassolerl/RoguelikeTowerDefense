@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0 y la 1.0 están terminadas y en `main`. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026. La siguiente es la 1.1, que no se empieza hasta que Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0 y la 1.0 están terminadas y en `main`. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026. La 1.1, la versión web, está en curso desde ese día. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -589,6 +589,24 @@ Los cambios los propuso Claude tras simular el juego entero, y Tomás los aprob�
 - Los créditos y la licencia de las tipografías están en `Assets/StreamingAssets/Credits.txt`, que Unity incluye al compilar. Una tipografía nueva se añade ahí, y una prueba lo avisa.
 - **Técnica:** el autor y el nombre, en `ProjectSettings`, deciden la carpeta del guardado, así que no se cambian tras publicar. `OldSave`, en `Core`, copia una sola vez el progreso de la carpeta anterior, sin borrarlo.
 
+### Versión web y móvil (1.1)
+
+Las decisiones las aprobó Tomás el 31/12/2026, a propuesta de Claude; el aviso de iPhone fue idea suya. Lo demás es provisional, y falta probarlo en un navegador y en un móvil.
+
+- **Móvil:** solo en horizontal. En vertical, un aviso pide girarlo y todo se para, también las escenas.
+- **Tienda:** se esconde al sacar un gato, y el mapa ocupa su sitio. En PC no cambia nada.
+- **Tamaños:** los botones, los indicadores y los paneles de la partida son un 20 % más grandes, y los diálogos, hasta un 25 %. Provisional: las pantallas de mejoras, colección y estadísticas se quedan como están.
+- **Dedos:** uno arrastra lo mismo que el ratón y, con el mapa ampliado, lo mueve. Dos lo amplían.
+- Provisional: lo que se arrastra se ve por encima del dedo. La tienda también se esconde mientras hay un gato elegido. Al tocar una tarjeta sin arrastrar, sale 4 segundos la frase de ese gato. Una habilidad cae donde se levanta el dedo, y su botón la cancela.
+- Los textos que hablan de clics tienen otro para pantalla táctil: el mismo código, terminado en `_tactil`.
+- **Pasar la partida:** en los ajustes del menú principal, también en Windows, se copia todo el progreso como un código de texto o se carga uno. Antes de sustituir el que hay, se pregunta. `SaveCode`, en `Core`, lo escribe.
+- **Aviso de iPhone y iPad:** Safari acepta lo que guarda un juego que va dentro de otra página, como en itch.io, y lo puede borrar al cerrarse, sin que el juego lo note. Todos los navegadores de iPhone usan su motor. Por eso el aviso sale siempre, en el menú principal, una vez por visita y solo si hay progreso, y ofrece copiar el código.
+- **Guardado:** en el navegador, con `localStorage`, bajo `king-of-the-street/`. Ese nombre no se cambia nunca, porque se perderían las partidas. No se usan `PlayerPrefs` ni `persistentDataPath` en la web, porque dependen de la dirección del juego, que itch.io cambia con cada versión. Además de los momentos de siempre, guarda cada 10 segundos durante la partida.
+- **En el navegador** no hay botón de salir, y en un móvil tampoco el de pantalla completa. El sonido se calla al salir de la pestaña.
+- **Rendimiento:** con más de 60 dibujos en movimiento, se turnan para cambiar de postura. Solo en la web.
+- **Página:** la misma de itch.io, con el juego en el navegador y la descarga de Windows juntos.
+- **Técnica:** `Browser`, en `Game`, llama a `Plugins/WebGL/Browser.jslib`. `TouchMode` dice si se juega con el dedo; `TouchLayout`, en el objeto `Game` de la escena, qué crece. La página que carga el juego es `Assets/WebGLTemplates/KingOfTheStreet`. Se compila con «King of the Street > Build web version», como explica el README.
+
 ### Controles en PC (§5)
 
 | Entrada | Acción |
@@ -699,7 +717,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.6** | Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
 | **0.9.0** | Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los cambios están en «Mejoras de la 1.0». Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
-| **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.1** | En curso. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 

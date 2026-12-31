@@ -17,13 +17,13 @@ namespace KingOfTheStreet.Game
         private static readonly int[] Defaults = { 60, 70 };
 
         public static int Get(SoundChannel channel) =>
-            Mathf.Clamp(PlayerPrefs.GetInt(Keys[(int)channel], Defaults[(int)channel]), 0, Max);
+            Mathf.Clamp(Preferences.Get(Keys[(int)channel], Defaults[(int)channel]), 0, Max);
 
         /// <summary>It sounds at once. <see cref="Save"/> writes it to disk.</summary>
         public static void Set(SoundChannel channel, int volume) =>
-            PlayerPrefs.SetInt(Keys[(int)channel], Mathf.Clamp(volume, 0, Max));
+            Preferences.Set(Keys[(int)channel], Mathf.Clamp(volume, 0, Max));
 
-        public static void Save() => PlayerPrefs.Save();
+        public static void Save() => Preferences.Save();
 
         /// <summary>From 0 to 1, for an AudioSource.</summary>
         public static float GainOf(SoundChannel channel) => SoundRules.GainOf(Get(channel));
