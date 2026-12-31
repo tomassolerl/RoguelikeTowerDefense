@@ -51,6 +51,8 @@ namespace KingOfTheStreet.Game
         private Vector2 padlockPlace;
 
         public TroopData Troop => troop;
+        /// <summary>Whether it hides which cat it is.</summary>
+        public bool IsLocked => isLocked;
 
         /// <summary>The pointer has come over the card of a cat that the player has, or has left it.</summary>
         public event Action<ShopCard, bool> Hovered;

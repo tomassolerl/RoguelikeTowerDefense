@@ -132,6 +132,8 @@ namespace KingOfTheStreet.Game
         public void TapTip(TroopData troop)
         {
             ShopCard card = cards.Find(c => c.Troop == troop);
+            if (card.IsLocked)
+                return;
             ShowTip(card, true);
             tipEnd = Time.unscaledTime + tapTipTime;
         }
