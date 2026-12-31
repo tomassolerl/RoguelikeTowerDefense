@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -2145,6 +2146,44 @@ internal static class Tests
         Equal("", string.Join(" ", data.troops.Select(t => "id: " + t.id).Except(Program.ListInScene("cardColors"))), "cats without colour");
         Equal("", string.Join(" ", data.Bosses().Select(b => "id: " + b.id).Except(Program.ListInScene("cardColors"))), "bosses without colour");
         Equal("", string.Join(" ", Program.UnusedSprites("Interface")), "sprites that nothing uses");
+    }
+
+    public static void TheSaveOfTheOldFolderIsBroughtOnce()
+    {
+        string root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        string old = Path.Combine(root, "DefaultCompany", "KingOfTheStreet");
+        string now = Path.Combine(root, "TSoler Developer", "King of the Street");
+        try
+        {
+            Directory.CreateDirectory(now);
+            True(!OldSave.Bring(now, "a.json", "a.json.bak"), "there was nothing to bring");
+
+            Directory.CreateDirectory(old);
+            File.WriteAllText(Path.Combine(old, "a.json"), "old");
+            File.WriteAllText(Path.Combine(old, "a.json.bak"), "older");
+            True(OldSave.Bring(now, "a.json", "a.json.bak"), "the old save is brought");
+            Equal("old older", File.ReadAllText(Path.Combine(now, "a.json")) + " " + File.ReadAllText(Path.Combine(now, "a.json.bak")), "what was brought");
+            Equal("old", File.ReadAllText(Path.Combine(old, "a.json")), "the old save stays where it was");
+
+            File.WriteAllText(Path.Combine(now, "a.json"), "new");
+            True(!OldSave.Bring(now, "a.json", "a.json.bak"), "a newer save is never replaced");
+            Equal("new", File.ReadAllText(Path.Combine(now, "a.json")), "the newer save");
+
+            File.Delete(Path.Combine(now, "a.json"));
+            True(!OldSave.Bring(now, "a.json", "a.json.bak"), "a backup of now is worth more than an old save");
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    public static void TheCreditsCarryTheLicenceOfEveryFont()
+    {
+        string credits = File.ReadAllText(Path.Combine(Program.Assets, "..", "StreamingAssets", "Credits.txt"));
+        True(credits.Contains("SIL OPEN FONT LICENSE Version 1.1"), "the text of the licence");
+        foreach (string licence in Directory.GetFiles(Path.Combine(Program.Assets, "Fonts"), "*-OFL.txt"))
+            True(credits.Contains(File.ReadLines(licence).First().Trim()), "copyright of " + Path.GetFileName(licence));
     }
 
     public static void DevelopmentButtonsAreYellow() =>

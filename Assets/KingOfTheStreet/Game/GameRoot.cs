@@ -108,6 +108,7 @@ namespace KingOfTheStreet.Game
             // Whatever the scene was saved with, the game starts in the menu.
             settings.Close();
             upgrades.Close();
+            upgrades.ShowDevButtons(false);
             collection.Close();
             statistics.Close();
             newCatNotice.Hide();
@@ -137,7 +138,7 @@ namespace KingOfTheStreet.Game
                 storyScreen.Refresh(escape || keyboard != null && keyboard.spaceKey.wasPressedThisFrame, sound.HoldsStory, sound.IsSilent);
                 return;
             }
-            if (Debug.isDebugBuild && keyboard != null && keyboard.cKey.wasPressedThisFrame && !dialog.IsWriting)
+            if (keyboard != null && keyboard.altKey.isPressed && keyboard.dKey.wasPressedThisFrame && !dialog.IsWriting)
                 ToggleDevButtons();
             if (escape && newCatNotice.IsOpen)
             {
@@ -222,7 +223,7 @@ namespace KingOfTheStreet.Game
         /// <summary>Whether the tutorial keeps the run still while it explains something.</summary>
         private bool IsHeld => tutorial != null && tutorial.Holds;
 
-        /// <summary>Only for development: hides the yellow buttons of every screen, or shows them again.</summary>
+        /// <summary>Shows the yellow buttons of every screen, which are for testing, or hides them again.</summary>
         private void ToggleDevButtons()
         {
             devTools.Hidden = !devTools.Hidden;
@@ -246,7 +247,8 @@ namespace KingOfTheStreet.Game
                 ChangeSpeed();
             if (keyboard.tKey.wasPressedThisFrame)
                 hud.ToggleShop();
-            if (keyboard.dKey.wasPressedThisFrame)
+            // With Alt it is the shortcut of the yellow buttons.
+            if (!keyboard.altKey.isPressed && keyboard.dKey.wasPressedThisFrame)
                 SellTroop();
             if (keyboard.uKey.wasPressedThisFrame)
                 OpenTroopUpgrades();

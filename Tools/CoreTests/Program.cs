@@ -13,7 +13,7 @@ internal static class Program
     private static readonly string Root = typeof(Program).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "RepoRoot").Value;
 
-    private static readonly string Assets = Path.Combine(Root, "Assets", "KingOfTheStreet");
+    public static readonly string Assets = Path.Combine(Root, "Assets", "KingOfTheStreet");
 
     private static int Main(string[] args)
     {

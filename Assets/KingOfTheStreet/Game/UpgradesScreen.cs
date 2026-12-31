@@ -109,8 +109,8 @@ namespace KingOfTheStreet.Game
 
         public void Close() => gameObject.SetActive(false);
 
-        /// <summary>They never show in the final game, whatever it says here.</summary>
-        public void ShowDevButtons(bool visible) => devButtons.SetActive(visible && Debug.isDebugBuild);
+        /// <summary>They only show after pressing Alt + D.</summary>
+        public void ShowDevButtons(bool visible) => devButtons.SetActive(visible);
 
         /// <summary>Only for development.</summary>
         public void ResetExperience() => ChangeProgress(() => progress.Reset(type.id));

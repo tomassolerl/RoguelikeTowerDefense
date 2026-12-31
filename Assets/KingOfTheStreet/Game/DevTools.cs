@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace KingOfTheStreet.Game
 {
-    /// <summary>Shortcuts to test the game. They show in the editor and in development builds, never in the final game.</summary>
+    /// <summary>Shortcuts to test the game. They start hidden, also in the final game, and Alt + D shows them.</summary>
     public sealed class DevTools : MonoBehaviour
     {
         public const int Money = 10000;
@@ -23,7 +23,7 @@ namespace KingOfTheStreet.Game
         private PhaseMap measuredMap;
 
         private bool isInRun;
-        private bool isHidden;
+        private bool isHidden = true;
 
         /// <summary>Whether there is a run to test.</summary>
         public bool Visible
@@ -35,7 +35,7 @@ namespace KingOfTheStreet.Game
             }
         }
 
-        /// <summary>Whether the player has hidden them, to see the game as it will be.</summary>
+        /// <summary>Whether they are hidden, as they are when the game opens.</summary>
         public bool Hidden
         {
             get => isHidden;
@@ -46,7 +46,7 @@ namespace KingOfTheStreet.Game
             }
         }
 
-        private void Show() => gameObject.SetActive(isInRun && !isHidden && Debug.isDebugBuild);
+        private void Show() => gameObject.SetActive(isInRun && !isHidden);
 
         public void Init()
         {

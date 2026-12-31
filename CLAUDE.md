@@ -1,4 +1,4 @@
-# King of the Street (nombre provisional)
+# King of the Street
 
 Tower defense con elementos roguelike: gatos que defienden su comida de ratones y pájaros. Estilo cartoon, para todos los públicos.
 
@@ -137,7 +137,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 ### Economía y progresión (§3.1.1, §4.1)
 
-- **Dinero («Felipesos», nombre provisional):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
+- **Dinero («Felipesos», nombre definitivo, decidido por Tomás el 31/12/2026):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
 - **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Se ahorra y se gasta en canjear mejoras, que luego se compran con dinero en cada partida.
   - Cada canje abre una sola mejora de una rama. Para abrir otra rama hay que volver a reunir su coste, o se puede ahorrar para la siguiente mejora de la misma. Decidido por Tomás el 29/12/2026.
   - Lo canjeado se conserva para siempre. Las mejoras 1 y 2, comunes, se canjean una sola vez, y siempre hace falta la anterior.
@@ -555,6 +555,15 @@ Pedidas por Tomás el 31/12/2026, tras probar el juego. Las cifras las propuso C
 - Con las mejoras que pide cada fase, el Parque y el Campo se superan igual que antes, y con un nivel menos, nunca. En 200 partidas completas, las victorias pasan del 61 al 71 % colocando bien y del 24 al 31 % sin fijarse, cerca del 74 y el 29 % de la 0.4.0.
 - Las seeds pasan a empezar por `12-`.
 
+**Publicación (decidido por Tomás el 31/12/2026)**
+
+- El juego se llama «King of the Street». Su autor es Tomás Soler Linares, que firma como «TSoler Developer».
+- El icono es el de `Design/Icono`. En Unity está en `Assets/KingOfTheStreet/Icon`: la versión pequeña se usa a 16 y 32 píxeles.
+- La moneda se llama Felipesos, y los valores provisionales se quedan como están.
+- Hay que declarar el uso de IA. Tomás aporta el GDD, la dirección y la idea original; la IA, el desarrollo, las ilustraciones y los sonidos, además de las traducciones, parte de los textos y las cifras de equilibrio.
+- Los créditos y la licencia de las tipografías están en `Assets/StreamingAssets/Credits.txt`, que Unity incluye al compilar. Una tipografía nueva se añade ahí, y una prueba lo avisa.
+- **Técnica:** el autor y el nombre, en `ProjectSettings`, deciden la carpeta del guardado, así que no se cambian tras publicar. `OldSave`, en `Core`, copia una sola vez el progreso de la carpeta anterior, sin borrarlo.
+
 ### Controles en PC (§5)
 
 | Entrada | Acción |
@@ -566,6 +575,7 @@ Pedidas por Tomás el 31/12/2026, tras probar el juego. Las cifras las propuso C
 | T / D / U | Tienda / vender tropa / mejoras de la tropa |
 | Espacio | Alternar rápido, lento y pausa |
 | Escape | Menú de pausa |
+| Alt + D | Mostrar u ocultar los botones amarillos |
 
 ### Pantallas (§7, §8)
 
@@ -686,7 +696,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
   - No se usa el paquete Localization de Unity.
 - **Escena:** `Main.unity` tiene la cámara, el tablero y el Canvas con todas las pantallas; los gatos, los enemigos, las casillas y las tarjetas son prefabs. Pedido por Tomás el 29/12/2026, para editarlo todo en el Inspector. Los tamaños, colores, posiciones y dibujos van en la escena y en los prefabs, no en el código. Por código solo se crea lo que depende de los datos o de la partida: piezas del mapa, unidades, tarjetas de la tienda, pestañas y botones de los diálogos. `Catalog` relaciona cada `id` de `balance.json` con su prefab.
-- **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. La tecla C los oculta y los vuelve a mostrar, y tampoco existe en la versión final; pedido por Tomás el 30/12/2026. Ese amarillo no se usa en nada más.
+- **Lo que es de desarrollo:** todo botón o mensaje para probar el juego se ve de amarillo chillón, `#FFFF00`, para que no se confunda con el resto. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que está oculto al abrir el juego. Alt + D los muestra y los vuelve a ocultar, también en la versión pública. Decidido por Tomás el 31/12/2026; sustituye a la tecla C. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
 - **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La 8 añadió las escenas de la historia ya vistas. La actual es la 9, que añade si se ha visto el tutorial.
@@ -711,7 +721,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Desde dónde se mide el alcance. Desde el centro del gato, un alcance de 1 apenas toca el camino de la casilla vecina.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
 
-**De la 0.3.0** (el juego usa valores provisionales, marcados arriba)
+**De la 0.3.0** (el juego usa valores provisionales, marcados arriba. Tomás decidió el 31/12/2026 publicar la 1.0 con ellos)
 
 - La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
 - Si rifle, escopeta y francotirador de juguete encajan.
@@ -730,5 +740,4 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **Sin fecha**
 
-- Nombre del juego y de la moneda.
 - Si §6 dice «contrapicado» por error: §2.5 dice «picado».
