@@ -350,6 +350,10 @@
       "value": "Golpea a todos los que estén a su alcance. Al empujar, el choque hace {1} de daño al de detrás"
     },
     {
+      "key": "mejora.dos_frases",
+      "value": "{0}. {1}"
+    },
+    {
       "key": "habilidad.caza",
       "value": "Caza"
     },

@@ -221,10 +221,11 @@ namespace KingOfTheStreet.Game
             string values = string.IsNullOrEmpty(upgrade.textKey) ? "" : Texts.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
             if (ability == null)
                 return values;
-            return (values == "" ? "" : values + ". ") + Describe(Array.Find(data.abilities, a => a.id == ability.text));
+            string active = Describe(Array.Find(data.abilities, a => a.id == ability.text));
+            return values == "" ? active : Texts.Get("mejora.dos_frases", values, active);
         }
 
-        private static string Describe(AbilityData ability) => Texts.Get(ability.nameKey) + ". " +
-            Texts.Get(ability.textKey, ability.damage, ability.cooldown, ability.markBonus, ability.back, ability.bossBack, ability.haste, ability.duration);
+        private static string Describe(AbilityData ability) => Texts.Get("mejora.dos_frases", Texts.Get(ability.nameKey),
+            Texts.Get(ability.textKey, ability.damage, ability.cooldown, ability.markBonus, ability.back, ability.bossBack, ability.haste, ability.duration));
     }
 }

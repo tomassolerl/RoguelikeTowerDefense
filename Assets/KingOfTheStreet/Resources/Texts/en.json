@@ -350,6 +350,10 @@
       "value": "Hits everyone within range. A pushed enemy deals {1} damage to the one it bumps into"
     },
     {
+      "key": "mejora.dos_frases",
+      "value": "{0}. {1}"
+    },
+    {
       "key": "habilidad.caza",
       "value": "Hunt"
     },

@@ -1,0 +1,1259 @@
+{
+  "language": "zh-CN",
+  "titleFont": "KingTitleChinese",
+  "bodyFont": "KingBodyChinese",
+  "entries": [
+    {
+      "key": "menu.titulo",
+      "value": "King of the Street"
+    },
+    {
+      "key": "menu.titulo_arriba",
+      "value": "King"
+    },
+    {
+      "key": "menu.titulo_medio",
+      "value": "of the"
+    },
+    {
+      "key": "menu.titulo_abajo",
+      "value": "Street"
+    },
+    {
+      "key": "menu.jugar",
+      "value": "开始游戏"
+    },
+    {
+      "key": "menu.idioma",
+      "value": "语言：简体中文"
+    },
+    {
+      "key": "menu.salir",
+      "value": "退出"
+    },
+    {
+      "key": "menu.record",
+      "value": "最高纪录：第{0}波"
+    },
+    {
+      "key": "hud.fase",
+      "value": "第{0}关：{1}"
+    },
+    {
+      "key": "hud.oleada",
+      "value": "第{0}/{1}波"
+    },
+    {
+      "key": "hud.oleada_infinita",
+      "value": "第{0}波"
+    },
+    {
+      "key": "hud.escapados",
+      "value": "已逃脱"
+    },
+    {
+      "key": "hud.escapados_cifra",
+      "value": "{0}/{1}"
+    },
+    {
+      "key": "hud.dinero",
+      "value": "Felipesos"
+    },
+    {
+      "key": "hud.cifra",
+      "value": "{0:N0}"
+    },
+    {
+      "key": "fase.casa",
+      "value": "家"
+    },
+    {
+      "key": "fase.calle",
+      "value": "街道"
+    },
+    {
+      "key": "fase.parque",
+      "value": "公园"
+    },
+    {
+      "key": "fase.campo",
+      "value": "乡间"
+    },
+    {
+      "key": "fase.infinito",
+      "value": "无尽模式"
+    },
+    {
+      "key": "tienda.titulo",
+      "value": "商店"
+    },
+    {
+      "key": "tropa.gato_basico",
+      "value": "普通猫"
+    },
+    {
+      "key": "tropa.gato_lanza_piedras",
+      "value": "投石猫"
+    },
+    {
+      "key": "tropa.gato_enfermo",
+      "value": "生病猫"
+    },
+    {
+      "key": "tropa.gato_flotador",
+      "value": "泳圈猫"
+    },
+    {
+      "key": "tienda.solo_agua",
+      "value": "仅限水面"
+    },
+    {
+      "key": "tienda.ayuda",
+      "value": "把猫咪从商店拖到地图上"
+    },
+    {
+      "key": "hud.siguiente_oleada",
+      "value": "{0}秒后下一波"
+    },
+    {
+      "key": "hud.empieza_sola",
+      "value": "本关将在{0}秒后自动开始"
+    },
+    {
+      "key": "infinito.preparacion",
+      "value": "放好猫咪，取消暂停即可开始"
+    },
+    {
+      "key": "hud.gato_dormido",
+      "value": "有只猫睡着了：把它拖到别的格子"
+    },
+    {
+      "key": "hud.gato_distraido",
+      "value": "有只猫走神了：把它拖到别的格子"
+    },
+    {
+      "key": "hud.gato_en_la_red",
+      "value": "有只猫被网住了！几秒后它会回到原来的格子。"
+    },
+    {
+      "key": "dormido.titulo",
+      "value": "有只猫睡着了！"
+    },
+    {
+      "key": "dormido.detalle",
+      "value": "睡着时，它不会攻击，也不会使用技能。\n把它拖到另一个空格子就能叫醒它。"
+    },
+    {
+      "key": "dormido.entendido",
+      "value": "知道了"
+    },
+    {
+      "key": "distraido.titulo",
+      "value": "有只猫走神了！"
+    },
+    {
+      "key": "distraido.detalle",
+      "value": "把它拖到另一个空格子之前，它不会攻击，也不会使用技能。"
+    },
+    {
+      "key": "obstaculo.titulo",
+      "value": "你可以移动一个障碍物"
+    },
+    {
+      "key": "obstaculo.detalle",
+      "value": "把一个障碍物拖到它周围的空格子里。道路不会改变。"
+    },
+    {
+      "key": "obstaculo.omitir",
+      "value": "跳过"
+    },
+    {
+      "key": "velocidad.parado",
+      "value": "暂停"
+    },
+    {
+      "key": "velocidad.lento",
+      "value": "慢速"
+    },
+    {
+      "key": "velocidad.rapido",
+      "value": "快速"
+    },
+    {
+      "key": "pausa.titulo",
+      "value": "暂停"
+    },
+    {
+      "key": "pausa.continuar",
+      "value": "继续"
+    },
+    {
+      "key": "menu.principal",
+      "value": "主菜单"
+    },
+    {
+      "key": "fin.jugar_otra_vez",
+      "value": "再玩一次"
+    },
+    {
+      "key": "fin.fase_titulo",
+      "value": "过关！"
+    },
+    {
+      "key": "fin.fase_detalle",
+      "value": "猫咪们会跟你一起走，花在它们身上的钱也会全部退还。"
+    },
+    {
+      "key": "fin.siguiente_fase",
+      "value": "下一关"
+    },
+    {
+      "key": "fin.victoria_titulo",
+      "value": "你守住了食物！"
+    },
+    {
+      "key": "fin.victoria_detalle",
+      "value": "你通过了全部{0}关。如果继续，花在猫咪身上的钱会退还，但不再获得经验，而且每逃脱一个敌人，逃脱数就会在现有基础上加5。"
+    },
+    {
+      "key": "fin.seguir",
+      "value": "继续无尽模式"
+    },
+    {
+      "key": "fin.derrota_titulo",
+      "value": "逃脱的敌人太多了"
+    },
+    {
+      "key": "fin.derrota_jefe",
+      "value": "首领抢到了食物"
+    },
+    {
+      "key": "fin.derrota_detalle",
+      "value": "你到达了第{0}关第{1}波。"
+    },
+    {
+      "key": "fin.infinito_detalle",
+      "value": "你在无尽模式中到达了第{0}波。你的最高纪录是第{1}波。"
+    },
+    {
+      "key": "fin.infinito_record",
+      "value": "新纪录！你在无尽模式中到达了第{0}波。"
+    },
+    {
+      "key": "fin.infinito_practica",
+      "value": "你在无尽模式中到达了第{0}波。练习局不计入纪录。"
+    },
+    {
+      "key": "desarrollo.ultima_oleada",
+      "value": "跳到第{0}波"
+    },
+    {
+      "key": "desarrollo.jefe",
+      "value": "首领：{0}"
+    },
+    {
+      "key": "desarrollo.jefe_azar",
+      "value": "随机"
+    },
+    {
+      "key": "desarrollo.saltar_fase",
+      "value": "跳过本关"
+    },
+    {
+      "key": "desarrollo.dinero",
+      "value": "+{0}Felipesos"
+    },
+    {
+      "key": "desarrollo.distraer",
+      "value": "让一只猫睡着"
+    },
+    {
+      "key": "desarrollo.borrar_record",
+      "value": "清除纪录"
+    },
+    {
+      "key": "desarrollo.otro_mapa",
+      "value": "换张地图"
+    },
+    {
+      "key": "desarrollo.repetir_mapa",
+      "value": "重玩地图{0}"
+    },
+    {
+      "key": "mejora.velocidad",
+      "value": "每{0}秒攻击一次"
+    },
+    {
+      "key": "mejora.dano",
+      "value": "造成{0}点伤害"
+    },
+    {
+      "key": "mejora.quemadura",
+      "value": "灼烧{1}秒：每秒造成自身伤害的{0:0%}"
+    },
+    {
+      "key": "mejora.quemadura_fuerte",
+      "value": "范围{0}格。灼烧每秒造成{1}点伤害，持续{2}秒"
+    },
+    {
+      "key": "mejora.objetivos",
+      "value": "每次攻击最多打中{0}个敌人"
+    },
+    {
+      "key": "mejora.alcance",
+      "value": "范围{0}格"
+    },
+    {
+      "key": "mejora.rifle",
+      "value": "玩具步枪：连射{0}个软木塞"
+    },
+    {
+      "key": "mejora.rafaga",
+      "value": "连射{0}个软木塞"
+    },
+    {
+      "key": "mejora.escopeta",
+      "value": "玩具霰弹枪：范围{0}格，并打中目标周围的所有敌人"
+    },
+    {
+      "key": "mejora.todos_corto",
+      "value": "范围{0}格。打中范围内的所有敌人"
+    },
+    {
+      "key": "mejora.francotirador",
+      "value": "玩具狙击枪：范围覆盖整张地图"
+    },
+    {
+      "key": "mejora.lentitud_tiempo",
+      "value": "减速持续{0}秒"
+    },
+    {
+      "key": "mejora.lentitud_velocidad",
+      "value": "减速{0:0%}，每{1}秒攻击一次"
+    },
+    {
+      "key": "mejora.lentitud_dano",
+      "value": "被减速的敌人每秒受到{0}点伤害"
+    },
+    {
+      "key": "mejora.todos",
+      "value": "同时攻击范围内的所有敌人"
+    },
+    {
+      "key": "mejora.lentitud",
+      "value": "减速{0:0%}"
+    },
+    {
+      "key": "mejora.empujon",
+      "value": "把敌人稍微往后推，每{2}秒攻击一次"
+    },
+    {
+      "key": "mejora.empujon_todos",
+      "value": "打中范围内的所有敌人。被推开的敌人会对撞到的敌人造成{1}点伤害"
+    },
+    {
+      "key": "mejora.dos_frases",
+      "value": "{0}。{1}"
+    },
+    {
+      "key": "habilidad.caza",
+      "value": "捕猎"
+    },
+    {
+      "key": "habilidad.caza_detalle",
+      "value": "扑向最近的敌人，对周围造成{0}点伤害。冷却：{1}秒"
+    },
+    {
+      "key": "habilidad.bombardeo",
+      "value": "轰炸"
+    },
+    {
+      "key": "habilidad.bombardeo_detalle",
+      "value": "在你选择的位置造成{0}点伤害。被标记的敌人受到投石猫的伤害增加{2:0%}。冷却：{1}秒"
+    },
+    {
+      "key": "habilidad.bilis",
+      "value": "胆汁"
+    },
+    {
+      "key": "habilidad.bilis_detalle",
+      "value": "向地图上的所有敌人发出攻击。冷却：{1}秒"
+    },
+    {
+      "key": "habilidad.usar",
+      "value": "使用{0}"
+    },
+    {
+      "key": "habilidad.espera",
+      "value": "{0}：{1}秒"
+    },
+    {
+      "key": "habilidad.bloqueada",
+      "value": "技能被封锁"
+    },
+    {
+      "key": "habilidad.elegir",
+      "value": "选择落点。右键：取消"
+    },
+    {
+      "key": "menu.mejoras",
+      "value": "升级"
+    },
+    {
+      "key": "menu.ajustes",
+      "value": "设置"
+    },
+    {
+      "key": "menu.volver",
+      "value": "返回"
+    },
+    {
+      "key": "ajustes.musica",
+      "value": "音乐"
+    },
+    {
+      "key": "ajustes.efectos",
+      "value": "音效"
+    },
+    {
+      "key": "ajustes.pantalla_completa",
+      "value": "显示：全屏"
+    },
+    {
+      "key": "ajustes.ventana",
+      "value": "显示：窗口"
+    },
+    {
+      "key": "inicio.desarrolladora",
+      "value": "TSoler Developer"
+    },
+    {
+      "key": "carga.cargando",
+      "value": "加载中……"
+    },
+    {
+      "key": "tropa.nivel",
+      "value": "等级{0}/{1}"
+    },
+    {
+      "key": "tropa.nivel_rama",
+      "value": "等级{0}/{1}，分支{2}"
+    },
+    {
+      "key": "tropa.dano",
+      "value": "伤害：{0}"
+    },
+    {
+      "key": "tropa.velocidad",
+      "value": "每{0}秒攻击一次"
+    },
+    {
+      "key": "tropa.alcance",
+      "value": "范围：{0}"
+    },
+    {
+      "key": "tropa.alcance_total",
+      "value": "范围：整张地图"
+    },
+    {
+      "key": "tropa.alcance_polvo",
+      "value": "尘土中的范围：{0}"
+    },
+    {
+      "key": "tropa.ralentiza",
+      "value": "减速：{0:0%}，{1}秒"
+    },
+    {
+      "key": "tropa.experiencia",
+      "value": "经验：{0:N0}"
+    },
+    {
+      "key": "tropa.vender",
+      "value": "以{0}卖出"
+    },
+    {
+      "key": "tropa.en_la_red",
+      "value": "被网住了"
+    },
+    {
+      "key": "mejora.nombre",
+      "value": "升级{0}"
+    },
+    {
+      "key": "mejora.comprar",
+      "value": "花{0}购买"
+    },
+    {
+      "key": "mejora.precio",
+      "value": "价格{0}"
+    },
+    {
+      "key": "mejora.comprada",
+      "value": "已购买"
+    },
+    {
+      "key": "mejora.cerrada",
+      "value": "分支已关闭"
+    },
+    {
+      "key": "mejora.desbloqueada",
+      "value": "已解锁"
+    },
+    {
+      "key": "mejora.experiencia",
+      "value": "{0:N0}/{1:N0}"
+    },
+    {
+      "key": "mejora.proximamente",
+      "value": "即将推出"
+    },
+    {
+      "key": "mejora.nueva",
+      "value": "{0}：可以解锁{1}级升级了"
+    },
+    {
+      "key": "mejora.canjear",
+      "value": "用{0:N0}经验解锁"
+    },
+    {
+      "key": "mejora.confirmar",
+      "value": "花费{0:N0}？再点一次"
+    },
+    {
+      "key": "mejora.falta_anterior",
+      "value": "请先解锁上一项"
+    },
+    {
+      "key": "desarrollo.mejoras",
+      "value": "解锁升级"
+    },
+    {
+      "key": "desarrollo.reiniciar_experiencia",
+      "value": "重置经验"
+    },
+    {
+      "key": "desarrollo.experiencia",
+      "value": "+{0:N0}经验"
+    },
+    {
+      "key": "menu.seed",
+      "value": "使用种子"
+    },
+    {
+      "key": "seed.titulo",
+      "value": "使用种子开局"
+    },
+    {
+      "key": "seed.ayuda",
+      "value": "重玩同一局来练习。\n猫咪不会获得经验。"
+    },
+    {
+      "key": "seed.ejemplo",
+      "value": "例如：1-482913057"
+    },
+    {
+      "key": "seed.pegar",
+      "value": "粘贴"
+    },
+    {
+      "key": "seed.no_valida",
+      "value": "这个种子无效。\n请按暂停菜单中显示的内容原样复制。"
+    },
+    {
+      "key": "seed.otra_version",
+      "value": "这个种子来自游戏的其他版本，已无法重现同一局。\n当前版本的种子以{0}-开头。"
+    },
+    {
+      "key": "seed.valor",
+      "value": "种子：{0}"
+    },
+    {
+      "key": "seed.copiar",
+      "value": "复制种子"
+    },
+    {
+      "key": "seed.copiada",
+      "value": "已复制"
+    },
+    {
+      "key": "seed.repetir",
+      "value": "再练习一次"
+    },
+    {
+      "key": "seed.aviso",
+      "value": "练习：猫咪不会获得经验"
+    },
+    {
+      "key": "seed.practica",
+      "value": "练习局"
+    },
+    {
+      "key": "fin.partida_nueva",
+      "value": "新的一局"
+    },
+    {
+      "key": "menu.coleccion",
+      "value": "图鉴"
+    },
+    {
+      "key": "coleccion.bloqueado",
+      "value": "尚未解锁"
+    },
+    {
+      "key": "coleccion.mejoras",
+      "value": "升级{0}/{1}"
+    },
+    {
+      "key": "desarrollo.mapa",
+      "value": "难度{0}（{1}至{2}）\n道路：{3}格\n遮挡：{4}%\n弯道：{5}%"
+    },
+    {
+      "key": "gatonuevo.titulo",
+      "value": "新猫咪！"
+    },
+    {
+      "key": "gatonuevo.continuar",
+      "value": "点击继续"
+    },
+    {
+      "key": "desarrollo.encontrar_gato",
+      "value": "找到一只猫"
+    },
+    {
+      "key": "desarrollo.perder_gatos",
+      "value": "失去猫咪"
+    },
+    {
+      "key": "desarrollo.reiniciar_todo",
+      "value": "全部重置"
+    },
+    {
+      "key": "tropa.gato_bolos",
+      "value": "保龄球猫"
+    },
+    {
+      "key": "tropa.gato_musico",
+      "value": "音乐猫"
+    },
+    {
+      "key": "tropa.gato_puntero_laser",
+      "value": "激光笔猫"
+    },
+    {
+      "key": "tropa.gato_bolos_detalle",
+      "value": "扔出一个沿道路滚动的球，打中遇到的所有敌人。要放在路边。"
+    },
+    {
+      "key": "tropa.gato_musico_detalle",
+      "value": "它不攻击：它的吉他能让附近的猫攻击得更快。"
+    },
+    {
+      "key": "tropa.gato_puntero_laser_detalle",
+      "value": "只要不换目标，伤害就会不断提高。它是对付首领的专家。"
+    },
+    {
+      "key": "tropa.dano_sube",
+      "value": "伤害：{0}至{1}"
+    },
+    {
+      "key": "tropa.recorrido",
+      "value": "滚动距离：{0}"
+    },
+    {
+      "key": "tropa.recorrido_polvo",
+      "value": "尘土中的距离：{0}"
+    },
+    {
+      "key": "tropa.ritmo",
+      "value": "其他猫：+{0:0%}"
+    },
+    {
+      "key": "mejora.mareo",
+      "value": "球使敌人减速{0:0%}，持续{1}秒"
+    },
+    {
+      "key": "mejora.mareo_fuerte",
+      "value": "球使敌人减速{0:0%}，持续{1}秒，并造成{2}点伤害"
+    },
+    {
+      "key": "mejora.bolas",
+      "value": "连续扔出{0}个球"
+    },
+    {
+      "key": "mejora.recorrido",
+      "value": "球滚动{0}格"
+    },
+    {
+      "key": "mejora.subida",
+      "value": "伤害每秒提高{0:0%}，最多提高{1:0%}"
+    },
+    {
+      "key": "mejora.subida_maxima",
+      "value": "伤害最多可提高{0:0%}"
+    },
+    {
+      "key": "mejora.punteros",
+      "value": "同时瞄准{0}个敌人"
+    },
+    {
+      "key": "mejora.ritmo",
+      "value": "范围内的猫攻击速度加快{0:0%}"
+    },
+    {
+      "key": "mejora.alcance_otros",
+      "value": "范围内的猫攻击范围增加{0}格"
+    },
+    {
+      "key": "mejora.alcance_ritmo",
+      "value": "范围内的猫攻击范围增加{0}格，攻击速度加快{1:0%}"
+    },
+    {
+      "key": "mejora.despierta",
+      "value": "范围内的猫不会睡着，也不会走神"
+    },
+    {
+      "key": "habilidad.pleno",
+      "value": "全中"
+    },
+    {
+      "key": "habilidad.punto_rojo",
+      "value": "红点"
+    },
+    {
+      "key": "habilidad.concierto",
+      "value": "演唱会"
+    },
+    {
+      "key": "habilidad.pleno_detalle",
+      "value": "一个球滚过整条道路，对每个敌人造成{0}点伤害。冷却：{1}秒"
+    },
+    {
+      "key": "habilidad.punto_rojo_detalle",
+      "value": "走在最前面的敌人后退{3}格，首领则后退{4}格。冷却：{1}秒"
+    },
+    {
+      "key": "habilidad.concierto_detalle",
+      "value": "让所有猫打起精神，攻击速度加快{5:0%}，持续{6}秒。冷却：{1}秒"
+    },
+    {
+      "key": "tropa.gato_cometa",
+      "value": "风筝猫"
+    },
+    {
+      "key": "tropa.gato_surfista",
+      "value": "冲浪猫"
+    },
+    {
+      "key": "tropa.gato_ovni",
+      "value": "飞碟猫"
+    },
+    {
+      "key": "tropa.gato_cometa_detalle",
+      "value": "绕圈飞行，抓挠经过的敌人。选中它并拖动中心点，即可移动路线。"
+    },
+    {
+      "key": "tropa.gato_surfista_detalle",
+      "value": "踩着冲浪板在水上穿行，击打从岸边经过的敌人。底座要放在水面上。"
+    },
+    {
+      "key": "tropa.gato_ovni_detalle",
+      "value": "用光束吸起多个敌人，再把它们放到后面。选中它并拖动中心点，即可移动路线。"
+    },
+    {
+      "key": "mejora.vuelo",
+      "value": "每{0}秒攻击一次，并且飞得更快"
+    },
+    {
+      "key": "mejora.alcance_dano",
+      "value": "范围{0}格。造成{1}点伤害"
+    },
+    {
+      "key": "mejora.resaca",
+      "value": "减速{0:0%}，持续{1}秒"
+    },
+    {
+      "key": "mejora.resaca_fuerte",
+      "value": "减速{0:0%}，持续{1}秒，并造成{2}点伤害"
+    },
+    {
+      "key": "mejora.levanta",
+      "value": "同时吸起{0}个敌人"
+    },
+    {
+      "key": "mejora.levanta_dano",
+      "value": "同时吸起{0}个敌人，并造成{1}点伤害"
+    },
+    {
+      "key": "mejora.levanta_alcance",
+      "value": "同时吸起{0}个敌人。范围{1}格。造成{2}点伤害"
+    },
+    {
+      "key": "mejora.suelta_atras",
+      "value": "把敌人放到后面{0}格处，并造成{1}点伤害"
+    },
+    {
+      "key": "mejora.pistola",
+      "value": "水枪：范围{0}格。能打到高飞的鸟"
+    },
+    {
+      "key": "mejora.chorro",
+      "value": "高压水柱：穿透一条线上的所有敌人，造成{1}点伤害"
+    },
+    {
+      "key": "mejora.moja",
+      "value": "淋湿{1}秒：敌人受到所有猫的伤害增加{0:0%}"
+    },
+    {
+      "key": "habilidad.torbellino",
+      "value": "旋风"
+    },
+    {
+      "key": "habilidad.fiesta",
+      "value": "沙滩派对"
+    },
+    {
+      "key": "habilidad.nave_nodriza",
+      "value": "母舰"
+    },
+    {
+      "key": "habilidad.gran_ola",
+      "value": "巨浪"
+    },
+    {
+      "key": "habilidad.torbellino_detalle",
+      "value": "飞行和攻击速度加快{5:0%}，持续{6}秒。冷却：{1}秒"
+    },
+    {
+      "key": "habilidad.fiesta_detalle",
+      "value": "所有敌人停下来跳舞{6}秒。首领只会减速。冷却：{1}秒"
+    },
+    {
+      "key": "habilidad.nave_nodriza_detalle",
+      "value": "吸起所有敌人：造成{0}点伤害并后退{3}格。首领只受伤害。冷却：{1}秒"
+    },
+    {
+      "key": "habilidad.gran_ola_detalle",
+      "value": "沿道路逆流而上：造成{0}点伤害，淋湿敌人并推后{3}格，首领则推后{4}格。冷却：{1}秒"
+    },
+    {
+      "key": "menu.estadisticas",
+      "value": "统计"
+    },
+    {
+      "key": "estadisticas.general",
+      "value": "综合"
+    },
+    {
+      "key": "estadisticas.gatos",
+      "value": "猫咪"
+    },
+    {
+      "key": "estadisticas.enemigos",
+      "value": "敌人"
+    },
+    {
+      "key": "estadisticas.jefes",
+      "value": "首领"
+    },
+    {
+      "key": "estadisticas.partidas",
+      "value": "已玩局数"
+    },
+    {
+      "key": "estadisticas.fase_superada",
+      "value": "过关次数：{0}"
+    },
+    {
+      "key": "estadisticas.ronda",
+      "value": "最高波数"
+    },
+    {
+      "key": "estadisticas.ronda_valor",
+      "value": "{0}，第{1}波"
+    },
+    {
+      "key": "estadisticas.ninguna",
+      "value": "暂无"
+    },
+    {
+      "key": "estadisticas.pulsa_gato",
+      "value": "点击一只猫查看它的升级"
+    },
+    {
+      "key": "estadisticas.compradas",
+      "value": "每项升级的购买次数"
+    },
+    {
+      "key": "estadisticas.total_enemigos",
+      "value": "打败的敌人：{0:N0}"
+    },
+    {
+      "key": "estadisticas.total_jefes",
+      "value": "打败的首领：{0:N0}"
+    },
+    {
+      "key": "estadisticas.colocado",
+      "value": "放置次数"
+    },
+    {
+      "key": "estadisticas.comprada",
+      "value": "购买次数"
+    },
+    {
+      "key": "estadisticas.por_descubrir",
+      "value": "尚未发现"
+    },
+    {
+      "key": "estadisticas.debilitado",
+      "value": "打败次数"
+    },
+    {
+      "key": "enemigo.raton",
+      "value": "老鼠"
+    },
+    {
+      "key": "enemigo.pajaro",
+      "value": "小鸟"
+    },
+    {
+      "key": "enemigo.gabardina",
+      "value": "叠叠风衣鼠"
+    },
+    {
+      "key": "enemigo.raton_gabardina",
+      "value": "风衣老鼠"
+    },
+    {
+      "key": "enemigo.palomas",
+      "value": "鸽子"
+    },
+    {
+      "key": "enemigo.hamster",
+      "value": "滚球仓鼠"
+    },
+    {
+      "key": "enemigo.pato",
+      "value": "鸭子"
+    },
+    {
+      "key": "enemigo.topillo",
+      "value": "田鼠"
+    },
+    {
+      "key": "enemigo.gallina",
+      "value": "母鸡"
+    },
+    {
+      "key": "enemigo.pollito",
+      "value": "小鸡"
+    },
+    {
+      "key": "enemigo.robot_aspirador",
+      "value": "扫地机器人"
+    },
+    {
+      "key": "enemigo.caniche",
+      "value": "贵宾犬"
+    },
+    {
+      "key": "enemigo.fregona",
+      "value": "拖把"
+    },
+    {
+      "key": "enemigo.coche_teledirigido",
+      "value": "遥控车"
+    },
+    {
+      "key": "enemigo.camion_basura",
+      "value": "垃圾车"
+    },
+    {
+      "key": "enemigo.repartidor",
+      "value": "快递员"
+    },
+    {
+      "key": "enemigo.coche_musica",
+      "value": "音响车"
+    },
+    {
+      "key": "enemigo.peaton",
+      "value": "撑伞的行人"
+    },
+    {
+      "key": "enemigo.cuervo",
+      "value": "乌鸦"
+    },
+    {
+      "key": "enemigo.nino",
+      "value": "小孩"
+    },
+    {
+      "key": "enemigo.bulldog",
+      "value": "斗牛犬"
+    },
+    {
+      "key": "enemigo.perrera",
+      "value": "捕狗员"
+    },
+    {
+      "key": "enemigo.lobo",
+      "value": "狼"
+    },
+    {
+      "key": "enemigo.espantapajaros",
+      "value": "稻草人"
+    },
+    {
+      "key": "enemigo.tractor",
+      "value": "拖拉机"
+    },
+    {
+      "key": "enemigo.oso",
+      "value": "贪吃熊"
+    },
+    {
+      "key": "jefe.robot_aspirador",
+      "value": "它最慢，也最耐打。"
+    },
+    {
+      "key": "jefe.caniche",
+      "value": "它会在途中的两个地方突然冲刺。"
+    },
+    {
+      "key": "jefe.fregona",
+      "value": "经过时，它可能会把旁边的猫推到路边的另一个格子。"
+    },
+    {
+      "key": "jefe.coche_teledirigido",
+      "value": "一路上，它最多会让你一半的猫走神。"
+    },
+    {
+      "key": "jefe.camion_basura",
+      "value": "它又慢又耐打。车上会掉下垃圾袋，里面会跑出老鼠。"
+    },
+    {
+      "key": "jefe.repartidor",
+      "value": "它很快。留下的包裹会在几秒内挡住猫咪的视线。"
+    },
+    {
+      "key": "jefe.coche_musica",
+      "value": "它经过时，附近的猫攻击会变慢。音乐猫可以防止这种情况。"
+    },
+    {
+      "key": "jefe.peaton",
+      "value": "时不时会撑开伞：走得慢一些，但一半的攻击会被弹开。激光笔猫和技能总能命中。"
+    },
+    {
+      "key": "jefe.cuervo",
+      "value": "时不时会飞起来。飞行时，只有能打到高飞鸟的猫才能打中它。"
+    },
+    {
+      "key": "jefe.nino",
+      "value": "这孩子最喜欢猫，会跑去跟路边的猫打招呼，猫咪们就会躲开。"
+    },
+    {
+      "key": "jefe.bulldog",
+      "value": "一开始又慢又耐打。剩余生命越少，跑得越快。"
+    },
+    {
+      "key": "jefe.perrera",
+      "value": "会用网带走一只路边的猫。几秒后，猫会逃脱并回到原来的格子。"
+    },
+    {
+      "key": "jefe.lobo",
+      "value": "时不时会停下来嚎叫，其他敌人会在几秒内跑得更快。"
+    },
+    {
+      "key": "jefe.espantapajaros",
+      "value": "附近的猫无法使用技能，冷却也会停止。它们仍能正常攻击。"
+    },
+    {
+      "key": "jefe.tractor",
+      "value": "它又慢又耐打。会扬起一片尘土，其中的猫会在几秒内缩小范围。"
+    },
+    {
+      "key": "jefe.oso",
+      "value": "它会停下来吃蜂蜜并恢复生命。趁它吃的时候造成足够的伤害，蜜罐就会掉落：它会生气并跑得更快，但不再恢复。"
+    },
+    {
+      "key": "jefe.titulo",
+      "value": "首领来了！"
+    },
+    {
+      "key": "enemigonuevo.titulo",
+      "value": "新敌人"
+    },
+    {
+      "key": "aviso.titulo",
+      "value": "注意！"
+    },
+    {
+      "key": "nuevo.raton",
+      "value": "它直奔你的食物，没有什么花招。"
+    },
+    {
+      "key": "nuevo.pajaro",
+      "value": "它和老鼠一样耐打，也一样快。"
+    },
+    {
+      "key": "nuevo.gabardina",
+      "value": "三只老鼠叠在一起。打败它们后，三只都会跑出来。"
+    },
+    {
+      "key": "nuevo.palomas",
+      "value": "它们成群结队，挤在一起。每只的生命都很少。"
+    },
+    {
+      "key": "nuevo.hamster",
+      "value": "它会越滚越快。每次被打中都会慢下来，重新加速。"
+    },
+    {
+      "key": "nuevo.pato",
+      "value": "水一沾身就滑走：无法减速，也无法淋湿。"
+    },
+    {
+      "key": "nuevo.topillo",
+      "value": "它会钻到地下一次，再从稍远的前方出来。在此期间无法攻击它。"
+    },
+    {
+      "key": "nuevo.gallina",
+      "value": "它会在路上下一个蛋，蛋里会孵出小鸡。提前打败它，就不会下蛋。"
+    },
+    {
+      "key": "enemigo.con_sarten",
+      "value": "平底锅{0}"
+    },
+    {
+      "key": "enemigo.con_cinta",
+      "value": "头带{0}"
+    },
+    {
+      "key": "enemigo.vuelo_alto",
+      "value": "高飞{0}"
+    },
+    {
+      "key": "historia.continuar",
+      "value": "继续……"
+    },
+    {
+      "key": "fase.tutorial",
+      "value": "教程"
+    },
+    {
+      "key": "menu.tutorial",
+      "value": "教程"
+    },
+    {
+      "key": "tutorial.saltar",
+      "value": "跳过教程"
+    },
+    {
+      "key": "tutorial.continuar",
+      "value": "继续"
+    },
+    {
+      "key": "tutorial.lejos",
+      "value": "从那里我够不着道路。把我拖到更近的格子吧。"
+    },
+    {
+      "key": "tutorial.comida",
+      "value": "你好！这是我们的食盆。老鼠和鸟想抢走食物，我们猫咪要守住它。"
+    },
+    {
+      "key": "tutorial.camino",
+      "value": "敌人从箭头处进来，始终沿着道路走向食物，不会离开道路。"
+    },
+    {
+      "key": "tutorial.escapadas",
+      "value": "每个到达食物的敌人都会计入这里。达到{0}，游戏就结束了。"
+    },
+    {
+      "key": "tutorial.colocar",
+      "value": "把我放在路边：从商店把我的卡片拖到一个空格子。每只猫都要花Felipesos。"
+    },
+    {
+      "key": "tutorial.alcance",
+      "value": "这个圆圈是我的攻击范围。敌人经过里面时，我会自动攻击。"
+    },
+    {
+      "key": "tutorial.obstaculos",
+      "value": "障碍物会挡住我的视线。我看不到的路段会变成红色。"
+    },
+    {
+      "key": "tutorial.empezar",
+      "value": "按这个按钮开始。它也可以用来加速或暂停游戏。"
+    },
+    {
+      "key": "tutorial.mirar",
+      "value": "我来啦！每次攻击我都会获得经验，每打败一只老鼠，你就能得到Felipesos。"
+    },
+    {
+      "key": "tutorial.elegir",
+      "value": "我的经验够升级了！点我一下。"
+    },
+    {
+      "key": "tutorial.panel",
+      "value": "这是我的面板。按“升级”。"
+    },
+    {
+      "key": "tutorial.arbol",
+      "value": "这是我的升级树。前两项是共用的。到第三项要在A、B、C中选一个分支，这只猫的另外两个分支就会关闭。"
+    },
+    {
+      "key": "tutorial.canjear",
+      "value": "先用经验解锁，解锁后永久有效。按两次“升级1”的按钮。"
+    },
+    {
+      "key": "tutorial.comprar",
+      "value": "现在用Felipesos购买。每局、每只猫都要单独购买。"
+    },
+    {
+      "key": "tutorial.volver",
+      "value": "好了！现在我攻击得更快了。回到地图吧。"
+    },
+    {
+      "key": "tutorial.seguir",
+      "value": "下一波会自动开始。两波之间，你可以放置和升级猫咪。"
+    },
+    {
+      "key": "tutorial.rapido",
+      "value": "这只老鼠戴着头带：跑得更快，但生命更少。"
+    },
+    {
+      "key": "tutorial.otro",
+      "value": "用赚到的Felipesos可以放置更多猫。两只猫能拦下更多敌人。"
+    },
+    {
+      "key": "tutorial.duro",
+      "value": "这只老鼠拿着平底锅：更耐打，但跑得更慢。"
+    },
+    {
+      "key": "tutorial.ultima",
+      "value": "最后一波！等老鼠全部消失，就完成了。"
+    },
+    {
+      "key": "tutorial.fin_titulo",
+      "value": "你已经学会怎么玩了！"
+    },
+    {
+      "key": "tutorial.fin_detalle",
+      "value": "每关有10波，最后一波会出现首领：如果它到达食物，游戏就结束了。早点升级你的猫咪吧：真正的敌人更耐打。"
+    },
+    {
+      "key": "tropa.gato_basico_detalle",
+      "value": "近距离快速攻击，最多打中聚在一起的3个敌人。够不着高飞的鸟。"
+    },
+    {
+      "key": "tropa.gato_lanza_piedras_detalle",
+      "value": "从远处攻击一个敌人。能打到高飞的鸟。"
+    },
+    {
+      "key": "tropa.gato_enfermo_detalle",
+      "value": "不造成伤害：它会让敌人减速，并在道路上留下污渍。"
+    },
+    {
+      "key": "tropa.gato_flotador_detalle",
+      "value": "只能放在水面上。近距离攻击，又重又快。"
+    }
+  ]
+}

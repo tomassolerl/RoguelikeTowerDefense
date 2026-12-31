@@ -1,0 +1,1259 @@
+{
+  "language": "ja",
+  "titleFont": "KingTitleJapanese",
+  "bodyFont": "KingBodyJapanese",
+  "entries": [
+    {
+      "key": "menu.titulo",
+      "value": "King of the Street"
+    },
+    {
+      "key": "menu.titulo_arriba",
+      "value": "King"
+    },
+    {
+      "key": "menu.titulo_medio",
+      "value": "of the"
+    },
+    {
+      "key": "menu.titulo_abajo",
+      "value": "Street"
+    },
+    {
+      "key": "menu.jugar",
+      "value": "あそぶ"
+    },
+    {
+      "key": "menu.idioma",
+      "value": "言語：日本語"
+    },
+    {
+      "key": "menu.salir",
+      "value": "終了"
+    },
+    {
+      "key": "menu.record",
+      "value": "最高記録：ウェーブ{0}"
+    },
+    {
+      "key": "hud.fase",
+      "value": "ステージ{0}：{1}"
+    },
+    {
+      "key": "hud.oleada",
+      "value": "ウェーブ{0}/{1}"
+    },
+    {
+      "key": "hud.oleada_infinita",
+      "value": "ウェーブ{0}"
+    },
+    {
+      "key": "hud.escapados",
+      "value": "逃げた数"
+    },
+    {
+      "key": "hud.escapados_cifra",
+      "value": "{0}/{1}"
+    },
+    {
+      "key": "hud.dinero",
+      "value": "Felipesos"
+    },
+    {
+      "key": "hud.cifra",
+      "value": "{0:N0}"
+    },
+    {
+      "key": "fase.casa",
+      "value": "家"
+    },
+    {
+      "key": "fase.calle",
+      "value": "街"
+    },
+    {
+      "key": "fase.parque",
+      "value": "公園"
+    },
+    {
+      "key": "fase.campo",
+      "value": "田舎"
+    },
+    {
+      "key": "fase.infinito",
+      "value": "エンドレスモード"
+    },
+    {
+      "key": "tienda.titulo",
+      "value": "ショップ"
+    },
+    {
+      "key": "tropa.gato_basico",
+      "value": "ふつうのネコ"
+    },
+    {
+      "key": "tropa.gato_lanza_piedras",
+      "value": "石投げネコ"
+    },
+    {
+      "key": "tropa.gato_enfermo",
+      "value": "かぜひきネコ"
+    },
+    {
+      "key": "tropa.gato_flotador",
+      "value": "浮き輪ネコ"
+    },
+    {
+      "key": "tienda.solo_agua",
+      "value": "水上専用"
+    },
+    {
+      "key": "tienda.ayuda",
+      "value": "ショップからネコをマップにドラッグしよう"
+    },
+    {
+      "key": "hud.siguiente_oleada",
+      "value": "次のウェーブまで{0}秒"
+    },
+    {
+      "key": "hud.empieza_sola",
+      "value": "ステージは{0}秒後に自動で始まります"
+    },
+    {
+      "key": "infinito.preparacion",
+      "value": "ネコを配置し、一時停止を解除すると始まります"
+    },
+    {
+      "key": "hud.gato_dormido",
+      "value": "ネコが寝てしまった！別のマスにドラッグしよう"
+    },
+    {
+      "key": "hud.gato_distraido",
+      "value": "ネコがよそ見中！別のマスにドラッグしよう"
+    },
+    {
+      "key": "hud.gato_en_la_red",
+      "value": "ネコが網につかまった！数秒で元のマスに戻ります。"
+    },
+    {
+      "key": "dormido.titulo",
+      "value": "ネコが寝てしまった！"
+    },
+    {
+      "key": "dormido.detalle",
+      "value": "寝ている間は攻撃もアビリティも使えません。\n別の空きマスにドラッグすると起きます。"
+    },
+    {
+      "key": "dormido.entendido",
+      "value": "わかった"
+    },
+    {
+      "key": "distraido.titulo",
+      "value": "ネコがよそ見している！"
+    },
+    {
+      "key": "distraido.detalle",
+      "value": "別の空きマスにドラッグするまで、攻撃もアビリティも使えません。"
+    },
+    {
+      "key": "obstaculo.titulo",
+      "value": "障害物を1つ動かせます"
+    },
+    {
+      "key": "obstaculo.detalle",
+      "value": "1つ選んで、まわりの空きマスにドラッグしよう。道は変わりません。"
+    },
+    {
+      "key": "obstaculo.omitir",
+      "value": "スキップ"
+    },
+    {
+      "key": "velocidad.parado",
+      "value": "停止"
+    },
+    {
+      "key": "velocidad.lento",
+      "value": "低速"
+    },
+    {
+      "key": "velocidad.rapido",
+      "value": "高速"
+    },
+    {
+      "key": "pausa.titulo",
+      "value": "一時停止"
+    },
+    {
+      "key": "pausa.continuar",
+      "value": "つづける"
+    },
+    {
+      "key": "menu.principal",
+      "value": "メインメニュー"
+    },
+    {
+      "key": "fin.jugar_otra_vez",
+      "value": "もう一度あそぶ"
+    },
+    {
+      "key": "fin.fase_titulo",
+      "value": "ステージクリア！"
+    },
+    {
+      "key": "fin.fase_detalle",
+      "value": "ネコたちは手元に戻り、かかった費用もすべて返ってきます。"
+    },
+    {
+      "key": "fin.siguiente_fase",
+      "value": "次のステージ"
+    },
+    {
+      "key": "fin.victoria_titulo",
+      "value": "ごはんを守りきった！"
+    },
+    {
+      "key": "fin.victoria_detalle",
+      "value": "全{0}ステージをクリアしました。つづけると、ネコにかかった費用は戻りますが、経験値は入らず、敵が1匹逃げるたびに今の逃げた数に5が加わります。"
+    },
+    {
+      "key": "fin.seguir",
+      "value": "エンドレスモードへ進む"
+    },
+    {
+      "key": "fin.derrota_titulo",
+      "value": "敵に逃げられすぎた"
+    },
+    {
+      "key": "fin.derrota_jefe",
+      "value": "ボスがごはんにたどり着いた"
+    },
+    {
+      "key": "fin.derrota_detalle",
+      "value": "ステージ{0}、ウェーブ{1}まで進みました。"
+    },
+    {
+      "key": "fin.infinito_detalle",
+      "value": "エンドレスモードでウェーブ{0}まで進みました。最高記録はウェーブ{1}です。"
+    },
+    {
+      "key": "fin.infinito_record",
+      "value": "新記録！エンドレスモードでウェーブ{0}まで進みました。"
+    },
+    {
+      "key": "fin.infinito_practica",
+      "value": "エンドレスモードでウェーブ{0}まで進みました。練習プレイは記録に残りません。"
+    },
+    {
+      "key": "desarrollo.ultima_oleada",
+      "value": "ウェーブ{0}へ"
+    },
+    {
+      "key": "desarrollo.jefe",
+      "value": "ボス：{0}"
+    },
+    {
+      "key": "desarrollo.jefe_azar",
+      "value": "ランダム"
+    },
+    {
+      "key": "desarrollo.saltar_fase",
+      "value": "ステージを飛ばす"
+    },
+    {
+      "key": "desarrollo.dinero",
+      "value": "+{0}Felipesos"
+    },
+    {
+      "key": "desarrollo.distraer",
+      "value": "ネコを寝かせる"
+    },
+    {
+      "key": "desarrollo.borrar_record",
+      "value": "記録を消す"
+    },
+    {
+      "key": "desarrollo.otro_mapa",
+      "value": "別のマップ"
+    },
+    {
+      "key": "desarrollo.repetir_mapa",
+      "value": "マップ{0}をもう一度"
+    },
+    {
+      "key": "mejora.velocidad",
+      "value": "{0}秒ごとに攻撃する"
+    },
+    {
+      "key": "mejora.dano",
+      "value": "{0}ダメージを与える"
+    },
+    {
+      "key": "mejora.quemadura",
+      "value": "{1}秒間やけどさせる：毎秒、攻撃力の{0:0%}のダメージ"
+    },
+    {
+      "key": "mejora.quemadura_fuerte",
+      "value": "射程{0}マス。やけどが{2}秒間、毎秒{1}ダメージを与える"
+    },
+    {
+      "key": "mejora.objetivos",
+      "value": "1回の攻撃で最大{0}匹に当たる"
+    },
+    {
+      "key": "mejora.alcance",
+      "value": "射程{0}マス"
+    },
+    {
+      "key": "mejora.rifle",
+      "value": "おもちゃのライフル：コルクを{0}連射する"
+    },
+    {
+      "key": "mejora.rafaga",
+      "value": "コルクを{0}連射する"
+    },
+    {
+      "key": "mejora.escopeta",
+      "value": "おもちゃのショットガン：射程{0}マス。目標のまわりの敵全員に当たる"
+    },
+    {
+      "key": "mejora.todos_corto",
+      "value": "射程{0}マス。射程内の敵全員に当たる"
+    },
+    {
+      "key": "mejora.francotirador",
+      "value": "おもちゃのスナイパー：マップ全体に届く"
+    },
+    {
+      "key": "mejora.lentitud_tiempo",
+      "value": "減速が{0}秒続く"
+    },
+    {
+      "key": "mejora.lentitud_velocidad",
+      "value": "{0:0%}減速させ、{1}秒ごとに攻撃する"
+    },
+    {
+      "key": "mejora.lentitud_dano",
+      "value": "減速中の敵は毎秒{0}ダメージを受ける"
+    },
+    {
+      "key": "mejora.todos",
+      "value": "射程内の敵全員を同時に攻撃する"
+    },
+    {
+      "key": "mejora.lentitud",
+      "value": "{0:0%}減速させる"
+    },
+    {
+      "key": "mejora.empujon",
+      "value": "敵を少し押し戻し、{2}秒ごとに攻撃する"
+    },
+    {
+      "key": "mejora.empujon_todos",
+      "value": "射程内の敵全員に当たる。押された敵は、ぶつかった敵に{1}ダメージを与える"
+    },
+    {
+      "key": "mejora.dos_frases",
+      "value": "{0}。{1}"
+    },
+    {
+      "key": "habilidad.caza",
+      "value": "狩り"
+    },
+    {
+      "key": "habilidad.caza_detalle",
+      "value": "いちばん近い敵に飛びかかり、まわりに{0}ダメージを与える。再使用：{1}秒"
+    },
+    {
+      "key": "habilidad.bombardeo",
+      "value": "爆撃"
+    },
+    {
+      "key": "habilidad.bombardeo_detalle",
+      "value": "選んだ場所に{0}ダメージ。印のついた敵は石投げネコから受けるダメージが{2:0%}増える。再使用：{1}秒"
+    },
+    {
+      "key": "habilidad.bilis",
+      "value": "胃液"
+    },
+    {
+      "key": "habilidad.bilis_detalle",
+      "value": "マップ上の敵全員に攻撃を放つ。再使用：{1}秒"
+    },
+    {
+      "key": "habilidad.usar",
+      "value": "{0}を使う"
+    },
+    {
+      "key": "habilidad.espera",
+      "value": "{0}：{1}秒"
+    },
+    {
+      "key": "habilidad.bloqueada",
+      "value": "アビリティ使用不可"
+    },
+    {
+      "key": "habilidad.elegir",
+      "value": "落とす場所を選ぼう。右クリック：キャンセル"
+    },
+    {
+      "key": "menu.mejoras",
+      "value": "強化"
+    },
+    {
+      "key": "menu.ajustes",
+      "value": "設定"
+    },
+    {
+      "key": "menu.volver",
+      "value": "戻る"
+    },
+    {
+      "key": "ajustes.musica",
+      "value": "音楽"
+    },
+    {
+      "key": "ajustes.efectos",
+      "value": "効果音"
+    },
+    {
+      "key": "ajustes.pantalla_completa",
+      "value": "画面：フルスクリーン"
+    },
+    {
+      "key": "ajustes.ventana",
+      "value": "画面：ウィンドウ"
+    },
+    {
+      "key": "inicio.desarrolladora",
+      "value": "TSoler Developer"
+    },
+    {
+      "key": "carga.cargando",
+      "value": "読み込み中……"
+    },
+    {
+      "key": "tropa.nivel",
+      "value": "レベル{0}/{1}"
+    },
+    {
+      "key": "tropa.nivel_rama",
+      "value": "レベル{0}/{1}、ルート{2}"
+    },
+    {
+      "key": "tropa.dano",
+      "value": "ダメージ：{0}"
+    },
+    {
+      "key": "tropa.velocidad",
+      "value": "{0}秒ごとに攻撃"
+    },
+    {
+      "key": "tropa.alcance",
+      "value": "射程：{0}"
+    },
+    {
+      "key": "tropa.alcance_total",
+      "value": "射程：マップ全体"
+    },
+    {
+      "key": "tropa.alcance_polvo",
+      "value": "砂煙での射程：{0}"
+    },
+    {
+      "key": "tropa.ralentiza",
+      "value": "減速：{0:0%}、{1}秒"
+    },
+    {
+      "key": "tropa.experiencia",
+      "value": "経験値：{0:N0}"
+    },
+    {
+      "key": "tropa.vender",
+      "value": "{0}で売る"
+    },
+    {
+      "key": "tropa.en_la_red",
+      "value": "網の中"
+    },
+    {
+      "key": "mejora.nombre",
+      "value": "強化{0}"
+    },
+    {
+      "key": "mejora.comprar",
+      "value": "{0}で買う"
+    },
+    {
+      "key": "mejora.precio",
+      "value": "価格{0}"
+    },
+    {
+      "key": "mejora.comprada",
+      "value": "購入済み"
+    },
+    {
+      "key": "mejora.cerrada",
+      "value": "選べないルート"
+    },
+    {
+      "key": "mejora.desbloqueada",
+      "value": "解放済み"
+    },
+    {
+      "key": "mejora.experiencia",
+      "value": "{0:N0}/{1:N0}"
+    },
+    {
+      "key": "mejora.proximamente",
+      "value": "近日登場"
+    },
+    {
+      "key": "mejora.nueva",
+      "value": "{0}：レベル{1}の強化を解放できます"
+    },
+    {
+      "key": "mejora.canjear",
+      "value": "経験値{0:N0}で解放"
+    },
+    {
+      "key": "mejora.confirmar",
+      "value": "{0:N0}使う？もう一度押す"
+    },
+    {
+      "key": "mejora.falta_anterior",
+      "value": "先に前の強化を解放"
+    },
+    {
+      "key": "desarrollo.mejoras",
+      "value": "強化を解放"
+    },
+    {
+      "key": "desarrollo.reiniciar_experiencia",
+      "value": "経験値をリセット"
+    },
+    {
+      "key": "desarrollo.experiencia",
+      "value": "経験値+{0:N0}"
+    },
+    {
+      "key": "menu.seed",
+      "value": "シードであそぶ"
+    },
+    {
+      "key": "seed.titulo",
+      "value": "シードであそぶ"
+    },
+    {
+      "key": "seed.ayuda",
+      "value": "同じ展開をくり返して練習できます。\nネコに経験値は入りません。"
+    },
+    {
+      "key": "seed.ejemplo",
+      "value": "例：1-482913057"
+    },
+    {
+      "key": "seed.pegar",
+      "value": "貼り付け"
+    },
+    {
+      "key": "seed.no_valida",
+      "value": "このシードは使えません。\n一時停止メニューの表示どおりにコピーしてください。"
+    },
+    {
+      "key": "seed.otra_version",
+      "value": "別のバージョンのシードなので、同じ展開になりません。\nこのバージョンのシードは{0}-で始まります。"
+    },
+    {
+      "key": "seed.valor",
+      "value": "シード：{0}"
+    },
+    {
+      "key": "seed.copiar",
+      "value": "シードをコピー"
+    },
+    {
+      "key": "seed.copiada",
+      "value": "コピーしました"
+    },
+    {
+      "key": "seed.repetir",
+      "value": "もう一度練習"
+    },
+    {
+      "key": "seed.aviso",
+      "value": "練習：ネコに経験値は入りません"
+    },
+    {
+      "key": "seed.practica",
+      "value": "練習プレイ"
+    },
+    {
+      "key": "fin.partida_nueva",
+      "value": "新しくはじめる"
+    },
+    {
+      "key": "menu.coleccion",
+      "value": "コレクション"
+    },
+    {
+      "key": "coleccion.bloqueado",
+      "value": "未解放"
+    },
+    {
+      "key": "coleccion.mejoras",
+      "value": "強化{0}/{1}"
+    },
+    {
+      "key": "desarrollo.mapa",
+      "value": "難易度{0}（{1}～{2}）\n道：{3}マス\n見えない道：{4}%\n曲がり：{5}%"
+    },
+    {
+      "key": "gatonuevo.titulo",
+      "value": "新しいネコ！"
+    },
+    {
+      "key": "gatonuevo.continuar",
+      "value": "クリックしてつづける"
+    },
+    {
+      "key": "desarrollo.encontrar_gato",
+      "value": "ネコを見つける"
+    },
+    {
+      "key": "desarrollo.perder_gatos",
+      "value": "ネコを手放す"
+    },
+    {
+      "key": "desarrollo.reiniciar_todo",
+      "value": "すべてリセット"
+    },
+    {
+      "key": "tropa.gato_bolos",
+      "value": "ボウリングネコ"
+    },
+    {
+      "key": "tropa.gato_musico",
+      "value": "ミュージシャンネコ"
+    },
+    {
+      "key": "tropa.gato_puntero_laser",
+      "value": "レーザーポインターネコ"
+    },
+    {
+      "key": "tropa.gato_bolos_detalle",
+      "value": "道を転がるボールを投げ、出会った敵全員に当てる。道のとなりに置く。"
+    },
+    {
+      "key": "tropa.gato_musico_detalle",
+      "value": "攻撃はしない。ギターの音で近くのネコの攻撃が速くなる。"
+    },
+    {
+      "key": "tropa.gato_puntero_laser_detalle",
+      "value": "同じ敵をねらい続けるほどダメージが上がる。ボス戦の専門家。"
+    },
+    {
+      "key": "tropa.dano_sube",
+      "value": "ダメージ：{0}～{1}"
+    },
+    {
+      "key": "tropa.recorrido",
+      "value": "転がる距離：{0}"
+    },
+    {
+      "key": "tropa.recorrido_polvo",
+      "value": "砂煙での距離：{0}"
+    },
+    {
+      "key": "tropa.ritmo",
+      "value": "ほかのネコ：+{0:0%}"
+    },
+    {
+      "key": "mejora.mareo",
+      "value": "ボールが{1}秒間{0:0%}減速させる"
+    },
+    {
+      "key": "mejora.mareo_fuerte",
+      "value": "ボールが{1}秒間{0:0%}減速させ、{2}ダメージを与える"
+    },
+    {
+      "key": "mejora.bolas",
+      "value": "ボールを続けて{0}個投げる"
+    },
+    {
+      "key": "mejora.recorrido",
+      "value": "ボールが{0}マス転がる"
+    },
+    {
+      "key": "mejora.subida",
+      "value": "ダメージが毎秒{0:0%}上がる（最大+{1:0%}）"
+    },
+    {
+      "key": "mejora.subida_maxima",
+      "value": "ダメージが最大{0:0%}まで上がる"
+    },
+    {
+      "key": "mejora.punteros",
+      "value": "{0}匹の敵を同時にねらう"
+    },
+    {
+      "key": "mejora.ritmo",
+      "value": "射程内のネコの攻撃が{0:0%}速くなる"
+    },
+    {
+      "key": "mejora.alcance_otros",
+      "value": "射程内のネコの射程が{0}マス伸びる"
+    },
+    {
+      "key": "mejora.alcance_ritmo",
+      "value": "射程内のネコの射程が{0}マス伸び、攻撃が{1:0%}速くなる"
+    },
+    {
+      "key": "mejora.despierta",
+      "value": "射程内のネコは寝たりよそ見したりしない"
+    },
+    {
+      "key": "habilidad.pleno",
+      "value": "ストライク"
+    },
+    {
+      "key": "habilidad.punto_rojo",
+      "value": "赤い点"
+    },
+    {
+      "key": "habilidad.concierto",
+      "value": "コンサート"
+    },
+    {
+      "key": "habilidad.pleno_detalle",
+      "value": "ボールが道全体を転がり、敵それぞれに{0}ダメージを与える。再使用：{1}秒"
+    },
+    {
+      "key": "habilidad.punto_rojo_detalle",
+      "value": "先頭の敵が{3}マス戻る。ボスなら{4}マス。再使用：{1}秒"
+    },
+    {
+      "key": "habilidad.concierto_detalle",
+      "value": "ネコ全員が元気になり、{6}秒間攻撃が{5:0%}速くなる。再使用：{1}秒"
+    },
+    {
+      "key": "tropa.gato_cometa",
+      "value": "カイトネコ"
+    },
+    {
+      "key": "tropa.gato_surfista",
+      "value": "サーファーネコ"
+    },
+    {
+      "key": "tropa.gato_ovni",
+      "value": "UFOネコ"
+    },
+    {
+      "key": "tropa.gato_cometa_detalle",
+      "value": "円を描いて飛び、すれ違う敵をひっかく。選んで中心をドラッグすると、ルートを動かせる。"
+    },
+    {
+      "key": "tropa.gato_surfista_detalle",
+      "value": "ボードで水の上を進み、岸を通る敵をたたく。拠点は水の上に置く。"
+    },
+    {
+      "key": "tropa.gato_ovni_detalle",
+      "value": "ビームで敵を何匹も持ち上げ、後ろに降ろす。選んで中心をドラッグすると、ルートを動かせる。"
+    },
+    {
+      "key": "mejora.vuelo",
+      "value": "{0}秒ごとに攻撃し、もっと速く飛ぶ"
+    },
+    {
+      "key": "mejora.alcance_dano",
+      "value": "射程{0}マス。{1}ダメージを与える"
+    },
+    {
+      "key": "mejora.resaca",
+      "value": "{1}秒間{0:0%}減速させる"
+    },
+    {
+      "key": "mejora.resaca_fuerte",
+      "value": "{1}秒間{0:0%}減速させ、{2}ダメージを与える"
+    },
+    {
+      "key": "mejora.levanta",
+      "value": "{0}匹の敵を同時に持ち上げる"
+    },
+    {
+      "key": "mejora.levanta_dano",
+      "value": "{0}匹の敵を同時に持ち上げ、{1}ダメージを与える"
+    },
+    {
+      "key": "mejora.levanta_alcance",
+      "value": "{0}匹の敵を同時に持ち上げる。射程{1}マス。{2}ダメージを与える"
+    },
+    {
+      "key": "mejora.suelta_atras",
+      "value": "{0}マス後ろに降ろし、{1}ダメージを与える"
+    },
+    {
+      "key": "mejora.pistola",
+      "value": "水鉄砲：射程{0}マス。高く飛ぶ鳥にも届く"
+    },
+    {
+      "key": "mejora.chorro",
+      "value": "高圧ジェット：一直線上の敵全員を貫き、{1}ダメージを与える"
+    },
+    {
+      "key": "mejora.moja",
+      "value": "{1}秒間ぬらす：敵がすべてのネコから受けるダメージが{0:0%}増える"
+    },
+    {
+      "key": "habilidad.torbellino",
+      "value": "つむじ風"
+    },
+    {
+      "key": "habilidad.fiesta",
+      "value": "ビーチパーティー"
+    },
+    {
+      "key": "habilidad.nave_nodriza",
+      "value": "マザーシップ"
+    },
+    {
+      "key": "habilidad.gran_ola",
+      "value": "ビッグウェーブ"
+    },
+    {
+      "key": "habilidad.torbellino_detalle",
+      "value": "{6}秒間、飛行と攻撃が{5:0%}速くなる。再使用：{1}秒"
+    },
+    {
+      "key": "habilidad.fiesta_detalle",
+      "value": "敵全員が{6}秒間止まって踊る。ボスは遅くなるだけ。再使用：{1}秒"
+    },
+    {
+      "key": "habilidad.nave_nodriza_detalle",
+      "value": "敵全員を持ち上げる：{0}ダメージを与え、{3}マス戻す。ボスにはダメージだけ。再使用：{1}秒"
+    },
+    {
+      "key": "habilidad.gran_ola_detalle",
+      "value": "道を逆向きに進む：{0}ダメージを与え、ぬらして{3}マス押し戻す。ボスなら{4}マス。再使用：{1}秒"
+    },
+    {
+      "key": "menu.estadisticas",
+      "value": "統計"
+    },
+    {
+      "key": "estadisticas.general",
+      "value": "全般"
+    },
+    {
+      "key": "estadisticas.gatos",
+      "value": "ネコ"
+    },
+    {
+      "key": "estadisticas.enemigos",
+      "value": "敵"
+    },
+    {
+      "key": "estadisticas.jefes",
+      "value": "ボス"
+    },
+    {
+      "key": "estadisticas.partidas",
+      "value": "プレイ回数"
+    },
+    {
+      "key": "estadisticas.fase_superada",
+      "value": "クリア回数：{0}"
+    },
+    {
+      "key": "estadisticas.ronda",
+      "value": "最高ウェーブ"
+    },
+    {
+      "key": "estadisticas.ronda_valor",
+      "value": "{0}、ウェーブ{1}"
+    },
+    {
+      "key": "estadisticas.ninguna",
+      "value": "まだなし"
+    },
+    {
+      "key": "estadisticas.pulsa_gato",
+      "value": "ネコをクリックすると強化が見られます"
+    },
+    {
+      "key": "estadisticas.compradas",
+      "value": "それぞれの強化を買った回数"
+    },
+    {
+      "key": "estadisticas.total_enemigos",
+      "value": "弱らせた敵：{0:N0}"
+    },
+    {
+      "key": "estadisticas.total_jefes",
+      "value": "弱らせたボス：{0:N0}"
+    },
+    {
+      "key": "estadisticas.colocado",
+      "value": "配置した回数"
+    },
+    {
+      "key": "estadisticas.comprada",
+      "value": "買った回数"
+    },
+    {
+      "key": "estadisticas.por_descubrir",
+      "value": "未発見"
+    },
+    {
+      "key": "estadisticas.debilitado",
+      "value": "弱らせた回数"
+    },
+    {
+      "key": "enemigo.raton",
+      "value": "ネズミ"
+    },
+    {
+      "key": "enemigo.pajaro",
+      "value": "小鳥"
+    },
+    {
+      "key": "enemigo.gabardina",
+      "value": "トレンチコートのネズミたち"
+    },
+    {
+      "key": "enemigo.raton_gabardina",
+      "value": "トレンチコートのネズミ"
+    },
+    {
+      "key": "enemigo.palomas",
+      "value": "ハト"
+    },
+    {
+      "key": "enemigo.hamster",
+      "value": "ボールのハムスター"
+    },
+    {
+      "key": "enemigo.pato",
+      "value": "アヒル"
+    },
+    {
+      "key": "enemigo.topillo",
+      "value": "ハタネズミ"
+    },
+    {
+      "key": "enemigo.gallina",
+      "value": "メンドリ"
+    },
+    {
+      "key": "enemigo.pollito",
+      "value": "ヒヨコ"
+    },
+    {
+      "key": "enemigo.robot_aspirador",
+      "value": "ロボット掃除機"
+    },
+    {
+      "key": "enemigo.caniche",
+      "value": "プードル"
+    },
+    {
+      "key": "enemigo.fregona",
+      "value": "モップ"
+    },
+    {
+      "key": "enemigo.coche_teledirigido",
+      "value": "ラジコンカー"
+    },
+    {
+      "key": "enemigo.camion_basura",
+      "value": "ゴミ収集車"
+    },
+    {
+      "key": "enemigo.repartidor",
+      "value": "配達員"
+    },
+    {
+      "key": "enemigo.coche_musica",
+      "value": "大音量カー"
+    },
+    {
+      "key": "enemigo.peaton",
+      "value": "傘をさした歩行者"
+    },
+    {
+      "key": "enemigo.cuervo",
+      "value": "カラス"
+    },
+    {
+      "key": "enemigo.nino",
+      "value": "子ども"
+    },
+    {
+      "key": "enemigo.bulldog",
+      "value": "ブルドッグ"
+    },
+    {
+      "key": "enemigo.perrera",
+      "value": "犬の捕獲員"
+    },
+    {
+      "key": "enemigo.lobo",
+      "value": "オオカミ"
+    },
+    {
+      "key": "enemigo.espantapajaros",
+      "value": "かかし"
+    },
+    {
+      "key": "enemigo.tractor",
+      "value": "トラクター"
+    },
+    {
+      "key": "enemigo.oso",
+      "value": "食いしん坊グマ"
+    },
+    {
+      "key": "jefe.robot_aspirador",
+      "value": "いちばん遅く、いちばんタフ。"
+    },
+    {
+      "key": "jefe.caniche",
+      "value": "道の途中で2回、急にダッシュする。"
+    },
+    {
+      "key": "jefe.fregona",
+      "value": "通りすがりに、となりのネコを道ぞいの別のマスへ押すことがある。"
+    },
+    {
+      "key": "jefe.coche_teledirigido",
+      "value": "道を進みながら、最大で半分のネコの気をそらす。"
+    },
+    {
+      "key": "jefe.camion_basura",
+      "value": "遅くてタフ。落としたゴミ袋からネズミが出てくる。"
+    },
+    {
+      "key": "jefe.repartidor",
+      "value": "足が速い。置いていく荷物が、数秒間ネコの視界をふさぐ。"
+    },
+    {
+      "key": "jefe.coche_musica",
+      "value": "通る間、近くのネコの攻撃が遅くなる。ミュージシャンネコがいれば防げる。"
+    },
+    {
+      "key": "jefe.peaton",
+      "value": "ときどき傘を開く。少し遅くなるが、攻撃の半分をはじく。レーザーポインターネコとアビリティは必ず当たる。"
+    },
+    {
+      "key": "jefe.cuervo",
+      "value": "ときどき飛び立つ。飛んでいる間は、高く飛ぶ鳥に届くネコの攻撃しか当たらない。"
+    },
+    {
+      "key": "jefe.nino",
+      "value": "ネコが大好き。道のとなりのネコにあいさつしに走ってくるので、ネコはよけてしまう。"
+    },
+    {
+      "key": "jefe.bulldog",
+      "value": "はじめは遅くてタフ。残り体力が少ないほど速く走る。"
+    },
+    {
+      "key": "jefe.perrera",
+      "value": "道のとなりのネコを網で連れていく。数秒たつと、ネコは逃げ出して元のマスに戻る。"
+    },
+    {
+      "key": "jefe.lobo",
+      "value": "ときどき止まって遠ぼえし、ほかの敵全員が数秒間速くなる。"
+    },
+    {
+      "key": "jefe.espantapajaros",
+      "value": "近くのネコはアビリティを使えず、再使用までの時間も止まる。攻撃はいつもどおりできる。"
+    },
+    {
+      "key": "jefe.tractor",
+      "value": "遅くてタフ。砂煙を上げ、中にいるネコの射程が数秒間短くなる。"
+    },
+    {
+      "key": "jefe.oso",
+      "value": "止まってハチミツを食べ、体力を回復する。食べている間に十分なダメージを与えるとつぼを落とす。怒って速くなるが、もう回復しない。"
+    },
+    {
+      "key": "jefe.titulo",
+      "value": "ボスがやってきた！"
+    },
+    {
+      "key": "enemigonuevo.titulo",
+      "value": "新しい敵"
+    },
+    {
+      "key": "aviso.titulo",
+      "value": "注意！"
+    },
+    {
+      "key": "nuevo.raton",
+      "value": "ごはんに向かってまっすぐ進む。特別な技はない。"
+    },
+    {
+      "key": "nuevo.pajaro",
+      "value": "タフさも速さもネズミと同じ。"
+    },
+    {
+      "key": "nuevo.gabardina",
+      "value": "3匹のネズミが重なっている。弱らせると、3匹とも飛び出してくる。"
+    },
+    {
+      "key": "nuevo.palomas",
+      "value": "群れになってくっついてくる。1羽ずつの体力は少ない。"
+    },
+    {
+      "key": "nuevo.hamster",
+      "value": "どんどん速く転がる。攻撃が当たるたびに遅くなり、また加速する。"
+    },
+    {
+      "key": "nuevo.pato",
+      "value": "水をはじく羽の持ち主。減速させることも、ぬらすこともできない。"
+    },
+    {
+      "key": "nuevo.topillo",
+      "value": "1回だけ地面にもぐり、少し先で出てくる。その間は攻撃できない。"
+    },
+    {
+      "key": "nuevo.gallina",
+      "value": "道に卵を産み、そこからヒヨコが出てくる。先に弱らせれば、卵は産まない。"
+    },
+    {
+      "key": "enemigo.con_sarten",
+      "value": "フライパンの{0}"
+    },
+    {
+      "key": "enemigo.con_cinta",
+      "value": "はちまきの{0}"
+    },
+    {
+      "key": "enemigo.vuelo_alto",
+      "value": "高く飛ぶ{0}"
+    },
+    {
+      "key": "historia.continuar",
+      "value": "つづける……"
+    },
+    {
+      "key": "fase.tutorial",
+      "value": "チュートリアル"
+    },
+    {
+      "key": "menu.tutorial",
+      "value": "チュートリアル"
+    },
+    {
+      "key": "tutorial.saltar",
+      "value": "チュートリアルをスキップ"
+    },
+    {
+      "key": "tutorial.continuar",
+      "value": "つづける"
+    },
+    {
+      "key": "tutorial.lejos",
+      "value": "そこからだと道に届かないよ。もっと近いマスにドラッグしてね。"
+    },
+    {
+      "key": "tutorial.comida",
+      "value": "こんにちは！これはみんなのごはん皿。ネズミと鳥がごはんをねらっているから、ネコたちで守るんだ。"
+    },
+    {
+      "key": "tutorial.camino",
+      "value": "敵は矢印のところから入ってきて、道からそれずにごはんまで進むよ。"
+    },
+    {
+      "key": "tutorial.escapadas",
+      "value": "ごはんに着いた敵の数はここに出るよ。{0}になったらゲームオーバー。"
+    },
+    {
+      "key": "tutorial.colocar",
+      "value": "道のとなりに置いてね。ショップのカードを空きマスにドラッグするよ。ネコを置くにはFelipesosがかかるんだ。"
+    },
+    {
+      "key": "tutorial.alcance",
+      "value": "この円が射程だよ。中を通る敵は自動で攻撃するよ。"
+    },
+    {
+      "key": "tutorial.obstaculos",
+      "value": "障害物があると向こうが見えないんだ。見えない道は赤くなるよ。"
+    },
+    {
+      "key": "tutorial.empezar",
+      "value": "このボタンを押すと始まるよ。速くしたり止めたりするのもこのボタン。"
+    },
+    {
+      "key": "tutorial.mirar",
+      "value": "いくよ！攻撃するたびに経験値が入って、ネズミを弱らせるたびにFelipesosがもらえるよ。"
+    },
+    {
+      "key": "tutorial.elegir",
+      "value": "強化できるだけの経験値がたまったよ！クリックしてね。"
+    },
+    {
+      "key": "tutorial.panel",
+      "value": "これがネコのパネルだよ。「強化」を押してね。"
+    },
+    {
+      "key": "tutorial.arbol",
+      "value": "これが強化ツリーだよ。最初の2つは共通。3つ目でA、B、Cからルートを1つ選ぶと、そのネコはほかのルートを選べなくなるよ。"
+    },
+    {
+      "key": "tutorial.canjear",
+      "value": "まずは経験値で解放。一度解放すればずっと使えるよ。「強化1」のボタンを2回押してね。"
+    },
+    {
+      "key": "tutorial.comprar",
+      "value": "次はFelipesosで買ってね。強化は、プレイごとにネコ1匹ずつ買うよ。"
+    },
+    {
+      "key": "tutorial.volver",
+      "value": "できた！これで攻撃が速くなったよ。マップに戻ろう。"
+    },
+    {
+      "key": "tutorial.seguir",
+      "value": "次のウェーブは自動で始まるよ。合間にネコを置いたり強化したりできるよ。"
+    },
+    {
+      "key": "tutorial.rapido",
+      "value": "はちまきのネズミは足が速いけど、体力は少ないよ。"
+    },
+    {
+      "key": "tutorial.otro",
+      "value": "たまったFelipesosで、もっとネコを置けるよ。1匹より2匹のほうが、たくさんの敵を止められるよ。"
+    },
+    {
+      "key": "tutorial.duro",
+      "value": "フライパンのネズミはタフだけど、足は遅いよ。"
+    },
+    {
+      "key": "tutorial.ultima",
+      "value": "最後のウェーブ！ネズミがいなくなったら終わりだよ。"
+    },
+    {
+      "key": "tutorial.fin_titulo",
+      "value": "これであそび方はばっちり！"
+    },
+    {
+      "key": "tutorial.fin_detalle",
+      "value": "各ステージは10ウェーブ。最後のウェーブにはボスが来て、ごはんにたどり着かれるとゲームオーバーです。本番の敵はもっとタフなので、早めにネコを強化しましょう。"
+    },
+    {
+      "key": "tropa.gato_basico_detalle",
+      "value": "近くの敵をすばやくたたき、固まった敵なら最大3匹に当たる。高く飛ぶ鳥には届かない。"
+    },
+    {
+      "key": "tropa.gato_lanza_piedras_detalle",
+      "value": "遠くから1匹の敵を攻撃する。高く飛ぶ鳥にも届く。"
+    },
+    {
+      "key": "tropa.gato_enfermo_detalle",
+      "value": "ダメージは与えない。敵を減速させ、道にしみを残す。"
+    },
+    {
+      "key": "tropa.gato_flotador_detalle",
+      "value": "水の上にだけ置ける。近くの敵を強く、すばやくたたく。"
+    }
+  ]
+}

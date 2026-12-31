@@ -31,7 +31,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 12. **No se cambia la versión de Unity ni se añaden paquetes o assets de terceros sin preguntar.** Todo recurso externo necesita una licencia que permita uso comercial, anotada en el repositorio. [Aceptada]
 13. **No se pierde el progreso del jugador.** Un cambio en el formato de guardado incluye la migración de las partidas anteriores. [Aceptada]
 14. **Los valores de equilibrio no van escritos en el código.** Daño, vida, precios y oleadas viven en archivos de datos. [Aceptada]
-15. **El juego está en español de España y en inglés, y ningún texto visible va escrito en el código.** Se guardan en un archivo por idioma y se cargan por su código, como explica «Textos» en la sección Técnica. [Idiomas: GDD §2.7; el método, Tomás]
+15. **El juego está en inglés, español de España, chino simplificado y japonés, y ningún texto visible va escrito en el código.** Se guardan en un archivo por idioma y se cargan por su código, como explica «Textos» en la sección Técnica. [Idiomas: GDD §2.7; el método, Tomás]
 16. **Sin contraseñas, claves ni datos personales en el repositorio.** Es público. [Aceptada]
 
 ## El juego
@@ -695,6 +695,10 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - Hay un archivo por idioma. Si falta una traducción, se muestra el código.
   - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
   - No se usa el paquete Localization de Unity.
+  - El juego empieza siempre en inglés, y recuerda el idioma que elija el jugador. El chino y el japonés se añadieron en la 1.0. Decidido por Tomás el 31/12/2026. Provisional: el chino es el simplificado.
+  - Un texto nuevo va en los cuatro archivos: `en`, `es`, `zh-CN` y `ja`. En chino y en japonés no lleva espacios, porque Unity parte la línea en ellos. «Felipesos» y «King of the Street» no se traducen.
+  - Las traducciones al chino y al japonés son de Claude; falta que las revise alguien nativo.
+  - El chino y el japonés usan tipografías propias, en `Resources/Fonts`, que dice cada archivo de textos en `titleFont` y `bodyFont`. Las crea `Tools/Fonts/build.py`. Todo `Text` lleva el componente `LanguageFont`, que cambia la suya, y una prueba lo avisa.
 - **Escena:** `Main.unity` tiene la cámara, el tablero y el Canvas con todas las pantallas; los gatos, los enemigos, las casillas y las tarjetas son prefabs. Pedido por Tomás el 29/12/2026, para editarlo todo en el Inspector. Los tamaños, colores, posiciones y dibujos van en la escena y en los prefabs, no en el código. Por código solo se crea lo que depende de los datos o de la partida: piezas del mapa, unidades, tarjetas de la tienda, pestañas y botones de los diálogos. `Catalog` relaciona cada `id` de `balance.json` con su prefab.
 - **Lo que es de desarrollo:** todo botón o mensaje para probar el juego se ve de amarillo chillón, `#FFFF00`, para que no se confunda con el resto. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que está oculto al abrir el juego. Alt + D los muestra y los vuelve a ocultar, también en la versión pública. Decidido por Tomás el 31/12/2026; sustituye a la tecla C. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
