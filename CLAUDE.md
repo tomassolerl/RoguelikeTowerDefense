@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6 y la 0.9.0 están terminadas y en `main`. La 1.0 está en curso: sus mejoras están hechas y Tomás las dio por buenas el 31/12/2026; la revisión del equilibrio, también, y queda la publicación. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0 y la 1.0 están terminadas y en `main`. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026. La siguiente es la 1.1, que no se empieza hasta que Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -583,6 +583,7 @@ Los cambios los propuso Claude tras simular el juego entero, y Tomás los aprob�
 
 - El juego se llama «King of the Street». Su autor es Tomás Soler Linares, que firma como «TSoler Developer».
 - El icono es el de `Design/Icono`. En Unity está en `Assets/KingOfTheStreet/Resources/Icon`: la versión cuadrada, que puso Tomás, se usa de 48 a 1024 píxeles, y la pequeña, a 16 y 32.
+- La compilación para Windows se hace en el ordenador de Tomás, en `Builds`, y no se sube al repositorio. La página del juego es https://tsolerdeveloper.itch.io/king-of-the-street, pública desde el 31/12/2026, y la lleva Tomás.
 - La moneda se llama Felipesos, y los valores provisionales se quedan como están.
 - Hay que declarar el uso de IA. Tomás aporta el GDD, la dirección y la idea original; la IA, el desarrollo, las ilustraciones y los sonidos, además de las traducciones, parte de los textos y las cifras de equilibrio.
 - Los créditos y la licencia de las tipografías están en `Assets/StreamingAssets/Credits.txt`, que Unity incluye al compilar. Una tipografía nueva se añade ahí, y una prueba lo avisa.
@@ -697,7 +698,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, el candado que se rompe, el gato dormido y el gato distraído. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.6** | Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
 | **0.9.0** | Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **1.0** | En curso. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa están hechos, en «Mejoras de la 1.0», y Tomás los dio por buenos el 31/12/2026. La revisión del equilibrio, también. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.0** | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los cambios están en «Mejoras de la 1.0». Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
