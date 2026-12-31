@@ -29,17 +29,27 @@ namespace KingOfTheStreet.Game
 
         private readonly List<Place> places = new List<Place>();
         private float pause = 1f;
+        /// <summary>How much is left of all of it: nothing during a scene of the story.</summary>
+        private float left = 1f;
+
+        public bool IsSilent => left <= 0f;
 
         /// <summary>Call it every frame.</summary>
         /// <param name="session">Null in the main menu, where there is none.</param>
-        public void Refresh(GameSession session, bool isPaused)
+        /// <param name="isHushed">Whether a scene of the story needs silence.</param>
+        public void Refresh(GameSession session, bool isPaused, bool isHushed)
         {
+            // After the silence, the place of before does not come back.
+            if (IsSilent)
+                foreach (Place place in places)
+                    place.share = 0f;
+            left = Mathf.MoveTowards(left, isHushed ? 0f : 1f, Time.unscaledDeltaTime / pauseFade);
             string wanted = session?.Phase.id;
             if (wanted != null && !places.Exists(p => p.id == wanted))
                 places.Add(Load(wanted));
 
             pause = Mathf.MoveTowards(pause, isPaused ? pausedShare : 1f, Time.unscaledDeltaTime / pauseFade);
-            float gain = volume * pause * SoundVolumes.GainOf(SoundChannel.Effects);
+            float gain = volume * pause * left * SoundVolumes.GainOf(SoundChannel.Effects);
             for (int i = places.Count - 1; i >= 0; i--)
             {
                 Place place = places[i];

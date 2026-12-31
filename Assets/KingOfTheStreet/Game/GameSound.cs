@@ -30,6 +30,15 @@ namespace KingOfTheStreet.Game
             public Effect effect;
         }
 
+        /// <summary>One effect that sounds, or that has ended.</summary>
+        private sealed class Voice
+        {
+            public AudioSource source;
+            public Effect effect;
+            /// <summary>Its own, before a scene of the story hushes it.</summary>
+            public float volume;
+        }
+
         [SerializeField] private MusicPlayer music;
         [SerializeField] private LoopPlayer loops;
         [SerializeField] private AmbientPlayer ambient;
@@ -65,6 +74,9 @@ namespace KingOfTheStreet.Game
         [Tooltip("Seconds between whispers while a boss silences any cat.")]
         [SerializeField, Min(0.1f)] private float whisperGap = 8f;
 
+        [Tooltip("Seconds that the effects take to go away before a scene of the story. The end of the boss, of the phase and of the run are heard whole.")]
+        [SerializeField, Min(0.01f)] private float hushTime = 0.3f;
+
         [Header("So that they do not tire or saturate")]
         [SerializeField] private float lowestPitch = 0.93f;
         [SerializeField] private float highestPitch = 1.07f;
@@ -75,7 +87,7 @@ namespace KingOfTheStreet.Game
         [Tooltip("Seconds between the samples that are heard while the volume of the effects moves.")]
         [SerializeField, Min(0f)] private float sampleGap = 0.15f;
 
-        private readonly List<AudioSource> sources = new List<AudioSource>();
+        private readonly List<Voice> voices = new List<Voice>();
         // Only for the sound: the numbers of a run have to stay the same.
         private readonly System.Random random = new System.Random();
         private EffectLimiter limiter;
@@ -85,6 +97,10 @@ namespace KingOfTheStreet.Game
         private bool pressed;
         private bool pressHasSound;
         private float sampleAt;
+        private float hush = 1f;
+
+        /// <summary>Whether nothing is heard, or about to be, because a scene of the story has asked for it.</summary>
+        public bool IsSilent => music.IsSilent && ambient.IsSilent && loops.IsSilent && queue.IsEmpty && !voices.Exists(v => v.source.isPlaying);
 
         private void Awake()
         {
@@ -134,11 +150,14 @@ namespace KingOfTheStreet.Game
 
         /// <summary>Call it every frame, once everything else has happened.</summary>
         /// <param name="session">Null in the main menu.</param>
-        public void Refresh(GameSession session, bool isPaused)
+        /// <param name="isStory">Whether a scene of the story is open. It has its own sounds, and the rest go away.</param>
+        public void Refresh(GameSession session, bool isPaused, bool isStory)
         {
-            music.Refresh(session, isPaused);
+            isPaused |= isStory;
+            music.Refresh(session, isPaused, isStory);
             loops.Refresh(session, isPaused);
-            ambient.Refresh(session, isPaused);
+            ambient.Refresh(session, isPaused, isStory);
+            Hush(isStory);
             foreach (Effect effect in watch.Refresh(session, isPaused ? 0f : Time.unscaledDeltaTime))
                 Play(effect);
             foreach (Effect effect in queue.Refresh(session, Time.unscaledTimeAsDouble))
@@ -166,21 +185,39 @@ namespace KingOfTheStreet.Game
             float pitch = sound.varies ? Mathf.Lerp(lowestPitch, highestPitch, (float)random.NextDouble()) : 1f;
             if (!limiter.TryPlay(effect, Time.unscaledTimeAsDouble, sound.clip.length / pitch, sound.always, sound.gap))
                 return;
-            AudioSource source = FreeSource();
-            source.clip = sound.clip;
-            source.pitch = pitch;
-            source.volume = sound.volume * volume;
-            source.Play();
+            Voice voice = FreeVoice();
+            voice.effect = effect;
+            voice.volume = sound.volume * volume;
+            voice.source.clip = sound.clip;
+            voice.source.pitch = pitch;
+            voice.source.volume = voice.volume;
+            voice.source.Play();
         }
 
-        private AudioSource FreeSource()
+        private Voice FreeVoice()
         {
-            AudioSource free = sources.Find(s => !s.isPlaying);
+            Voice free = voices.Find(v => !v.source.isPlaying);
             if (free != null)
                 return free;
-            free = Instantiate(sourcePrefab, transform);
-            sources.Add(free);
+            free = new Voice { source = Instantiate(sourcePrefab, transform) };
+            voices.Add(free);
             return free;
+        }
+
+        private void Hush(bool isStory)
+        {
+            hush = isStory ? Mathf.MoveTowards(hush, 0f, Time.unscaledDeltaTime / hushTime) : 1f;
+            if (!isStory)
+                return;
+            queue.Hush();
+            foreach (Voice voice in voices)
+            {
+                if (!voice.source.isPlaying || SoundRules.EndsBeforeStory(voice.effect))
+                    continue;
+                voice.source.volume = voice.volume * hush;
+                if (hush <= 0f)
+                    voice.source.Stop();
+            }
         }
 
         private void OnState(GameSession session, SessionState now)

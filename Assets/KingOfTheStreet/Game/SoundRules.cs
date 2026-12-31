@@ -101,6 +101,9 @@ namespace KingOfTheStreet.Game
 
     public static class SoundRules
     {
+        /// <summary>Whether a scene of the story waits for it to end. It cuts the others short.</summary>
+        public static bool EndsBeforeStory(Effect effect) => effect is Effect.BossWeakened or Effect.PhaseCleared or Effect.Victory;
+
         /// <summary>How the file of each layer ends.</summary>
         public static readonly string[] Tracks = { "_calm", "_wave", "_boss" };
 
@@ -369,6 +372,11 @@ namespace KingOfTheStreet.Game
         public void Add(Effect effect, double time) => waiting.Add((effect, time));
 
         public void BossWeakened(double now) => bossEnd = now;
+
+        public bool IsEmpty => waiting.Count == 0;
+
+        /// <summary>Forgets the ones that a scene of the story does not wait for.</summary>
+        public void Hush() => waiting.RemoveAll(w => !SoundRules.EndsBeforeStory(w.effect));
 
         /// <summary>Call it when the run goes from one state to another.</summary>
         public void Change(SessionState before, SessionState after, bool isRecord, double now)

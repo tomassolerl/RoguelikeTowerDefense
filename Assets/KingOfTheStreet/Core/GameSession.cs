@@ -105,6 +105,8 @@ namespace KingOfTheStreet.Core
         public bool IsNewRecord { get; private set; }
         public int PhaseIndex { get; private set; }
         public int PhaseCount => data.phases.Length;
+        /// <summary>The one that comes after this one. Null after the last.</summary>
+        public PhaseData NextPhase => PhaseIndex + 1 < PhaseCount ? data.phases[PhaseIndex + 1] : null;
         /// <summary>In the endless mode, which comes after all of them, it is its own.</summary>
         public PhaseData Phase => IsEndless ? data.endless.phase : data.phases[PhaseIndex];
         /// <summary>Whether the player went on after winning. The run can no longer be won, and the cats earn no experience.</summary>

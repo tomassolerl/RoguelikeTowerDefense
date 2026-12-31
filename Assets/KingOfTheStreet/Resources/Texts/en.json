@@ -1120,6 +1120,10 @@
     {
       "key": "enemigo.vuelo_alto",
       "value": "{0} flying high"
+    },
+    {
+      "key": "historia.continuar",
+      "value": "Continue..."
     }
   ]
 }

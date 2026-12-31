@@ -56,10 +56,14 @@ namespace KingOfTheStreet.Game
         private readonly List<Tune> tunes = new List<Tune>();
         private readonly int layers = SoundRules.Tracks.Length;
         private float pause = 1f;
+        /// <summary>How much is left of all of it: nothing during a scene of the story.</summary>
+        private float left = 1f;
         private Tune current;
 
         /// <summary>Those that are heard now. Zero if they are not known.</summary>
         public float BeatsPerMinute { get; private set; }
+
+        public bool IsSilent => left <= 0f;
 
         private void OnEnable() => AudioSettings.OnAudioConfigurationChanged += StartAgain;
 
@@ -74,14 +78,20 @@ namespace KingOfTheStreet.Game
 
         /// <summary>Call it every frame. It looks at the run, and not at events, so that no way of getting there leaves a track behind.</summary>
         /// <param name="session">Null in the main menu.</param>
-        public void Refresh(GameSession session, bool isPaused)
+        /// <param name="isHushed">Whether a scene of the story needs silence.</param>
+        public void Refresh(GameSession session, bool isPaused, bool isHushed)
         {
+            // After the silence, the music of before does not come back.
+            if (IsSilent)
+                foreach (Tune tune in tunes)
+                    tune.share = 0f;
+            left = Mathf.MoveTowards(left, isHushed ? 0f : 1f, Time.unscaledDeltaTime / layerFade);
             string wanted = session == null ? menuMusic : session.Phase.id;
             if (!tunes.Exists(t => t.name == wanted))
                 tunes.Add(Load(wanted));
 
             pause = Mathf.MoveTowards(pause, isPaused ? pausedShare : 1f, Time.unscaledDeltaTime / layerFade);
-            float volume = SoundVolumes.GainOf(SoundChannel.Music) * pause;
+            float volume = SoundVolumes.GainOf(SoundChannel.Music) * pause * left;
             float pitch = SoundRules.HasBoss(session) ? bossPitch : 1f;
             current = tunes.Find(t => t.name == wanted);
             BeatsPerMinute = RecordedBeats(wanted) * pitch;
