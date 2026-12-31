@@ -1,0 +1,34 @@
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:#2B3453;color:#FFF3D6;font-family:Nunito,system-ui,sans-serif;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;min-height:100vh}
+header,footer{width:min(96vw,calc((100vh - 170px)*16/9));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:400 clamp(22px,3vw,36px)/1.1 Lilita,sans-serif;margin:0}
+#sub{font-size:clamp(14px,1.5vw,19px);opacity:.85}#page{position:relative;width:min(96vw,calc((100vh - 170px)*16/9));aspect-ratio:16/9;cursor:pointer}
+.panel{position:absolute;border:5px solid #2B1D1B;border-radius:12px;background:#FFF3D6;overflow:hidden;animation:in .45s cubic-bezier(.2,1.5,.5,1) both;animation-delay:calc(var(--i)*var(--step,1.8s))}
+button{font:400 19px Lilita,sans-serif;color:#2B1D1B;background:#FFF3D6;border:4px solid #2B1D1B;border-radius:14px;padding:8px 18px;cursor:pointer}button:hover{background:#fff}button:focus-visible{outline:3px solid #F7C53F;outline-offset:2px}button.on{background:#F7C53F}#dots{display:flex;gap:8px}#dots button{padding:8px 14px}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+:where(#page g[class]){transform-box:fill-box;transform-origin:center;animation:2s ease-in-out infinite alternate}
+.cam{transform-box:view-box!important;animation-name:cam!important}@keyframes cam{to{transform:scale(1.09)}}
+.zoom{animation-name:zoom}@keyframes zoom{from{transform:scale(.96)}to{transform:scale(1.07)}}
+.hop{animation-name:hop}@keyframes hop{to{transform:translateY(-13px)}}
+.climb{animation-name:climb}@keyframes climb{from{transform:translate(-22px,13px)}to{transform:translate(22px,-13px)}}
+.pushx{animation-name:pushx}@keyframes pushx{from{transform:translateX(-32px)}to{transform:translateX(32px)}}
+.tremble{animation-name:tremble;animation-timing-function:linear!important}@keyframes tremble{from{transform:translate(-3px,0)}to{transform:translate(3px,-2px)}}
+.sway{animation-name:sway}@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.breath{animation-name:breath}@keyframes breath{to{transform:scale(1.02,1.04)}}
+.munch{animation-name:munch}@keyframes munch{to{transform:scale(1.04,.94)}}
+.sniff{animation-name:sniff}@keyframes sniff{from{transform:translateX(5px)}to{transform:translateX(-9px) rotate(2deg)}}
+.float{animation-name:float}@keyframes float{to{transform:translateY(-16px)}}
+.bob{animation-name:bob}@keyframes bob{from{transform:translateY(-10px) rotate(-5deg)}to{transform:translateY(12px) rotate(5deg)}}
+.drift{animation-name:drift}@keyframes drift{from{transform:translateX(-16px)}to{transform:translateX(20px)}}
+.pulse{animation-name:pulse}@keyframes pulse{from{transform:scale(.88)}to{transform:scale(1.12)}}
+.glow{animation-name:glow}@keyframes glow{from{opacity:.55}to{opacity:1}}
+.twk{animation-name:twk}@keyframes twk{from{opacity:.25}to{opacity:1}}
+.win{animation-name:win;animation-timing-function:steps(1)!important}@keyframes win{0%{opacity:1}70%{opacity:.35}}
+.spin{animation-name:spin;animation-direction:normal!important;animation-timing-function:linear!important}@keyframes spin{to{transform:rotate(360deg)}}
+.rain{animation:rain .55s linear infinite!important}@keyframes rain{to{transform:translate(-80px,304px)}}
+.blink{animation-name:blink;animation-direction:normal!important}@keyframes blink{0%,90%{opacity:1}93%,97%{opacity:0}100%{opacity:1}}
+.drive{animation-name:drive;animation-direction:normal!important;animation-timing-function:linear!important}@keyframes drive{to{transform:translateX(-2900px)}}
+.splash{animation-name:splash;animation-direction:normal!important}@keyframes splash{from{transform:scale(.6);opacity:1}to{transform:scale(1.25) translateY(-14px);opacity:0}}
+.peek{animation-name:peek}@keyframes peek{from{transform:translateX(-26px)}to{transform:translateX(6px)}}
+.door{animation-name:door}@keyframes door{from{transform:scaleX(1.05)}to{transform:scaleX(.62)}}
+.drop{animation-name:drop;animation-direction:normal!important}@keyframes drop{0%{transform:translateY(-110px)}30%,45%{transform:translateY(-20px)}70%,100%{transform:translateY(265px) rotate(-7deg)}}
+.push{transform-box:view-box!important;animation:push 5s ease-out infinite alternate!important}@keyframes push{to{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){g[class],.panel{animation:none!important}}
