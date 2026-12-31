@@ -551,7 +551,7 @@
     },
     {
       "key": "seed.ejemplo",
-      "value": "For example: 1-482913057"
+      "value": "For example: BHTKPM61"
     },
     {
       "key": "seed.pegar",
@@ -563,7 +563,7 @@
     },
     {
       "key": "seed.otra_version",
-      "value": "That seed is from another version of the game and no longer gives the same run.\nThose of this version start with {0}-."
+      "value": "That seed is from another version of the game and no longer gives the same run."
     },
     {
       "key": "seed.valor",

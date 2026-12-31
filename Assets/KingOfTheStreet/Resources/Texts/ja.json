@@ -553,7 +553,7 @@
     },
     {
       "key": "seed.ejemplo",
-      "value": "例：1-482913057"
+      "value": "例：BHTKPM61"
     },
     {
       "key": "seed.pegar",
@@ -565,7 +565,7 @@
     },
     {
       "key": "seed.otra_version",
-      "value": "別のバージョンのシードなので、同じ展開になりません。\nこのバージョンのシードは{0}-で始まります。"
+      "value": "別のバージョンのシードなので、同じ展開になりません。"
     },
     {
       "key": "seed.valor",

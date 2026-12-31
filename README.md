@@ -1009,7 +1009,7 @@ En `balance.json`:
 - `run.propMoveWaves`: oleadas de cada fase en las que se puede mover un obstáculo.
 - `run.autoStartDelay`: segundos sin tocar nada con los que una fase empieza sola, si hay algún gato.
 - `distraction` de cada fase: en cuántas oleadas se distraen gatos (`minWaves` y `maxWaves`), desde cuál (`firstWave`), qué parte de la oleada ha salido ya (`minMoment` y `maxMoment`) y cuántos pueden estar distraídos a la vez (`maxCats`).
-- `run.generation`: versión de los mapas, las oleadas y las distracciones, que cada seed lleva delante. Súbela al cambiar algo que dé otra partida con la misma seed. Una prueba avisa.
+- `run.generation`: versión de los mapas, las oleadas y las distracciones, que cada seed lleva dentro de su código, sin que se vea (`RunSeed`, en `Core`). Como mucho, 127. Súbela al cambiar algo que dé otra partida con la misma seed. Una prueba avisa.
 - Para una fase con un mapa siempre igual, usa `route`, una lista de esquinas, con `water` y `props`:
   - `water`: rectángulos de agua, desde su casilla inferior izquierda.
   - `props`: obstáculos, con su `id` y su casilla.

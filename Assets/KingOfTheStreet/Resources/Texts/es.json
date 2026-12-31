@@ -551,7 +551,7 @@
     },
     {
       "key": "seed.ejemplo",
-      "value": "Por ejemplo: 1-482913057"
+      "value": "Por ejemplo: BHTKPM61"
     },
     {
       "key": "seed.pegar",
@@ -563,7 +563,7 @@
     },
     {
       "key": "seed.otra_version",
-      "value": "Esa seed es de otra versión del juego y ya no da la misma partida.\nLas de esta versión empiezan por {0}-."
+      "value": "Esa seed es de otra versión del juego y ya no da la misma partida."
     },
     {
       "key": "seed.valor",
