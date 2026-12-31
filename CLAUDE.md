@@ -558,7 +558,7 @@ Pedidas por Tomás el 31/12/2026, tras probar el juego. Las cifras las propuso C
 **Publicación (decidido por Tomás el 31/12/2026)**
 
 - El juego se llama «King of the Street». Su autor es Tomás Soler Linares, que firma como «TSoler Developer».
-- El icono es el de `Design/Icono`. En Unity está en `Assets/KingOfTheStreet/Icon`: la versión pequeña se usa a 16 y 32 píxeles.
+- El icono es el de `Design/Icono`. En Unity está en `Assets/KingOfTheStreet/Resources/Icon`: la versión cuadrada, que puso Tomás, se usa de 48 a 1024 píxeles, y la pequeña, a 16 y 32.
 - La moneda se llama Felipesos, y los valores provisionales se quedan como están.
 - Hay que declarar el uso de IA. Tomás aporta el GDD, la dirección y la idea original; la IA, el desarrollo, las ilustraciones y los sonidos, además de las traducciones, parte de los textos y las cifras de equilibrio.
 - Los créditos y la licencia de las tipografías están en `Assets/StreamingAssets/Credits.txt`, que Unity incluye al compilar. Una tipografía nueva se añade ahí, y una prueba lo avisa.
