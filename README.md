@@ -780,7 +780,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 
 | Versión | Qué traerá |
 |---|---|
-| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Ya están hechos, y Tomás los dio por buenos el 31/12/2026, los cambios que pidió: el lanza piedras gana más experiencia, los patos van más lentos y cada fase empieza en pausa y arranca sola, a velocidad lenta, tras 5 segundos sin tocar nada con al menos un gato. También el nombre y el autor definitivos, el icono, los créditos y Alt + D para los botones amarillos |
+| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Ya están programados, pendientes de que Tomás los pruebe, los cambios que pidió: el lanza piedras gana más experiencia, los patos van más lentos y cada fase empieza en pausa y arranca sola, a velocidad lenta, tras 5 segundos sin tocar nada con al menos un gato. También el nombre y el autor definitivos, el icono, los créditos y Alt + D para los botones amarillos |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
