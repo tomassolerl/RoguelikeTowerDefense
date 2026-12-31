@@ -551,7 +551,7 @@ Pedidas por Tomás el 31/12/2026, tras probar el juego. Las cifras las propuso C
 
 **Pato**
 
-- Su velocidad baja de 1,2 a 1. En el Parque escapaba el 11 % de los patos colocando bien, frente al 4 % de los ratones y los pájaros; ahora, el 7 %. En el Campo, del 11 al 4 %.
+- Su velocidad baja de 1,2 a 1. Decidido por Tomás el 31/12/2026, a la espera de lo que opinen los jugadores. En el Parque escapaba el 11 % de los patos colocando bien, frente al 4 % de los ratones y los pájaros; ahora, el 7 %. En el Campo, del 11 al 4 %.
 - Con las mejoras que pide cada fase, el Parque y el Campo se superan igual que antes, y con un nivel menos, nunca. En 200 partidas completas, las victorias pasan del 61 al 71 % colocando bien y del 24 al 31 % sin fijarse, cerca del 74 y el 29 % de la 0.4.0.
 - Las seeds pasan a empezar por `12-`.
 
@@ -726,7 +726,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **De la 1.0**
 
-- Las cifras de la experiencia del lanza piedras y de la velocidad del pato, en «Mejoras de la 1.0». Las propuso Claude y falta que Tomás las pruebe.
+- Las cifras de la experiencia del lanza piedras, en «Mejoras de la 1.0». Las propuso Claude y falta que Tomás las pruebe.
 
 **Sin fecha**
 
