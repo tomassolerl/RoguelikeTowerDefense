@@ -791,7 +791,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("12 358f02e737b898be", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("13 37e2b074b39fac97", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -1198,6 +1198,40 @@ internal static class Tests
         session.AddMoney(-session.Money);
         Equal(UpgradeState.TooExpensive, session.StateOf(other, Find("1")), "without money");
     }
+
+    public static void OnlyOneTroopOfATypeHasTheLastUpgradeOfABranch()
+    {
+        GameData data = With(WithUpgrades(Small(), "melee"), WithUpgrades(Small(), "melee").Troop("melee"));
+        data.troops[data.troops.Length - 1].id = "copy";
+        data.run.maxedPerBranch = 1;
+        TroopData type = data.Troop("melee"), copy = data.Troop("copy");
+        var session = new GameSession(data, 1) { AllUnlocked = true };
+        session.AddMoney(100000);
+        Troop Place(TroopData kind, int x, string last)
+        {
+            Troop troop = session.PlaceTroop(kind, new Cell(x, 0));
+            foreach (UpgradeData upgrade in kind.upgrades.Where(u => u.branch == "" || u.branch == last.Substring(1)).Where(u => u.tier <= last[0] - '0').OrderBy(u => u.tier))
+                True(session.Upgrade(troop, upgrade), upgrade.Id);
+            return troop;
+        }
+        UpgradeData last = type.upgrades.Single(u => u.Id == "5b");
+
+        Troop second = Place(type, 1, "4b"), first = Place(type, 0, "5b"), young = Place(type, 2, "2b");
+        int money = session.Money;
+        Equal(UpgradeState.Taken, session.StateOf(second, last), "the same branch");
+        Equal(UpgradeState.Taken, session.StateOf(young, last), "it shows before choosing the branch");
+        True(!session.Upgrade(second, last), "bought");
+        Equal(money, session.Money, "money");
+        Equal(UpgradeState.Bought, session.StateOf(first, last), "the one that has it");
+
+        Place(type, 3, "5a");
+        Place(copy, 4, "5b");
+        True(session.Sell(first), "sold");
+        True(session.Upgrade(second, last), "its place is free again");
+    }
+
+    public static void TheGameAllowsOneLastUpgradePerBranch() =>
+        Equal(1, Program.LoadGame().run.maxedPerBranch, "in the balance file");
 
     public static void ExperienceComesFromAttacksAndIsSpentOnUpgrades()
     {
@@ -2134,7 +2168,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("12 2f92f3eba389cafa", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
+        Equal("13 da2ee204a3c43eca", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()
@@ -4335,8 +4369,8 @@ internal static class Tests
     private static GameData WithCatsToFind()
     {
         GameData data = Small(phases: 4);
-        data.run.unlockChance = 0.02f;
-        data.run.unlockEntries = 31;
+        data.run.unlockChance = 0.05f;
+        data.run.unlockEntries = 20;
         return With(data,
             new TroopData { id = "one", unlockPhase = "phase1", cost = 10, range = 1, attackInterval = 1, target = "first" },
             new TroopData { id = "two", unlockPhase = "phase2", cost = 10, range = 1, attackInterval = 1, target = "first" },
@@ -4351,16 +4385,16 @@ internal static class Tests
         public override int Next(int max) => 0;
     }
 
-    public static void ACatIsFoundForCertainInEntry31()
+    public static void ACatIsFoundForCertainInEntry20()
     {
         GameData data = WithCatsToFind();
         var progress = new Progress();
         var unlucky = new FixedLuck(0.99);
         for (int cat = 0; cat < 2; cat++)
         {
-            for (int i = 1; i <= 30; i++)
+            for (int i = 1; i <= 19; i++)
                 True(progress.EnterPhase("phase2", data, unlucky) == null, "found in entry " + i);
-            True(progress.EnterPhase("phase2", data, unlucky) != null, "not found in entry 31");
+            True(progress.EnterPhase("phase2", data, unlucky) != null, "not found in entry 20");
             Equal(0, progress.EntriesTo("phase2"), "the count starts again");
         }
         True(progress.Has(data.Troop("two")) && progress.Has(data.Troop("three")), "both found");
@@ -4372,7 +4406,7 @@ internal static class Tests
         Equal(0, progress.EntriesTo("phase3"), "entries to a phase without cats");
     }
 
-    public static void TheChanceOfFindingACatIsOneIn50()
+    public static void TheChanceOfFindingACatIsOneIn20()
     {
         GameData data = WithCatsToFind();
         data.run.unlockEntries = int.MaxValue;
@@ -4382,9 +4416,9 @@ internal static class Tests
         for (int i = 0; i < tries; i++)
             if (new Progress().EnterPhase("phase1", data, random) != null)
                 found++;
-        Near(0.02f, (float)found / tries, 0.002f, "share");
-        Near(0.02f, Program.LoadGame().run.unlockChance, 0.00001f, "chance in the game");
-        Equal(31, Program.LoadGame().run.unlockEntries, "entries in the game");
+        Near(0.05f, (float)found / tries, 0.002f, "share");
+        Near(0.05f, Program.LoadGame().run.unlockChance, 0.00001f, "chance in the game");
+        Equal(20, Program.LoadGame().run.unlockEntries, "entries in the game");
     }
 
     public static void AFoundCatCanBeBoughtAtOnceAndIsKept()

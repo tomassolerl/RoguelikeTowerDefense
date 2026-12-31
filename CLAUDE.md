@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6 y la 0.9.0 están terminadas y en `main`. La 1.0 está en curso: sus mejoras están hechas y Tomás las dio por buenas el 31/12/2026; faltan la revisión del equilibrio y la publicación. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6 y la 0.9.0 están terminadas y en `main`. La 1.0 está en curso: sus mejoras están hechas y Tomás las dio por buenas el 31/12/2026; la revisión del equilibrio, también, y queda la publicación. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -133,7 +133,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - El jefe de cada fase y los momentos de su efecto también dependen de la seed, con su propia secuencia. A qué gatos afecta depende también de los que haya en el mapa.
-- La seed lleva su versión delante, como `12-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `13-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
@@ -147,9 +147,10 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
   - La curva es provisional: en `balance.json`, el campo `experience` de cada mejora son los puntos por ataque, que suben con el tier y suben más en las ramas que atacan menos. Con 2 gatos cada uno gana el 60 %; con 3, el 58 %; con 10, el 46 %; con 50, el 12 %; nunca menos del 2 %.
   - Cada rama pide entre 30 y 50 partidas, la primera y las siguientes por igual. Decidido por Tomás el 29/12/2026; sustituye a los totales del GDD (11⁵ a 14⁵). Los totales se ajustan con `dotnet run -c Release --project Tools/CoreTests -- --experience`.
   - El coste de cada tier está en `experienceCosts`, en `balance.json`, y es provisional.
-  - Las ramas más fuertes cuestan más y las más flojas, menos: `branchCosts` multiplica los tiers 3, 4 y 5 de una rama. Básico: B −15 %, C +10 %. Lanza piedras: B +15 %, C −20 %. Enfermo: A +15 %, C −15 %. Las demás, igual. Salen de 200 partidas simuladas por rama; Tomás los aceptó el 30/12/2026, para depurarlos jugando.
+  - Las ramas más fuertes cuestan más y las más flojas, menos: `branchCosts` multiplica los tiers 3, 4 y 5 de una rama. Básico: B −15 %, C +10 %. Lanza piedras: B +15 %, C −20 %. Enfermo: A +15 %, C −15 %. Puntero Láser: B +15 %, desde la 1.0. Las demás, igual. Salen de 200 partidas simuladas por rama; Tomás los aceptó el 30/12/2026, para depurarlos jugando.
   - Además, el tier 3 del lanza piedras cuesta un 15 % menos y el del enfermo, un 15 % más, en todas sus ramas. Decidido por Tomás el 30/12/2026, también para probarlo.
 - **Mejoras:** hasta 5 por tropa colocada. Los tiers 1 y 2 son comunes; en el 3 se elige una rama (A, B o C) y las otras dos se cierran para esa tropa. Sus precios son provisionales.
+- **Límite de la mejora 5:** se pueden colocar tantos gatos de un tipo como se quiera, pero solo 1 por rama puede tener la mejora 5. Como mucho hay 3 gatos de cada tipo al máximo, cada uno en una rama. Decidido por Tomás el 31/12/2026. Lo explica «Mejoras de la 1.0».
 - En la tarjeta de cada mejora, el coste lleva el icono de experiencia si se canjea para siempre y el de Felipesos si se compra para la partida. Pedido por Tomás el 30/12/2026, tras una prueba con otras personas.
 - **Venta:** devuelve el 70 % de lo gastado en la tropa, mejoras incluidas (provisional). Al cambiar de fase se devuelve todo.
 
@@ -166,10 +167,10 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - En el juego se llama «Modo infinito». Su mapa es el Campo de noche: las reglas del mapa del Campo, con dibujos propios.
 - El récord se ve en el menú principal, cuando hay uno, y al perder. También se guarda cuántas partidas se han ganado, que todavía no se muestra.
 - Provisional: las partidas con seed no cuentan para el récord ni como victorias, y salir al menú sin perder tampoco cuenta para el récord.
-- Valores provisionales, en `endless`, en `balance.json`: 40 enemigos en la oleada 1 y 5 más en cada una; cada 5 oleadas, el total se multiplica por 1,5 y el tiempo entre enemigos, por 0,6; la vida sube un 13 % por oleada, y empieza en algo más de un tercio de la última del Campo; los jefes tienen el doble de vida que les daría la oleada, y cada una paga 2000 Felipesos, para poder colocar más gatos.
+- Valores provisionales, en `endless`, en `balance.json`: 40 enemigos en la oleada 1 y 5 más en cada una; cada 5 oleadas, el total se multiplica por 1,5 y el tiempo entre enemigos, por 0,6; la vida sube un 17 % por oleada (un 13 % antes de la 1.0), y empieza en algo más de un tercio de la última del Campo; los jefes tienen el doble de vida que les daría la oleada, y cada una paga 2000 Felipesos, para poder colocar más gatos.
 - Provisional: los gatos se duermen en rachas de 2 o 3 momentos, con 3 a 8 segundos entre ellos y 1 o 2 gatos en cada uno. Después descansan de 60 a 120 segundos. Cada 10 oleadas, las rachas tienen un momento más. Solo cuenta el tiempo de oleada.
 - Provisional: los obstáculos se mueven solo en las oleadas 3 y 7, como en una fase.
-- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 19, a los 15 minutos a velocidad lenta, y uno de cada diez pasa de la 23. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 16; colocando sin fijarse, antes de la 10. Con el equipo con el que lo probó Tomás, 11 gatos al máximo comprados con el botón de dinero y ninguno más, los primeros escapan hacia la 16 y se pierde hacia la 17. Ninguna partida pasó de la 28, así que no se llega a los jefes cada 5 oleadas; Tomás lo dejó así de momento el 30/12/2026, para revisarlo más adelante.
+- En las simulaciones, la mitad de quienes llegan colocando bien pierden antes de la oleada 19, a los 15 minutos a velocidad lenta, y uno de cada diez pasa de la 23. Si tardan 15 segundos en mover a los gatos dormidos, la mitad pierde antes de la 16; colocando sin fijarse, antes de la 10. Con el equipo con el que lo probó Tomás, 11 gatos al máximo comprados con el botón de dinero y ninguno más, los primeros escapan hacia la 16 y se pierde hacia la 17. Ninguna partida pasó de la 28, así que no se llega a los jefes cada 5 oleadas; Tomás lo dejó así de momento el 30/12/2026, para revisarlo más adelante. Son cifras de la 0.5.0; las de ahora están en «Mejoras de la 1.0».
 
 ### Colección (0.5.0, decidida por Tomás el 29 y el 30/12/2026)
 
@@ -201,17 +202,17 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 | | Bolos | Puntero Láser | Músico |
 |---|---|---|---|
 | Precio | 130 | 140 | 120 |
-| Al colocarlo | 3,5 de daño a cada enemigo que toca la bola, cada 2,5 s; rueda 5 casillas | 2,5 de daño cada 0,5 s; sube un 25 % por segundo, hasta 2,5 veces; alcance medio | Los demás atacan un 15 % más rápido; alcance corto |
+| Al colocarlo | 4,5 de daño a cada enemigo que toca la bola, cada 2,5 s; rueda 5 casillas | 2,5 de daño cada 0,5 s; sube un 25 % por segundo, hasta 2,5 veces; alcance medio | Los demás atacan un 15 % más rápido; alcance corto |
 | 1 | Velocidad 2 s | Daño 4 | 20 % |
-| 2 | Daño 4,5 | Alcance largo | Alcance medio |
+| 2 | Daño 5,5 | Alcance largo | Alcance medio |
 | 3A | Ralentiza un 30 %, 1 s | 50 % por segundo, hasta 4 veces | 25 % |
-| 4A | Daño 5,5 | Daño 7 | 35 % |
-| 5A | Ralentiza un 50 %, 2 s; daño 7 | 100 % por segundo, hasta 9 veces | 60 % |
+| 4A | Daño 6,5 | Daño 7 | 35 % |
+| 5A | Ralentiza un 50 %, 2 s; daño 8 | 100 % por segundo, hasta 9 veces | 60 % |
 | 3B | 2 bolas | 2 enemigos a la vez | Los demás ganan 0,5 casillas de alcance |
 | 4B | Velocidad 1,8 s | Daño 6 | Alcance largo |
 | 5B | 3 bolas | 3 enemigos a la vez | Los demás ganan 1,5 casillas y un 35 % de ritmo |
 | 3C | Rueda 6 casillas | Hasta 4 veces | Los gatos a su alcance no se duermen ni se distraen |
-| 4C | Daño 6 | Daño 8 | 25 % |
+| 4C | Daño 7 | Daño 8 | 25 % |
 | 5C | Activa «Pleno»: una bola recorre todo el camino, con 60 de daño, cada 35 s | Daño 14 y activa «Punto rojo»: el más adelantado retrocede 10 casillas, o 5 si es jefe, cada 25 s | Activa «Concierto»: despierta a todos, que atacan un 60 % más rápido 10 s, cada 45 s |
 
 - Pendiente de revisar jugando: con más tipos de gato en una partida, los actuales tardan más en ganar experiencia. En las simulaciones, al añadir Bolos, el básico pasa de unas 43 partidas por rama a unas 72. De momento los costes se quedan como están.
@@ -221,19 +222,19 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 | | Cometa | Surfista | OVNI |
 |---|---|---|---|
 | Precio | 200 | 110 | 320 |
-| Al colocarlo | 5 de daño a todos a su alcance (0,75), cada 0,5 s | 5 de daño a todos a su alcance (muy corto), cada 0,6 s | Levanta a los 3 más adelantados a su alcance (1,5), cada 2 s: 18 de daño y 2 casillas atrás |
+| Al colocarlo | 5 de daño a todos a su alcance (0,75), cada 0,5 s | 6 de daño a todos a su alcance (muy corto), cada 0,6 s | Levanta a los 3 más adelantados a su alcance (1,5), cada 2 s: 18 de daño y 2 casillas atrás |
 | Circuito | 4 × 2,8 casillas, a 3,5 por segundo; centro a un alcance medio de la base | Hasta 3 casillas a cada lado de la base, a 2,5 por segundo | 6 × 4,2 casillas, a 2 por segundo; centro a un alcance muy largo de la base |
 | 1 | Daño 7 | Velocidad 0,45 s | Velocidad 1,6 s |
-| 2 | Velocidad 0,4 s | Daño 7 | 4 enemigos |
+| 2 | Velocidad 0,4 s | Daño 8,5 | 4 enemigos |
 | 3A | Velocidad 0,3 s; vuela más rápido | Alcance 1,5 | Daño 28 |
-| 4A | Daño 9 | Daño 9 | Velocidad 1,2 s |
-| 5A | Velocidad 0,2 s; vuela más rápido | Alcance corto; daño 12 | Daño 50 |
+| 4A | Daño 9 | Daño 11 | Velocidad 1,2 s |
+| 5A | Velocidad 0,2 s; vuela más rápido | Alcance corto; daño 15 | Daño 50 |
 | 3B | Alcance 1 | Ralentiza un 30 %, 1,5 s | 6 enemigos; daño 25 |
-| 4B | Daño 9 | Daño 12 | 3 casillas atrás; daño 28 |
-| 5B | Alcance 1,5; daño 11 | Ralentiza un 50 %, 3 s; daño 24 | 12 enemigos; alcance corto; daño 35 |
+| 4B | Daño 9 | Daño 14 | 3 casillas atrás; daño 28 |
+| 5B | Alcance 1,5; daño 11 | Ralentiza un 50 %, 3 s; daño 27 | 12 enemigos; alcance corto; daño 35 |
 | 3C | Daño 10 | Velocidad 0,35 s | Alcance corto |
-| 4C | Daño 13 | Daño 13 | Daño 28 |
-| 5C | Daño 16 y activa «Torbellino»: vuela y ataca el triple de rápido 8 s, cada 30 s | Daño 26 y activa «Fiesta en la playa»: todos se paran a bailar 4 s, cada 40 s; el jefe va a la mitad | Daño 30 y activa «Nave nodriza»: levanta a todos, con 150 de daño y 5 casillas atrás, cada 45 s |
+| 4C | Daño 13 | Daño 15 | Daño 28 |
+| 5C | Daño 16 y activa «Torbellino»: vuela y ataca el triple de rápido 8 s, cada 30 s | Daño 29 y activa «Fiesta en la playa»: todos se paran a bailar 4 s, cada 40 s; el jefe va a la mitad | Daño 30 y activa «Nave nodriza»: levanta a todos, con 150 de daño y 5 casillas atrás, cada 45 s |
 
 - En las simulaciones, los tres juntos y bien colocados ganan el 96 % de las veces. Tomás lo dejó así de momento el 30/12/2026, porque desbloquearlos es un premio al esfuerzo.
 
@@ -257,14 +258,14 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 
 **Desbloqueo**
 
-- Cada vez que el jugador entra en la zona 2, 3 o 4 hay una sola tirada, con 1 posibilidad entre 50. Si sale, se desbloquea al azar uno de los gatos que falten en esa zona.
-- Si no ha salido en las 30 primeras entradas, en la 31 sale seguro. La cuenta es de cada zona y vuelve a empezar tras cada desbloqueo. Conseguir los tres de la zona 3 puede pedir hasta 93 entradas, y es lo que quiere Tomás.
-- Mientras un gato no exista en el juego, no entra en la tirada. Entrar en una zona sin gatos por desbloquear no suma para la 31.
+- Cada vez que el jugador entra en la zona 2, 3 o 4 hay una sola tirada, con 1 posibilidad entre 20. Si sale, se desbloquea al azar uno de los gatos que falten en esa zona.
+- Si no ha salido en las 19 primeras entradas, en la 20 sale seguro. La cuenta es de cada zona y vuelve a empezar tras cada desbloqueo. Conseguir los tres de la zona 3 puede pedir hasta 60 entradas. Decidido por Tomás el 31/12/2026, para que enganche más; antes era 1 entre 50, y seguro en la 31.
+- Mientras un gato no exista en el juego, no entra en la tirada. Entrar en una zona sin gatos por desbloquear no suma para la 20. Con todos desbloqueados no hay tirada ni aviso.
 - La tirada usa su propio azar: no puede cambiar los mapas ni las oleadas de una seed.
 - Los desbloqueos y las cuentas se guardan entre partidas, con la migración del progreso anterior.
 - Las reglas ya están en `Core`, con `unlockChance` y `unlockEntries` en `balance.json`. La zona de cada gato es `unlockPhase`, en su tropa.
 - En una partida con una seed introducida por el jugador no se puede desbloquear ningún gato. Las partidas normales, aunque también tengan su seed, sí cuentan.
-- Provisional: con una seed introducida no se hace la tirada, y entrar en una zona tampoco suma para llegar a la 31.
+- Provisional: con una seed introducida no se hace la tirada, y entrar en una zona tampoco suma para llegar a la 20.
 - Provisional: con una seed introducida se pueden usar los gatos ya desbloqueados, igual que las mejoras ya canjeadas. Los que falten siguen con su candado.
 - Una prueba comprueba que, con una seed introducida, no cambian ni los desbloqueos ni las cuentas guardadas.
 
@@ -297,7 +298,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 **Ramas B y C del flotador (0.6.5).** Aprobadas por Tomás el 30/12/2026. Los precios son los de la rama A: 140, 320 y 2700.
 
 - **B, Pistola de agua:** el 3B da alcance medio y alcanza a los pájaros altos; el 4B, daño 10; el 5B, un chorro a presión, de 1 casilla de ancho y 12 de daño, que atraviesa a todos los que estén en línea.
-- **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño; el 5C activa «Gran ola», que recorre el camino hacia atrás, hace 60 de daño, moja a todos y los empuja 4 casillas, o 1 al jefe, cada 40 s. No alcanza a los pájaros altos.
+- **C, Remojón:** el 3C moja al enemigo, que recibe un 20 % más de daño de todos los gatos durante 3 segundos; el 4C moja durante 5 segundos, con un 30 % más de daño, y sube su daño a 9; el 5C activa «Gran ola», que recorre el camino hacia atrás, hace 60 de daño, moja a todos y los empuja 4 casillas, o 1 al jefe, cada 40 s. No alcanza a los pájaros altos.
 
 ### Jefes (de la 0.7.1 a la 0.7.4, decididos por Tomás el 30/12/2026)
 
@@ -456,7 +457,7 @@ Del gato enfermo, el GDD no dice estos valores, que son provisionales: la mancha
 | 4B | Daño 10 | Daño 8 | Ralentización de 7 s | Daño 10 |
 | 5B | Golpea a 5 enemigos | Alcance corto; golpea a todos en su alcance | Ataca a todos en su alcance | Chorro que atraviesa a todos los que estén en línea |
 | 3C | Alcance corto | Francotirador: alcance en todo el mapa | Alcance muy largo | Moja 3 s: un 20 % más de daño de todos los gatos |
-| 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Moja 5 s, con un 30 % más de daño |
+| 4C | Daño 8 | Daño 5 | Ralentiza un 80 % | Daño 9; moja 5 s, con un 30 % más de daño |
 | 5C | Activa «Caza» | Activa «Bombardeo» | Activa «Bilis» | Activa «Gran ola» |
 
 Tomás cambió el 29/12/2026 tres mejoras del GDD: 3B del básico (decía 2 enemigos, y ya golpea a 3), 3C del enfermo (decía largo, que ya tiene) y 3A del flotador («1 por segundo» se aplica solo al empujón, y además ataca algo más rápido). La distancia del empujón y los 0,30 s son provisionales; el empujón nunca quita más de la mitad de lo que avanza el enemigo.
@@ -498,7 +499,7 @@ Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás p
 
 - Cada fila dice de qué fase son los enemigos de esa zona. Los porcentajes se notan en cada oleada, no solo de media. Están en `mix`, en cada fase de `balance.json`.
 - En las 4 fases, solo llevan variante los enemigos de la propia fase. En el modo infinito, todos.
-- El pájaro sale también en la Casa, pero ahí nunca vuela alto: su variante alta solo se ve en el modo infinito. En la Calle, muy pocas bandadas de palomas vuelan alto: 1 de cada 10 variantes; en las demás zonas, 1 de cada 3 variantes de pájaro (`highShare`).
+- El pájaro sale también en la Casa, pero ahí nunca vuela alto: su variante alta solo se ve en el modo infinito. En la Calle, muy pocas bandadas de palomas vuelan alto: 1 de cada 10 variantes; en las demás zonas, 1 de cada 3 variantes de pájaro (`highShare`). En el modo infinito, desde la 1.0, 1 de cada 10, y con un 25 % menos de vida en todas partes.
 - Provisional: dentro de cada fase, la mitad roedores y la mitad pájaros. Una bandada o una gabardina cuentan como una aparición. En los puntos de la oleada, la gabardina vale 3, las palomas y la gallina, 2, y los demás, 1; la sartén suma 1.
 - El dinero total de cada oleada es el de antes de la 0.7.5. Para lograrlo se bajó un poco lo que da superar las oleadas de la Calle y del Parque y las del Campo, porque con menos sartenes se debilitan más enemigos.
 
@@ -554,6 +555,27 @@ Pedidas por Tomás el 31/12/2026, tras probar el juego. Las cifras las propuso C
 - Su velocidad baja de 1,2 a 1. Decidido por Tomás el 31/12/2026, a la espera de lo que opinen los jugadores. En el Parque escapaba el 11 % de los patos colocando bien, frente al 4 % de los ratones y los pájaros; ahora, el 7 %. En el Campo, del 11 al 4 %.
 - Con las mejoras que pide cada fase, el Parque y el Campo se superan igual que antes, y con un nivel menos, nunca. En 200 partidas completas, las victorias pasan del 61 al 71 % colocando bien y del 24 al 31 % sin fijarse, cerca del 74 y el 29 % de la 0.4.0.
 - Las seeds pasan a empezar por `12-`.
+
+**Revisión del equilibrio**
+
+Los cambios los propuso Claude tras simular el juego entero, y Tomás los aprobó el 31/12/2026. El límite de la mejora 5 y la probabilidad de los gatos nuevos los decidió Tomás, que ese día dio la versión por buena.
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Vida de los enemigos de la Calle, de la oleada 1 a la 9 | De 16,5 a 44,26 | De 21,45 a 45,74; la 10 no cambia |
+| Vida de los pájaros que vuelan alto | La de un pájaro normal | Un 25 % menos |
+| Pájaros altos en el modo infinito | 1 de cada 3 variantes de pájaro | 1 de cada 10 |
+| Vida por oleada en el modo infinito | +13 % | +17 % |
+| Daño del Surfista y del Gato Bolos | | Sube, en las tablas de «Gatos nuevos» |
+| Flotador 4C | Solo moja | También sube el daño a 9 |
+| Experiencia que piden sus mejoras | | Bolos, un 20 % menos; OVNI, un 30 % menos; Puntero Láser, rama B, un 15 % más |
+
+- **Límite de la mejora 5:** cuentan los gatos que hay en el mapa en ese momento, así que vender al que la tiene deja su sitio a otro, y al cambiar de fase se empieza de cero. Confirmado por Tomás. En la tarjeta de esa mejora se lee «La tiene otro gato», también antes de elegir la rama. Es `run.maxedPerBranch`, en `balance.json`.
+- **Modo infinito:** con los diez gatos al máximo siempre se acaba perdiendo, entre las oleadas 27 y 30 en 7 partidas simuladas; antes de estos cambios había partidas que no terminaban. Con los cuatro iniciales, la mitad de quienes colocan bien pierde hacia la 14. El equipo de Tomás, 11 gatos y ninguno más, pierde hacia la 14, y los primeros enemigos se le escapan hacia la 12.
+- **Partida normal:** apenas cambia. Con los cuatro gatos iniciales y las ramas abiertas, en 400 partidas y con el mismo jugador simulado, se gana el 74 % antes y el 78 % ahora colocando bien, y el 37 y el 41 % sin fijarse. Ese jugador reparte los gatos entre las ramas, como obliga a hacer el límite. El de antes las repetía y ganaba menos: del 63 al 67 % y del 30 al 28 %, con los mismos cambios y sin el límite. Por eso no se pueden comparar las cifras de uno con las del otro.
+- **Primera victoria:** con los cuatro iniciales, entre las partidas 32 y 47 colocando bien y entre la 45 y la 59 sin fijarse. La primera rama, entre 24 y 45 partidas y entre 25 y 56.
+- **Gatos que se encuentran jugando:** quien coloca bien y usa todos en cuanto los encuentra gana por primera vez entre las partidas 35 y 77. Quien coloca sin fijarse, casi nunca antes de la 100: 3 de 12 jugadores simulados. Repartir la partida entre diez tipos reparte también la experiencia. Queda por decidir si se hace algo.
+- Las seeds pasan a empezar por `13-`.
 
 **Publicación (decidido por Tomás el 31/12/2026)**
 
@@ -673,7 +695,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, el candado que se rompe, el gato dormido y el gato distraído. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.6** | Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
 | **0.9.0** | Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **1.0** | En curso. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa están hechos, en «Mejoras de la 1.0», y Tomás los dio por buenos el 31/12/2026. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.0** | En curso. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa están hechos, en «Mejoras de la 1.0», y Tomás los dio por buenos el 31/12/2026. La revisión del equilibrio, también. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
@@ -737,7 +759,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **De la 0.6.0 y la 0.6.5**
 
-- Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos».
+- Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos». Con los diez gatos en juego, colocando bien, la primera rama del básico y del flotador llega hacia las 60 partidas, por encima de las 50 que quiere Tomás.
 
 **Sin fecha**
 

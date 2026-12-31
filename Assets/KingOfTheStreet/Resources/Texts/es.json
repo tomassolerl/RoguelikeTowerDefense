@@ -494,6 +494,10 @@
       "value": "Rama cerrada"
     },
     {
+      "key": "mejora.ocupada",
+      "value": "La tiene otro gato"
+    },
+    {
       "key": "mejora.desbloqueada",
       "value": "Desbloqueada"
     },
@@ -816,6 +820,10 @@
     {
       "key": "mejora.moja",
       "value": "Moja durante {1} s: el enemigo recibe un {0:0 %} más de daño de todos los gatos"
+    },
+    {
+      "key": "mejora.moja_dano",
+      "value": "Moja durante {1} s, con un {0:0 %} más de daño de todos los gatos, y hace {2} de daño"
     },
     {
       "key": "habilidad.torbellino",

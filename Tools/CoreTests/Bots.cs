@@ -718,9 +718,11 @@ internal static class Bots
             : player.NewCatBranch != null && troop.Type.id == player.NewCat ? player.NewCatBranch
             : player.Branches[index % player.Branches.Length].ToString();
         UpgradeData[] options = troop.Type.upgrades.Where(u => u.tier == troop.Level + 1 &&
-            (troop.Branch == "" || u.branch == troop.Branch) && session.Progress.IsUnlocked(troop.Type, u)).ToArray();
-        // The branch that goes furthest and, among equals, its turn.
-        return options.OrderByDescending(u => troop.Type.upgrades.Count(o => o.branch == u.branch && session.Progress.IsUnlocked(troop.Type, o)))
+            (troop.Branch == "" || u.branch == troop.Branch) && session.Progress.IsUnlocked(troop.Type, u) &&
+            session.StateOf(troop, u) != UpgradeState.Taken).ToArray();
+        // The branch that goes furthest and, among equals, its turn. The last upgrade is for the first cat that took the branch.
+        return options.OrderByDescending(u => troop.Type.upgrades.Count(o => o.branch == u.branch && session.Progress.IsUnlocked(troop.Type, o) &&
+                (o.tier < UpgradeData.MaxTier || !session.Troops.Any(t => t != troop && t.Type == troop.Type && t.Branch == o.branch))))
             .ThenByDescending(u => u.branch == branch).FirstOrDefault();
     }
 
