@@ -7,14 +7,14 @@ using UnityEngine.UI;
 namespace KingOfTheStreet.Game
 {
     /// <summary>
-    /// Says, in a corner of the map, that an enemy comes for the first time. The run goes on, clicks go through it, and it
-    /// goes away by itself. If two enemies come together, it shows one after the other.
+    /// Says, in a corner of the map, that an enemy comes for the first time, or that a boss has distracted a cat. The run goes on, clicks go through it, and it
+    /// goes away by itself. If two things come together, it shows one after the other.
     /// </summary>
     public sealed class EnemyNotice : MonoBehaviour
     {
         [SerializeField] private Image picture;
         [SerializeField] private LocalizedText enemyName;
-        [Tooltip("What the enemy does.")]
+        [Tooltip("What the enemy does, or what to do with the cat.")]
         [SerializeField] private LocalizedText detail;
         [Tooltip("Fades the whole notice.")]
         [SerializeField] private CanvasGroup group;
@@ -22,15 +22,32 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float stayTime = 7f;
         [SerializeField] private float fadeTime = 0.25f;
 
-        private readonly Queue<(EnemyData enemy, Sprite sprite)> waiting = new Queue<(EnemyData, Sprite)>();
+        private readonly Queue<Notice> waiting = new Queue<Notice>();
+        private Notice shown;
         private float shownTime;
 
-        /// <summary>One of them has just come up.</summary>
+        private sealed class Notice
+        {
+            public string Title;
+            public string Detail;
+            public Sprite Sprite;
+            /// <summary>Null for one that stays its whole time.</summary>
+            public Func<bool> IsUseful;
+        }
+
+        /// <summary>The notice of an enemy has just come up.</summary>
         public event Action Shown;
 
-        public void Add(EnemyData enemy, Sprite sprite)
+        public void Add(EnemyData enemy, Sprite sprite) =>
+            Add(new Notice { Title = enemy.nameKey, Detail = enemy.detailKey, Sprite = sprite });
+
+        /// <param name="isStillDistracted">Once it is false, the notice goes away or does not come up.</param>
+        public void AddDistraction(Sprite cat, Func<bool> isStillDistracted) =>
+            Add(new Notice { Title = "distraido.titulo", Detail = "distraido.detalle", Sprite = cat, IsUseful = isStillDistracted });
+
+        private void Add(Notice notice)
         {
-            waiting.Enqueue((enemy, sprite));
+            waiting.Enqueue(notice);
             if (!gameObject.activeSelf)
                 ShowNext();
         }
@@ -41,6 +58,8 @@ namespace KingOfTheStreet.Game
             if (!gameObject.activeSelf)
                 return;
             shownTime += seconds;
+            if (shown.IsUseful != null && !shown.IsUseful())
+                shownTime = Mathf.Max(shownTime, stayTime - fadeTime);
             group.alpha = Mathf.Clamp01(Mathf.Min(shownTime, stayTime - shownTime) / fadeTime);
             if (shownTime >= stayTime)
                 ShowNext();
@@ -54,16 +73,20 @@ namespace KingOfTheStreet.Game
 
         private void ShowNext()
         {
+            while (waiting.Count > 0 && waiting.Peek().IsUseful != null && !waiting.Peek().IsUseful())
+                waiting.Dequeue();
             gameObject.SetActive(waiting.Count > 0);
             if (waiting.Count == 0)
                 return;
-            (EnemyData enemy, Sprite sprite) = waiting.Dequeue();
+            shown = waiting.Dequeue();
             shownTime = 0f;
             group.alpha = 0f;
-            picture.sprite = sprite;
-            enemyName.Set(enemy.nameKey);
-            detail.Set(enemy.detailKey);
-            Shown?.Invoke();
+            picture.sprite = shown.Sprite;
+            enemyName.Set(shown.Title);
+            detail.Set(shown.Detail);
+            // The boss that distracts a cat already has a sound.
+            if (shown.IsUseful == null)
+                Shown?.Invoke();
         }
     }
 }

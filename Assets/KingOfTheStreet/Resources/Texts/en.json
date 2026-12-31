@@ -147,7 +147,7 @@
     },
     {
       "key": "distraido.detalle",
-      "value": "While it is distracted, it neither attacks nor uses its ability.\nDrag it to another free cell and it will attack again."
+      "value": "It neither attacks nor uses its ability until you drag it to another free cell."
     },
     {
       "key": "obstaculo.titulo",

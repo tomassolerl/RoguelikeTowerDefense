@@ -147,7 +147,7 @@
     },
     {
       "key": "distraido.detalle",
-      "value": "Mientras está distraído no ataca ni usa su habilidad.\nArrástralo a otra casilla libre para que vuelva a atacar."
+      "value": "No ataca ni usa su habilidad hasta que lo arrastres a otra casilla libre."
     },
     {
       "key": "obstaculo.titulo",
