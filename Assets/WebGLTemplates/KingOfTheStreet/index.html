@@ -55,6 +55,17 @@
     // An iPhone zooms with two fingers whatever the page says.
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
+    // The full screen button of itch.io is outside of this page and takes the focus. Without it the game stops, and the change of
+    // size leaves it blank, so it takes the focus back. A click does too, in case the browser does not allow it by itself.
+    function takeFocus() {
+      if (document.hasFocus())
+        return;
+      window.focus();
+      canvas.focus();
+    }
+    window.addEventListener('resize', takeFocus);
+    window.addEventListener('pointerdown', takeFocus, true);
+
     var script = document.createElement('script');
     script.src = 'Build/{{{ LOADER_FILENAME }}}';
     script.onload = function () {
