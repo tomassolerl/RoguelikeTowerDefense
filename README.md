@@ -780,7 +780,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 
 | Versión | Qué traerá |
 |---|---|
-| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Ya están hechos los cambios que pidió Tomás, que los dio por buenos el 31/12/2026: el lanza piedras gana más experiencia, los patos van más lentos y cada fase empieza en pausa y arranca sola, a velocidad lenta, tras 5 segundos sin tocar nada con al menos un gato. También el nombre y el autor definitivos, el icono, los créditos y Alt + D para los botones amarillos. Y el chino simplificado y el japonés, con el inglés como idioma de inicio |
+| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Ya están hechos los cambios que pidió Tomás, que los dio por buenos el 31/12/2026: el lanza piedras gana más experiencia, los patos van más lentos y cada fase empieza en pausa y arranca sola, a velocidad lenta, tras 5 segundos sin tocar nada con al menos un gato. También el nombre y el autor definitivos, el icono, los créditos y Alt + D para los botones amarillos. Y el chino simplificado y el japonés, con el inglés como idioma de inicio. F11 alterna entre pantalla completa y ventana |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
@@ -808,6 +808,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play. La primera vez que
 | Espacio o botón de velocidad | Lento, rápido y parado |
 | T o botón de tienda | Mostrar u ocultar la tienda |
 | Escape o botón de pausa | Menú de pausa |
+| F11 o el botón de Ajustes | Pasar de pantalla completa a ventana, y al revés. Solo funciona en el juego compilado, no en el editor |
 
 ### Dibujos de los gatos nuevos
 

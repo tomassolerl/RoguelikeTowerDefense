@@ -5587,6 +5587,16 @@ internal static class Tests
         True(screen.Contains("OnPointerClick(PointerEventData eventData) => clicked = true") && screen.Contains("keyPressed || clicked"), "click");
     }
 
+    // It needs Unity too.
+    public static void F11ChangesTheFullScreenOnAnyScreen()
+    {
+        string root = Program.ReadCode("GameRoot");
+        string update = root.Substring(root.IndexOf(" void Update()"));
+        int key = update.IndexOf("f11Key.wasPressedThisFrame");
+        True(key > 0 && key < update.IndexOf("return;"), "before anything that stops the frame");
+        Equal(3, root.Split("SetFullScreen(").Length - 1, "the key and the button do the same");
+    }
+
     public static void EachSceneIsSavedOnItsOwn()
     {
         StoryData story = Program.LoadStory();
