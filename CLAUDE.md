@@ -1,10 +1,10 @@
-# King of the Street (nombre provisional)
+# King of the Street
 
 Tower defense con elementos roguelike: gatos que defienden su comida de ratones y pájaros. Estilo cartoon, para todos los públicos.
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6 y la 0.9.0 están terminadas y en `main`. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6 y la 0.9.0 están terminadas y en `main`. La 1.0 está en curso: sus mejoras están hechas y Tomás las dio por buenas el 31/12/2026; faltan la revisión del equilibrio y la publicación. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -133,11 +133,11 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - Cada partida nueva tiene una seed, que se ve en el menú de pausa y al terminar. Al introducirla desde el menú principal, la ruta, el agua, los obstáculos y los enemigos de las 4 fases son idénticos, haga lo que haga el jugador.
 - Jugar con una seed es practicar: los gatos no ganan experiencia. Las mejoras ya canjeadas se pueden usar.
 - El jefe de cada fase y los momentos de su efecto también dependen de la seed, con su propia secuencia. A qué gatos afecta depende también de los que haya en el mapa.
-- La seed lleva su versión delante, como `11-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
+- La seed lleva su versión delante, como `12-482913057`. Si no coincide con la del juego, se avisa y no se juega. La versión es `run.generation`, en `balance.json`: se sube al cambiar los mapas, las oleadas o las distracciones, y una prueba falla si se olvida.
 
 ### Economía y progresión (§3.1.1, §4.1)
 
-- **Dinero («Felipesos», nombre provisional):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
+- **Dinero («Felipesos», nombre definitivo, decidido por Tomás el 31/12/2026):** dura una partida. Se gana al eliminar enemigos (10 cada uno) y al superar oleadas y fases. Paga tropas y mejoras.
 - **Experiencia:** es de cada tipo de tropa y se conserva entre partidas. Se ahorra y se gasta en canjear mejoras, que luego se compran con dinero en cada partida.
   - Cada canje abre una sola mejora de una rama. Para abrir otra rama hay que volver a reunir su coste, o se puede ahorrar para la siguiente mejora de la misma. Decidido por Tomás el 29/12/2026.
   - Lo canjeado se conserva para siempre. Las mejoras 1 y 2, comunes, se canjean una sola vez, y siempre hace falta la anterior.
@@ -507,7 +507,7 @@ Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás p
 | Ratones con gabardina | Calle | 14 | 1,1 | Al debilitarlos salen 3 ratones de gabardina, con la mitad de vida que un ratón. Si llegan enteros, cuentan 3 presas |
 | Palomas | Calle | 5 | 1,4 | Van de 4 en 4, muy juntas y con la misma variante. Cada una cuenta 1 presa |
 | Hámster en su bola | Parque | 12 | De 1 a 2,2 en 4 segundos | Cualquier golpe lo devuelve a la velocidad inicial |
-| Pato | Parque | 14 | 1,2 | No se le puede ralentizar ni mojar |
+| Pato | Parque | 14 | 1; antes de la 1.0, 1,2 | No se le puede ralentizar ni mojar |
 | Topillo | Campo | 12 | 1,3 | Una vez va 3 casillas bajo tierra, sin que se le pueda atacar. Nunca sale a menos de 5 casillas de la comida |
 | Gallina | Campo | 16 | 1 | Pone un huevo entre el 25 y el 60 % del camino. A los 3 segundos sale un pollito, con 5 de vida y 1,8 de velocidad, que cuenta 1 presa más |
 
@@ -524,6 +524,46 @@ Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás p
 - **Modo infinito:** la mitad de quienes colocan bien pierde hacia la oleada 11; antes, hacia la 10. La partida más larga llegó a la 20, y hubo hasta 220 enemigos a la vez; antes, 203.
 - Los dibujos son de Tomás y están en `Design/Enemigos`. La raja del huevo a punto de abrirse la separó Claude de su lámina.
 
+### Mejoras de la 1.0
+
+Pedidas por Tomás el 31/12/2026, tras probar el juego. Las cifras las propuso Claude, y Tomás dio los cambios por buenos ese día.
+
+**Inicio de cada fase**
+
+- Cada una de las 4 fases empieza con la velocidad en pausa.
+- Con al menos un gato colocado, si el jugador pasa 5 segundos sin tocar nada, la partida pasa sola a velocidad lenta. Cada clic o tecla vuelve a empezar la cuenta. Al pulsar el botón de velocidad, la fase se da por iniciada.
+- Provisional: también reinician la cuenta la rueda, mantener el botón pulsado, tener abierta otra pantalla o un aviso, y salir de la ventana. Mover el ratón sin pulsar no la reinicia. Sin gatos no avanza.
+- Provisional: con un gato en el mapa, un mensaje dice cuántos segundos quedan.
+- En el tutorial y en el modo infinito no hay cuenta: siguen empezando solo con el botón, como ya había decidido Tomás.
+- Las escenas de la historia y el aviso de gato nuevo salen antes, y la cuenta empieza al cerrarlos. La flecha de los enemigos se ve durante la espera.
+- **Técnica:** `PhaseStart`, en `Core`, lleva la cuenta. Los segundos son `run.autoStartDelay`, en `balance.json`.
+
+**Experiencia del lanza piedras**
+
+- Gana entre un 17 y un 47 % más por ataque desde la primera mejora. Sus costes no cambian, y sin mejoras sigue en 1 punto. La rama C es la que más sube, porque era la más lenta.
+
+| Mejora | 1 | 2 | 3A | 4A | 5A | 3B | 4B | 5B | 3C | 4C | 5C |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Antes | 2 | 3 | 4 | 6 | 13 | 5 | 10 | 14 | 3,5 | 4 | 7,5 |
+| Ahora | 2,5 | 3,5 | 5 | 7 | 15,5 | 6 | 12 | 17 | 4,5 | 5,5 | 11 |
+
+- En 12 jugadores simulados, la mitad completa la primera rama antes de la partida 31; antes, de la 38. La cuarta mejora, de la 10; antes, de la 12. Los otros tres gatos se quedan casi igual, entre la 41 y la 49. Más experiencia lo sacaría del mínimo de 30 partidas por rama.
+
+**Pato**
+
+- Su velocidad baja de 1,2 a 1. Decidido por Tomás el 31/12/2026, a la espera de lo que opinen los jugadores. En el Parque escapaba el 11 % de los patos colocando bien, frente al 4 % de los ratones y los pájaros; ahora, el 7 %. En el Campo, del 11 al 4 %.
+- Con las mejoras que pide cada fase, el Parque y el Campo se superan igual que antes, y con un nivel menos, nunca. En 200 partidas completas, las victorias pasan del 61 al 71 % colocando bien y del 24 al 31 % sin fijarse, cerca del 74 y el 29 % de la 0.4.0.
+- Las seeds pasan a empezar por `12-`.
+
+**Publicación (decidido por Tomás el 31/12/2026)**
+
+- El juego se llama «King of the Street». Su autor es Tomás Soler Linares, que firma como «TSoler Developer».
+- El icono es el de `Design/Icono`. En Unity está en `Assets/KingOfTheStreet/Icon`: la versión pequeña se usa a 16 y 32 píxeles.
+- La moneda se llama Felipesos, y los valores provisionales se quedan como están.
+- Hay que declarar el uso de IA. Tomás aporta el GDD, la dirección y la idea original; la IA, el desarrollo, las ilustraciones y los sonidos, además de las traducciones, parte de los textos y las cifras de equilibrio.
+- Los créditos y la licencia de las tipografías están en `Assets/StreamingAssets/Credits.txt`, que Unity incluye al compilar. Una tipografía nueva se añade ahí, y una prueba lo avisa.
+- **Técnica:** el autor y el nombre, en `ProjectSettings`, deciden la carpeta del guardado, así que no se cambian tras publicar. `OldSave`, en `Core`, copia una sola vez el progreso de la carpeta anterior, sin borrarlo.
+
 ### Controles en PC (§5)
 
 | Entrada | Acción |
@@ -535,6 +575,7 @@ Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás p
 | T / D / U | Tienda / vender tropa / mejoras de la tropa |
 | Espacio | Alternar rápido, lento y pausa |
 | Escape | Menú de pausa |
+| Alt + D | Mostrar u ocultar los botones amarillos |
 
 ### Pantallas (§7, §8)
 
@@ -631,7 +672,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, el candado que se rompe, el gato dormido y el gato distraído. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.6** | Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
 | **0.9.0** | Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa, ya pedidos, están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
+| **1.0** | En curso. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa están hechos, en «Mejoras de la 1.0», y Tomás los dio por buenos el 31/12/2026. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
@@ -655,7 +696,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
   - No se usa el paquete Localization de Unity.
 - **Escena:** `Main.unity` tiene la cámara, el tablero y el Canvas con todas las pantallas; los gatos, los enemigos, las casillas y las tarjetas son prefabs. Pedido por Tomás el 29/12/2026, para editarlo todo en el Inspector. Los tamaños, colores, posiciones y dibujos van en la escena y en los prefabs, no en el código. Por código solo se crea lo que depende de los datos o de la partida: piezas del mapa, unidades, tarjetas de la tienda, pestañas y botones de los diálogos. `Catalog` relaciona cada `id` de `balance.json` con su prefab.
-- **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. La tecla C los oculta y los vuelve a mostrar, y tampoco existe en la versión final; pedido por Tomás el 30/12/2026. Ese amarillo no se usa en nada más.
+- **Lo que es de desarrollo:** todo botón o mensaje para probar el juego se ve de amarillo chillón, `#FFFF00`, para que no se confunda con el resto. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que está oculto al abrir el juego. Alt + D los muestra y los vuelve a ocultar, también en la versión pública. Decidido por Tomás el 31/12/2026; sustituye a la tecla C. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
 - **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La 8 añadió las escenas de la historia ya vistas. La actual es la 9, que añade si se ha visto el tutorial.
@@ -680,7 +721,7 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 - Desde dónde se mide el alcance. Desde el centro del gato, un alcance de 1 apenas toca el camino de la casilla vecina.
 - Qué pasa con las tropas, el dinero y las presas escapadas al cambiar de fase.
 
-**De la 0.3.0** (el juego usa valores provisionales, marcados arriba)
+**De la 0.3.0** (el juego usa valores provisionales, marcados arriba. Tomás decidió el 31/12/2026 publicar la 1.0 con ellos)
 
 - La activa está en la rama C, como en las tablas, pero §4.1 la sitúa por lo general en la central.
 - Si rifle, escopeta y francotirador de juguete encajan.
@@ -693,23 +734,6 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 - Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos».
 
-**Para la 1.0**
-
-Pedido por Tomás el 31/12/2026. No se cambia nada antes de esa versión.
-
-Equilibrio, tras probar el juego; faltan las cifras:
-
-- El lanza piedras gana experiencia muy despacio en comparación con los demás gatos.
-- Los patos van demasiado rápido, porque no se les puede ralentizar: tienen que ir algo más lentos.
-
-Inicio de cada fase:
-
-- Cada fase empieza con la velocidad en pausa.
-- Cuando hay al menos un gato colocado y el jugador lleva 5 segundos sin interactuar con nada, la partida pasa sola a velocidad lenta.
-- Mientras siga haciendo clic, para mejorar un gato o comprar otro, se mantiene en pausa.
-- Si el jugador pulsa el botón de velocidad, la fase se da por iniciada.
-
 **Sin fecha**
 
-- Nombre del juego y de la moneda.
 - Si §6 dice «contrapicado» por error: §2.5 dice «picado».

@@ -17,6 +17,17 @@ namespace KingOfTheStreet.Game
 
         public Progress Load(GameData data)
         {
+            try
+            {
+                OldSave.Bring(Application.persistentDataPath, Path.GetFileName(path), Path.GetFileName(Backup));
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                // Saving now would hide the old progress for good. The next start tries again.
+                Debug.LogError("Could not bring the old progress, so nothing will be saved: " + e);
+                canSave = false;
+            }
+
             // The backup is what was saved the time before.
             foreach (string file in new[] { path, Backup })
             {

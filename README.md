@@ -780,7 +780,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 
 | Versión | Qué traerá |
 |---|---|
-| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos. Además, cada fase empezará en pausa y arrancará sola, a velocidad lenta, cuando haya al menos un gato y el jugador lleve 5 segundos sin tocar nada, o cuando pulse el botón de velocidad |
+| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Ya están programados, pendientes de que Tomás los pruebe, los cambios que pidió: el lanza piedras gana más experiencia, los patos van más lentos y cada fase empieza en pausa y arranca sola, a velocidad lenta, tras 5 segundos sin tocar nada con al menos un gato. También el nombre y el autor definitivos, el icono, los créditos y Alt + D para los botones amarillos |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
@@ -825,9 +825,9 @@ Los dos botones de mapa empiezan de nuevo la fase actual y devuelven lo gastado 
 
 En la pantalla de mejoras hay otros tres, que solo afectan al tipo de gato que se está viendo: dos suman 1000 y 500.000 de experiencia, y el tercero la deja a 0 y vuelve a bloquear sus mejoras canjeadas. Los tres cambian el progreso guardado. Los gatos que ya están en el mapa conservan lo que han comprado.
 
-La tecla **C** oculta todos estos botones y el recuadro con la dificultad, y los vuelve a mostrar. Funciona en cualquier pantalla, salvo mientras se escribe una seed. Al abrir el juego siempre se ven.
+**Alt + D** muestra todos estos botones y el recuadro con la dificultad, y los vuelve a ocultar. Funciona en cualquier pantalla, salvo mientras se escribe una seed. Al abrir el juego siempre están ocultos.
 
-Todos estos botones, y el recuadro con la dificultad, son de amarillo chillón, para distinguirlos de lo que saldrá en la versión final. Solo se ven en el editor y en las compilaciones con **Development Build** marcado, y la tecla C solo funciona ahí.
+Todos estos botones, y el recuadro con la dificultad, son de amarillo chillón, para distinguirlos del resto. Están también en la versión pública, así que quien pulse Alt + D puede usarlos y cambiar su progreso.
 
 ## Estructura
 
@@ -867,6 +867,10 @@ Los tamaños, colores, posiciones y dibujos se cambian en el Inspector, con el j
 El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Cada tropa necesita además su color en `Card Colors`. Una tropa, un enemigo, una decoración, un proyectil o una fase nuevos se añaden también ahí.
 
 ## Licencias
+
+El juego lleva un archivo con los créditos, el uso de IA y las licencias: [Credits.txt](Assets/StreamingAssets/Credits.txt). Al compilar para Windows queda en `King of the Street_Data/StreamingAssets`.
+
+El icono, de `Design/Icono`, es un dibujo original hecho por código, sin recursos de terceros.
 
 ### Tipografías
 
@@ -990,6 +994,7 @@ En `balance.json`:
 - `minLength` y `maxLength` de cada fase: longitud mínima y máxima del camino.
 - `scenery` de cada fase: qué obstáculos (`props`) y cuántos, cuántos lagos, la probabilidad de que haya un río (`riverChance`) y el mínimo de casillas útiles para el gato flotador (`minWaterSpots`). El `id` de cada obstáculo es el que tiene su prefab en `Catalog`.
 - `run.propMoveWaves`: oleadas de cada fase en las que se puede mover un obstáculo.
+- `run.autoStartDelay`: segundos sin tocar nada con los que una fase empieza sola, si hay algún gato.
 - `distraction` de cada fase: en cuántas oleadas se distraen gatos (`minWaves` y `maxWaves`), desde cuál (`firstWave`), qué parte de la oleada ha salido ya (`minMoment` y `maxMoment`) y cuántos pueden estar distraídos a la vez (`maxCats`).
 - `run.generation`: versión de los mapas, las oleadas y las distracciones, que cada seed lleva delante. Súbela al cambiar algo que dé otra partida con la misma seed. Una prueba avisa.
 - Para una fase con un mapa siempre igual, usa `route`, una lista de esquinas, con `water` y `props`:

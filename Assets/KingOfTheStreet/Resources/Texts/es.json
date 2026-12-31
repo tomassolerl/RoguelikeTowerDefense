@@ -114,6 +114,10 @@
       "value": "Siguiente oleada en {0}"
     },
     {
+      "key": "hud.empieza_sola",
+      "value": "La fase empieza sola en {0}"
+    },
+    {
       "key": "infinito.preparacion",
       "value": "Coloca tus gatos y quita la pausa para empezar"
     },

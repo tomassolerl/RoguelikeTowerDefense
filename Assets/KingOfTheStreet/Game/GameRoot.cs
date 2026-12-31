@@ -78,11 +78,14 @@ namespace KingOfTheStreet.Game
         private bool waitsForProp;
         /// <summary>The speed that the run had before it stopped to wait for the player.</summary>
         private int speedBefore;
+        /// <summary>Each phase waits until the player is ready. The tutorial and the endless mode start only with the button.</summary>
+        private PhaseStart phaseStart;
 
         private void Awake()
         {
             data = JsonUtility.FromJson<GameData>(Resources.Load<TextAsset>("Data/balance").text);
             story = JsonUtility.FromJson<StoryData>(Resources.Load<TextAsset>("Data/story").text);
+            phaseStart = new PhaseStart(data.run.autoStartDelay);
             store = new ProgressStore();
             progress = store.Load(data);
 
@@ -105,6 +108,7 @@ namespace KingOfTheStreet.Game
             // Whatever the scene was saved with, the game starts in the menu.
             settings.Close();
             upgrades.Close();
+            upgrades.ShowDevButtons(false);
             collection.Close();
             statistics.Close();
             newCatNotice.Hide();
@@ -134,7 +138,7 @@ namespace KingOfTheStreet.Game
                 storyScreen.Refresh(escape || keyboard != null && keyboard.spaceKey.wasPressedThisFrame, sound.HoldsStory, sound.IsSilent);
                 return;
             }
-            if (Debug.isDebugBuild && keyboard != null && keyboard.cKey.wasPressedThisFrame && !dialog.IsWriting)
+            if (keyboard != null && keyboard.altKey.isPressed && keyboard.dKey.wasPressedThisFrame && !dialog.IsWriting)
                 ToggleDevButtons();
             if (escape && newCatNotice.IsOpen)
             {
@@ -189,10 +193,13 @@ namespace KingOfTheStreet.Game
                 dialog.Close();
             }
 
+            if (phaseStart.PassTime(Time.deltaTime, session.Troops.Count > 0, IsPaused || waitsForTroop || waitsForProp || !Application.isFocused || IsTouching()))
+                SetSpeed(0);
             tutorial?.Refresh(board.Selected, upgrades.IsOpen);
             RefreshCamera(pointer);
             board.Refresh();
-            hud.Refresh(session, Speeds[IsHeld ? StoppedSpeed : speed].code, board.Selected, dragged, aiming != null, waitsForProp);
+            hud.Refresh(session, Speeds[IsHeld ? StoppedSpeed : speed].code, board.Selected, dragged, aiming != null, waitsForProp,
+                phaseStart.IsWaiting ? phaseStart.TimeLeft : (float?)null);
             if (tutorial == null)
                 devTools.Refresh(session);
             else
@@ -207,10 +214,16 @@ namespace KingOfTheStreet.Game
         private void LateUpdate() =>
             sound.Refresh(session, session != null && (IsPaused || IsHeld || speed == StoppedSpeed), storyScreen.IsOpen);
 
+        /// <summary>Whether the player presses anything or turns the wheel. Moving the pointer is not enough.</summary>
+        private static bool IsTouching() =>
+            Pointer.current != null && Pointer.current.press.isPressed ||
+            Mouse.current != null && (Mouse.current.rightButton.isPressed || Mouse.current.scroll.ReadValue().y != 0f) ||
+            Keyboard.current != null && Keyboard.current.anyKey.isPressed;
+
         /// <summary>Whether the tutorial keeps the run still while it explains something.</summary>
         private bool IsHeld => tutorial != null && tutorial.Holds;
 
-        /// <summary>Only for development: hides the yellow buttons of every screen, or shows them again.</summary>
+        /// <summary>Shows the yellow buttons of every screen, which are for testing, or hides them again.</summary>
         private void ToggleDevButtons()
         {
             devTools.Hidden = !devTools.Hidden;
@@ -234,7 +247,8 @@ namespace KingOfTheStreet.Game
                 ChangeSpeed();
             if (keyboard.tKey.wasPressedThisFrame)
                 hud.ToggleShop();
-            if (keyboard.dKey.wasPressedThisFrame)
+            // With Alt it is the shortcut of the yellow buttons.
+            if (!keyboard.altKey.isPressed && keyboard.dKey.wasPressedThisFrame)
                 SellTroop();
             if (keyboard.uKey.wasPressedThisFrame)
                 OpenTroopUpgrades();
@@ -483,8 +497,10 @@ namespace KingOfTheStreet.Game
                 return;
             tutorial?.Begin();
             // The run only goes on once the player moves a prop or chooses not to.
-            if (!waitsForProp)
-                SetSpeed((speed + 1) % Speeds.Length);
+            if (waitsForProp)
+                return;
+            phaseStart.Stop();
+            SetSpeed((speed + 1) % Speeds.Length);
         }
 
         private void SetSpeed(int index)
@@ -492,6 +508,20 @@ namespace KingOfTheStreet.Game
             speed = index;
             waitsForTroop = false;
             waitsForProp = false;
+        }
+
+        /// <summary>The phase waits for the player.</summary>
+        private void WaitToStart()
+        {
+            SetSpeed(StoppedSpeed);
+            phaseStart.Wait();
+        }
+
+        /// <summary>Only for development: the phase starts again on another map.</summary>
+        private void RestartWait()
+        {
+            if (!session.IsEndless)
+                WaitToStart();
         }
 
         private static int StoppedSpeed => Array.FindIndex(Speeds, s => s.scale == 0f);
@@ -554,6 +584,7 @@ namespace KingOfTheStreet.Game
             tutorial = new Tutorial(data, progress.HasSeenTutorial ? new Progress() : progress);
             Enter(tutorial.Session);
             SetSpeed(StoppedSpeed);
+            phaseStart.Stop();
             guide.Open(tutorial, hud.CardOf);
         }
 
@@ -627,7 +658,7 @@ namespace KingOfTheStreet.Game
             devTools.ShowBoss(null);
             hud.LockCards(session.Progress);
             hud.Follow(tutorial);
-            SetSpeed(0);
+            WaitToStart();
             explainedSleep = explainedDistraction = false;
             StopActions();
             menu.SetActive(false);
@@ -747,6 +778,7 @@ namespace KingOfTheStreet.Game
             dialog.Close();
             session.StartEndless();
             SetSpeed(StoppedSpeed);
+            phaseStart.Stop();
             ShowNewMap();
         }
 
@@ -768,6 +800,7 @@ namespace KingOfTheStreet.Game
         {
             dialog.Close();
             session.StartNextPhase();
+            WaitToStart();
             ShowNewMap();
         }
 
@@ -836,6 +869,7 @@ namespace KingOfTheStreet.Game
         {
             StopActions();
             session.ChangeMap();
+            RestartWait();
             ShowNewMap();
         }
 
@@ -843,6 +877,7 @@ namespace KingOfTheStreet.Game
         {
             StopActions();
             session.ChangeMap(devTools.MapToRepeat(session));
+            RestartWait();
             ShowNewMap();
         }
 

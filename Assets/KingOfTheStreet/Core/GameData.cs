@@ -99,6 +99,8 @@ namespace KingOfTheStreet.Core
         public int phaseReward;
         /// <summary>Seconds before the first wave of a phase. Placing a troop starts it at once.</summary>
         public float phaseDelay;
+        /// <summary>Seconds without touching anything after which a phase starts by itself, with any cat on the map.</summary>
+        public float autoStartDelay;
         public float waveDelay;
         /// <summary>Added to every range, so that ranges count from the edge of the troop's cell.</summary>
         public float rangeOffset;
