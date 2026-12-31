@@ -66,6 +66,25 @@
     window.addEventListener('resize', takeFocus);
     window.addEventListener('pointerdown', takeFocus, true);
 
+    // A phone does not let the page sound until the finger is lifted, and Unity only asks for it when it touches the screen. So it
+    // keeps what Unity makes for the sound, to ask again at the right time. Also after a call or another app, which stop it.
+    var sounds = [];
+    var NativeAudio = window.AudioContext;
+    if (NativeAudio)
+      window.AudioContext = function (options) {
+        var made = new NativeAudio(options);
+        sounds.push(made);
+        return made;
+      };
+    ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (type) {
+      window.addEventListener(type, function () {
+        sounds.forEach(function (sound) {
+          if (sound.state !== 'running' && sound.state !== 'closed')
+            sound.resume().catch(function () { });
+        });
+      }, true);
+    });
+
     var script = document.createElement('script');
     script.src = 'Build/{{{ LOADER_FILENAME }}}';
     script.onload = function () {
