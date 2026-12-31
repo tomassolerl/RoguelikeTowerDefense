@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0 y la 0.8.1 están terminadas y en `main`. La 0.8.5 está en curso: Tomás la empezó el 31/12/2026. Las escenas y el inicio esperan a su encargo. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1 y la 0.8.5 están terminadas y en `main`. Las escenas y el inicio pasan a la 0.8.6, por decisión de Tomás del 31/12/2026. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -526,9 +526,9 @@ Llega en la 0.9.0. Es necesario: en una prueba con otra persona, iba perdida al 
 
 Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad variada y 20 con velocidad y vida variadas. Empieza en pausa hasta colocar la primera tropa, y se pausa para explicar las mejoras y cada tipo de modificador.
 
-### Animaciones (0.8.5, en curso)
+### Animaciones (0.8.5)
 
-Hecho sin encargo de Tomás, a partir de la hoja de ruta: todo es propuesta de Claude y provisional. Las escenas entre fases y el inicio esperan a su encargo.
+Hecho a partir de la hoja de ruta, con propuestas de Claude; Tomás dio la versión por buena el 31/12/2026. Los valores son provisionales.
 
 - **Los dibujos no cambian.** Cada uno se dibuja sobre una malla de 16 × 16 cuadros que se dobla: patas, cola, cabeza, alas, orejas y brazo se mueven por separado. Sirve también para las variantes y las mejoras, sin dibujar fotogramas.
 - **Solo cambia cómo se ve:** ni las reglas, ni el equilibrio, ni las seeds. No se sube `run.generation`.
@@ -590,7 +590,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.7.5** | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.0** | Música y los 23 primeros efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.1** | 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.8.5** | En curso. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa, ya pedidos, están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
