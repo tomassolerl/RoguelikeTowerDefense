@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 31/12/2026:** la 1.0, la primera versión para publicar, está terminada y en `main`, y compilada para Windows. Su página es [King of the Street, en itch.io](https://tsolerdeveloper.itch.io/king-of-the-street). Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 31/12/2026:** la 1.0, la primera versión pública, está terminada y en `main`, y publicada para Windows en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.8.5](#085-animaciones) | Gatos, enemigos y jefes que se mueven, gato dormido, gato distraído y candado que se rompe | [39](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/39) | 238 | En `main`, 31/12/2026 |
 | [0.8.6](#086-escenas-de-la-historia) | 6 escenas que cuentan la historia, con sus sonidos | [40](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/40) | 251 | En `main`, 31/12/2026 |
 | [0.9.0](#090-tutorial) | Tutorial jugable y una frase sobre cada gato en la tienda | [41](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/41) | 258 | En `main`, 31/12/2026 |
-| [1.0](#10-equilibrio-idiomas-y-publicación) | Equilibrio revisado, inicio de fase en pausa, chino y japonés, seeds de 8 caracteres y preparación para publicar | [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48) | 274 | En `main`, 31/12/2026 |
+| [1.0](#10-equilibrio-idiomas-y-publicación) | Equilibrio revisado, inicio de fase en pausa, chino y japonés, seeds de 8 caracteres y publicación en itch.io | [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48) | 274 | En `main`, 31/12/2026 |
 
 ### Qué tiene el juego hoy
 
@@ -781,7 +781,7 @@ No cambian las partidas normales, ni su equilibrio ni sus seeds.
 
 PR [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48), 31/12/2026.
 
-Es la primera versión para publicar. Reúne lo que pidió Tomás tras probar el juego, una revisión de todo el equilibrio y lo necesario para distribuirlo.
+Es la primera versión pública. Reúne lo que pidió Tomás tras probar el juego, una revisión de todo el equilibrio y lo necesario para distribuirlo.
 
 **Añadido**
 
@@ -793,7 +793,7 @@ Es la primera versión para publicar. Reúne lo que pidió Tomás tras probar el
 - **Botones amarillos (PR 42 y 43):** empiezan ocultos, y Alt + D los muestra, también en la versión pública. «Reiniciar todo» pide confirmación.
 - **Publicación (PR 42 y 46):** nombre y autor definitivos, «King of the Street», de «TSoler Developer»; icono, y créditos con el uso de IA y las licencias de las tipografías. El progreso de la carpeta anterior se copia una vez, sin borrarlo.
 - **Compilación para Windows:** se hizo en el ordenador de Tomás y no está en el repositorio.
-- **Página de itch.io:** la preparó Tomás, en [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Sus imágenes, el tráiler y el texto en inglés están en [Banners](Design/Banners), [Capturas](Design/Capturas), [Trailer](Design/Trailer) e [Itch](Design/Itch), dentro de `Design`.
+- **Página de itch.io:** la preparó Tomás y es pública desde el 31/12/2026: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Sus imágenes, el tráiler y el texto en inglés están en [Banners](Design/Banners), [Capturas](Design/Capturas), [Trailer](Design/Trailer) e [Itch](Design/Itch), dentro de `Design`.
 
 El formato del progreso guardado no cambia: sigue en la versión 9.
 
