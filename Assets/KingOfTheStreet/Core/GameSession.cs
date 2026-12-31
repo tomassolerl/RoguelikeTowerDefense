@@ -124,7 +124,7 @@ namespace KingOfTheStreet.Core
         /// <summary>Seconds left until the next wave.</summary>
         public float WaitTime { get; private set; }
         /// <summary>Whether a boss closes a wave of this phase. The index starts at zero.</summary>
-        public bool HasBoss(int wave) => IsEndless ? data.endless.HasBoss(wave) : wave == Phase.waves.Length - 1 && Phase.bosses.Length > 0;
+        public bool HasBoss(int wave) => IsEndless ? data.endless.HasBoss(wave) : wave == Phase.waves.Length - 1 && !IsTutorial;
         public PhaseMap Map { get; private set; }
         /// <summary>The number that the map of this phase comes from. The same phase and number give the same map.</summary>
         public int MapSeed { get; private set; }

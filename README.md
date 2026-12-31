@@ -68,7 +68,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 - **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
-- **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia) y [sonido](#ajustar-el-sonido)
+- **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
 
 ## Historia de las versiones
@@ -745,7 +745,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 
 | Versión | Qué traerá |
 |---|---|
-| 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
+| 0.9.0 | En curso. Tutorial, porque en una prueba con otra persona iba perdida al principio, y una frase en la tienda sobre lo que hace cada gato |
 | 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos. Además, cada fase empezará en pausa y arrancará sola, a velocidad lenta, cuando haya al menos un gato y el jugador lleve 5 segundos sin tocar nada, o cuando pulse el botón de velocidad |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
@@ -759,7 +759,7 @@ Los puntos abiertos están en «Pendiente de decidir», en [CLAUDE.md](CLAUDE.md
 
 ## Jugar en el editor
 
-Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
+Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play. La primera vez que se juega sale el tutorial; después se repite con su botón del menú.
 
 | Entrada | Acción |
 |---|---|
@@ -1038,6 +1038,14 @@ Para ver sin Unity cómo quedan en el segundo 6,5, con Playwright y Chromium:
 node Design/Cinematicas/Fuentes/preview.js /tmp/fotogramas 6.5
 ```
 
+## Ajustar el tutorial
+
+- **Los textos y lo que señala cada paso:** en el Inspector, `Pages`, en el objeto `Tutorial` de `Canvas`. Cada paso tiene el código de su texto y, si señala algo de la interfaz, qué es. Lo del mapa y la tienda lo busca el juego. Ahí están también el marco, la flecha y el recuadro del gato.
+- **El mapa y las oleadas:** `tutorial`, en `balance.json`. `line` es la fila de ratones de cada oleada, en orden: vacío es el normal, y `fast` y `tough`, sus variantes. `health` multiplica su vida. `watched` son los ratones que hay que debilitar antes de enseñar la mejora, y `leastRoad`, las casillas de camino que tiene que alcanzar un gato para poder colocarlo.
+- **La frase de cada gato en la tienda:** es su `detailKey`, en `balance.json`, y su recuadro, `Shop tip`, dentro de `HUD`.
+
+Para volver a verlo como la primera vez, borra el progreso, como explica «Progreso guardado», o usa el botón amarillo que lo reinicia.
+
 ## Ajustar el sonido
 
 En el objeto `Sound` de la escena `Main`:
@@ -1051,7 +1059,7 @@ Un botón nuevo suena si lleva el componente `Button Sound`. Los que salen de `T
 
 ## Progreso guardado
 
-La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas, los enemigos y jefes ya vistos y las escenas de la historia ya vistas se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
+La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas, los enemigos y jefes ya vistos, las escenas de la historia ya vistas y si se ha visto el tutorial se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 
@@ -1123,6 +1131,7 @@ dotnet run -c Release --project Tools/CoreTests -- --endless
 dotnet run -c Release --project Tools/CoreTests -- --new-cats
 dotnet run -c Release --project Tools/CoreTests -- --phases
 dotnet run -c Release --project Tools/CoreTests -- --experience --with-new-cats
+dotnet run -c Release --project Tools/CoreTests -- --tutorial
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo hace lo mismo con otra fase y otro número de partidas. El octavo, con otro número de gatos, solo con esas formas de jugar y sin perder por nada que no sea ese jefe. El noveno pasa solo las pruebas cuyo nombre contiene ese texto. El décimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El undécimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. El duodécimo cuenta con que el jugador ya ha encontrado los gatos nuevos, y dice cuántas partidas se ganan al añadir cada uno. El decimotercero juega cada fase por separado con las mejoras que pide y con un nivel menos; dice cuántas veces se supera, y qué sale en cada oleada: enemigos, variantes, los que vuelan alto y dinero. Admite `--phase` y `--runs`. El último dice cuántas partidas piden las ramas de los gatos nuevos.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo hace lo mismo con otra fase y otro número de partidas. El octavo, con otro número de gatos, solo con esas formas de jugar y sin perder por nada que no sea ese jefe. El noveno pasa solo las pruebas cuyo nombre contiene ese texto. El décimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El undécimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. El duodécimo cuenta con que el jugador ya ha encontrado los gatos nuevos, y dice cuántas partidas se ganan al añadir cada uno. El decimotercero juega cada fase por separado con las mejoras que pide y con un nivel menos; dice cuántas veces se supera, y qué sale en cada oleada: enemigos, variantes, los que vuelan alto y dinero. Admite `--phase` y `--runs`. El decimocuarto dice cuántas partidas piden las ramas de los gatos nuevos. El último juega el tutorial con uno y con dos gatos sin mejorar en cada sitio posible, y dice cuántos ratones escapan.

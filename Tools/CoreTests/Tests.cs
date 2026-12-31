@@ -2174,13 +2174,13 @@ internal static class Tests
         True(new HashSet<string>(spanish.Keys).SetEquals(english.Keys), "the languages have different texts");
         var needed = new HashSet<string>(Program.TextKeysInCode()
             .Concat(Program.TextKeysInScene())
-            .Concat(data.phases.Append(data.endless.phase).Select(p => p.nameKey))
+            .Concat(data.phases.Append(data.endless.phase).Append(data.tutorial.phase).Select(p => p.nameKey))
             .Concat(data.troops.Select(t => t.nameKey))
             .Concat(data.enemies.Select(e => e.nameKey))
             .Concat(data.Bosses().Select(b => b.detailKey))
             .Concat(data.CommonEnemies().Select(e => e.detailKey).Where(k => !string.IsNullOrEmpty(k)))
             .Concat(data.variants.Select(v => v.nameKey))
-            .Concat(data.troops.Where(t => !string.IsNullOrEmpty(t.unlockPhase)).Select(t => t.detailKey))
+            .Concat(data.troops.Select(t => t.detailKey))
             .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))
             .Concat(data.abilities.SelectMany(a => new[] { a.nameKey, a.textKey })));
         Equal("", string.Join(" ", needed.Except(spanish.Keys)), "texts without translation");
@@ -5530,7 +5530,7 @@ internal static class Tests
         };
         Progress read = Progress.FromFile(older, data);
         ProgressFile file = read.ToFile();
-        Equal(8, file.version, "version");
+        Equal(Progress.CurrentVersion, file.version, "version");
         Equal("2 9 bowling_cat mop duck park 12", $"{file.wins} {file.record} {file.cats.Single()} {file.bosses.Single()} {file.enemies.Single()} {file.entries.Single().phase} {file.entries.Single().count}", "what it had");
         Equal("basic_cat 9 1,2", $"{file.troops.Single().id} {file.troops.Single().experience} {string.Join(",", file.troops.Single().upgrades)}", "troops");
         Equal("4 5", $"{read.Statistics.Runs} {read.Statistics.WeakenedOf(data.Enemy("mouse"))}", "statistics");
@@ -5638,5 +5638,154 @@ internal static class Tests
         True(!queue.IsEmpty, "it still has to sound");
         Equal("PhaseCleared", string.Join(" ", queue.Refresh(session, 11.3)), "what sounds");
         True(queue.IsEmpty, "nothing else");
+    }
+
+    public static void OneOrTwoCatsWithoutUpgradesBeatTheTutorial()
+    {
+        GameData data = Program.LoadGame();
+        TroopData type = data.Troop(data.tutorial.troop);
+        List<Cell> cells = Bots.TutorialCells(new Tutorial(data, new Progress()), type);
+        True(cells.Count >= 40, "places for the first cat: " + cells.Count);
+        for (int i = 0; i < cells.Count; i++)
+        {
+            Equal("0 0 0", string.Join(" ", Bots.PlayTutorial(data, type, cells[i])), $"escaped with a cat on {cells[i].x},{cells[i].y}");
+            Cell other = cells[(i + 7) % cells.Count];
+            Equal("0 0 0", string.Join(" ", Bots.PlayTutorial(data, type, cells[i], other)), $"escaped with cats on {cells[i].x},{cells[i].y} and {other.x},{other.y}");
+        }
+    }
+
+    public static void TheTutorialCannotBeLost()
+    {
+        GameSession session = GameSession.ForTutorial(Program.LoadGame(), new Progress());
+        while (!session.IsOver)
+            session.Advance(0.1f);
+        Equal(SessionState.Won, session.State, "without a single cat");
+        Equal(40, session.Escaped, "escaped");
+    }
+
+    public static void TheTutorialGoesStepByStepWhereverTheCatIs()
+    {
+        GameData data = Program.LoadGame();
+        TroopData type = data.Troop(data.tutorial.troop);
+        int late = 0, places = 0;
+        foreach (Cell cell in Bots.TutorialCells(new Tutorial(data, new Progress()), type))
+        {
+            var progress = new Progress();
+            var tutorial = new Tutorial(data, progress);
+            GameSession session = tutorial.Session;
+            var steps = new List<TutorialStep>();
+            string where = $" with the cat on {cell.x},{cell.y}";
+            Troop selected = null;
+            bool isTreeOpen = false;
+            for (int turn = 0; tutorial.Step != TutorialStep.End; turn++)
+            {
+                True(turn < 20000, "it got stuck in " + tutorial.Step + where);
+                if (steps.Count == 0 || steps.Last() != tutorial.Step)
+                    steps.Add(tutorial.Step);
+                TutorialStep now = tutorial.Step;
+                tutorial.GoOn();
+                switch (now)
+                {
+                    case TutorialStep.Place: session.PlaceTroop(type, cell); break;
+                    case TutorialStep.Start: tutorial.Begin(); break;
+                    case TutorialStep.Select: selected = tutorial.Cat; break;
+                    case TutorialStep.Open: isTreeOpen = tutorial.CanOpenUpgrades; break;
+                    case TutorialStep.Unlock:
+                        // Where it reaches little of the road, the first wave may end before.
+                        True(session.WaveIndex == 0 || session.State == SessionState.Waiting && session.WaveIndex == 1, "the exchange comes before the second wave" + where);
+                        late += session.WaveIndex;
+                        places++;
+                        True(progress.Unlock(type, tutorial.Lesson), "enough experience" + where);
+                        break;
+                    case TutorialStep.Buy: True(session.Upgrade(tutorial.Cat, tutorial.Lesson), "enough money" + where); break;
+                    case TutorialStep.Back: isTreeOpen = !tutorial.CanCloseUpgrades; break;
+                }
+                // As in the game: time only goes by in the steps that let it.
+                if (!tutorial.Holds)
+                    session.Advance(0.05f);
+                tutorial.Refresh(selected, isTreeOpen);
+            }
+            string all = string.Join(" ", Enum.GetValues(typeof(TutorialStep)).Cast<TutorialStep>().Where(s => s != TutorialStep.End));
+            Equal(all, string.Join(" ", steps), "steps" + where);
+            Equal(SessionState.Won, session.State, "end" + where);
+            Equal(0, session.Escaped, "escaped" + where);
+            True(session.CanAfford(type), "money for a second cat" + where);
+            True(progress.IsUnlocked(type, tutorial.Lesson), "the upgrade stays");
+            Equal("0 0 0 0", $"{progress.Wins} {progress.Record} {progress.Statistics.Runs} {progress.Statistics.WeakenedOf(data.Enemy("mouse"))}", "what it must not count");
+            Equal(0, progress.ToFile().cats?.Length ?? 0, "cats found");
+        }
+        True(late < places / 4, $"it comes after the first wave in {late} of {places} places");
+    }
+
+    public static void TheTutorialOnlyLetsThePlayerDoWhatItAsksFor()
+    {
+        GameData data = Program.LoadGame();
+        var tutorial = new Tutorial(data, new Progress());
+        TroopData first = tutorial.FirstType, other = data.Troop("stone_cat") ?? data.troops[1];
+        True(!tutorial.Offers(first) && !tutorial.CanChangeSpeed && !tutorial.CanOpenUpgrades, "while it explains the map");
+        tutorial.Begin();
+        tutorial.Refresh(null, false);
+        Equal(TutorialStep.Food, tutorial.Step, "it waits for the player");
+        for (int i = 0; i < 5; i++)
+            tutorial.GoOn();
+        Equal(TutorialStep.Place, tutorial.Step, "the step that is not only read stays");
+        True(tutorial.Offers(first) && !tutorial.Offers(other), "only the basic cat");
+        True(!tutorial.Accepts(first, new Cell(0, 0)), "far from the road");
+        True(tutorial.Accepts(first, new Cell(4, 7)), "next to the road");
+        tutorial.Session.PlaceTroop(first, new Cell(4, 7));
+        tutorial.Refresh(null, false);
+        Equal(TutorialStep.Range, tutorial.Step, "after placing it");
+        True(!tutorial.Offers(first), "a second cat has to wait");
+    }
+
+    public static void TheTutorialLeavesTheRunsAsTheyWere()
+    {
+        GameData data = Program.LoadGame();
+        int phases = data.phases.Length;
+        float health = data.Enemy("mouse").health;
+        var tutorial = new Tutorial(data, new Progress());
+        Equal(phases, data.phases.Length, "phases");
+        Equal(health, data.Enemy("mouse").health, "health of a mouse");
+        True(data.phases.All(p => p.id != "tutorial" && p.waves.All(w => w.line == null)), "waves of a run");
+        True(!new GameSession(data, 1, new Progress()).IsTutorial && tutorial.Session.IsTutorial, "which one is the tutorial");
+    }
+
+    public static void OnlyWhoHasNotPlayedStartsWithTheTutorial()
+    {
+        GameData data = Program.LoadGame();
+        True(!new Progress().HasSeenTutorial, "a new player");
+        True(!Progress.FromFile(new ProgressFile { version = 8, troops = new TroopProgress[0] }, data).HasSeenTutorial, "version 8 without a single run");
+        var played = new ProgressFile { version = 8, scenes = new[] { "postal" }, troops = new[] { new TroopProgress { id = "basic_cat", experience = 9 } } };
+        Progress read = Progress.FromFile(played, data);
+        True(read.HasSeenTutorial, "version 8 with a run");
+        Equal(9, read.ExperienceOf("basic_cat"), "experience");
+        True(Progress.FromFile(read.ToFile(), data).HasSeenTutorial, "it is saved");
+        var halfway = new Progress();
+        halfway.Add("basic_cat", 5);
+        True(!Progress.FromFile(halfway.ToFile(), data).HasSeenTutorial, "who left it halfway");
+        halfway.SeeTutorial();
+        True(Progress.FromFile(halfway.ToFile(), data).HasSeenTutorial, "who finished it or skipped it");
+    }
+
+    public static void TheTutorialHasItsPagesItsTextsAndItsLinks()
+    {
+        GameData data = Program.LoadGame();
+        var spanish = new TextTable(Program.Load<TextFile>("Resources/Texts/es.json"));
+        var english = new TextTable(Program.Load<TextFile>("Resources/Texts/en.json"));
+        string scene = Program.SceneAndPrefabs();
+        string pages = Regex.Match(scene, @"\n  pages:\n((?:  - step: \d+\n    code: .*\n    target: .*\n)+)").Groups[1].Value;
+        List<Match> found = Regex.Matches(pages, @"step: (\d+)\n    code: (\S+)\n    target: \{fileID: (\d+)\}").ToList();
+        Equal(string.Join(" ", Enumerable.Range(0, (int)TutorialStep.End)), string.Join(" ", found.Select(m => m.Groups[1].Value)), "steps with a page");
+        foreach (string link in found.Select(m => m.Groups[3].Value).Where(l => l != "0"))
+            True(scene.Contains("--- !u!224 &" + link), "a page points at nothing: " + link);
+        string[] codes = found.Select(m => m.Groups[2].Value)
+            .Concat(new[] { "tutorial.lejos", "tutorial.saltar", "tutorial.continuar", "tutorial.fin_titulo", "tutorial.fin_detalle", "menu.tutorial", "fase.tutorial" })
+            .Concat(data.troops.Select(t => t.detailKey)).ToArray();
+        foreach (string code in codes)
+            True(!string.IsNullOrEmpty(code) && spanish.Get(code) != code && english.Get(code) != code, "a text is missing: " + code);
+        foreach (string field in new[] { "guide", "shopTip" })
+            True(Regex.IsMatch(scene, @"\n  " + field + @": \{fileID: [1-9]\d*\}\n"), field + " is not linked");
+        foreach (string method in new[] { "StartTutorial", "GoOnWithTutorial", "SkipTutorial" })
+            True(scene.Contains("      value: " + method + "\n"), "no button for " + method);
     }
 }
