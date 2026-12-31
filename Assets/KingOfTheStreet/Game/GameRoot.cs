@@ -42,6 +42,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private StatisticsScreen statistics;
         [SerializeField] private StartScreens startScreens;
         [SerializeField] private StoryScreen storyScreen;
+        [SerializeField] private TutorialGuide guide;
 
         [Header("Sound")]
         [SerializeField] private GameSound sound;
@@ -49,6 +50,10 @@ namespace KingOfTheStreet.Game
         private GameData data;
         private StoryData story;
         private GameSession session;
+        /// <summary>Null outside it.</summary>
+        private Tutorial tutorial;
+        /// <summary>Whether the scene before a run has already been shown before the tutorial.</summary>
+        private bool toldBeforeTutorial;
         private ProgressStore store;
         private Progress progress;
         private int speed;
@@ -104,6 +109,7 @@ namespace KingOfTheStreet.Game
             statistics.Close();
             newCatNotice.Hide();
             storyScreen.Init(story);
+            guide.Close();
             ShowMenu();
             StartCoroutine(startScreens.Play());
         }
@@ -137,7 +143,8 @@ namespace KingOfTheStreet.Game
             }
             else if (escape && upgrades.IsOpen)
             {
-                upgrades.Close();
+                if (tutorial == null || tutorial.CanCloseUpgrades)
+                    upgrades.Close();
                 escape = false;
             }
             else if (escape && collection.IsOpen)
@@ -167,7 +174,7 @@ namespace KingOfTheStreet.Game
             {
                 ReadKeys(escape);
                 enemyNotice.PassTime(Time.deltaTime);
-                if (!IsPaused)
+                if (!IsPaused && !IsHeld)
                     session.Advance(Time.deltaTime * Speeds[speed].scale);
                 // They look at the state, and not at events, so that no way of getting there goes unnoticed.
                 if (!waitsForProp && session.CanMoveProps)
@@ -182,10 +189,14 @@ namespace KingOfTheStreet.Game
                 dialog.Close();
             }
 
+            tutorial?.Refresh(board.Selected, upgrades.IsOpen);
             RefreshCamera(pointer);
             board.Refresh();
-            hud.Refresh(session, Speeds[speed].code, board.Selected, dragged, aiming != null, waitsForProp);
-            devTools.Refresh(session);
+            hud.Refresh(session, Speeds[IsHeld ? StoppedSpeed : speed].code, board.Selected, dragged, aiming != null, waitsForProp);
+            if (tutorial == null)
+                devTools.Refresh(session);
+            else
+                guide.Refresh(dialog.IsOpen || settings.IsOpen || upgrades.IsOpen && !tutorial.IsInTree, boardCamera.View);
             if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
             if ((waitsForTroop || waitsForProp) && !(waitsForTroop && session.Troops.Any(t => t.IsAsleep)) && !(waitsForProp && session.CanMoveProps))
@@ -194,7 +205,10 @@ namespace KingOfTheStreet.Game
 
         // Once the frame has done everything else, whatever screen is open.
         private void LateUpdate() =>
-            sound.Refresh(session, session != null && (IsPaused || speed == StoppedSpeed), storyScreen.IsOpen);
+            sound.Refresh(session, session != null && (IsPaused || IsHeld || speed == StoppedSpeed), storyScreen.IsOpen);
+
+        /// <summary>Whether the tutorial keeps the run still while it explains something.</summary>
+        private bool IsHeld => tutorial != null && tutorial.Holds;
 
         /// <summary>Only for development: hides the yellow buttons of every screen, or shows them again.</summary>
         private void ToggleDevButtons()
@@ -214,7 +228,9 @@ namespace KingOfTheStreet.Game
                 aiming = null;
             else if (escape)
                 OpenPause();
-            if (keyboard.spaceKey.wasPressedThisFrame)
+            if (keyboard.spaceKey.wasPressedThisFrame && tutorial != null && tutorial.IsRead)
+                GoOnWithTutorial();
+            else if (keyboard.spaceKey.wasPressedThisFrame)
                 ChangeSpeed();
             if (keyboard.tKey.wasPressedThisFrame)
                 hud.ToggleShop();
@@ -263,16 +279,26 @@ namespace KingOfTheStreet.Game
                 return;
             }
 
-            bool allowed = !overInterface && session.CanPlace(dragged, cell);
+            bool fits = !overInterface && session.CanPlace(dragged, cell);
+            bool allowed = fits && (tutorial == null || tutorial.Accepts(dragged, cell));
             if (pointer.press.isPressed)
             {
                 board.ShowPreview(dragged, allowed ? new Vector2(cell.x, cell.y) : position, allowed);
                 return;
             }
-            if (allowed && session.PlaceTroop(dragged, cell) != null)
+            if (allowed && session.PlaceTroop(dragged, cell) is Troop placed)
+            {
                 sound.PlayPlacedCat();
+                // Its range shows, and that is what the tutorial tells about next.
+                if (tutorial != null)
+                    board.Selected = placed;
+            }
             else if (!overInterface)
+            {
                 sound.Play(Effect.Denied);
+                if (fits && tutorial != null)
+                    guide.SayTooFar();
+            }
             dragged = null;
         }
 
@@ -386,7 +412,7 @@ namespace KingOfTheStreet.Game
 
         public void OpenTroopUpgrades()
         {
-            if (IsPaused || board.Selected == null)
+            if (IsPaused || board.Selected == null || tutorial != null && !tutorial.CanOpenUpgrades)
                 return;
             StopActions();
             upgrades.Open(session, board.Selected);
@@ -394,7 +420,7 @@ namespace KingOfTheStreet.Game
 
         public void SellTroop()
         {
-            if (IsPaused || board.Selected == null || !session.Sell(board.Selected))
+            if (IsPaused || board.Selected == null || tutorial != null && !tutorial.IsFree || !session.Sell(board.Selected))
                 return;
             sound.Play(Effect.Sell);
             StopActions();
@@ -441,7 +467,7 @@ namespace KingOfTheStreet.Game
 
         private void PickTroop(TroopData troop)
         {
-            if (!session.CanBuy(troop))
+            if (!session.CanBuy(troop) || tutorial != null && !tutorial.Offers(troop))
             {
                 sound.Play(Effect.Denied);
                 return;
@@ -453,6 +479,9 @@ namespace KingOfTheStreet.Game
 
         public void ChangeSpeed()
         {
+            if (tutorial != null && !tutorial.CanChangeSpeed)
+                return;
+            tutorial?.Begin();
             // The run only goes on once the player moves a prop or chooses not to.
             if (!waitsForProp)
                 SetSpeed((speed + 1) % Speeds.Length);
@@ -505,7 +534,49 @@ namespace KingOfTheStreet.Game
                 session.SkipPropMove();
         }
 
-        public void StartRun() => StartRun(RunSeed.New(), false);
+        /// <summary>The first time, the tutorial comes before it.</summary>
+        public void StartRun()
+        {
+            if (progress.HasSeenTutorial)
+                StartRun(RunSeed.New(), false);
+            else
+                Tell(story.SceneAt(StoryScene.Run), () => BeginTutorial(true));
+        }
+
+        /// <summary>From the button of the main menu.</summary>
+        public void StartTutorial() => BeginTutorial(false);
+
+        /// <param name="told">Whether the scene before a run has just been shown.</param>
+        private void BeginTutorial(bool told)
+        {
+            toldBeforeTutorial = told;
+            // Only the first time is what the cat earns kept.
+            tutorial = new Tutorial(data, progress.HasSeenTutorial ? new Progress() : progress);
+            Enter(tutorial.Session);
+            SetSpeed(StoppedSpeed);
+            guide.Open(tutorial, hud.CardOf);
+        }
+
+        /// <summary>From the button of the guide.</summary>
+        public void GoOnWithTutorial() => tutorial.GoOn();
+
+        /// <summary>From the button of the guide. Whoever wanted to play goes on to the run, and whoever came from the button of the menu goes back.</summary>
+        public void SkipTutorial() => LeaveTutorial(toldBeforeTutorial);
+
+        private void LeaveTutorial(bool plays)
+        {
+            progress.SeeTutorial();
+            store.Save(progress);
+            tutorial = null;
+            guide.Close();
+            upgrades.Close();
+            if (!plays)
+                OpenMenu();
+            else if (toldBeforeTutorial)
+                BeginRun(RunSeed.New(), false);
+            else
+                StartRun();
+        }
 
         private void StartRun(int seed, bool isPractice) =>
             Tell(story.SceneAt(StoryScene.Run), () => BeginRun(seed, isPractice));
@@ -533,28 +604,37 @@ namespace KingOfTheStreet.Game
 
         private void BeginRun(int seed, bool isPractice)
         {
+            Enter(new GameSession(data, seed, progress, isPractice));
+            Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
+            if (isPractice)
+                hud.Announce(Texts.Get("seed.aviso"));
+        }
+
+        /// <summary>Shows a run from its start.</summary>
+        private void Enter(GameSession run)
+        {
             dialog.Close();
-            session = new GameSession(data, seed, progress, isPractice);
+            session = run;
             sound.Listen(session);
             session.StateChanged += OnStateChanged;
-            session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
+            // The tutorial says it in its own way.
+            if (tutorial == null)
+                session.UnlockReached += (troop, tier) => hud.Announce(Texts.Get("mejora.nueva", Texts.Get(troop.nameKey), tier));
             session.CatFound += AnnounceCat;
             session.BossAppeared += AnnounceBoss;
             session.EnemyAppeared += AnnounceEnemy;
             enemyNotice.Clear();
             devTools.ShowBoss(null);
-            hud.LockCards(progress);
-            Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
+            hud.LockCards(session.Progress);
+            hud.Follow(tutorial);
             SetSpeed(0);
             explainedSleep = explainedDistraction = false;
             StopActions();
             menu.SetActive(false);
             hud.Visible = true;
-            devTools.Visible = true;
+            devTools.Visible = tutorial == null;
             boardCamera.ResetZoom();
             board.Show(session, data);
-            if (isPractice)
-                hud.Announce(Texts.Get("seed.aviso"));
         }
 
         private string SeedText => RunSeed.Format(data.run.generation, session.Seed);
@@ -591,6 +671,12 @@ namespace KingOfTheStreet.Game
         public void OpenPause()
         {
             StopActions();
+            if (tutorial != null)
+            {
+                dialog.Open("pausa.titulo", null, null, ("pausa.continuar", dialog.Close), ("menu.ajustes", OpenSettings),
+                    ("tutorial.saltar", SkipTutorial), ("menu.principal", () => LeaveTutorial(false)));
+                return;
+            }
             dialog.Open("pausa.titulo", session.IsPractice ? "seed.practica" : null, null,
                 ("pausa.continuar", dialog.Close), ("menu.coleccion", OpenCollection), ("menu.ajustes", OpenSettings), ("menu.principal", ShowMenu));
             dialog.ShowSeed(SeedText);
@@ -625,7 +711,9 @@ namespace KingOfTheStreet.Game
                 return;
 
             StopActions();
-            if (state == SessionState.PhaseCleared)
+            if (tutorial != null)
+                dialog.Open("tutorial.fin_titulo", "tutorial.fin_detalle", null, ("menu.jugar", () => LeaveTutorial(true)), ("menu.principal", () => LeaveTutorial(false)));
+            else if (state == SessionState.PhaseCleared)
                 dialog.Open("fin.fase_titulo", "fin.fase_detalle", new object[0],
                     ("fin.siguiente_fase", StartNextPhase), ("menu.principal", ShowMenu));
             else if (state == SessionState.Won)
@@ -703,9 +791,12 @@ namespace KingOfTheStreet.Game
         /// <summary>The same for the common ones, but the run goes on. The ones that come out of another have no notice.</summary>
         private void AnnounceEnemy(Enemy enemy)
         {
-            if (enemy.IsBoss || string.IsNullOrEmpty(enemy.Data.detailKey) || !progress.MeetEnemy(enemy.Data.id))
+            if (enemy.IsBoss || string.IsNullOrEmpty(enemy.Data.detailKey) || !session.Progress.MeetEnemy(enemy.Data.id))
                 return;
             store.Save(progress);
+            // It has just told about it.
+            if (tutorial != null)
+                return;
             enemyNotice.Add(enemy.Data, catalog.EnemyOf(enemy.Data.id).PictureOf(enemy.Variant));
         }
 

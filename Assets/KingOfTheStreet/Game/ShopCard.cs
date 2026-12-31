@@ -2,12 +2,13 @@ using System;
 using System.Collections;
 using KingOfTheStreet.Core;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace KingOfTheStreet.Game
 {
     /// <summary>A troop that the shop sells.</summary>
-    public sealed class ShopCard : MonoBehaviour
+    public sealed class ShopCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private PressArea pressArea;
         [SerializeField] private Image background;
@@ -50,6 +51,17 @@ namespace KingOfTheStreet.Game
         private Vector2 padlockPlace;
 
         public TroopData Troop => troop;
+
+        /// <summary>The pointer has come over the card of a cat that the player has, or has left it.</summary>
+        public event Action<ShopCard, bool> Hovered;
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (!isLocked)
+                Hovered?.Invoke(this, true);
+        }
+
+        public void OnPointerExit(PointerEventData eventData) => Hovered?.Invoke(this, false);
 
         public void Init(TroopData newTroop, Sprite sprite, Color color, Action<TroopData> pick)
         {
@@ -164,11 +176,12 @@ namespace KingOfTheStreet.Game
         }
 
         /// <param name="dragged">The troop that the player is placing, or null.</param>
-        public void Refresh(GameSession session, TroopData dragged)
+        /// <param name="isOffered">Whether the tutorial lets the player buy it now. Always, in the other runs.</param>
+        public void Refresh(GameSession session, TroopData dragged, bool isOffered)
         {
             if (isLocked)
                 return;
-            bool canBuy = session.CanBuy(troop);
+            bool canBuy = isOffered && session.CanBuy(troop);
             background.color = canBuy ? available : unavailable;
             portrait.color = canBuy ? portraitColor : unavailablePortrait;
             picture.color = canBuy ? Color.white : unavailablePicture;

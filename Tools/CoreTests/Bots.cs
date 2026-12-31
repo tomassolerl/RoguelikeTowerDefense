@@ -151,6 +151,43 @@ internal static class Bots
         new Player { Name = "Upgrades of basic, stone and float", Buys = new[] { "basic_cat", "stone_cat", "float_cat" }, Choices = 60, Tier = 5, Branches = "a" },
     };
 
+    /// <summary>Whether the tutorial is as easy as it has to be: its three waves with cats that never get an upgrade, wherever the player puts them.</summary>
+    public static void ReportTutorial(GameData data)
+    {
+        TroopData type = data.Troop(data.tutorial.troop);
+        var lesson = new Tutorial(data, new Progress());
+        List<Cell> cells = TutorialCells(lesson, type);
+        Console.WriteLine($"road {lesson.Session.Route.Length} cells, {cells.Count} places for the first cat");
+        Tell("one cat", cells.Select(c => PlayTutorial(data, type, c)).ToList());
+        Tell("two cats", (from a in cells from b in cells where a.x * 100 + a.y < b.x * 100 + b.y select PlayTutorial(data, type, a, b)).ToList());
+
+        void Tell(string name, List<int[]> runs)
+        {
+            for (int wave = 0; wave < 3; wave++)
+            {
+                int[] escaped = runs.Select(r => r[wave]).OrderBy(e => e).ToArray();
+                Console.WriteLine(FormattableString.Invariant($"{name}, wave {wave + 1}: {escaped.Average():0.0} escape, at worst {escaped.Last()}, none in {100.0 * escaped.Count(e => e == 0) / escaped.Length:0} % of the runs, {type.id}"));
+            }
+        }
+    }
+
+    internal static List<Cell> TutorialCells(Tutorial lesson, TroopData type) =>
+        (from x in Enumerable.Range(0, 20) from y in Enumerable.Range(0, 12) let cell = new Cell(x, y)
+         where lesson.Session.CanPlace(type, cell) && lesson.Accepts(type, cell) select cell).ToList();
+
+    /// <summary>How many escape in each wave, with no upgrades.</summary>
+    internal static int[] PlayTutorial(GameData data, TroopData type, params Cell[] cells)
+    {
+        GameSession session = GameSession.ForTutorial(data, new Progress());
+        foreach (Cell cell in cells)
+            session.PlaceTroop(type, cell);
+        var escaped = new int[session.Phase.waves.Length];
+        session.EnemyEscaped += _ => escaped[session.WaveIndex]++;
+        while (!session.IsOver)
+            session.Advance(0.1f);
+        return escaped;
+    }
+
     /// <summary>Sums up many maps of each phase and draws the first ones.</summary>
     public static void ReportMaps(GameData data)
     {

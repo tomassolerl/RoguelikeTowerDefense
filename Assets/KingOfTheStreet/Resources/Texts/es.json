@@ -1124,6 +1124,126 @@
     {
       "key": "historia.continuar",
       "value": "Continuar..."
+    },
+    {
+      "key": "fase.tutorial",
+      "value": "Tutorial"
+    },
+    {
+      "key": "menu.tutorial",
+      "value": "Tutorial"
+    },
+    {
+      "key": "tutorial.saltar",
+      "value": "Saltar tutorial"
+    },
+    {
+      "key": "tutorial.continuar",
+      "value": "Continuar"
+    },
+    {
+      "key": "tutorial.lejos",
+      "value": "Desde ahí no alcanzo el camino. Arrástrame a una casilla más cercana."
+    },
+    {
+      "key": "tutorial.comida",
+      "value": "¡Hola! Este es nuestro comedero. Los ratones y los pájaros quieren llevarse la comida, y los gatos la defendemos."
+    },
+    {
+      "key": "tutorial.camino",
+      "value": "Los enemigos entran por la flecha y siguen siempre el camino, sin salirse, hasta la comida."
+    },
+    {
+      "key": "tutorial.escapadas",
+      "value": "Cada enemigo que llega a la comida suma aquí. Con {0}, se acaba la partida."
+    },
+    {
+      "key": "tutorial.colocar",
+      "value": "Colócame junto al camino: arrastra mi tarjeta desde la tienda hasta una casilla libre. Cada gato cuesta Felipesos."
+    },
+    {
+      "key": "tutorial.alcance",
+      "value": "El círculo es mi alcance. Ataco yo solo a los enemigos que pasan por dentro."
+    },
+    {
+      "key": "tutorial.obstaculos",
+      "value": "Los obstáculos me tapan la vista. El tramo del camino que no veo se pinta de rojo."
+    },
+    {
+      "key": "tutorial.empezar",
+      "value": "Pulsa este botón para empezar. También sirve para ir más rápido o parar la partida."
+    },
+    {
+      "key": "tutorial.mirar",
+      "value": "¡Allá voy! Con cada ataque gano experiencia, y cada ratón que debilito te da Felipesos."
+    },
+    {
+      "key": "tutorial.elegir",
+      "value": "¡Ya tengo experiencia para mejorar! Haz clic sobre mí."
+    },
+    {
+      "key": "tutorial.panel",
+      "value": "Este es mi panel. Pulsa «Mejoras»."
+    },
+    {
+      "key": "tutorial.arbol",
+      "value": "Este es mi árbol de mejoras. Las dos primeras son comunes. En la tercera eliges una rama, A, B o C, y las otras se cierran para ese gato."
+    },
+    {
+      "key": "tutorial.canjear",
+      "value": "Primero se canjea con experiencia, y es para siempre. Pulsa dos veces el botón de la mejora 1."
+    },
+    {
+      "key": "tutorial.comprar",
+      "value": "Ahora cómprala con Felipesos. Se compra para cada gato y en cada partida."
+    },
+    {
+      "key": "tutorial.volver",
+      "value": "¡Hecho! Ahora ataco más rápido. Vuelve al mapa."
+    },
+    {
+      "key": "tutorial.seguir",
+      "value": "La siguiente oleada empieza sola. Entre una y otra puedes colocar y mejorar gatos."
+    },
+    {
+      "key": "tutorial.rapido",
+      "value": "Este ratón lleva una cinta: corre más, pero tiene menos vida."
+    },
+    {
+      "key": "tutorial.otro",
+      "value": "Con los Felipesos que ganas puedes colocar más gatos. Dos gatos paran a más enemigos que uno."
+    },
+    {
+      "key": "tutorial.duro",
+      "value": "Este lleva una sartén: aguanta más golpes, pero va más lento."
+    },
+    {
+      "key": "tutorial.ultima",
+      "value": "¡Última oleada! Cuando no quede ningún ratón, habrás terminado."
+    },
+    {
+      "key": "tutorial.fin_titulo",
+      "value": "¡Ya sabes jugar!"
+    },
+    {
+      "key": "tutorial.fin_detalle",
+      "value": "Cada fase tiene 10 oleadas, y en la última viene un jefe: si llega a la comida, se acaba la partida. Mejora pronto a tus gatos: los enemigos de verdad aguantan más."
+    },
+    {
+      "key": "tropa.gato_basico_detalle",
+      "value": "Golpea de cerca, muy rápido, hasta a 3 enemigos juntos. No alcanza a los pájaros altos."
+    },
+    {
+      "key": "tropa.gato_lanza_piedras_detalle",
+      "value": "Ataca desde lejos a un solo enemigo. Alcanza a los pájaros altos."
+    },
+    {
+      "key": "tropa.gato_enfermo_detalle",
+      "value": "No hace daño: ralentiza a los enemigos y deja una mancha en el camino."
+    },
+    {
+      "key": "tropa.gato_flotador_detalle",
+      "value": "Solo se coloca en el agua. Golpea de cerca, fuerte y muy rápido."
     }
   ]
 }

@@ -29,6 +29,8 @@ namespace KingOfTheStreet.Core
         public string[] enemies;
         /// <summary>The scenes of the story that the player has already seen, by id. Since version 8.</summary>
         public string[] scenes;
+        /// <summary>Whether the player has finished or skipped the tutorial. Since version 9.</summary>
+        public bool tutorial;
     }
 
     /// <summary>How many times the player has entered a phase since they last found a cat there.</summary>
@@ -55,7 +57,7 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
@@ -107,8 +109,13 @@ namespace KingOfTheStreet.Core
                 foreach (EnemyData enemy in data.CommonEnemies())
                     if (progress.Statistics.WeakenedOf(enemy) > 0)
                         progress.MeetEnemy(enemy.id);
+            // Before version 9 there was no tutorial, and whoever has already played does not need it.
+            progress.HasSeenTutorial = file.version < 9 ? progress.HasPlayed : file.tutorial;
             return progress;
         }
+
+        /// <summary>Whether there is a trace of any run.</summary>
+        private bool HasPlayed => Wins > 0 || Record > 0 || Statistics.Runs > 0 || experience.Count > 0 || cats.Count > 0 || bosses.Count > 0 || enemies.Count > 0;
 
         // In version 1, reaching a tier unlocked it in every branch, and nothing was spent.
         private void KeepReachedTiers(TroopData[] types)
@@ -136,7 +143,7 @@ namespace KingOfTheStreet.Core
             {
                 version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record, cats = cats.ToArray(), entries = phases.ToArray(),
                 statistics = Statistics.ToFile(), bosses = bosses.ToArray(), enemies = enemies.ToArray(),
-                scenes = scenes.ToArray()
+                scenes = scenes.ToArray(), tutorial = HasSeenTutorial
             };
         }
 
@@ -187,6 +194,7 @@ namespace KingOfTheStreet.Core
             bosses.Clear();
             enemies.Clear();
             scenes.Clear();
+            HasSeenTutorial = false;
             Wins = 0;
             ResetRecord();
             Statistics = new Statistics();
@@ -208,6 +216,11 @@ namespace KingOfTheStreet.Core
         public void SeeScene(string id) => Meet(scenes, id);
 
         public bool HasSeenScene(string id) => scenes.Contains(id);
+
+        /// <summary>Whether the player has finished the tutorial or skipped it. Until then it comes before the first run, and what the cats earn in it stays.</summary>
+        public bool HasSeenTutorial { get; private set; }
+
+        public void SeeTutorial() => HasSeenTutorial = true;
 
         /// <summary>Whether the statistics show this kind of a common enemy: the player has weakened it.</summary>
         /// <param name="variant">Null for the plain one.</param>

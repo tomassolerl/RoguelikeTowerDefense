@@ -88,8 +88,14 @@ namespace KingOfTheStreet.Core
             PreparePhase(PhaseMapSeed());
         }
 
+        /// <summary>The run of the <see cref="Tutorial"/>. The cats earn experience, but the statistics do not count it, and winning it is not a win.</summary>
+        internal static GameSession ForTutorial(GameData data, Progress progress) => new GameSession(data.ForTutorial(), 1, progress) { IsTutorial = true };
+
         public int Seed { get; }
         public bool IsPractice { get; }
+        public bool IsTutorial { get; private set; }
+        /// <summary>Whether the statistics and the wins count it.</summary>
+        private bool Counts => !IsPractice && !IsTutorial;
         public Progress Progress { get; }
         /// <summary>Only for development: makes every upgrade available in this run, whatever the experience.</summary>
         public bool AllUnlocked { get; set; }
@@ -118,7 +124,7 @@ namespace KingOfTheStreet.Core
         /// <summary>Seconds left until the next wave.</summary>
         public float WaitTime { get; private set; }
         /// <summary>Whether a boss closes a wave of this phase. The index starts at zero.</summary>
-        public bool HasBoss(int wave) => IsEndless ? data.endless.HasBoss(wave) : wave == Phase.waves.Length - 1;
+        public bool HasBoss(int wave) => IsEndless ? data.endless.HasBoss(wave) : wave == Phase.waves.Length - 1 && Phase.bosses.Length > 0;
         public PhaseMap Map { get; private set; }
         /// <summary>The number that the map of this phase comes from. The same phase and number give the same map.</summary>
         public int MapSeed { get; private set; }
@@ -400,7 +406,7 @@ namespace KingOfTheStreet.Core
                 return null;
 
             Money -= type.cost;
-            if (!IsPractice)
+            if (Counts)
                 Progress.Statistics.AddPlaced(type);
             var troop = new Troop(type, cell);
             troops.Add(troop);
@@ -502,7 +508,7 @@ namespace KingOfTheStreet.Core
             if (!CanChange(troop) || StateOf(troop, upgrade) != UpgradeState.Available)
                 return false;
             Money -= upgrade.cost;
-            if (!IsPractice)
+            if (Counts)
                 Progress.Statistics.AddBought(troop.Type, upgrade);
             float circuit = troop.Data.circuit;
             troop.Add(upgrade);
@@ -779,7 +785,7 @@ namespace KingOfTheStreet.Core
 
         private void CountWave()
         {
-            if (IsPractice)
+            if (!Counts)
                 return;
             if (!isCounted)
                 Progress.Statistics.AddRun();
@@ -1566,7 +1572,7 @@ namespace KingOfTheStreet.Core
                 Money += data.Enemy(enemy.Data.eggEnemy).reward;
             if (enemy.Data.inside > 0)
                 LetOut(enemy);
-            if (!IsPractice)
+            if (Counts)
                 Progress.Statistics.AddWeakened(enemy);
             EnemyWeakened?.Invoke(enemy);
         }
@@ -1593,7 +1599,7 @@ namespace KingOfTheStreet.Core
 
         private void EndPhase()
         {
-            if (!IsPractice)
+            if (Counts)
                 Progress.Statistics.AddCleared(Phase);
             SetState(PhaseIndex < PhaseCount - 1 ? SessionState.PhaseCleared : SessionState.Won);
         }
@@ -1619,9 +1625,9 @@ namespace KingOfTheStreet.Core
         {
             State = state;
             // Before anyone hears about it, because the progress is saved then. Practice runs leave no trace.
-            if (!IsPractice && state == SessionState.Won)
+            if (Counts && state == SessionState.Won)
                 Progress.AddWin();
-            else if (!IsPractice && state == SessionState.Lost && IsEndless)
+            else if (Counts && state == SessionState.Lost && IsEndless)
                 IsNewRecord = Progress.LoseEndless(WaveIndex + 1);
             StateChanged?.Invoke(state);
         }
