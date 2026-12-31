@@ -35,6 +35,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private LocalizedText record;
         [SerializeField] private Dialog dialog;
         [SerializeField] private Dialog settings;
+        [Tooltip("Share of the display that the window takes when the game is not in full screen.")]
+        [SerializeField, Range(0.25f, 0.9f)] private float windowShare = 0.75f;
         [SerializeField] private NewCatNotice newCatNotice;
         [SerializeField] private EnemyNotice enemyNotice;
         [SerializeField] private CollectionScreen collection;
@@ -132,6 +134,9 @@ namespace KingOfTheStreet.Game
         {
             Keyboard keyboard = Keyboard.current;
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+            // On any screen, so it goes before what stops the rest.
+            if (keyboard != null && keyboard.f11Key.wasPressedThisFrame)
+                SetFullScreen(!Screen.fullScreen);
             if (storyScreen.IsOpen)
             {
                 // Nothing else happens in the frame in which it closes, so what closes it does nothing more.
@@ -725,14 +730,25 @@ namespace KingOfTheStreet.Game
         {
             settings.OpenPlain("menu.ajustes",
                 ("menu.idioma", NextLanguage),
-                (fullScreen ? "ajustes.pantalla_completa" : "ajustes.ventana", () =>
-                {
-                    // Unity changes it at the end of the frame.
-                    Screen.fullScreen = !fullScreen;
-                    ShowSettings(!fullScreen);
-                }),
+                (fullScreen ? "ajustes.pantalla_completa" : "ajustes.ventana", () => SetFullScreen(!fullScreen)),
                 ("menu.volver", settings.Close));
             settings.ShowVolumes();
+        }
+
+        private void SetFullScreen(bool fullScreen)
+        {
+            // The editor would change the size of its Game view.
+            if (!Application.isEditor)
+            {
+                // A window as big as the display would leave its title bar out of it.
+                DisplayInfo display = Screen.mainWindowDisplayInfo;
+                float share = fullScreen ? 1f : windowShare;
+                Screen.SetResolution(Mathf.RoundToInt(display.width * share), Mathf.RoundToInt(display.height * share),
+                    fullScreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+            }
+            // Unity changes it at the end of the frame, so the button cannot ask it yet.
+            if (settings.IsOpen)
+                ShowSettings(fullScreen);
         }
 
         private void OnStateChanged(SessionState state)

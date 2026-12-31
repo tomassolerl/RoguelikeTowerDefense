@@ -575,6 +575,7 @@ Pedidas por Tomás el 31/12/2026, tras probar el juego. Las cifras las propuso C
 | T / D / U | Tienda / vender tropa / mejoras de la tropa |
 | Espacio | Alternar rápido, lento y pausa |
 | Escape | Menú de pausa |
+| F11 | Alternar entre pantalla completa y ventana, en cualquier pantalla del juego. Pedido por Tomás el 31/12/2026. Provisional: la ventana ocupa tres cuartos del monitor |
 | Alt + D | Mostrar u ocultar los botones amarillos |
 
 ### Pantallas (§7, §8)
