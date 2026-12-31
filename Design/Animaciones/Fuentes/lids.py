@@ -23,10 +23,17 @@ def draw(cat, eyes, rx, ry, name):
         side = -1 if x < 128 else 1
         color = fur.getpixel((int(x + side * (rx + 5)), int(y - 4)))
         color = tuple(color[:3]) + (255,)
-        d.ellipse([(x - rx - 1) * S, (y - ry - 1) * S, (x + rx + 1) * S, (y + ry + 1) * S], fill=color)
+        d.ellipse([(x - rx - 1.5) * S, (y - ry - 1.5) * S, (x + rx + 1.5) * S, (y + ry + 1.5) * S], fill=color)
         w, h, t = rx * .68, ry * .42, max(3.5, rx * .27)
         d.arc([(x - w) * S, (y + 4 - h) * S, (x + w) * S, (y + 4 + h) * S], 12, 168, fill=INK, width=int(t * S))
     im = im.resize((256, 256), Image.LANCZOS)
+    # Lo transparente también lleva el color del pelo, para que el borde no se vea oscuro.
+    px, colors = im.load(), [tuple(fur.getpixel((int(x + (-1 if x < 128 else 1) * (rx + 5)), int(y - 4)))[:3]) for x, y in eyes]
+    for j in range(256):
+        for i in range(256):
+            if px[i, j][3] < 250:
+                near = min(range(len(eyes)), key=lambda k: abs(eyes[k][0] - i))
+                px[i, j] = colors[near] + (px[i, j][3],)
     im.save(os.path.join(SPRITES, name + '.png'))
 for cat, (eyes, rx, ry) in EYES.items():
     draw(cat, eyes, rx, ry, cat + '_lids')

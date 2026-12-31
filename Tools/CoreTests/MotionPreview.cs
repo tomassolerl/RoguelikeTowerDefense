@@ -10,6 +10,7 @@ internal static class MotionPreview
 {
     private const int Frames = 90;
     private const float FrameTime = 1f / 30f;
+    private const float Seed = 0.3f;
 
     public static void Write(string path)
     {
@@ -23,7 +24,9 @@ internal static class MotionPreview
             all[motion.id] = PosesOf(puppet, isCat ? "attack" : "walk", SpeedOf(data, motion));
             all[motion.id + ":" + (isCat ? "asleep" : "still")] = PosesOf(puppet, isCat ? "asleep" : "still", 0f);
         }
-        File.WriteAllText(path, JsonSerializer.Serialize(new { side = Puppet.Side, frames = Frames, poses = all }));
+        // The same moments for all, because they share the seed.
+        bool[] closed = Enumerable.Range(0, Frames).Select(i => Puppet.HasEyesClosed(new MotionState { Time = i * FrameTime, Seed = Seed })).ToArray();
+        File.WriteAllText(path, JsonSerializer.Serialize(new { side = Puppet.Side, frames = Frames, poses = all, closed }));
     }
 
     // Strides per second.
@@ -40,7 +43,7 @@ internal static class MotionPreview
         for (int i = 0; i < Frames; i++)
         {
             float time = i * FrameTime;
-            var state = new MotionState { Time = time, Seed = 0.3f };
+            var state = new MotionState { Time = time, Seed = Seed };
             if (what == "walk")
             {
                 state.Walking = 1f;

@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 31/12/2026:** la última versión terminada es la 0.8.1, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 31/12/2026:** la última versión terminada es la 0.8.1, que ya está en `main`. La 0.8.5, de animaciones, está en curso. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -741,6 +741,7 @@ Todo está en `Assets/KingOfTheStreet`:
 - `Game`: los componentes de la escena y de los prefabs.
 - `Resources/Data/balance.json`: tropas, enemigos, mapas, oleadas y economía.
 - `Resources/Data/scenery.json`: cómo se decora el mapa de cada fase. No cambia las reglas.
+- `Resources/Data/movement.json`: cómo se mueve el dibujo de cada gato y de cada enemigo. Tampoco cambia las reglas.
 - `Resources/Texts`: un archivo por idioma. El código pide cada texto con `Texts.Get("menu.jugar")`.
 - `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery` y los de la interfaz, en `Interface`. Sus originales en SVG están en `Design/Graficos/Fuentes`.
 - `Resources/Audio`: la música de cada fase, en tres capas, los ambientes y los efectos. Se generan con el código de `Design/Sonido`.
@@ -931,6 +932,24 @@ En `balance.json`, dentro de cada tropa:
 - `upgrades`: cada mejora tiene su `tier`, su `branch` (`a`, `b`, `c` o vacío en los tiers 1 y 2), su precio (`cost`) y los valores que cambia (`changes`). `textKey` es el código de su descripción, que recibe esos valores en orden. Su dibujo se asigna en el prefab del gato, en `Upgrades`, con el tier y la rama como `id` (`3a`).
 
 Una rama sin mejoras saldría en el juego como «Próximamente». Las habilidades activas están en `abilities`, y `run.sellShare` es la parte del gasto que devuelve una venta.
+
+## Ajustar el movimiento
+
+En `movement.json`, una entrada por dibujo. `id` es el nombre del sprite o su principio: `mouse` vale también para `mouse_fast`, y `bird_high` manda sobre `bird`. Las posiciones son píxeles del dibujo de 256 × 256, desde la esquina superior izquierda.
+
+- `stride`: casillas que recorre en dos pasos. Con menos, mueve las patas más deprisa.
+- `ground` y `legTop`: altura del suelo y de donde acaban las patas. Lo de arriba sube y baja.
+- `bounce`, `hop`, `rattle`, `hover` y `breath`: píxeles que bota al andar, salta, traquetea, flota y respira. `rock`: grados que se balancea.
+- `parts`: las partes que se mueven solas, cada una dentro de una elipse (`x`, `y`, `rx`, `ry`). `px` y `py` son el punto sobre el que gira, `turn`, los grados, y `dx` y `dy`, los píxeles que se desplaza. `kind` puede ser `leg`, `nod`, `sway`, `wing`, `eye`, `head`, `ear` o `arm`; `Motion.cs` explica cada uno.
+
+Lo demás se ajusta en el Inspector: el salto al debilitarse y el golpe, en el prefab `Enemy`; el ataque, el rebote y las zetas, en `Cat`; el candado, en `Shop card`.
+
+Para verlo sin abrir Unity, con Playwright y Chromium:
+
+```
+dotnet run -c Release --project Tools/CoreTests -- --motion /tmp/poses.json
+node Design/Animaciones/Fuentes/preview.js /tmp/poses.json /tmp/fotogramas 3 256 mouse wolf basic_cat:asleep=basic_cat+basic_cat_lids
+```
 
 ## Ajustar el sonido
 

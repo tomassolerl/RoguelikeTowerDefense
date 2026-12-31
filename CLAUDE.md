@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0 y la 0.8.1 están terminadas y en `main`. La siguiente es la 0.8.5, que no empieza hasta que lo diga Tomás. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0 y la 0.8.1 están terminadas y en `main`. La 0.8.5 está en curso: Tomás la empezó el 31/12/2026. Las escenas y el inicio esperan a su encargo. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -89,7 +89,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Gatos que se distraen (0.4.1, decidido por Tomás el 29 y el 30/12/2026)
 
 - De vez en cuando, al azar, un gato se distrae y deja de atacar hasta que el jugador lo arrastra a otra casilla libre donde quepa, la que sea. También se puede mover en mitad de una oleada. Los demás gatos no se pueden mover.
-- El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído, prevista para la 0.8.5. Decidido por Tomás el 30/12/2026.
+- El juego lo cuenta como un gato que se duerme. Decidido por Tomás el 30/12/2026. Desde la 0.8.5 cierra los ojos, agacha la cabeza y respira despacio, con el ovillo al lado y zetas que suben de una en una.
 - El primero de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola a la velocidad que tenía antes. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
 - Pasa en 1 a 6 oleadas por fase, y más en cada fase. A la vez pueden estar distraídos 1 gato en la Casa y la Calle, 2 en el Parque y 3 en el Campo. En el modo libre, cada vez más según el tiempo o la puntuación.
 - Provisional: Casa de 1 a 2 oleadas, Calle de 2 a 3, Parque de 3 a 5 y Campo de 4 a 6. Nunca en la primera oleada de la fase, y siempre cuando ha salido entre el 10 y el 70 % de los enemigos.
@@ -248,7 +248,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 
 - Cuando la tirada desbloquea un gato, un aviso lo anuncia. Se cierra haciendo clic en cualquier sitio.
 - Al cerrarlo, el candado de ese gato en la tienda se rompe y aparece su tarjeta. El gato queda en la tienda para siempre y se puede comprar ya en esa partida. En la Colección también aparece desbloqueado.
-- La animación del candado llegará en la 0.8.5. Hasta entonces se cambia por la tarjeta sin animación, y el código queda preparado para añadirla.
+- El candado tiembla, se parte en dos mitades que caen y aparece el gato (0.8.5). Provisional: si la tienda está cerrada, se abre para que se vea.
 - Provisional: sale al entrar en la zona, después de la animación de cambio de fase y antes de la primera oleada.
 - Provisional: la partida se pausa mientras está abierto y después sigue a la velocidad que tenía, como con el aviso del primer gato dormido.
 - Provisional: contiene el título «¡Nuevo gato!», el dibujo del gato, su nombre, una frase sobre lo que hace y, en pequeño, «Haz clic para continuar». Usa las piezas de interfaz que ya existen.
@@ -523,6 +523,20 @@ Llega en la 0.9.0. Es necesario: en una prueba con otra persona, iba perdida al 
 
 Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad variada y 20 con velocidad y vida variadas. Empieza en pausa hasta colocar la primera tropa, y se pausa para explicar las mejoras y cada tipo de modificador.
 
+### Animaciones (0.8.5, en curso)
+
+Hecho sin encargo de Tomás, a partir de la hoja de ruta: todo es propuesta de Claude y provisional. Las escenas entre fases y el inicio esperan a su encargo.
+
+- **Los dibujos no cambian.** Cada uno se dibuja sobre una malla de 16 × 16 cuadros que se dobla: patas, cola, cabeza, alas, orejas y brazo se mueven por separado. Sirve también para las variantes y las mejoras, sin dibujar fotogramas.
+- **Solo cambia cómo se ve:** ni las reglas, ni el equilibrio, ni las seeds. No se sube `run.generation`.
+- **Enemigos y jefes:** las patas siguen el camino que recorren, así que van más rápido o más lento con ellos y se paran si se paran. Los que vuelan aletean, los vehículos traquetean y el espantapájaros va a saltos.
+- **Al recibir un golpe** que les quita al menos un 3 % de la vida se encogen un momento; el niño, no, por su tono.
+- **Al debilitarse** dan un saltito, caen sentados con las estrellas y se desvanecen. El niño bosteza y se va, como antes.
+- **Gatos:** respiran, parpadean, mueven la cola y se lanzan hacia el enemigo más cercano al atacar. Rebotan al colocarlos, moverlos o mejorarlos, y se estiran al despertar. El Puntero Láser no parpadea, porque lleva gafas.
+- **En pausa** los enemigos se paran, pero todos siguen respirando.
+- **Técnica:** `Motion.cs`, en `Core`, calcula la malla sin usar Unity y tiene pruebas. `movement.json` dice, para cada dibujo, dónde está cada parte y cuánto se mueve. `PuppetView` lo dibuja: copia el sprite, el color y el orden de `body`, que queda oculto. Un gato o un enemigo nuevo necesita su entrada en `movement.json`, y una prueba lo avisa; un gato, además, sus ojos cerrados, en `lids`.
+- `Design/Animaciones/Fuentes` tiene lo que dibuja los ojos cerrados y las mitades del candado, y una vista previa sin Unity.
+
 ### Sonido (§2.8)
 
 Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/2026. El encargo es `Design/Sonido/PROMPT.md`. La 0.8.1 añade 55 sonidos, con el encargo `Design/Sonido/PROMPT-0.8.1.md`.
@@ -573,7 +587,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.7.5** | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.0** | Música y los 23 primeros efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.1** | 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.5** | En curso. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa, ya pedidos, están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
