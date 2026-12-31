@@ -41,11 +41,13 @@ namespace KingOfTheStreet.Game
         [SerializeField] private UpgradesScreen upgrades;
         [SerializeField] private StatisticsScreen statistics;
         [SerializeField] private StartScreens startScreens;
+        [SerializeField] private StoryScreen storyScreen;
 
         [Header("Sound")]
         [SerializeField] private GameSound sound;
 
         private GameData data;
+        private StoryData story;
         private GameSession session;
         private ProgressStore store;
         private Progress progress;
@@ -75,6 +77,7 @@ namespace KingOfTheStreet.Game
         private void Awake()
         {
             data = JsonUtility.FromJson<GameData>(Resources.Load<TextAsset>("Data/balance").text);
+            story = JsonUtility.FromJson<StoryData>(Resources.Load<TextAsset>("Data/story").text);
             store = new ProgressStore();
             progress = store.Load(data);
 
@@ -100,6 +103,7 @@ namespace KingOfTheStreet.Game
             collection.Close();
             statistics.Close();
             newCatNotice.Hide();
+            storyScreen.Init(story);
             ShowMenu();
             StartCoroutine(startScreens.Play());
         }
@@ -118,6 +122,12 @@ namespace KingOfTheStreet.Game
         {
             Keyboard keyboard = Keyboard.current;
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+            if (storyScreen.IsOpen)
+            {
+                // Nothing else happens in the frame in which it closes, so what closes it does nothing more.
+                storyScreen.Refresh(escape || keyboard != null && keyboard.spaceKey.wasPressedThisFrame, sound.HoldsStory, sound.IsSilent);
+                return;
+            }
             if (Debug.isDebugBuild && keyboard != null && keyboard.cKey.wasPressedThisFrame && !dialog.IsWriting)
                 ToggleDevButtons();
             if (escape && newCatNotice.IsOpen)
@@ -183,7 +193,8 @@ namespace KingOfTheStreet.Game
         }
 
         // Once the frame has done everything else, whatever screen is open.
-        private void LateUpdate() => sound.Refresh(session, session != null && (IsPaused || speed == StoppedSpeed));
+        private void LateUpdate() =>
+            sound.Refresh(session, session != null && (IsPaused || speed == StoppedSpeed), storyScreen.IsOpen);
 
         /// <summary>Only for development: hides the yellow buttons of every screen, or shows them again.</summary>
         private void ToggleDevButtons()
@@ -496,7 +507,31 @@ namespace KingOfTheStreet.Game
 
         public void StartRun() => StartRun(RunSeed.New(), false);
 
-        private void StartRun(int seed, bool isPractice)
+        private void StartRun(int seed, bool isPractice) =>
+            Tell(story.SceneAt(StoryScene.Run), () => BeginRun(seed, isPractice));
+
+        /// <summary>Shows a scene of the story, and then does what comes after it. What was there stays under it, and in sight while its end is heard.</summary>
+        /// <param name="scene">Null for none.</param>
+        private void Tell(StoryScene scene, Action next)
+        {
+            if (storyScreen.IsOpen)
+                return;
+            if (scene == null)
+            {
+                next();
+                return;
+            }
+            StopActions();
+            dialog.Close();
+            storyScreen.Open(scene, progress.HasSeenScene(scene.id), () =>
+            {
+                progress.SeeScene(scene.id);
+                store.Save(progress);
+                next();
+            });
+        }
+
+        private void BeginRun(int seed, bool isPractice)
         {
             dialog.Close();
             session = new GameSession(data, seed, progress, isPractice);
@@ -537,7 +572,9 @@ namespace KingOfTheStreet.Game
                 dialog.SetDetail(check == SeedCheck.OtherGeneration ? "seed.otra_version" : "seed.no_valida", data.run.generation);
         }
 
-        private void ShowMenu()
+        private void ShowMenu() => Tell(story.BeforeMenu(session), OpenMenu);
+
+        private void OpenMenu()
         {
             dialog.Close();
             board.Clear();
@@ -615,7 +652,9 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>It starts stopped, so that the player places the cats without hurry.</summary>
-        private void StartEndless()
+        private void StartEndless() => Tell(story.BeforeEndless(session), BeginEndless);
+
+        private void BeginEndless()
         {
             dialog.Close();
             session.StartEndless();
@@ -635,7 +674,9 @@ namespace KingOfTheStreet.Game
             dialog.ShowSeed(SeedText);
         }
 
-        private void StartNextPhase()
+        private void StartNextPhase() => Tell(story.BeforeNextPhase(session), BeginNextPhase);
+
+        private void BeginNextPhase()
         {
             dialog.Close();
             session.StartNextPhase();

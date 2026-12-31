@@ -1,0 +1,385 @@
+{
+  "continueAt": 5,
+  "closeAt": 15,
+  "panelGap": 1.8,
+  "panelTime": 0.45,
+  "scenes": [
+    {
+      "id": "postcard",
+      "moment": "run",
+      "sounds": [
+        { "at": 0, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1 },
+        { "at": 0.5, "sound": "Story/scene_thought", "volume": 0.6, "pitch": 1 },
+        { "at": 1.8, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1.06 },
+        { "at": 2, "sound": "Story/scene_shine", "volume": 0.7, "pitch": 1 },
+        { "at": 3.6, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1.12 },
+        { "at": 3.75, "sound": "Story/scene_surprise", "volume": 0.8, "pitch": 1 },
+        { "at": 4.2, "sound": "Story/scene_squeaks", "volume": 0.7, "pitch": 1 },
+        { "at": 5.9, "sound": "Story/scene_squeaks", "volume": 0.5, "pitch": 1.08 },
+        { "at": 8.7, "sound": "Story/scene_squeaks", "volume": 0.35, "pitch": 0.95 },
+        { "at": 11.8, "sound": "Story/scene_squeaks", "volume": 0.3, "pitch": 1.05 }
+      ]
+    },
+    {
+      "id": "escape",
+      "moment": "phase",
+      "phase": "street",
+      "sounds": [
+        { "at": 0, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1 },
+        { "at": 0.2, "sound": "Story/scene_door_creak", "volume": 0.8, "pitch": 1 },
+        { "at": 1.8, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1.06 },
+        { "at": 1.95, "sound": "Story/scene_tiptoe", "volume": 0.8, "pitch": 1 },
+        { "at": 2.2, "sound": "Story/scene_bowl_drag", "volume": 0.7, "pitch": 1 },
+        { "at": 3.6, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1.12 },
+        { "at": 3.95, "sound": "Story/scene_car_pass", "volume": 0.9, "pitch": 1 },
+        { "at": 4.5, "sound": "Story/scene_car_horn", "volume": 0.6, "pitch": 1 },
+        { "at": 4.95, "sound": "Story/scene_surprise", "volume": 0.6, "pitch": 1.1 },
+        { "at": 5.25, "sound": "Story/scene_car_pass", "volume": 0.7, "pitch": 1.1 },
+        { "at": 8.48, "sound": "Story/scene_car_pass", "volume": 0.6, "pitch": 1 },
+        { "at": 9.75, "sound": "Story/scene_car_pass", "volume": 0.5, "pitch": 1.1 },
+        { "at": 12.98, "sound": "Story/scene_car_pass", "volume": 0.5, "pitch": 1 }
+      ]
+    },
+    {
+      "id": "green_place",
+      "moment": "phase",
+      "phase": "park",
+      "sounds": [
+        { "at": 0, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1 },
+        { "at": 0, "sound": "Story/scene_rain", "volume": 0.9, "pitch": 1 },
+        { "at": 0.5, "sound": "Story/scene_tiptoe", "volume": 0.35, "pitch": 0.85 },
+        { "at": 1.8, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1.06 },
+        { "at": 2, "sound": "Story/scene_birds", "volume": 0.8, "pitch": 1 },
+        { "at": 2.3, "sound": "Effects/meow", "volume": 0.5, "pitch": 1 },
+        { "at": 3.6, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1.12 },
+        { "at": 3.65, "sound": "Story/scene_splash", "volume": 0.9, "pitch": 1 },
+        { "at": 4.4, "sound": "Story/scene_splash_small", "volume": 0.6, "pitch": 1 },
+        { "at": 5, "sound": "Story/scene_birds", "volume": 0.45, "pitch": 1.08 },
+        { "at": 5.5, "sound": "Story/scene_splash_small", "volume": 0.6, "pitch": 1.1 },
+        { "at": 6.6, "sound": "Story/scene_splash_small", "volume": 0.5, "pitch": 0.95 },
+        { "at": 8.4, "sound": "Story/scene_birds", "volume": 0.4, "pitch": 1 },
+        { "at": 8.8, "sound": "Story/scene_splash_small", "volume": 0.45, "pitch": 1.05 },
+        { "at": 11, "sound": "Story/scene_splash_small", "volume": 0.4, "pitch": 1 },
+        { "at": 12, "sound": "Story/scene_birds", "volume": 0.35, "pitch": 1.06 }
+      ]
+    },
+    {
+      "id": "last_stretch",
+      "moment": "phase",
+      "phase": "countryside",
+      "sounds": [
+        { "at": 0, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1 },
+        { "at": 0, "sound": "Story/scene_wind", "volume": 0.7, "pitch": 1 },
+        { "at": 0.2, "sound": "Story/scene_tiptoe", "volume": 0.6, "pitch": 0.92 },
+        { "at": 1.8, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1.06 },
+        { "at": 2, "sound": "Story/scene_paper", "volume": 0.8, "pitch": 1 },
+        { "at": 2.6, "sound": "Story/scene_shine", "volume": 0.6, "pitch": 0.84 },
+        { "at": 3.2, "sound": "Story/scene_wind", "volume": 0.6, "pitch": 1.1 },
+        { "at": 4.6, "sound": "Effects/meow", "volume": 0.5, "pitch": 1.05 },
+        { "at": 6.4, "sound": "Story/scene_wind", "volume": 0.55, "pitch": 0.95 },
+        { "at": 9.4, "sound": "Story/scene_wind", "volume": 0.5, "pitch": 1.05 },
+        { "at": 12, "sound": "Story/scene_wind", "volume": 0.45, "pitch": 1 }
+      ]
+    },
+    {
+      "id": "arrival",
+      "moment": "endless",
+      "sounds": [
+        { "at": 0, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1 },
+        { "at": 0, "sound": "Story/scene_crickets", "volume": 0.8, "pitch": 1 },
+        { "at": 0.25, "sound": "Story/scene_munch", "volume": 0.9, "pitch": 1 },
+        { "at": 1.8, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1.06 },
+        { "at": 1.95, "sound": "Story/scene_surprise", "volume": 0.7, "pitch": 0.85 },
+        { "at": 3.6, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 0.9 },
+        { "at": 3.8, "sound": "Story/scene_eyes", "volume": 0.9, "pitch": 1 },
+        { "at": 4.9, "sound": "Story/scene_squeaks", "volume": 0.45, "pitch": 0.85 },
+        { "at": 5, "sound": "Story/scene_crickets", "volume": 0.6, "pitch": 1 },
+        { "at": 6, "sound": "Story/scene_eyes", "volume": 0.7, "pitch": 1.08 },
+        { "at": 9.6, "sound": "Story/scene_eyes", "volume": 0.45, "pitch": 0.95 },
+        { "at": 9.9, "sound": "Story/scene_crickets", "volume": 0.6, "pitch": 1 }
+      ]
+    },
+    {
+      "id": "paw_print",
+      "moment": "menu",
+      "sounds": [
+        { "at": 0, "sound": "Story/scene_panel", "volume": 0.5, "pitch": 1 },
+        { "at": 0.35, "sound": "Story/scene_mail_slot", "volume": 0.8, "pitch": 1 },
+        { "at": 1.75, "sound": "Story/scene_paper", "volume": 0.7, "pitch": 1 },
+        { "at": 1.85, "sound": "Story/scene_panel", "volume": 0.4, "pitch": 1.06 },
+        { "at": 2.3, "sound": "Story/scene_shine", "volume": 0.7, "pitch": 1.12 },
+        { "at": 3.6, "sound": "Story/scene_purr", "volume": 0.9, "pitch": 1 },
+        { "at": 6.2, "sound": "Story/scene_purr", "volume": 0.75, "pitch": 1 },
+        { "at": 8.8, "sound": "Story/scene_purr", "volume": 0.65, "pitch": 0.98 },
+        { "at": 11.4, "sound": "Story/scene_purr", "volume": 0.55, "pitch": 1 }
+      ]
+    }
+  ],
+  "motions": [
+    {
+      "id": "camera",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1.09, "scaleY": 1.09, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "drift",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": -16, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 20, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "sway",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": -2.2, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 2.2, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "breath",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1.02, "scaleY": 1.04, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "float",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": -16, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "zoom",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 0.96, "scaleY": 0.96, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1.07, "scaleY": 1.07, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "tremble",
+      "alternate": true,
+      "ease": [0, 0, 1, 1],
+      "keys": [
+        { "at": 0, "x": -3, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 3, "y": -2, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "pulse",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 0.88, "scaleY": 0.88, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1.12, "scaleY": 1.12, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "sniff",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 5, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": -9, "y": 0, "turn": 2, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "peek",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": -26, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 6, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "door",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1.05, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 0.62, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "twinkle",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 0.25 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "flicker",
+      "alternate": true,
+      "hold": true,
+      "ease": [0, 0, 1, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 0.7, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 0.35 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "advance",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": -32, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 32, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "hop",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": -13, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "drive",
+      "ease": [0, 0, 1, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": -2900, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "rain",
+      "ease": [0, 0, 1, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": -80, "y": 304, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "spin",
+      "ease": [0, 0, 1, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 360, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "on_the_waves",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": -10, "turn": -5, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 12, "turn": 5, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "splash",
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 0.6, "scaleY": 0.6, "alpha": 1 },
+        { "at": 1, "x": 0, "y": -17.5, "turn": 0, "scaleX": 1.25, "scaleY": 1.25, "alpha": 0 }
+      ]
+    },
+    {
+      "id": "climb",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": -22, "y": 13, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 22, "y": -13, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "glow",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 0.55 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "munch",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1.04, "scaleY": 0.94, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "approach",
+      "alternate": true,
+      "ease": [0, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1.22, "scaleY": 1.22, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "blink_far",
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 0.9, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 0.93, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 0 },
+        { "at": 0.97, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 0 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "drop",
+      "once": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": -110, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 0.3, "x": 0, "y": -20, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 0.45, "x": 0, "y": -20, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 0.7, "x": 0, "y": 265, "turn": -7, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 265, "turn": -7, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "blink_eyes",
+      "hold": true,
+      "ease": [0, 0, 1, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 0 },
+        { "at": 0.95, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 0 }
+      ]
+    },
+    {
+      "id": "nudge",
+      "alternate": true,
+      "ease": [0.42, 0, 0.58, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 },
+        { "at": 1, "x": 7, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    },
+    {
+      "id": "panel",
+      "once": true,
+      "ease": [0.2, 1.5, 0.5, 1],
+      "keys": [
+        { "at": 0, "x": 0, "y": 24, "turn": 0, "scaleX": 0.94, "scaleY": 0.94, "alpha": 0 },
+        { "at": 1, "x": 0, "y": 0, "turn": 0, "scaleX": 1, "scaleY": 1, "alpha": 1 }
+      ]
+    }
+  ]
+}

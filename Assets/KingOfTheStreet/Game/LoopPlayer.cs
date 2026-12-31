@@ -41,6 +41,8 @@ namespace KingOfTheStreet.Game
         [Tooltip("Seconds that each one takes to come in or to go away.")]
         [SerializeField, Min(0.01f)] private float fade = 0.3f;
 
+        public bool IsSilent => !Array.Exists(loops, l => l.source != null && l.source.isPlaying);
+
         /// <summary>Call it every frame, after the music. It looks at the run, and not at events, so that no way of leaving it keeps one going.</summary>
         /// <param name="session">Null in the main menu.</param>
         public void Refresh(GameSession session, bool isPaused)

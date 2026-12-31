@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -77,6 +78,19 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--story"))
+        {
+            // Lines with a motion, its seconds and a moment. Design/Cinematicas/Fuentes/preview.js asks for them.
+            StoryData story = LoadStory();
+            foreach (string line in File.ReadLines(args.SkipWhile(a => a != "--story").Skip(1).First()))
+            {
+                string[] parts = line.Split(' ');
+                StoryPose pose = story.Motion(parts[0]).At(float.Parse(parts[2], CultureInfo.InvariantCulture), float.Parse(parts[1], CultureInfo.InvariantCulture));
+                Console.WriteLine(FormattableString.Invariant($"{pose.x} {pose.y} {pose.turn} {pose.scaleX} {pose.scaleY} {pose.alpha}"));
+            }
+            return 0;
+        }
+
         int failed = 0;
         MethodInfo[] tests = typeof(Tests).GetMethods(BindingFlags.Static | BindingFlags.Public)
             .Where(m => m.Name.Contains(args.SkipWhile(a => a != "--only").Skip(1).FirstOrDefault() ?? "")).ToArray();
@@ -114,6 +128,18 @@ internal static class Program
 
     /// <summary>How the drawings bend, also as the game ships it.</summary>
     public static Movements LoadMovements() => Load<Movements>("Resources/Data/movement.json");
+
+    /// <summary>The scenes of the story, also as the game ships them.</summary>
+    public static StoryData LoadStory() => Load<StoryData>("Resources/Data/story.json");
+
+    /// <summary>The prefab of one of them.</summary>
+    public static string ReadStoryPage(string id) => File.ReadAllText(Path.Combine(Assets, "Resources", "Story", id + ".prefab"));
+
+    public static string ReadCode(string name) => File.ReadAllText(Path.Combine(Assets, "Game", name + ".cs"));
+
+    public static IEnumerable<string> SpriteGuids() =>
+        Directory.GetFiles(Path.Combine(Assets, "Resources", "Sprites"), "*.png.meta", SearchOption.AllDirectories)
+            .Select(file => Regex.Match(File.ReadAllText(file), @"guid: (\w+)").Groups[1].Value);
 
     public static T Load<T>(string path) => JsonSerializer.Deserialize<T>(
         File.ReadAllText(Path.Combine(Assets, path)), new JsonSerializerOptions { IncludeFields = true });

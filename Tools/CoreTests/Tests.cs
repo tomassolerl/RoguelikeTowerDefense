@@ -5376,4 +5376,267 @@ internal static class Tests
         };
         RunUntil(session, () => touched.Count > 20);
     }
+
+    // --- The story -------------------------------------------------------------------------------------------------
+
+    private static string IdOf(StoryScene scene) => scene?.id ?? "none";
+
+    /// <summary>What shows if the player goes on or leaves from here.</summary>
+    private static string ScenesFrom(StoryData story, GameSession session) =>
+        $"{IdOf(story.BeforeNextPhase(session))} {IdOf(story.BeforeEndless(session))} {IdOf(story.BeforeMenu(session))}";
+
+    public static void EachSceneShowsAtItsMoment()
+    {
+        StoryData story = Program.LoadStory();
+        Equal("postcard", IdOf(story.SceneAt(StoryScene.Run)), "a new run");
+        Equal("none", IdOf(story.BeforeMenu(null)), "opening the game");
+        foreach (bool isPractice in new[] { false, true })
+        {
+            var session = new GameSession(Program.LoadGame(), 1, new Progress(), isPractice);
+            foreach (string scene in new[] { "escape", "green_place", "last_stretch" })
+            {
+                Equal("none none none", ScenesFrom(story, session), "leaving from the pause, before " + scene);
+                session.SkipPhase();
+                Equal(scene + " none none", ScenesFrom(story, session), "after the boss");
+                session.StartNextPhase();
+            }
+            Equal("none none none", ScenesFrom(story, session), "leaving from the pause, in the last phase");
+            session.SkipPhase();
+            Equal("none arrival paw_print", ScenesFrom(story, session), "after winning");
+            session.StartEndless();
+            Equal("none none none", ScenesFrom(story, session), "leaving the endless mode");
+        }
+    }
+
+    public static void LosingShowsNoScene()
+    {
+        StoryData story = Program.LoadStory();
+        var phases = new GameSession(Small(enemies: 5, maxEscaped: 1), 1);
+        RunUntil(phases, () => phases.IsOver);
+        Equal("Lost none none none", phases.State + " " + ScenesFrom(story, phases), "in a phase");
+
+        GameData data = Program.LoadGame();
+        var endless = new GameSession(data, 1);
+        for (int i = 1; i < data.phases.Length; i++)
+        {
+            endless.SkipPhase();
+            endless.StartNextPhase();
+        }
+        endless.SkipPhase();
+        endless.StartEndless();
+        RunUntil(endless, () => endless.IsOver);
+        Equal("Lost none none none", endless.State + " " + ScenesFrom(story, endless), "in the endless mode");
+    }
+
+    public static void TheStoryDoesNotChangeTheRun()
+    {
+        StoryData story = Program.LoadStory();
+        string Run(bool tells)
+        {
+            var progress = new Progress();
+            var session = new GameSession(Program.LoadGame(), 7, progress);
+            string maps = "";
+            for (int i = 0; i < 3; i++)
+            {
+                maps += session.MapSeed + " ";
+                session.SkipPhase();
+                if (tells)
+                {
+                    StoryScene scene = story.BeforeNextPhase(session);
+                    var show = new StoryShow(story, scene, false);
+                    while (!show.IsOver)
+                        show.Advance(0.1f);
+                    progress.SeeScene(scene.id);
+                }
+                session.StartNextPhase();
+            }
+            return maps + session.MapSeed;
+        }
+        Equal(Run(false), Run(true), "maps");
+    }
+
+    public static void ASceneOffersToGoOnAndThenClosesByItself()
+    {
+        StoryData story = Program.LoadStory();
+        Equal("5 15", $"{story.continueAt} {story.closeAt}", "seconds");
+        foreach (StoryScene scene in story.scenes)
+            foreach (bool seen in new[] { false, true })
+            {
+                var show = new StoryShow(story, scene, seen);
+                show.Advance(4.99f);
+                True(!show.OffersToContinue, "too soon in " + scene.id);
+                show.Advance(0.02f);
+                True(show.OffersToContinue && !show.IsOver, "it does not offer it in " + scene.id);
+                show.Advance(9.98f);
+                True(!show.IsOver, "it closes too soon in " + scene.id);
+                show.Advance(0.02f);
+                True(show.IsOver, "it does not close in " + scene.id);
+                Equal(0, show.Advance(1f).Count, "sounds after closing");
+            }
+    }
+
+    // A click, the space bar and Escape all come to the same call.
+    public static void OnlyASeenSceneCanBeSkippedAtOnce()
+    {
+        StoryData story = Program.LoadStory();
+        foreach (StoryScene scene in story.scenes)
+        {
+            var first = new StoryShow(story, scene, false);
+            True(!first.TryClose(), "at the start of " + scene.id);
+            first.Advance(4.99f);
+            True(!first.TryClose() && !first.IsOver, "before the text of " + scene.id);
+            first.Advance(0.01f);
+            True(first.TryClose() && first.IsOver, "with the text of " + scene.id);
+            True(!first.TryClose(), "twice");
+
+            var later = new StoryShow(story, scene, true);
+            True(later.TryClose() && later.IsOver, "the second time, in " + scene.id);
+        }
+    }
+
+    // The code that reads them needs Unity, so this only looks at it.
+    public static void AClickTheSpaceBarAndEscapeCloseAScene()
+    {
+        string root = Program.ReadCode("GameRoot"), screen = Program.ReadCode("StoryScreen");
+        string branch = root.Substring(root.IndexOf("if (storyScreen.IsOpen)"), 500);
+        True(branch.Contains("storyScreen.Refresh(escape ||") && branch.Contains("spaceKey.wasPressedThisFrame") && branch.Contains("return;"), "keys");
+        True(screen.Contains("OnPointerClick(PointerEventData eventData) => clicked = true") && screen.Contains("keyPressed || clicked"), "click");
+    }
+
+    public static void EachSceneIsSavedOnItsOwn()
+    {
+        StoryData story = Program.LoadStory();
+        GameData data = Program.LoadGame();
+        var progress = new Progress();
+        progress.SeeScene("escape");
+        progress.SeeScene("escape");
+        progress.SeeScene("paw_print");
+        Progress read = Progress.FromFile(progress.ToFile(), data);
+        Equal("escape paw_print", string.Join(" ", story.scenes.Select(s => s.id).Where(read.HasSeenScene)), "seen");
+        Equal(2, read.ToFile().scenes.Length, "saved once each");
+        read.ResetAll();
+        True(!story.scenes.Any(s => read.HasSeenScene(s.id)), "after the reset for development");
+    }
+
+    public static void ProgressOfVersion7KeepsEverythingAndHasSeenNoScene()
+    {
+        GameData data = Program.LoadGame();
+        var older = new ProgressFile
+        {
+            version = 7, wins = 2, record = 9, cats = new[] { "bowling_cat" }, bosses = new[] { "mop" }, enemies = new[] { "duck" },
+            entries = new[] { new PhaseEntries { phase = "park", count = 12 } },
+            troops = new[] { new TroopProgress { id = "basic_cat", experience = 9, upgrades = new[] { "1", "2" } } },
+            statistics = new StatisticsFile { runs = 4, weakened = new[] { new Tally { id = "mouse", count = 5 } } }
+        };
+        Progress read = Progress.FromFile(older, data);
+        ProgressFile file = read.ToFile();
+        Equal(8, file.version, "version");
+        Equal("2 9 bowling_cat mop duck park 12", $"{file.wins} {file.record} {file.cats.Single()} {file.bosses.Single()} {file.enemies.Single()} {file.entries.Single().phase} {file.entries.Single().count}", "what it had");
+        Equal("basic_cat 9 1,2", $"{file.troops.Single().id} {file.troops.Single().experience} {string.Join(",", file.troops.Single().upgrades)}", "troops");
+        Equal("4 5", $"{read.Statistics.Runs} {read.Statistics.WeakenedOf(data.Enemy("mouse"))}", "statistics");
+        True(!Program.LoadStory().scenes.Any(s => read.HasSeenScene(s.id)), "it has seen a scene");
+    }
+
+    public static void TheSoundsKeepUpWithThePictureHoweverLongTheFrames()
+    {
+        StoryData story = Program.LoadStory();
+        foreach (StoryScene scene in story.scenes)
+            foreach (float frame in new[] { 1f / 144f, 1f / 60f, 1f / 10f, 1f / 3f, 1.1f })
+            {
+                var show = new StoryShow(story, scene, false);
+                var heard = new List<StorySound>(show.Advance(0f));
+                True(heard.All(s => s.at == 0f) && heard.Count > 0, "at the start of " + scene.id);
+                while (!show.IsOver)
+                    foreach (StorySound sound in show.Advance(frame))
+                    {
+                        // It sounds in the first frame that shows its moment, and says how late it is.
+                        float late = show.Time - sound.at;
+                        True(late >= 0f && late < frame + 0.001f, $"{scene.id}: {sound.sound} {late} late with frames of {frame}");
+                        heard.Add(sound);
+                    }
+                Equal(string.Join(" ", scene.sounds.Select(s => s.at)), string.Join(" ", heard.Select(s => s.at)), $"{scene.id} with frames of {frame}");
+            }
+    }
+
+    public static void EachPanelComesInWithItsSound()
+    {
+        StoryData story = Program.LoadStory();
+        StoryMotionData entrance = story.Motion("panel");
+        Equal(1.8f, story.panelGap, "seconds between panels");
+        foreach (StoryScene scene in story.scenes)
+        {
+            var show = new StoryShow(story, scene, false);
+            int panels = Regex.Matches(Program.ReadStoryPage(scene.id).Split("\n  panels:\n")[1].Split("\n---")[0], "fileID").Count;
+            float[] sounds = scene.sounds.Where(s => s.sound.EndsWith("_panel")).Select(s => s.at).ToArray();
+            Equal(panels, sounds.Length, "panels of " + scene.id);
+            for (int i = 0; i < panels; i++)
+            {
+                float start = show.StartOfPanel(i);
+                True(Math.Abs(start - sounds[i]) < 0.06f, $"panel {i} of {scene.id}");
+                Equal(0f, entrance.At(-0.01f, story.panelTime).alpha, "before");
+                Equal(1f, entrance.At(story.closeAt - start, story.panelTime).alpha, "after");
+            }
+        }
+    }
+
+    public static void TheMotionsOfTheStoryRepeatButThePostcardFallsOnce()
+    {
+        StoryData story = Program.LoadStory();
+        Equal("drop panel", string.Join(" ", story.motions.Where(m => m.once).Select(m => m.id).OrderBy(i => i)), "only once");
+        StoryMotionData drop = story.Motion("drop"), hop = story.Motion("hop"), drive = story.Motion("drive"), flicker = story.Motion("flicker");
+        foreach (float time in new[] { 4f, 9f, 15f })
+            Equal(265f, drop.At(time, 4f).y, "the postcard after " + time);
+        Equal("0 -13 0", $"{hop.At(0f, 0.5f).y} {hop.At(0.5f, 0.5f).y} {hop.At(1f, 0.5f).y}", "back and forth");
+        True(Math.Abs(hop.At(0.25f, 0.5f).y + 6.5f) < 0.01f, "half way");
+        True(drive.At(4.4f, 4.5f).x < -2800f && drive.At(4.6f, 4.5f).x > -100f, "it starts again");
+        Equal("1 0.35", FormattableString.Invariant($"{flicker.At(0.6f, 1f).alpha} {flicker.At(0.8f, 1f).alpha}"), "it jumps");
+        foreach (StoryMotionData motion in story.motions)
+        {
+            Equal(4, motion.ease.Length, "ease of " + motion.id);
+            True(motion.keys.Length > 1 && motion.keys[0].at == 0f && motion.keys.Last().at == 1f, "keys of " + motion.id);
+            True(motion.keys.Zip(motion.keys.Skip(1), (a, b) => a.at < b.at).All(o => o), "order of the keys of " + motion.id);
+        }
+    }
+
+    public static void TheStoryHasEverythingItNeeds()
+    {
+        StoryData story = Program.LoadStory();
+        GameData data = Program.LoadGame();
+        string sprites = string.Join("\n", Program.SpriteGuids());
+        Equal(string.Join(" ", data.phases.Skip(1).Select(p => p.id)), string.Join(" ", story.scenes.Where(s => s.moment == StoryScene.Phase).Select(s => s.phase)), "phases");
+        Equal(story.scenes.Length, story.scenes.Select(s => s.id).Distinct().Count(), "ids");
+        foreach (StoryScene scene in story.scenes)
+        {
+            True(scene.sounds.Zip(scene.sounds.Skip(1), (a, b) => a.at <= b.at).All(o => o), "order of the sounds of " + scene.id);
+            foreach (StorySound sound in scene.sounds)
+            {
+                True(Program.GuidOfAudio(sound.sound) != "", "no sound " + sound.sound);
+                True(sound.at < story.closeAt && sound.volume > 0f && sound.volume <= 1f && sound.pitch > 0f, "sound of " + scene.id + " at " + sound.at);
+            }
+            string page = Program.ReadStoryPage(scene.id);
+            foreach (Match motion in Regex.Matches(page, @"\n  motion: (\w+)\n  duration: ([\d.]+)"))
+                True(story.Motion(motion.Groups[1].Value) != null && motion.Groups[2].Value != "0", scene.id + " has a wrong motion: " + motion.Groups[1].Value);
+            foreach (Match sprite in Regex.Matches(page, @"m_Sprite: \{fileID: 21300000, guid: (\w+)"))
+                True(sprites.Contains(sprite.Groups[1].Value), scene.id + " lacks a drawing");
+            foreach (string id in Regex.Matches(page, @"\{fileID: (\d{4,})\}").Select(m => m.Groups[1].Value).Distinct())
+                True(page.Contains("&" + id + "\n"), scene.id + " has a broken link: " + id);
+        }
+        Equal("", string.Join(" ", Program.UnusedSprites("Story")), "drawings that nothing uses");
+        True(Program.SceneAndPrefabs().Contains("  code: historia.continuar\n"), "the text to go on");
+    }
+
+    public static void OnlyTheEndOfTheBossThePhaseAndTheRunAreHeardWholeBeforeAScene()
+    {
+        Equal("PhaseCleared BossWeakened Victory", string.Join(" ", Enum.GetValues(typeof(Effect)).Cast<Effect>().Where(SoundRules.EndsBeforeStory)), "effects");
+        var queue = new SoundQueue(1.2f, 1.5f);
+        var session = new GameSession(Small(), 1);
+        queue.Refresh(session, 1);
+        queue.BossWeakened(10);
+        queue.Change(SessionState.Fighting, SessionState.PhaseCleared, false, 10);
+        queue.Add(Effect.Meow, 10.5);
+        queue.Hush();
+        True(!queue.IsEmpty, "it still has to sound");
+        Equal("PhaseCleared", string.Join(" ", queue.Refresh(session, 11.3)), "what sounds");
+        True(queue.IsEmpty, "nothing else");
+    }
 }
