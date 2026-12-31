@@ -496,6 +496,10 @@
       "value": "分支已关闭"
     },
     {
+      "key": "mejora.ocupada",
+      "value": "已被另一只猫使用"
+    },
+    {
       "key": "mejora.desbloqueada",
       "value": "已解锁"
     },
@@ -818,6 +822,10 @@
     {
       "key": "mejora.moja",
       "value": "淋湿{1}秒：敌人受到所有猫的伤害增加{0:0%}"
+    },
+    {
+      "key": "mejora.moja_dano",
+      "value": "淋湿{1}秒，受到所有猫的伤害增加{0:0%}，并造成{2}点伤害"
     },
     {
       "key": "habilidad.torbellino",

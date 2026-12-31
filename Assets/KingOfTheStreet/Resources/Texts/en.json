@@ -494,6 +494,10 @@
       "value": "Branch closed"
     },
     {
+      "key": "mejora.ocupada",
+      "value": "Another cat has it"
+    },
+    {
       "key": "mejora.desbloqueada",
       "value": "Unlocked"
     },
@@ -816,6 +820,10 @@
     {
       "key": "mejora.moja",
       "value": "Soaks for {1} s: the enemy takes {0:0%} more damage from every cat"
+    },
+    {
+      "key": "mejora.moja_dano",
+      "value": "Soaks for {1} s, for {0:0%} more damage from every cat, and deals {2} damage"
     },
     {
       "key": "habilidad.torbellino",

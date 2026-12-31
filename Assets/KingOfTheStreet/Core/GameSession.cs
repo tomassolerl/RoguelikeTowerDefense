@@ -21,6 +21,8 @@ namespace KingOfTheStreet.Core
         Closed,
         /// <summary>The player has not unlocked it for its type.</summary>
         Locked,
+        /// <summary>The last one of its branch, which other troops of its type already have.</summary>
+        Taken,
         /// <summary>The troop lacks the upgrade before it.</summary>
         NeedsPrevious,
         TooExpensive,
@@ -495,11 +497,25 @@ namespace KingOfTheStreet.Core
                 return UpgradeState.Closed;
             if (!AllUnlocked && !Progress.IsUnlocked(troop.Type, upgrade))
                 return UpgradeState.Locked;
+            if (IsTaken(troop, upgrade))
+                return UpgradeState.Taken;
             if (upgrade.tier != troop.Level + 1)
                 return UpgradeState.NeedsPrevious;
             if (troop.IsCaught)
                 return UpgradeState.Away;
             return Money < upgrade.cost ? UpgradeState.TooExpensive : UpgradeState.Available;
+        }
+
+        /// <summary>Only counts the troops on the map: selling one leaves its place to another.</summary>
+        private bool IsTaken(Troop troop, UpgradeData upgrade)
+        {
+            if (data.run.maxedPerBranch <= 0 || upgrade.tier < UpgradeData.MaxTier)
+                return false;
+            int count = 0;
+            foreach (Troop other in troops)
+                if (other != troop && other.Type == troop.Type && other.Branch == upgrade.branch && other.Level >= UpgradeData.MaxTier)
+                    count++;
+            return count >= data.run.maxedPerBranch;
         }
 
         /// <summary>Buys an upgrade for one troop. Returns false, and charges nothing, when it is not available.</summary>

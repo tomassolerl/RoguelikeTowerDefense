@@ -198,6 +198,7 @@ namespace KingOfTheStreet.Game
             {
                 case UpgradeState.Bought: return (UpgradeLook.Done, Texts.Get("mejora.comprada"), UpgradeCost.None);
                 case UpgradeState.Closed: return (UpgradeLook.Locked, Texts.Get("mejora.cerrada"), UpgradeCost.None);
+                case UpgradeState.Taken: return (UpgradeLook.Locked, Texts.Get("mejora.ocupada"), UpgradeCost.None);
                 case UpgradeState.Available: return (UpgradeLook.Action, Texts.Get("mejora.comprar", upgrade.cost), UpgradeCost.Money);
                 case UpgradeState.Away: return (UpgradeLook.Plain, Texts.Get("tropa.en_la_red"), UpgradeCost.None);
                 case UpgradeState.Locked:

@@ -122,6 +122,8 @@ namespace KingOfTheStreet.Core
         public float unlockChance;
         /// <summary>The entry that finds one for certain, if none of the ones before did.</summary>
         public int unlockEntries;
+        /// <summary>How many troops of a type can have the last upgrade of the same branch at once. Without it, there is no limit.</summary>
+        public int maxedPerBranch;
         /// <summary>In cells: how close a pushed enemy has to come to another one to bump into it.</summary>
         public float bumpDistance;
         /// <summary>The height of the way of the cats that fly, as a share of its width.</summary>

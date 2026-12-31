@@ -496,6 +496,10 @@
       "value": "選べないルート"
     },
     {
+      "key": "mejora.ocupada",
+      "value": "ほかのネコが取得済み"
+    },
+    {
       "key": "mejora.desbloqueada",
       "value": "解放済み"
     },
@@ -818,6 +822,10 @@
     {
       "key": "mejora.moja",
       "value": "{1}秒間ぬらす：敵がすべてのネコから受けるダメージが{0:0%}増える"
+    },
+    {
+      "key": "mejora.moja_dano",
+      "value": "{1}秒間ぬらし、すべてのネコから受けるダメージを{0:0%}増やし、{2}ダメージを与える"
     },
     {
       "key": "habilidad.torbellino",
