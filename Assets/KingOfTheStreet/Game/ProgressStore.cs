@@ -84,19 +84,33 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>The progress as a text that the player can take away.</summary>
-        public static string CodeOf(Progress progress) => SaveCode.Write(JsonUtility.ToJson(progress.ToFile()));
+        public static string CodeOf(Progress progress)
+        {
+            ProgressFile file = progress.ToFile();
+            return SaveCode.WriteShort(file) ?? SaveCode.Write(JsonUtility.ToJson(file));
+        }
 
         /// <summary>Reads what <see cref="CodeOf"/> gave, here or on another device.</summary>
         /// <param name="isLater">Whether it is good, but this version of the game is too old for it.</param>
         public static bool TryRead(string code, GameData data, out Progress progress, out bool isLater)
         {
             progress = null;
-            isLater = false;
-            if (!SaveCode.TryRead(code, out string text))
-                return false;
+            if (!SaveCode.TryReadShort(code, out ProgressFile file, out isLater))
+            {
+                if (isLater || !SaveCode.TryRead(code, out string text))
+                    return false;
+                try
+                {
+                    file = JsonUtility.FromJson<ProgressFile>(text);
+                }
+                catch (ArgumentException)
+                {
+                    return false;
+                }
+            }
             try
             {
-                progress = Progress.FromFile(JsonUtility.FromJson<ProgressFile>(text), data);
+                progress = Progress.FromFile(file, data);
                 return true;
             }
             catch (NotSupportedException)
