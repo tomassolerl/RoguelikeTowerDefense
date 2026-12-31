@@ -26,6 +26,9 @@ namespace KingOfTheStreet.Game
             center = new Vector2((gridWidth - 1) / 2f, (gridHeight - 1) / 2f);
         }
 
+        /// <summary>To find where something of the map is on the screen.</summary>
+        public Camera View => view;
+
         public void ResetZoom() => zoom = 1f;
 
         public Vector2 ScreenToBoard(Vector2 screen) => view.ScreenToWorldPoint(screen);

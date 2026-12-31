@@ -1124,6 +1124,126 @@
     {
       "key": "historia.continuar",
       "value": "Continue..."
+    },
+    {
+      "key": "fase.tutorial",
+      "value": "Tutorial"
+    },
+    {
+      "key": "menu.tutorial",
+      "value": "Tutorial"
+    },
+    {
+      "key": "tutorial.saltar",
+      "value": "Skip tutorial"
+    },
+    {
+      "key": "tutorial.continuar",
+      "value": "Continue"
+    },
+    {
+      "key": "tutorial.lejos",
+      "value": "I can't reach the road from there. Drag me to a closer cell."
+    },
+    {
+      "key": "tutorial.comida",
+      "value": "Hello! This is our food bowl. The mice and the birds want to take the food, and we cats defend it."
+    },
+    {
+      "key": "tutorial.camino",
+      "value": "The enemies come in at the arrow and always follow the road, without leaving it, to the food."
+    },
+    {
+      "key": "tutorial.escapadas",
+      "value": "Each enemy that reaches the food adds up here. At {0}, the game is over."
+    },
+    {
+      "key": "tutorial.colocar",
+      "value": "Place me next to the road: drag my card from the shop to a free cell. Each cat costs Felipesos."
+    },
+    {
+      "key": "tutorial.alcance",
+      "value": "The circle is my range. I attack the enemies that go through it on my own."
+    },
+    {
+      "key": "tutorial.obstaculos",
+      "value": "Obstacles block my view. The stretch of the road that I can't see turns red."
+    },
+    {
+      "key": "tutorial.empezar",
+      "value": "Press this button to start. It also makes the game go faster or stops it."
+    },
+    {
+      "key": "tutorial.mirar",
+      "value": "Here I go! I earn experience with each attack, and each mouse I weaken gives you Felipesos."
+    },
+    {
+      "key": "tutorial.elegir",
+      "value": "I have enough experience to upgrade! Click on me."
+    },
+    {
+      "key": "tutorial.panel",
+      "value": "This is my panel. Press “Upgrades”."
+    },
+    {
+      "key": "tutorial.arbol",
+      "value": "This is my upgrade tree. The first two are common. At the third you pick a branch, A, B or C, and the others close for that cat."
+    },
+    {
+      "key": "tutorial.canjear",
+      "value": "First you exchange it with experience, and that is for good. Press the button of upgrade 1 twice."
+    },
+    {
+      "key": "tutorial.comprar",
+      "value": "Now buy it with Felipesos. You buy it for each cat and in each game."
+    },
+    {
+      "key": "tutorial.volver",
+      "value": "Done! Now I attack faster. Go back to the map."
+    },
+    {
+      "key": "tutorial.seguir",
+      "value": "The next wave starts by itself. Between waves you can place and upgrade cats."
+    },
+    {
+      "key": "tutorial.rapido",
+      "value": "This mouse wears a headband: it runs faster, but it has less health."
+    },
+    {
+      "key": "tutorial.otro",
+      "value": "With the Felipesos you earn you can place more cats. Two cats stop more enemies than one."
+    },
+    {
+      "key": "tutorial.duro",
+      "value": "This one carries a pan: it takes more hits, but it is slower."
+    },
+    {
+      "key": "tutorial.ultima",
+      "value": "Last wave! When there are no mice left, you're done."
+    },
+    {
+      "key": "tutorial.fin_titulo",
+      "value": "Now you know how to play!"
+    },
+    {
+      "key": "tutorial.fin_detalle",
+      "value": "Each phase has 10 waves, and a boss comes in the last one: if it reaches the food, the game is over. Upgrade your cats soon: the real enemies are tougher."
+    },
+    {
+      "key": "tropa.gato_basico_detalle",
+      "value": "Hits up close, very fast, up to 3 enemies together. It can't reach high birds."
+    },
+    {
+      "key": "tropa.gato_lanza_piedras_detalle",
+      "value": "Attacks a single enemy from far away. It reaches high birds."
+    },
+    {
+      "key": "tropa.gato_enfermo_detalle",
+      "value": "Does no damage: it slows the enemies down and leaves a stain on the road."
+    },
+    {
+      "key": "tropa.gato_flotador_detalle",
+      "value": "It can only be placed on water. Hits up close, hard and very fast."
     }
   ]
 }

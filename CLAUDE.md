@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5 y la 0.8.6 están terminadas y en `main`. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6 y la 0.9.0 están terminadas y en `main`. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -284,6 +284,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 - Ocupa todo el ancho de la pantalla, con las tarjetas más pequeñas, para que quepan los 10 gatos.
 - Desde el principio se ven 6 candados, para que el jugador sepa que le faltan gatos. Los que aún no existan en el juego llevan «Próximamente».
 - Provisional: cada candado corresponde siempre al mismo gato.
+- Al pasar el ratón por la tarjeta de un gato, una frase dice qué hace (0.9.0). Aprobado por Tomás el 31/12/2026.
 - Los huecos con candado de la Colección van de acuerdo con los de la tienda: los dos salen de `Cat Places`, en `Catalog`, que son 10. Un gato que ya está en `balance.json` pero no se ha encontrado dice «Por desbloquear»; uno que aún no está, «Próximamente».
 
 **Experiencia del Músico**
@@ -541,11 +542,27 @@ Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás p
 - **Flujo:** inicio (logo) → carga → menú principal → juego → modo libre. Ajustes y colección se abren desde el menú, el juego y el modo libre, y al cerrarse devuelven a la pantalla anterior.
 - **HUD:** pausa arriba a la izquierda; fase, oleada, vida y dinero arriba a la derecha.
 
-### Tutorial (§9.1)
+### Tutorial (0.9.0, §9.1)
 
-Llega en la 0.9.0. Es necesario: en una prueba con otra persona, iba perdida al principio. Decidido por Tomás el 30/12/2026.
+Es necesario: en una prueba con otra persona, iba perdida al principio. Decidido por Tomás el 30/12/2026. El diseño lo propuso Claude y Tomás lo aprobó el 31/12/2026. Ese día dio la versión por buena.
 
-Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad variada y 20 con velocidad y vida variadas. Empieza en pausa hasta colocar la primera tropa, y se pausa para explicar las mejoras y cada tipo de modificador.
+- **Qué enseña:** el concepto del juego, cómo funciona el mapa, los enemigos, colocar un gato, su alcance y el árbol de mejoras, con la primera mejora del Gato básico. Pedido por Tomás.
+- Lo explica el Gato básico, con su dibujo de siempre.
+- **Mapa y oleadas:** un mapa fijo de la Casa, sin jefe, y tres oleadas de ratones, con 1 segundo entre ellos: 10 normales; 10, algunos con cinta; y 20, con cinta o con sartén. No se puede perder.
+- **Dificultad:** 1 o 2 gatos sin mejorar tienen que ganar con facilidad. Pedido por Tomás. Por eso sus ratones tienen la mitad de vida. El equilibrio de las partidas normales no cambia.
+- **Cuándo sale:** la primera vez que se pulsa «Jugar», después de la escena 1, que no se repite al empezar la partida. A quien ya había jugado no le sale. El botón «Tutorial» del menú principal lo repite cuando se quiera.
+- Se puede saltar en cualquier momento.
+- Empieza parado. La primera oleada sale cuando el jugador pulsa el botón de velocidad.
+- Al terminar se elige «Jugar» o «Menú principal», y se avisa de los jefes y de que no deben llegar a la comida.
+- **Qué se conserva:** la experiencia y la mejora, solo la primera vez. No suma estadísticas ni victorias, ni desbloquea gatos.
+- **Provisional, propuesto por Claude al programarlo:**
+  - El primer gato tiene que alcanzar al menos 1,5 casillas de camino. Si no, no se coloca y lo explica.
+  - La lección de la mejora llega con 3 ratones debilitados y experiencia suficiente. Si la primera oleada acaba antes, se da la que falte.
+  - Hasta aprender la mejora solo se puede hacer lo que pide cada paso. Después se puede colocar, mejorar y vender con libertad.
+  - Si se sale a mitad de la primera vez con «Menú principal», cuenta como saltado. Si se cierra el juego, vuelve a salir.
+  - Al saltarlo desde el botón del menú se vuelve al menú; la primera vez, empieza la partida.
+  - Los enemigos vistos en él no repiten su aviso en la primera partida.
+- **Técnica:** `Tutorial.cs`, en `Core`, decide los pasos y qué se puede hacer en cada uno. `TutorialGuide`, en `Tutorial`, dentro de `Canvas`, lo enseña: `Pages` tiene el texto de cada paso y lo que señala. El mapa y las oleadas están en `tutorial`, en `balance.json`.
 
 ### Animaciones (0.8.5)
 
@@ -613,7 +630,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.1** | 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, el candado que se rompe, el gato dormido y el gato distraído. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.6** | Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
-| **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.9.0** | Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa, ya pedidos, están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
@@ -641,7 +658,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. La tecla C los oculta y los vuelve a mostrar, y tampoco existe en la versión final; pedido por Tomás el 30/12/2026. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
-- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La actual es la 8, que añade las escenas de la historia ya vistas.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La 8 añadió las escenas de la historia ya vistas. La actual es la 9, que añade si se ha visto el tutorial.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.

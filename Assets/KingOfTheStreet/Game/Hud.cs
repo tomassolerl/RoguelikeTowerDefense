@@ -51,6 +51,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private RectTransform shopTab;
         [Tooltip("Height of the tab while the shop is closed. With the shop open, it stays where the scene has it.")]
         [SerializeField] private float closedTabHeight = 8f;
+        [Tooltip("Says what the cat under the pointer does.")]
+        [SerializeField] private ShopTip shopTip;
 
         [Header("Prop that can be moved")]
         [Tooltip("Covers the shop while the player decides.")]
@@ -63,6 +65,7 @@ namespace KingOfTheStreet.Game
         private float openTabHeight;
         private string notice = "";
         private float noticeEnd;
+        private Tutorial tutorial;
 
         /// <summary>The player has just opened the shop, or closed it.</summary>
         public event Action<bool> ShopToggled;
@@ -82,6 +85,7 @@ namespace KingOfTheStreet.Game
             {
                 ShopCard card = Instantiate(cardPrefab, shop);
                 card.Init(troop, catalog.CatOf(troop.id).Plain, catalog.CardColorOf(troop.id), pickTroop);
+                card.Hovered += ShowTip;
                 cards.Add(card);
             }
             for (int i = catalog.CatsToCome(data); i > 0; i--)
@@ -96,6 +100,28 @@ namespace KingOfTheStreet.Game
                 card.SetLocked(!progress.Has(card.Troop));
         }
 
+        /// <summary>Follows the steps of the tutorial, or stops doing so. Call it when a run starts.</summary>
+        /// <param name="newTutorial">Null outside it.</param>
+        public void Follow(Tutorial newTutorial)
+        {
+            tutorial = newTutorial;
+            shopTip.Hide();
+            if (tutorial != null && !shop.gameObject.activeSelf)
+                ToggleShop();
+        }
+
+        public RectTransform CardOf(TroopData troop) => (RectTransform)cards.Find(c => c.Troop == troop).transform;
+
+        private void ShowTip(ShopCard card, bool isOver)
+        {
+            // The arrow of the tutorial goes in the same place.
+            bool isPointedAt = tutorial != null && tutorial.Step == TutorialStep.Place;
+            if (isOver && !isPointedAt && !string.IsNullOrEmpty(card.Troop.detailKey))
+                shopTip.Show(card.Troop, (RectTransform)card.transform);
+            else
+                shopTip.Hide();
+        }
+
         /// <summary>The player already knows that they have found the cat, so its card takes the place of the padlock. The shop opens to show it.</summary>
         public void BreakPadlock(TroopData cat)
         {
@@ -107,6 +133,10 @@ namespace KingOfTheStreet.Game
         public void ToggleShop()
         {
             bool open = !shop.gameObject.activeSelf;
+            // The tutorial needs it until the player knows how it works.
+            if (!open && tutorial != null && !tutorial.IsFree)
+                return;
+            shopTip.Hide();
             shop.gameObject.SetActive(open);
             shopTab.anchoredPosition = new Vector2(shopTab.anchoredPosition.x, open ? openTabHeight : closedTabHeight);
             ShopToggled?.Invoke(open);
@@ -126,12 +156,15 @@ namespace KingOfTheStreet.Game
         public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming, bool isMovingProp)
         {
             propNotice.SetActive(isMovingProp);
+            // It would cover the place where the cat goes.
+            if (dragged != null || isMovingProp)
+                shopTip.Hide();
             shopTab.gameObject.SetActive(!isMovingProp);
             troopPanel.Refresh(session, selected);
             speed.text = Texts.Get(speedCode);
             speedIcon.sprite = Array.Find(speedIcons, i => i.code == speedCode).sprite;
             string phaseName = Texts.Get(session.Phase.nameKey);
-            phase.text = session.IsEndless ? phaseName : Texts.Get("hud.fase", session.PhaseIndex + 1, phaseName);
+            phase.text = session.IsEndless || session.IsTutorial ? phaseName : Texts.Get("hud.fase", session.PhaseIndex + 1, phaseName);
             wave.text = session.IsEndless
                 ? Texts.Get("hud.oleada_infinita", session.WaveIndex + 1)
                 : Texts.Get("hud.oleada", session.WaveIndex + 1, session.Phase.waves.Length);
@@ -148,11 +181,14 @@ namespace KingOfTheStreet.Game
                 waveDots[i].color = WaveColor(session, first + i);
             }
             foreach (ShopCard card in cards)
-                card.Refresh(session, dragged);
+                card.Refresh(session, dragged, tutorial == null || tutorial.Offers(card.Troop));
         }
 
         private string MessageOf(GameSession session, string speedCode, bool isAiming)
         {
+            // Its guide says what to do, and the first wave waits for the player.
+            if (session.IsTutorial && session.IsStartingPhase)
+                return "";
             if (isAiming)
                 return Texts.Get("habilidad.elegir");
             if (Time.unscaledTime < noticeEnd)

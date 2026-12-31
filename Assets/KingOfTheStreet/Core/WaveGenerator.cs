@@ -53,9 +53,23 @@ namespace KingOfTheStreet.Core
         public static List<Spawn> Create(GameData data, PhaseData phase, int waveIndex, Random random, Random bossRandom, string onlyBoss = null)
         {
             WaveData wave = phase.waves[waveIndex];
+            if (wave.line != null && wave.line.Length > 0)
+                return CreateLine(data, phase, wave);
             List<Spawn> spawns = Create(data, phase, wave, false, random, out float delay);
             if (waveIndex == phase.waves.Length - 1 && phase.bosses.Length > 0)
                 spawns.Add(new Spawn(PickBoss(data, phase.bosses, bossRandom, onlyBoss), null, wave, phase, delay, true));
+            return spawns;
+        }
+
+        private static List<Spawn> CreateLine(GameData data, PhaseData phase, WaveData wave)
+        {
+            var spawns = new List<Spawn>();
+            EnemyData enemy = data.Enemy(phase.enemies[0].enemy);
+            foreach (string id in wave.line)
+            {
+                VariantData variant = id == "" ? null : Array.Find(data.variants, v => v.id == id) ?? throw new ArgumentException("Unknown variant: " + id);
+                spawns.Add(new Spawn(enemy, variant, wave, phase, spawns.Count == 0 ? 0f : wave.spawnInterval));
+            }
             return spawns;
         }
 

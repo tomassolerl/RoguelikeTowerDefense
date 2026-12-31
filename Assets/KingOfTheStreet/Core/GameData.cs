@@ -15,7 +15,17 @@ namespace KingOfTheStreet.Core
         public PhaseData[] phases;
         /// <summary>What comes after the last phase, if the player goes on.</summary>
         public EndlessData endless;
+        public TutorialData tutorial;
         public AbilityData[] abilities;
+
+        /// <summary>The same game with the phase of the tutorial as the only one, and without what the tutorial does not teach.</summary>
+        internal GameData ForTutorial()
+        {
+            var data = (GameData)MemberwiseClone();
+            data.phases = new[] { tutorial.phase };
+            data.run = run.ForTutorial();
+            return data;
+        }
 
         public TroopData Troop(string id) =>
             Array.Find(troops, t => t.id == id) ?? throw new ArgumentException("Unknown troop: " + id);
@@ -54,9 +64,34 @@ namespace KingOfTheStreet.Core
             : Array.Find(abilities, a => a.id == troop.ability) ?? throw new ArgumentException("Unknown ability: " + troop.ability);
     }
 
+    /// <summary>The first lesson. See <see cref="Tutorial"/>.</summary>
+    [Serializable]
+    public sealed class TutorialData
+    {
+        /// <summary>The first cat that the player places, and whose first upgrade they get.</summary>
+        public string troop;
+        /// <summary>The variants that stop the run to tell about them.</summary>
+        public string fast;
+        public string tough;
+        /// <summary>Enemies that the player sees weakened before the upgrade, at least.</summary>
+        public int watched;
+        /// <summary>In cells: a troop has to reach this much of the road, so that nobody places one where it is of no use.</summary>
+        public float leastRoad;
+        /// <summary>Its map, which is always the same, and its waves, enemy by enemy. It borrows the look and the music of the phase with its id.</summary>
+        public PhaseData phase;
+    }
+
     [Serializable]
     public sealed class RunData
     {
+        internal RunData ForTutorial()
+        {
+            var run = (RunData)MemberwiseClone();
+            run.propMoveWaves = new int[0];
+            run.phaseReward = 0;
+            return run;
+        }
+
         public int gridWidth;
         public int gridHeight;
         public int maxEscaped;
@@ -701,6 +736,11 @@ namespace KingOfTheStreet.Core
         public float variantPower;
         /// <summary>Money for clearing the wave.</summary>
         public int reward;
+        /// <summary>
+        /// Only for a wave that is always the same: one variant for each enemy, in order, and an empty one for the plain ones. They
+        /// come one by one, each <see cref="spawnInterval"/>, and all of them are the first enemy of the phase.
+        /// </summary>
+        public string[] line;
     }
 
     /// <summary>

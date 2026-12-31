@@ -66,6 +66,12 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--tutorial"))
+        {
+            Bots.ReportTutorial(LoadGame());
+            return 0;
+        }
+
         if (args.Contains("--maps"))
         {
             Bots.ReportMaps(LoadGame());
