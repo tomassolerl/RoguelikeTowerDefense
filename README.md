@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 31/12/2026:** la última versión terminada es la 0.8.6, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 31/12/2026:** la última versión terminada es la 0.9.0, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -29,6 +29,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.8.1](#081-más-sonidos) | 55 sonidos: habilidades, jefes, enemigos, interfaz y ambiente | [38](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/38) | 231 | En `main`, 31/12/2026 |
 | [0.8.5](#085-animaciones) | Gatos, enemigos y jefes que se mueven, gato dormido, gato distraído y candado que se rompe | [39](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/39) | 238 | En `main`, 31/12/2026 |
 | [0.8.6](#086-escenas-de-la-historia) | 6 escenas que cuentan la historia, con sus sonidos | [40](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/40) | 251 | En `main`, 31/12/2026 |
+| [0.9.0](#090-tutorial) | Tutorial jugable y una frase sobre cada gato en la tienda | [41](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/41) | 258 | En `main`, 31/12/2026 |
 
 ### Qué tiene el juego hoy
 
@@ -42,6 +43,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed permite repetirlos.
 - **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, el coche teledirigido distrae a otros, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
 - **Historia:** 6 escenas en viñetas, al empezar, en los cambios de fase y tras ganar, cuentan el viaje de los gatos de la casa al campo.
+- **Tutorial:** la primera vez, el Gato básico enseña a jugar en una partida corta y fácil. Se puede saltar y repetir desde el menú.
 - **Animaciones:** gatos, enemigos y jefes se mueven según lo que hacen: andan, vuelan, atacan, respiran, se duermen o se distraen.
 - **Sonido:** una música por fase, que crece con la oleada y con el jefe, un ambiente para cada zona y efectos para los gatos, las habilidades, los enemigos, los jefes y los botones. La música y los efectos tienen cada uno su volumen en Ajustes.
 - **Idiomas:** español de España e inglés, con cambio sin reiniciar.
@@ -66,7 +68,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -739,13 +741,45 @@ No cambian las reglas, el equilibrio ni las seeds. Los diseños y los sonidos es
 
 **Comprobado:** 251 pruebas, compilación con las librerías de Unity 6000.7.1f1 y comparación de las escenas con el diseño, fuera de Unity. Tomás la probó en Unity y la dio por buena el 31/12/2026. La espera sin azul se cambió después, y falta verla en Unity.
 
+### 0.9.0: tutorial
+
+[PR 41](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/41), 31/12/2026.
+
+En una prueba con otra persona, iba perdida al principio. El tutorial explica el juego jugando.
+
+**Añadido**
+
+- **Tutorial:** el Gato básico enseña el mapa, los enemigos, cómo colocar un gato, su alcance y el árbol de mejoras, con su primera mejora. Son tres oleadas de ratones en un mapa fijo de la Casa, sin jefe y sin posibilidad de perder.
+- **Señales:** un marco y una flecha marcan de qué habla, y hasta comprar la primera mejora solo se puede hacer lo que pide cada paso.
+- **Cuándo sale:** la primera vez que se pulsa «Jugar», después de la escena 1. Quien ya había jugado no lo ve. Se puede saltar siempre, y el botón «Tutorial» del menú lo repite.
+- **Qué se conserva:** la experiencia y la mejora, solo la primera vez. No suma estadísticas ni victorias, ni desbloquea gatos.
+- **Tienda:** al pasar el ratón por un gato, una frase dice qué hace.
+- **Menú principal:** «Ajustes» y «Salir» comparten fila, para dejar sitio al botón nuevo.
+- **Progreso:** versión 9, que añade si se ha visto el tutorial.
+
+No cambian las partidas normales, ni su equilibrio ni sus seeds.
+
+**Valores**
+
+| Qué | Valor |
+|---|---|
+| Ratones de cada oleada | 10, 10 y 20, con 1 segundo entre ellos |
+| Vida de los ratones | La mitad |
+| Camino que tiene que alcanzar un gato para colocarlo | 1,5 casillas |
+| Ratones debilitados antes de enseñar la mejora | 3 |
+
+**Cambios durante el desarrollo**
+
+- Tomás pidió que uno o dos gatos sin mejorar ganaran con facilidad. En las simulaciones, con la vida normal escapaban de media 9 ratones en la primera oleada y 11 en la tercera con un solo gato; con la mitad, ninguno.
+
+**Comprobado:** 258 pruebas, que recorren el tutorial con el primer gato en los 62 sitios donde se puede colocar; simulaciones con uno y con dos gatos, y compilación con las librerías de Unity 6000.7.1f1. Tomás la dio por buena el 31/12/2026.
+
 ### Lo que viene
 
 Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminada.
 
 | Versión | Qué traerá |
 |---|---|
-| 0.9.0 | En curso. Tutorial, porque en una prueba con otra persona iba perdida al principio, y una frase en la tienda sobre lo que hace cada gato |
 | 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos. Además, cada fase empezará en pausa y arrancará sola, a velocidad lenta, cuando haya al menos un gato y el jugador lleve 5 segundos sin tocar nada, o cuando pulse el botón de velocidad |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 

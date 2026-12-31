@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5 y la 0.8.6 están terminadas y en `main`. La 0.9.0, el tutorial, está programada y pendiente de que Tomás la pruebe. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6 y la 0.9.0 están terminadas y en `main`. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -544,7 +544,7 @@ Lo marcado como «Provisional», y todas las cifras, lo propuso Claude. Tomás p
 
 ### Tutorial (0.9.0, §9.1)
 
-Es necesario: en una prueba con otra persona, iba perdida al principio. Decidido por Tomás el 30/12/2026. El diseño lo propuso Claude y Tomás lo aprobó el 31/12/2026.
+Es necesario: en una prueba con otra persona, iba perdida al principio. Decidido por Tomás el 30/12/2026. El diseño lo propuso Claude y Tomás lo aprobó el 31/12/2026. Ese día dio la versión por buena.
 
 - **Qué enseña:** el concepto del juego, cómo funciona el mapa, los enemigos, colocar un gato, su alcance y el árbol de mejoras, con la primera mejora del Gato básico. Pedido por Tomás.
 - Lo explica el Gato básico, con su dibujo de siempre.
@@ -630,7 +630,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.1** | 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, el candado que se rompe, el gato dormido y el gato distraído. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.6** | Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
-| **0.9.0** | En curso. Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.9.0** | Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa, ya pedidos, están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
 
