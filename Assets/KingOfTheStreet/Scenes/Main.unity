@@ -24108,6 +24108,7 @@ MonoBehaviour:
     volume: 0.9
     varies: 0
     gap: 0
+    heard: 1.1
     always: 1
   - effect: 23
     clip: {fileID: 8300000, guid: 8607bbed3a8249229c99f89ba377b948, type: 3}
@@ -24210,6 +24211,7 @@ MonoBehaviour:
     volume: 0.9
     varies: 0
     gap: 0
+    heard: 1.4
     always: 1
   - effect: 40
     clip: {fileID: 8300000, guid: 8715244e83c242cf9ce168454f10fd41, type: 3}
@@ -24354,6 +24356,7 @@ MonoBehaviour:
     volume: 0.95
     varies: 0
     gap: 0
+    heard: 2.4
     always: 1
   - effect: 64
     clip: {fileID: 8300000, guid: c166de4369a840828f8b4b5f84ae2827, type: 3}

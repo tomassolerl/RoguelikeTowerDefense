@@ -77,13 +77,16 @@ namespace KingOfTheStreet.Game
 
         /// <summary>Call it every frame while it is open, instead of everything else.</summary>
         /// <param name="keyPressed">Whether the player has just pressed one of the keys that close it.</param>
+        /// <param name="holds">Whether what there was has to stay in sight a little longer.</param>
         /// <param name="isSilent">Whether nothing else is heard. The scene waits for it.</param>
-        public void Refresh(bool keyPressed, bool isSilent)
+        public void Refresh(bool keyPressed, bool holds, bool isSilent)
         {
             bool wantsToClose = keyPressed || clicked;
             clicked = false;
             if (show == null)
             {
+                if (holds && cover.alpha <= 0f)
+                    return;
                 cover.alpha = Mathf.MoveTowards(cover.alpha, 1f, Time.unscaledDeltaTime / coverTime);
                 if (cover.alpha >= 1f && isSilent && loading.isDone && AreClipsReady())
                     Begin();

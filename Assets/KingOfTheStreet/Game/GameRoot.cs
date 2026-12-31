@@ -125,7 +125,7 @@ namespace KingOfTheStreet.Game
             if (storyScreen.IsOpen)
             {
                 // Nothing else happens in the frame in which it closes, so what closes it does nothing more.
-                storyScreen.Refresh(escape || keyboard != null && keyboard.spaceKey.wasPressedThisFrame, sound.IsSilent);
+                storyScreen.Refresh(escape || keyboard != null && keyboard.spaceKey.wasPressedThisFrame, sound.HoldsStory, sound.IsSilent);
                 return;
             }
             if (Debug.isDebugBuild && keyboard != null && keyboard.cKey.wasPressedThisFrame && !dialog.IsWriting)
@@ -510,7 +510,7 @@ namespace KingOfTheStreet.Game
         private void StartRun(int seed, bool isPractice) =>
             Tell(story.SceneAt(StoryScene.Run), () => BeginRun(seed, isPractice));
 
-        /// <summary>Shows a scene of the story, and then does what comes after it. Until then, what was there stays under it.</summary>
+        /// <summary>Shows a scene of the story, and then does what comes after it. What was there stays under it, and in sight while its end is heard.</summary>
         /// <param name="scene">Null for none.</param>
         private void Tell(StoryScene scene, Action next)
         {
@@ -522,6 +522,7 @@ namespace KingOfTheStreet.Game
                 return;
             }
             StopActions();
+            dialog.Close();
             storyScreen.Open(scene, progress.HasSeenScene(scene.id), () =>
             {
                 progress.SeeScene(scene.id);

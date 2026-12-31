@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1 y la 0.8.5 están terminadas y en `main`. La 0.8.6, con las escenas de la historia, está en curso desde el 31/12/2026. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5 y la 0.8.6 están terminadas y en `main`. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -75,7 +75,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 - La primera vez no se puede cerrar antes de los 5 segundos. Las demás se puede omitir desde el principio. La cuenta es de cada escena, se guarda entre partidas y solo suma cuando la escena se cierra.
 - Mientras se ve una escena solo suenan sus efectos, con el volumen «Efectos», sin variar de tono. La música y el ambiente se apagan antes y vuelven al terminar, ya con los del sitio al que se llega. `phase_cleared`, `victory` y `boss_weakened` terminan antes.
 - Provisional, propuesto por Claude: la partida está parada durante la escena; el aviso de gato nuevo sale después; las escenas salen también con una seed introducida y cuentan como vistas; si la ventana pierde el foco, la escena, sus sonidos y su cuenta se paran juntos; si la pantalla no es 16:9, se ve entera, con azul oscuro alrededor.
-- Provisional, propuesto por Claude al montarlas: si aún suena el final de la fase, la pantalla se queda en azul oscuro hasta que termina, 4 segundos como mucho; los demás efectos se apagan en 0,3 segundos; la postal de la escena 6 cae encima del felpudo, y en el visor quedaba debajo; los gatos que no están asustados parpadean.
+- Provisional, propuesto por Claude al montarlas: si aún suena el final de la fase, se ve el mapa parado hasta que se deja de oír, 4 segundos como mucho, y entonces la pantalla se funde a azul oscuro en 0,3 segundos; los demás efectos se apagan en 0,3 segundos; la postal de la escena 6 cae encima del felpudo, y en el visor quedaba debajo; los gatos que no están asustados parpadean.
 - El botón amarillo de saltar la fase también muestra la escena.
 - **Técnica:** `story.json` dice cuándo sale cada escena, sus tiempos, sus sonidos y el recorrido de cada movimiento. Cada escena es un prefab de `Resources/Story`, con sus dibujos en `Sprites/Story`, y se carga solo al verla. `Story.cs`, en `Core`, decide qué escena toca y lleva la cuenta; `StoryScreen`, en `Canvas`, la enseña. El dibujo y el sonido siguen el mismo reloj.
 
@@ -612,7 +612,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.8.0** | Música y los 23 primeros efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.1** | 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, el candado que se rompe, el gato dormido y el gato distraído. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.8.6** | En curso. Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
+| **0.8.6** | Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa, ya pedidos, están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
