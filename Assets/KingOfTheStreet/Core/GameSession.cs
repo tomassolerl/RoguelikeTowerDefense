@@ -177,7 +177,7 @@ namespace KingOfTheStreet.Core
         public event Action<Enemy> BossHowled;
         /// <summary>A boss has just dropped its pot of honey for good.</summary>
         public event Action<Enemy> PotDropped;
-        /// <summary>A boss put some troops to sleep.</summary>
+        /// <summary>A boss distracted some troops.</summary>
         public event Action<Enemy> BossLulled;
         /// <summary>A usual attack of a type of troop bounced off a boss and did nothing to it.</summary>
         public event Action<Enemy, TroopData> AttackBounced;
@@ -348,7 +348,7 @@ namespace KingOfTheStreet.Core
             troop.OnCircuit = false;
         }
 
-        // They go on between waves. Asleep, they go back to their base and stay there.
+        // They go on between waves. Asleep or distracted, they go back to their base and stay there.
         private void MoveTroops()
         {
             foreach (Troop troop in troops)
@@ -408,7 +408,7 @@ namespace KingOfTheStreet.Core
             return troop;
         }
 
-        /// <summary>Moves a distracted troop, which goes back to attacking. The others stay where they were placed.</summary>
+        /// <summary>Moves a troop that sleeps or is distracted, which goes back to attacking. The others stay where they were placed.</summary>
         public bool MoveTroop(Troop troop, Cell cell)
         {
             if (!CanMove(troop) || !CanPlace(troop.Type, cell))
@@ -707,7 +707,7 @@ namespace KingOfTheStreet.Core
             EndPhase();
         }
 
-        /// <summary>Only for development: distracts one troop now, whatever the limits of the phase and of the troop.</summary>
+        /// <summary>Only for development: puts one troop to sleep now, whatever the limits of the phase and of the troop.</summary>
         public void DistractOne()
         {
             if (IsPlaying)
@@ -856,9 +856,10 @@ namespace KingOfTheStreet.Core
             Distract(Math.Min(cats, room), naps.Random);
         }
 
-        /// <summary>Returns how many fall asleep.</summary>
+        /// <summary>Returns how many get distracted.</summary>
         /// <param name="always">Also the ones that have slept a short while ago.</param>
-        private int Distract(int count, Random random, bool always = false)
+        /// <param name="boss">What distracts them. Null if they fall asleep.</param>
+        private int Distract(int count, Random random, bool always = false, EnemyData boss = null)
         {
             // A troop with nowhere to go would never attack again.
             List<Troop> candidates = troops.FindAll(t => t.IsAtWork && (always || IsRested(t)) && !IsKeptAwake(t) && HasRoom(t.Type));
@@ -867,13 +868,13 @@ namespace KingOfTheStreet.Core
             {
                 Troop troop = candidates[random.Next(candidates.Count)];
                 candidates.Remove(troop);
-                troop.FallAsleep(WaveIndex);
+                troop.Distract(WaveIndex, boss);
                 TroopDistracted?.Invoke(troop);
             }
             return done;
         }
 
-        /// <summary>In the phases, a troop falls asleep at most once in each wave. In the endless mode, it only needs some time awake.</summary>
+        /// <summary>In the phases, a troop gets distracted at most once in each wave, whatever the reason. In the endless mode, it only needs some time awake.</summary>
         private bool IsRested(Troop troop) => IsEndless ? troop.RestLeft <= 0f : troop.SleptInWave != WaveIndex;
 
         private bool HasRoom(TroopData type)
@@ -957,10 +958,10 @@ namespace KingOfTheStreet.Core
             int cats = plan.SleepersAt(boss.Distance);
             if (cats == 0)
                 return;
-            // Half of the cats, counting the ones that were already asleep, and also the ones that the player has woken up.
+            // Half of the cats, counting the ones that were already asleep, and also the ones that the player has already moved.
             int most = (int)(troops.Count * boss.Data.sleepShare);
             int room = Math.Min(most - plan.Slept, most - troops.FindAll(t => t.IsDistracted).Count);
-            int done = Distract(Math.Min(cats, room), plan.Random);
+            int done = Distract(Math.Min(cats, room), plan.Random, boss: boss.Data);
             plan.Slept += done;
             if (done > 0)
                 BossLulled?.Invoke(boss);

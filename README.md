@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 31/12/2026:** la última versión terminada es la 0.8.1, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 31/12/2026:** la última versión terminada es la 0.8.5, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -27,6 +27,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.7.5](#075-enemigos-comunes-nuevos) | 6 enemigos comunes nuevos, aparición por fases y «Por descubrir» en las estadísticas | [36](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/36) | 213 | En `main`, 30/12/2026 |
 | [0.8.0](#080-música-y-sonido) | Música por capas, 23 efectos y dos volúmenes | [37](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/37) | 219 | En `main`, 31/12/2026 |
 | [0.8.1](#081-más-sonidos) | 55 sonidos: habilidades, jefes, enemigos, interfaz y ambiente | [38](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/38) | 231 | En `main`, 31/12/2026 |
+| [0.8.5](#085-animaciones) | Gatos, enemigos y jefes que se mueven, gato dormido, gato distraído y candado que se rompe | [39](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/39) | 238 | En `main`, 31/12/2026 |
 
 ### Qué tiene el juego hoy
 
@@ -38,7 +39,8 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
 - **Estadísticas:** partidas, fases superadas, gatos colocados, mejoras compradas, y enemigos y jefes debilitados a lo largo de todas las partidas. Lo que falta por descubrir sale con silueta y candado.
 - **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed permite repetirlos.
-- **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
+- **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, el coche teledirigido distrae a otros, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
+- **Animaciones:** gatos, enemigos y jefes se mueven según lo que hacen: andan, vuelan, atacan, respiran, se duermen o se distraen.
 - **Sonido:** una música por fase, que crece con la oleada y con el jefe, un ambiente para cada zona y efectos para los gatos, las habilidades, los enemigos, los jefes y los botones. La música y los efectos tienen cada uno su volumen en Ajustes.
 - **Idiomas:** español de España e inglés, con cambio sin reiniciar.
 
@@ -62,7 +64,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -672,18 +674,50 @@ Los 55 los eligió Tomás y los generó Claude: ver [Sonidos](#sonidos).
 
 **Comprobado:** 231 pruebas de las reglas y compilación con las librerías de Unity 6000.7.1f1. Se ha calculado la mezcla de 4 oleadas de jefe, con 15 gatos a velocidad rápida y los volúmenes iniciales: los efectos quedan entre 1 dB por debajo y 3,4 dB por encima de la música, y nada satura. Tomás probó la versión y la dio por buena el 31/12/2026.
 
+### 0.8.5: animaciones
+
+[PR 39](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/39), 31/12/2026.
+
+**Añadido**
+
+- **Enemigos y jefes:** mueven las patas según el camino que recorren y se paran si se paran. Los que vuelan aletean, los vehículos traquetean y el espantapájaros va a saltos. Se encogen con los golpes, salvo el niño, y al debilitarse dan un saltito y caen sentados.
+- **Gatos:** respiran, parpadean, mueven la cola y se lanzan hacia el enemigo al atacar. Rebotan al colocarlos, moverlos o mejorarlos.
+- **Gato dormido:** cierra los ojos, agacha la cabeza y le suben zetas de una en una.
+- **Gato distraído:** el coche teledirigido ya no duerme a los gatos, los distrae. Miran a una nube con el coche dentro. El evento al azar sigue durmiéndolos.
+- **Candado:** tiembla, se parte en dos y aparece el gato nuevo.
+
+Los dibujos no cambian: cada uno se dobla sobre una malla, y `movement.json` dice cómo. Tampoco cambian las reglas, el equilibrio ni las seeds.
+
+![Los 10 gatos distraídos, con el coche teledirigido en una nube](Design/Historia/0.8.5-gatos-distraidos.jpg)
+
+**Valores, provisionales**
+
+| Qué | Valor |
+|---|---|
+| Malla de cada dibujo | 16 × 16 cuadros |
+| Golpe que encoge a un enemigo | El que le quita al menos un 3 % de la vida |
+| Aviso de gato distraído | 7 segundos, o hasta que no queda ninguno distraído |
+
+**Cambios durante el desarrollo**
+
+- El coche teledirigido dormía a los gatos. Tomás pidió que los jefes distraigan y que solo el evento al azar duerma. Las reglas son las mismas en los dos casos.
+- El aviso del gato distraído pausaba la partida, como el del dormido. Tomás pidió quitar la pausa y titularlo «¡Aviso!».
+- Las escenas y el inicio, que iban en esta versión, pasan a la 0.8.6.
+
+**Comprobado:** 238 pruebas y compilación con las librerías de Unity 6000.7.1f1. El movimiento se revisó fuera de Unity, con las mallas que calcula el juego. Tomás dio la versión por buena el 31/12/2026.
+
 ### Lo que viene
 
-Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminada.
+Tomás decidió estas versiones y su orden el 30/12/2026, y añadió la 0.8.6 el 31/12/2026. Ninguna está terminada.
 
 | Versión | Qué traerá |
 |---|---|
-| 0.8.5 | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. También el inicio, el candado que se rompe y el gato dormido |
+| 0.8.6 | Escenas que cuentan la historia, con sus sonidos, al empezar y en los cambios de fase. Los diseños de Tomás están en [Design/Cinematicas](Design/Cinematicas) |
 | 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
 | 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos. Además, cada fase empezará en pausa y arrancará sola, a velocidad lenta, cuando haya al menos un gato y el jugador lleve 5 segundos sin tocar nada, o cuando pulse el botón de velocidad |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
-**La historia,** idea original de Tomás: el jugador es un gato que se escapa de una casa, va por la calle y el parque, y llega al campo. Las escenas de la 0.8.5 contarán ese viaje en cada cambio de fase. Tomás definirá los detalles antes de esa versión.
+**La historia,** idea original de Tomás: el jugador es un gato que se escapa de una casa, va por la calle y el parque, y llega al campo. Las escenas de la 0.8.6 contarán ese viaje.
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
 
@@ -700,7 +734,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 | Entrada | Acción |
 |---|---|
 | Arrastrar con el clic izquierdo | Colocar un gato desde la tienda |
-| Arrastrar un gato dormido | Moverlo a otra casilla, para que se despierte y vuelva a atacar |
+| Arrastrar un gato dormido o distraído | Moverlo a otra casilla, para que vuelva a atacar |
 | Arrastrar un obstáculo | Moverlo a una casilla de al lado, en las oleadas 3 y 7 de cada fase. Late mientras se puede, y las casillas donde cabe se pintan de verde |
 | Clic derecho | Cancelar el arrastre |
 | Clic en un gato | Abrir su panel: valores, mejoras, venta y habilidad activa. También se ve su alcance. En rojo, el camino que le tapa la decoración |
@@ -741,6 +775,7 @@ Todo está en `Assets/KingOfTheStreet`:
 - `Game`: los componentes de la escena y de los prefabs.
 - `Resources/Data/balance.json`: tropas, enemigos, mapas, oleadas y economía.
 - `Resources/Data/scenery.json`: cómo se decora el mapa de cada fase. No cambia las reglas.
+- `Resources/Data/movement.json`: cómo se mueve el dibujo de cada gato y de cada enemigo. Tampoco cambia las reglas.
 - `Resources/Texts`: un archivo por idioma. El código pide cada texto con `Texts.Get("menu.jugar")`.
 - `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery` y los de la interfaz, en `Interface`. Sus originales en SVG están en `Design/Graficos/Fuentes`.
 - `Resources/Audio`: la música de cada fase, en tres capas, los ambientes y los efectos. Se generan con el código de `Design/Sonido`.
@@ -813,7 +848,7 @@ Las 15 pistas de música, los 73 efectos y los 5 ambientes de `Assets/KingOfTheS
 | `wave_cleared.wav` | Oleada superada | Propia, sin licencia de terceros |
 | `boss.wav` | Aparece el jefe | Propia, sin licencia de terceros |
 | `ability.wav` | Habilidad activa | Propia, sin licencia de terceros |
-| `cat_asleep.wav` | Un gato se duerme | Propia, sin licencia de terceros |
+| `cat_asleep.wav` | Un gato se duerme solo. Si lo distrae el coche teledirigido, no suena | Propia, sin licencia de terceros |
 | `new_cat.wav` | Gato nuevo | Propia, sin licencia de terceros |
 | `phase_cleared.wav` | Fase superada | Propia, sin licencia de terceros |
 | `defeat.wav` | Derrota | Propia, sin licencia de terceros |
@@ -932,6 +967,24 @@ En `balance.json`, dentro de cada tropa:
 
 Una rama sin mejoras saldría en el juego como «Próximamente». Las habilidades activas están en `abilities`, y `run.sellShare` es la parte del gasto que devuelve una venta.
 
+## Ajustar el movimiento
+
+En `movement.json`, una entrada por dibujo. `id` es el nombre del sprite o su principio: `mouse` vale también para `mouse_fast`, y `bird_high` manda sobre `bird`. Las posiciones son píxeles del dibujo de 256 × 256, desde la esquina superior izquierda.
+
+- `stride`: casillas que recorre en dos pasos. Con menos, mueve las patas más deprisa.
+- `ground` y `legTop`: altura del suelo y de donde acaban las patas. Lo de arriba sube y baja.
+- `bounce`, `hop`, `rattle`, `hover` y `breath`: píxeles que bota al andar, salta, traquetea, flota y respira. `rock`: grados que se balancea.
+- `parts`: las partes que se mueven solas, cada una dentro de una elipse (`x`, `y`, `rx`, `ry`). `px` y `py` son el punto sobre el que gira, `turn`, los grados, y `dx` y `dy`, los píxeles que se desplaza. `kind` puede ser `leg`, `nod`, `sway`, `wing`, `eye`, `head`, `ear` o `arm`; `Motion.cs` explica cada uno.
+
+Lo demás se ajusta en el Inspector: el salto al debilitarse y el golpe, en el prefab `Enemy`; el ataque, el rebote y las zetas, en `Cat`; el candado, en `Shop card`.
+
+Para verlo sin abrir Unity, con Playwright y Chromium:
+
+```
+dotnet run -c Release --project Tools/CoreTests -- --motion /tmp/poses.json
+node Design/Animaciones/Fuentes/preview.js /tmp/poses.json /tmp/fotogramas 3 256 mouse wolf basic_cat:asleep=basic_cat+basic_cat_lids
+```
+
 ## Ajustar el sonido
 
 En el objeto `Sound` de la escena `Main`:
@@ -963,7 +1016,7 @@ Cada oleada se genera al empezar, con la semilla de la partida. Todo se configur
   - `eggEnemy`, `eggTime`, `eggFrom` y `eggTo`: qué enemigo sale de su huevo, a los cuántos segundos, y entre qué partes del camino lo pone (con 0,25, al 25 %).
   - `dashes`, `dashSpeed`, `dashTime` y `dashFree`: cuántos acelerones da un jefe, por cuánto multiplican su velocidad, sus segundos y las últimas casillas del camino en las que no da ninguno.
   - `shoveChance`: probabilidad de que mueva a cada gato pegado al camino.
-  - `sleepShare` y `sleepCats`: parte de los gatos que duerme como mucho, y cuántos a la vez.
+  - `sleepShare` y `sleepCats`: parte de los gatos que distrae como mucho, y cuántos a la vez.
   - `bagEvery`, `bagEnemy`, `minBag`, `maxBag` y `bagGap`: cada cuántas casillas suelta una bolsa, qué enemigo sale de ella, cuántos y con qué segundos entre ellos.
   - `parcelEvery`, `parcelTime` y `maxParcels`: cada cuántas casillas deja un paquete, sus segundos y cuántos puede haber a la vez.
   - `noiseRange` y `noise`: a qué distancia frena a los gatos, en casillas, y cuánto: con 0,4 atacan un 40 % más lento.

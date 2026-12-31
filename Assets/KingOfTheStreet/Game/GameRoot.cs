@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using KingOfTheStreet.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -61,9 +62,10 @@ namespace KingOfTheStreet.Game
         private Vector2 centerFrom;
         /// <summary>Whether what is being dragged has left its cell. Until then, it may be only a click.</summary>
         private bool leftItsCell;
-        /// <summary>Whether this run has already explained what a distracted troop is. It does it only once.</summary>
+        /// <summary>Whether this run has already explained what a troop that sleeps needs, and one that a boss distracts. It does each only once.</summary>
+        private bool explainedSleep;
         private bool explainedDistraction;
-        /// <summary>Whether the run is stopped until the player moves the first distracted troop.</summary>
+        /// <summary>Whether the run is stopped until the player moves the first troop that falls asleep.</summary>
         private bool waitsForTroop;
         /// <summary>Whether the run is stopped until the player moves a prop, or chooses not to.</summary>
         private bool waitsForProp;
@@ -160,8 +162,10 @@ namespace KingOfTheStreet.Game
                 // They look at the state, and not at events, so that no way of getting there goes unnoticed.
                 if (!waitsForProp && session.CanMoveProps)
                     OfferPropMove();
-                if (!explainedDistraction && IsAnyDistracted())
-                    ExplainDistraction();
+                if (!explainedSleep && session.Troops.Any(t => t.IsAsleep))
+                    ExplainSleep();
+                if (!explainedDistraction && session.Troops.FirstOrDefault(t => t.DistractedBy != null) is Troop distracted)
+                    ExplainDistraction(distracted);
             }
             else if (escape && dialog.IsOpen && !IsAtMilestone)
             {
@@ -174,7 +178,7 @@ namespace KingOfTheStreet.Game
             devTools.Refresh(session);
             if (!IsPaused)
                 ReadPointer(boardCamera.ScreenToBoard(pointer));
-            if ((waitsForTroop || waitsForProp) && !(waitsForTroop && IsAnyDistracted()) && !(waitsForProp && session.CanMoveProps))
+            if ((waitsForTroop || waitsForProp) && !(waitsForTroop && session.Troops.Any(t => t.IsAsleep)) && !(waitsForProp && session.CanMoveProps))
                 SetSpeed(speedBefore);
         }
 
@@ -461,12 +465,20 @@ namespace KingOfTheStreet.Game
             speed = StoppedSpeed;
         }
 
-        private void ExplainDistraction()
+        private void ExplainSleep()
         {
-            explainedDistraction = true;
+            explainedSleep = true;
             StopToWait();
             waitsForTroop = true;
             dialog.Open("dormido.titulo", "dormido.detalle", null, ("dormido.entendido", dialog.Close));
+        }
+
+        // The run goes on, unlike when one falls asleep. The notice goes away by itself, or as soon as all of them attack again.
+        private void ExplainDistraction(Troop troop)
+        {
+            explainedDistraction = true;
+            GameSession run = session;
+            enemyNotice.AddDistraction(catalog.CatOf(troop.Type.id).PictureOf(troop), () => run.Troops.Any(t => t.DistractedBy != null));
         }
 
         // Every time, because the player may not want to. The notice is part of the HUD: the map has to stay in reach.
@@ -480,14 +492,6 @@ namespace KingOfTheStreet.Game
         {
             if (!IsPaused)
                 session.SkipPropMove();
-        }
-
-        private bool IsAnyDistracted()
-        {
-            foreach (Troop troop in session.Troops)
-                if (troop.IsDistracted)
-                    return true;
-            return false;
         }
 
         public void StartRun() => StartRun(RunSeed.New(), false);
@@ -507,7 +511,7 @@ namespace KingOfTheStreet.Game
             hud.LockCards(progress);
             Debug.Log("Run seed: " + SeedText + ". Map of " + session.Phase.id + ": " + session.MapSeed);
             SetSpeed(0);
-            explainedDistraction = false;
+            explainedSleep = explainedDistraction = false;
             StopActions();
             menu.SetActive(false);
             hud.Visible = true;

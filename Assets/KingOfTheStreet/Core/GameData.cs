@@ -478,9 +478,9 @@ namespace KingOfTheStreet.Core
         public float dashFree;
         /// <summary>From 0 to 1: how likely it is to move each cat beside the road to another cell beside it, the first time that it goes by.</summary>
         public float shoveChance;
-        /// <summary>From 0 to 1: the most cats that it puts to sleep in its way, of all that are on the map.</summary>
+        /// <summary>From 0 to 1: the most cats that it distracts in its way, of all that are on the map.</summary>
         public float sleepShare;
-        /// <summary>Most cats that it puts to sleep at the same moment.</summary>
+        /// <summary>Most cats that it distracts at the same moment.</summary>
         public int sleepCats;
 
         /// <summary>In cells: it drops a bag each time that it covers this. See <see cref="Bag"/>.</summary>
@@ -776,7 +776,7 @@ namespace KingOfTheStreet.Core
     [Serializable]
     public sealed class NapData
     {
-        /// <summary>Seconds before a cat that has woken up can fall asleep again, whatever the reason. The player is not told about it.</summary>
+        /// <summary>Seconds before a cat that the player has moved can fall asleep or get distracted again, whatever the reason. The player is not told about it.</summary>
         public float catRest;
         /// <summary>From 0 to 1: the most cats asleep at once, of all that are on the map.</summary>
         public float maxShare;

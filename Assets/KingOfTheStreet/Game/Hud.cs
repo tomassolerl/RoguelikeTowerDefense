@@ -96,8 +96,13 @@ namespace KingOfTheStreet.Game
                 card.SetLocked(!progress.Has(card.Troop));
         }
 
-        /// <summary>The player already knows that they have found the cat, so its card takes the place of the padlock.</summary>
-        public void BreakPadlock(TroopData cat) => cards.Find(c => c.Troop == cat).BreakPadlock();
+        /// <summary>The player already knows that they have found the cat, so its card takes the place of the padlock. The shop opens to show it.</summary>
+        public void BreakPadlock(TroopData cat)
+        {
+            cards.Find(c => c.Troop == cat).BreakPadlock();
+            if (!shop.gameObject.activeSelf)
+                ToggleShop();
+        }
 
         public void ToggleShop()
         {
@@ -154,7 +159,7 @@ namespace KingOfTheStreet.Game
                 return notice;
             foreach (Troop troop in session.Troops)
                 if (troop.IsDistracted)
-                    return Texts.Get("hud.gato_distraido");
+                    return Texts.Get(troop.IsAsleep ? "hud.gato_dormido" : "hud.gato_distraido");
             foreach (Troop troop in session.Troops)
                 if (troop.IsCaught)
                     return Texts.Get("hud.gato_en_la_red");

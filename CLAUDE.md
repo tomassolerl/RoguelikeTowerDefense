@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0 y la 0.8.1 están terminadas y en `main`. La siguiente es la 0.8.5, que no empieza hasta que lo diga Tomás. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1 y la 0.8.5 están terminadas y en `main`. Las escenas y el inicio pasan a la 0.8.6, por decisión de Tomás del 31/12/2026. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -89,8 +89,11 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Gatos que se distraen (0.4.1, decidido por Tomás el 29 y el 30/12/2026)
 
 - De vez en cuando, al azar, un gato se distrae y deja de atacar hasta que el jugador lo arrastra a otra casilla libre donde quepa, la que sea. También se puede mover en mitad de una oleada. Los demás gatos no se pueden mover.
-- El juego lo cuenta como un gato que se duerme. Lleva un ovillo y tres zetas encima, hasta que haya una animación de dormido o distraído, prevista para la 0.8.5. Decidido por Tomás el 30/12/2026.
-- El primero de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola a la velocidad que tenía antes. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
+- El juego lo cuenta como un gato que se duerme. Decidido por Tomás el 30/12/2026. Desde la 0.8.5 cierra los ojos, agacha la cabeza y respira despacio, con el ovillo al lado y zetas que suben de una en una.
+- **Dormido o distraído:** el evento al azar siempre duerme al gato, también en el modo infinito. Los jefes no duermen a nadie: el coche teledirigido, el único que lo hacía, distrae. Las reglas y los límites son los mismos; solo cambia lo que se ve, se lee y se oye. Decidido por Tomás el 31/12/2026.
+- Provisional: el gato distraído mira hacia arriba, sigue con la cabeza una nube con el dibujo del jefe y mueve más la cola y las orejas. No lleva ovillo ni zetas, y no suena `cat_asleep`, porque ya suena la bocina del coche.
+- El primer gato distraído de cada partida también tiene su aviso, pero no pausa la partida. Decidido por Tomás el 31/12/2026. Provisional: sale en el recuadro de los enemigos nuevos, a la izquierda del mapa, con el título «¡Aviso!», que pidió Tomás; no tapa los clics y se va a los 7 segundos o en cuanto no queda ningún gato distraído.
+- El primer gato dormido de cada partida la pone en pausa y muestra un aviso que explica qué le pasa y cómo despertarlo. Al recolocarlo, la partida sigue sola a la velocidad que tenía antes. Los siguientes no avisan ni pausan. Decidido por Tomás el 30/12/2026.
 - Pasa en 1 a 6 oleadas por fase, y más en cada fase. A la vez pueden estar distraídos 1 gato en la Casa y la Calle, 2 en el Parque y 3 en el Campo. En el modo libre, cada vez más según el tiempo o la puntuación.
 - Provisional: Casa de 1 a 2 oleadas, Calle de 2 a 3, Parque de 3 a 5 y Campo de 4 a 6. Nunca en la primera oleada de la fase, y siempre cuando ha salido entre el 10 y el 70 % de los enemigos.
 - Provisional: moverlo es gratis y no reinicia su habilidad activa, que mientras tanto no se puede usar. Al terminar la oleada sigue distraído. Un gato sin otra casilla donde quepa no se distrae.
@@ -186,7 +189,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 | 3B | 2 bolas | 2 enemigos a la vez | Los demás ganan 0,5 casillas de alcance |
 | 4B | Velocidad 1,8 s | Daño 6 | Alcance largo |
 | 5B | 3 bolas | 3 enemigos a la vez | Los demás ganan 1,5 casillas y un 35 % de ritmo |
-| 3C | Rueda 6 casillas | Hasta 4 veces | Los gatos a su alcance no se duermen |
+| 3C | Rueda 6 casillas | Hasta 4 veces | Los gatos a su alcance no se duermen ni se distraen |
 | 4C | Daño 6 | Daño 8 | 25 % |
 | 5C | Activa «Pleno»: una bola recorre todo el camino, con 60 de daño, cada 35 s | Daño 14 y activa «Punto rojo»: el más adelantado retrocede 10 casillas, o 5 si es jefe, cada 25 s | Activa «Concierto»: despierta a todos, que atacan un 60 % más rápido 10 s, cada 45 s |
 
@@ -248,7 +251,7 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 
 - Cuando la tirada desbloquea un gato, un aviso lo anuncia. Se cierra haciendo clic en cualquier sitio.
 - Al cerrarlo, el candado de ese gato en la tienda se rompe y aparece su tarjeta. El gato queda en la tienda para siempre y se puede comprar ya en esa partida. En la Colección también aparece desbloqueado.
-- La animación del candado llegará en la 0.8.5. Hasta entonces se cambia por la tarjeta sin animación, y el código queda preparado para añadirla.
+- El candado tiembla, se parte en dos mitades que caen y aparece el gato (0.8.5). Provisional: si la tienda está cerrada, se abre para que se vea.
 - Provisional: sale al entrar en la zona, después de la animación de cambio de fase y antes de la primera oleada.
 - Provisional: la partida se pausa mientras está abierto y después sigue a la velocidad que tenía, como con el aviso del primer gato dormido.
 - Provisional: contiene el título «¡Nuevo gato!», el dibujo del gato, su nombre, una frase sobre lo que hace y, en pequeño, «Haz clic para continuar». Usa las piezas de interfaz que ya existen.
@@ -285,14 +288,14 @@ Los seis están en `balance.json`, con las cifras y mejoras que propuso Claude y
 | Robot aspirador | 65 | 0,65 | Ninguno más: es el más lento y el que tiene más vida |
 | Caniche | 46 | 0,8 | 2 acelerones de 0,5 segundos, a 6 veces su velocidad: unas 2,4 casillas cada uno |
 | Fregona | 49 | 0,8 | A cada gato pegado al camino por el que pasa, un 25 % de probabilidad de moverlo a otra casilla pegada al camino |
-| Coche teledirigido | 48 | 0,8 | Duerme hasta a la mitad de los gatos en juego mientras recorre el camino |
+| Coche teledirigido | 48 | 0,8 | Distrae hasta a la mitad de los gatos en juego mientras recorre el camino |
 
 - **Vida:** Tomás propuso 52 para los tres nuevos, como valor provisional. Con esa vida, en las simulaciones más ajustadas (5 gatos de nivel 2, colocados sin fijarse) se superaba la fase el 97 % de las veces con el robot, el 68 % con el caniche, el 88 % con la fregona y el 82 % con el coche. Claude la bajó a 46, 49 y 48, y pasa a ser el 97, 85, 93 y 88 %. Tomás aceptó esas cifras el 30/12/2026.
 - Quien juega con más gatos supera la fase entre el 98 y el 100 % de las veces con cualquiera de los cuatro. Si nunca mueve a los gatos dormidos, el coche es claramente el más difícil: 60 %, frente al 79 a 83 % de los demás.
 - **Caniche:** un acelerón en cada mitad del camino y ninguno en las 5 últimas casillas. Los momentos salen de la seed. Lo que lo ralentiza frena también el acelerón. Deja copias suyas que se desvanecen.
 - **Fregona:** hace una sola tirada por gato, la primera vez que pasa a su lado. «Pegado» es por un lado, no en diagonal. El gato va a la casilla libre más cercana donde quepa; si no hay ninguna, se queda. Los de agua solo se mueven por el agua, y los que tienen base se mueven con ella, con su circuito. No reinicia la habilidad activa, y un gato dormido sigue dormido.
-- **Coche:** los duerme de 1 en 1 o de 2 en 2, repartidos por el camino. La mitad se redondea hacia abajo. En todo su recorrido no duerme a más de la mitad, aunque se vayan despertando, y los que ya estaban dormidos cuentan para esa mitad. Este límite sustituye al máximo de gatos dormidos de la fase.
-- **Cuántas veces se duerme un gato:** en las 4 fases, una vez por oleada como mucho, lo duerma el coche o se duerma solo. En el modo infinito, puede volver a dormirse 60 segundos después de despertarse, en tiempo de partida. El jugador no lo ve ni se le explica.
+- **Coche:** los distrae de 1 en 1 o de 2 en 2, repartidos por el camino. La mitad se redondea hacia abajo. En todo su recorrido no distrae a más de la mitad, aunque el jugador los vaya moviendo, y los que ya estaban dormidos cuentan para esa mitad. Este límite sustituye al máximo de gatos dormidos de la fase.
+- **Cuántas veces se duerme un gato:** en las 4 fases, una vez por oleada como mucho, se duerma solo o lo distraiga el coche. En el modo infinito, puede volver a dormirse 60 segundos después de despertarse, en tiempo de partida. El jugador no lo ve ni se le explica.
 - **Modo infinito:** los jefes nuevos entran en el sorteo. Solo aquí pueden salir con variante, la de más vida o la de más velocidad, con la misma probabilidad. Es del 20 % en el primer jefe y sube 10 puntos con cada uno, hasta el 60 %. Ninguno vuela alto. En las estadísticas, las variantes de un jefe cuentan juntas.
 - **Aviso:** la primera vez que el jugador ve a cada jefe, un aviso con su dibujo, su nombre y lo que hace pausa la partida. Se cierra con un clic y no vuelve a salir. Usa el mismo panel que el de gato nuevo. También sale en las partidas con una seed introducida.
 - Las cifras están en `enemies` y `endless`, en `balance.json`. `BossPlan` calcula dónde actúa cada uno.
@@ -523,6 +526,20 @@ Llega en la 0.9.0. Es necesario: en una prueba con otra persona, iba perdida al 
 
 Tres oleadas, con 1 segundo entre enemigos: 10 ratones base, 10 con velocidad variada y 20 con velocidad y vida variadas. Empieza en pausa hasta colocar la primera tropa, y se pausa para explicar las mejoras y cada tipo de modificador.
 
+### Animaciones (0.8.5)
+
+Hecho a partir de la hoja de ruta, con propuestas de Claude; Tomás dio la versión por buena el 31/12/2026. Los valores son provisionales.
+
+- **Los dibujos no cambian.** Cada uno se dibuja sobre una malla de 16 × 16 cuadros que se dobla: patas, cola, cabeza, alas, orejas y brazo se mueven por separado. Sirve también para las variantes y las mejoras, sin dibujar fotogramas.
+- **Solo cambia cómo se ve:** ni las reglas, ni el equilibrio, ni las seeds. No se sube `run.generation`.
+- **Enemigos y jefes:** las patas siguen el camino que recorren, así que van más rápido o más lento con ellos y se paran si se paran. Los que vuelan aletean, los vehículos traquetean y el espantapájaros va a saltos.
+- **Al recibir un golpe** que les quita al menos un 3 % de la vida se encogen un momento; el niño, no, por su tono.
+- **Al debilitarse** dan un saltito, caen sentados con las estrellas y se desvanecen. El niño bosteza y se va, como antes.
+- **Gatos:** respiran, parpadean, mueven la cola y se lanzan hacia el enemigo más cercano al atacar. Rebotan al colocarlos, moverlos o mejorarlos, y se estiran al despertar. El Puntero Láser no parpadea, porque lleva gafas.
+- **En pausa** los enemigos se paran, pero todos siguen respirando.
+- **Técnica:** `Motion.cs`, en `Core`, calcula la malla sin usar Unity y tiene pruebas. `movement.json` dice, para cada dibujo, dónde está cada parte y cuánto se mueve. `PuppetView` lo dibuja: copia el sprite, el color y el orden de `body`, que queda oculto. Un gato o un enemigo nuevo necesita su entrada en `movement.json`, y una prueba lo avisa; un gato, además, sus ojos cerrados, en `lids`, y los que miran arriba, en `gazes`.
+- `Design/Animaciones/Fuentes` tiene lo que dibuja los ojos cerrados y los distraídos, la nube y las mitades del candado, y una vista previa sin Unity.
+
 ### Sonido (§2.8)
 
 Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/2026. El encargo es `Design/Sonido/PROMPT.md`. La 0.8.1 añade 55 sonidos, con el encargo `Design/Sonido/PROMPT-0.8.1.md`.
@@ -573,7 +590,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.7.5** | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.0** | Música y los 23 primeros efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.1** | 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.8.5** | Pendiente. Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa, ya pedidos, están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |

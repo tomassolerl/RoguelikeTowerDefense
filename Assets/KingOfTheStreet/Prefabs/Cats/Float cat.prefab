@@ -8,6 +8,62 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[0].id
+      value: plain
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[0].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 79df3c2daede08ddf9a4bf4d3dad5bd5, type: 3}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[1].id
+      value: 4b
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[1].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 123c560c60c5604f41dac8aff78f337a, type: 3}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[2].id
+      value: 5b
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: lids.Array.data[2].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 123c560c60c5604f41dac8aff78f337a, type: 3}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: gazes.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: gazes.Array.data[0].id
+      value: plain
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: gazes.Array.data[0].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: bb97a48261e046288d1a3d26282bff8d, type: 3}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: gazes.Array.data[1].id
+      value: 4b
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: gazes.Array.data[1].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 47f064302c0f4f3492016c172d9597a0, type: 3}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: gazes.Array.data[2].id
+      value: 5b
+      objectReference: {fileID: 0}
+    - target: {fileID: 5239864080705887358, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
+      propertyPath: gazes.Array.data[2].sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 47f064302c0f4f3492016c172d9597a0, type: 3}
     - target: {fileID: 3954753800526359045, guid: 22e6447be577bc143b894e1bc98bbd03, type: 3}
       propertyPath: m_Name
       value: Float cat

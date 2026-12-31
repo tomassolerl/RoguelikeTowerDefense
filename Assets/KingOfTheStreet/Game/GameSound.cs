@@ -119,7 +119,7 @@ namespace KingOfTheStreet.Game
             session.EnemyBurrowed += enemy => Play(Effect.VoleDig);
             session.EnemySurfaced += enemy => Play(Effect.VoleSurface);
             session.EnemyEscaped += enemy => Play(Effect.EnemyEscaped);
-            session.TroopDistracted += troop => Play(Effect.CatAsleep);
+            session.TroopDistracted += OnDistracted;
             session.AbilityUsed += (troop, point) => OnAbility(session.AbilityOf(troop));
             session.BossAppeared += boss => Play(Effect.Boss);
             session.BossLulled += boss => Play(Effect.ToyCarHorn);
@@ -187,6 +187,13 @@ namespace KingOfTheStreet.Game
         {
             queue.Change(state, now, session.IsNewRecord, Time.unscaledTimeAsDouble);
             state = now;
+        }
+
+        // The boss that distracts a cat has a sound of its own.
+        private void OnDistracted(Troop troop)
+        {
+            if (troop.IsAsleep)
+                Play(Effect.CatAsleep);
         }
 
         private void OnWeakened(Enemy enemy)

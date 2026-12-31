@@ -118,8 +118,12 @@
       "value": "Place your cats, then unpause to start"
     },
     {
-      "key": "hud.gato_distraido",
+      "key": "hud.gato_dormido",
       "value": "A cat fell asleep: drag it to another cell"
+    },
+    {
+      "key": "hud.gato_distraido",
+      "value": "A cat got distracted: drag it to another cell"
     },
     {
       "key": "hud.gato_en_la_red",
@@ -136,6 +140,14 @@
     {
       "key": "dormido.entendido",
       "value": "Got it"
+    },
+    {
+      "key": "distraido.titulo",
+      "value": "A cat got distracted!"
+    },
+    {
+      "key": "distraido.detalle",
+      "value": "It neither attacks nor uses its ability until you drag it to another free cell."
     },
     {
       "key": "obstaculo.titulo",
@@ -687,7 +699,7 @@
     },
     {
       "key": "mejora.despierta",
-      "value": "Cats within its range do not fall asleep"
+      "value": "Cats within its range neither fall asleep nor get distracted"
     },
     {
       "key": "habilidad.pleno",
@@ -711,7 +723,7 @@
     },
     {
       "key": "habilidad.concierto_detalle",
-      "value": "Wakes up every cat, and they attack {5:0%} faster for {6} s. Cooldown: {1} s"
+      "value": "Perks up every cat, and they attack {5:0%} faster for {6} s. Cooldown: {1} s"
     },
     {
       "key": "tropa.gato_cometa",
@@ -1003,7 +1015,7 @@
     },
     {
       "key": "jefe.coche_teledirigido",
-      "value": "Along the road, it can put up to half of your cats to sleep."
+      "value": "Along the road, it can distract up to half of your cats."
     },
     {
       "key": "jefe.camion_basura",
@@ -1060,6 +1072,10 @@
     {
       "key": "enemigonuevo.titulo",
       "value": "New enemy"
+    },
+    {
+      "key": "aviso.titulo",
+      "value": "Warning!"
     },
     {
       "key": "nuevo.raton",
