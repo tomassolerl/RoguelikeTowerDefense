@@ -780,7 +780,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 
 | Versión | Qué traerá |
 |---|---|
-| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos. Además, cada fase empezará en pausa y arrancará sola, a velocidad lenta, cuando haya al menos un gato y el jugador lleve 5 segundos sin tocar nada, o cuando pulse el botón de velocidad |
+| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Ya están programados, pendientes de que Tomás los pruebe, los cambios que pidió: el lanza piedras gana más experiencia, los patos van más lentos y cada fase empieza en pausa y arranca sola, a velocidad lenta, tras 5 segundos sin tocar nada con al menos un gato |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
@@ -990,6 +990,7 @@ En `balance.json`:
 - `minLength` y `maxLength` de cada fase: longitud mínima y máxima del camino.
 - `scenery` de cada fase: qué obstáculos (`props`) y cuántos, cuántos lagos, la probabilidad de que haya un río (`riverChance`) y el mínimo de casillas útiles para el gato flotador (`minWaterSpots`). El `id` de cada obstáculo es el que tiene su prefab en `Catalog`.
 - `run.propMoveWaves`: oleadas de cada fase en las que se puede mover un obstáculo.
+- `run.autoStartDelay`: segundos sin tocar nada con los que una fase empieza sola, si hay algún gato.
 - `distraction` de cada fase: en cuántas oleadas se distraen gatos (`minWaves` y `maxWaves`), desde cuál (`firstWave`), qué parte de la oleada ha salido ya (`minMoment` y `maxMoment`) y cuántos pueden estar distraídos a la vez (`maxCats`).
 - `run.generation`: versión de los mapas, las oleadas y las distracciones, que cada seed lleva delante. Súbela al cambiar algo que dé otra partida con la misma seed. Una prueba avisa.
 - Para una fase con un mapa siempre igual, usa `route`, una lista de esquinas, con `water` y `props`:

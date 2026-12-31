@@ -7,6 +7,7 @@
     "phaseReward": 100,
     "phaseDelay": 30,
     "waveDelay": 4,
+    "autoStartDelay": 5,
     "rangeOffset": 0.5,
     "propRadius": 0.45,
     "sellShare": 0.7,
@@ -20,7 +21,7 @@
     "bumpDistance": 0.4,
     "circuitHeight": 0.7,
     "propMoveWaves": [3, 7],
-    "generation": 11,
+    "generation": 12,
     "difficulty": { "sight": 4.5, "goodCells": 60, "usualLength": 40, "usualHidden": 0.15, "usualFold": 0.36, "perCell": 1.4, "perHidden": 15, "perFold": 140 }
   },
   "troops": [
@@ -70,17 +71,17 @@
       "experienceCosts": [14, 183, 6545, 48600, 279000],
       "branchCosts": [{ "branch": "b", "share": 1.15 }, { "branch": "c", "share": 0.8 }],
       "upgrades": [
-        { "tier": 1, "branch": "", "cost": 40, "experience": 2, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 4 }] },
-        { "tier": 2, "branch": "", "cost": 45, "experience": 3, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.65 }] },
-        { "tier": 3, "branch": "a", "cost": 150, "experience": 4, "textKey": "mejora.rifle", "changes": [{ "stat": "burst", "value": 2 }, { "stat": "projectile", "text": "cork" }] },
-        { "tier": 4, "branch": "a", "cost": 350, "experience": 6, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.5 }] },
-        { "tier": 5, "branch": "a", "cost": 3000, "experience": 13, "textKey": "mejora.rafaga", "changes": [{ "stat": "burst", "value": 4 }] },
-        { "tier": 3, "branch": "b", "cost": 150, "experience": 5, "textKey": "mejora.escopeta", "changes": [{ "stat": "range", "value": 3 }, { "stat": "splashRadius", "value": 1 }, { "stat": "splashTargets", "value": 0 }, { "stat": "projectile", "text": "cork" }] },
-        { "tier": 4, "branch": "b", "cost": 350, "experience": 10, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 8 }] },
-        { "tier": 5, "branch": "b", "cost": 3000, "experience": 14, "textKey": "mejora.todos_corto", "changes": [{ "stat": "range", "value": 2 }, { "stat": "target", "text": "all" }, { "stat": "splashRadius", "value": 0 }] },
-        { "tier": 3, "branch": "c", "cost": 150, "experience": 3.5, "textKey": "mejora.francotirador", "changes": [{ "stat": "range", "value": 30 }, { "stat": "projectileSpeed", "value": 40 }, { "stat": "projectile", "text": "cork" }] },
-        { "tier": 4, "branch": "c", "cost": 350, "experience": 4, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 5 }] },
-        { "tier": 5, "branch": "c", "cost": 3000, "experience": 7.5, "textKey": "", "changes": [{ "stat": "ability", "text": "bombardment" }] }
+        { "tier": 1, "branch": "", "cost": 40, "experience": 2.5, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 4 }] },
+        { "tier": 2, "branch": "", "cost": 45, "experience": 3.5, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.65 }] },
+        { "tier": 3, "branch": "a", "cost": 150, "experience": 5, "textKey": "mejora.rifle", "changes": [{ "stat": "burst", "value": 2 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "a", "cost": 350, "experience": 7, "textKey": "mejora.velocidad", "changes": [{ "stat": "attackInterval", "value": 0.5 }] },
+        { "tier": 5, "branch": "a", "cost": 3000, "experience": 15.5, "textKey": "mejora.rafaga", "changes": [{ "stat": "burst", "value": 4 }] },
+        { "tier": 3, "branch": "b", "cost": 150, "experience": 6, "textKey": "mejora.escopeta", "changes": [{ "stat": "range", "value": 3 }, { "stat": "splashRadius", "value": 1 }, { "stat": "splashTargets", "value": 0 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "b", "cost": 350, "experience": 12, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 8 }] },
+        { "tier": 5, "branch": "b", "cost": 3000, "experience": 17, "textKey": "mejora.todos_corto", "changes": [{ "stat": "range", "value": 2 }, { "stat": "target", "text": "all" }, { "stat": "splashRadius", "value": 0 }] },
+        { "tier": 3, "branch": "c", "cost": 150, "experience": 4.5, "textKey": "mejora.francotirador", "changes": [{ "stat": "range", "value": 30 }, { "stat": "projectileSpeed", "value": 40 }, { "stat": "projectile", "text": "cork" }] },
+        { "tier": 4, "branch": "c", "cost": 350, "experience": 5.5, "textKey": "mejora.dano", "changes": [{ "stat": "damage", "value": 5 }] },
+        { "tier": 5, "branch": "c", "cost": 3000, "experience": 11, "textKey": "", "changes": [{ "stat": "ability", "text": "bombardment" }] }
       ]
     },
     {
@@ -424,7 +425,7 @@
       "id": "duck",
       "nameKey": "enemigo.pato",
       "health": 14,
-      "speed": 1.2,
+      "speed": 1,
       "reward": 10,
       "escapeCount": 1,
       "detailKey": "nuevo.pato",

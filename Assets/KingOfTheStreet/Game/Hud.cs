@@ -153,7 +153,8 @@ namespace KingOfTheStreet.Game
         /// <param name="dragged">The troop that the player is placing, or null.</param>
         /// <param name="isAiming">Whether the player is choosing where an ability lands.</param>
         /// <param name="isMovingProp">Whether the run waits for the player to move a prop.</param>
-        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming, bool isMovingProp)
+        /// <param name="startsIn">Seconds until the phase starts by itself. Null if it does not wait for that.</param>
+        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming, bool isMovingProp, float? startsIn)
         {
             propNotice.SetActive(isMovingProp);
             // It would cover the place where the cat goes.
@@ -170,7 +171,7 @@ namespace KingOfTheStreet.Game
                 : Texts.Get("hud.oleada", session.WaveIndex + 1, session.Phase.waves.Length);
             escaped.text = Texts.Get("hud.escapados_cifra", session.Escaped, session.MaxEscaped);
             money.text = Texts.Get("hud.cifra", session.Money);
-            message.text = MessageOf(session, speedCode, isAiming);
+            message.text = MessageOf(session, speedCode, isAiming, startsIn);
             messageBox.SetActive(message.text != "");
 
             // The endless mode has more waves than dots, so they show the current ten.
@@ -184,7 +185,7 @@ namespace KingOfTheStreet.Game
                 card.Refresh(session, dragged, tutorial == null || tutorial.Offers(card.Troop));
         }
 
-        private string MessageOf(GameSession session, string speedCode, bool isAiming)
+        private string MessageOf(GameSession session, string speedCode, bool isAiming, float? startsIn)
         {
             // Its guide says what to do, and the first wave waits for the player.
             if (session.IsTutorial && session.IsStartingPhase)
@@ -201,6 +202,8 @@ namespace KingOfTheStreet.Game
                     return Texts.Get("hud.gato_en_la_red");
             if (session.IsEndless && session.State == SessionState.Waiting && session.WaveIndex == 0 && speedCode == "velocidad.parado")
                 return Texts.Get("infinito.preparacion");
+            if (startsIn != null && session.Troops.Count > 0)
+                return Texts.Get("hud.empieza_sola", Mathf.CeilToInt(startsIn.Value));
             if (session.State == SessionState.Waiting)
                 return session.Troops.Count == 0
                     ? Texts.Get("tienda.ayuda")

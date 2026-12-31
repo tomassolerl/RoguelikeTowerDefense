@@ -114,6 +114,10 @@
       "value": "Next wave in {0}"
     },
     {
+      "key": "hud.empieza_sola",
+      "value": "The phase starts by itself in {0}"
+    },
+    {
       "key": "infinito.preparacion",
       "value": "Place your cats, then unpause to start"
     },
