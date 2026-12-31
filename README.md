@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 31/12/2026:** la última versión terminada es la 0.9.0, que ya está en `main`. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 31/12/2026:** la 1.0, la primera versión para publicar, está terminada y en `main`, y compilada para Windows. Su página es [King of the Street, en itch.io](https://tsolerdeveloper.itch.io/king-of-the-street). Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -30,17 +30,18 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.8.5](#085-animaciones) | Gatos, enemigos y jefes que se mueven, gato dormido, gato distraído y candado que se rompe | [39](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/39) | 238 | En `main`, 31/12/2026 |
 | [0.8.6](#086-escenas-de-la-historia) | 6 escenas que cuentan la historia, con sus sonidos | [40](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/40) | 251 | En `main`, 31/12/2026 |
 | [0.9.0](#090-tutorial) | Tutorial jugable y una frase sobre cada gato en la tienda | [41](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/41) | 258 | En `main`, 31/12/2026 |
+| [1.0](#10-equilibrio-idiomas-y-publicación) | Equilibrio revisado, inicio de fase en pausa, chino y japonés, seeds de 8 caracteres y preparación para publicar | [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48) | 274 | En `main`, 31/12/2026 |
 
 ### Qué tiene el juego hoy
 
-- **Partida:** Casa, Calle, Parque y Campo. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
-- **Gatos:** básico, lanza piedras, enfermo y flotador desde el principio. Bolos, Músico, Puntero Láser, Cometa, Surfista y OVNI se encuentran jugando. Cada uno admite hasta 5 mejoras y tiene 3 ramas.
+- **Partida:** Casa, Calle, Parque y Campo. Cada fase empieza en pausa, para prepararse. Se pierde con 100 presas escapadas o si el jefe llega a la comida.
+- **Gatos:** básico, lanza piedras, enfermo y flotador desde el principio. Bolos, Músico, Puntero Láser, Cometa, Surfista y OVNI se encuentran jugando. Cada uno admite hasta 5 mejoras y tiene 3 ramas; de cada tipo, solo un gato por rama puede tener la quinta.
 - **Enemigos:** ratón y pájaro desde la Casa; ratones con gabardina y palomas desde la Calle; hámster en su bola y pato desde el Parque; topillo y gallina en el Campo. Todos tienen variantes resistentes y rápidas, y los pájaros, también una que vuela alto.
 - **Jefes:** en la Casa sale uno al azar entre el robot aspirador, el caniche, la fregona y el coche teledirigido, cada uno con su efecto. En la Calle, entre el camión de la basura, el repartidor, el coche con música y el peatón con paraguas. En el Parque, entre el cuervo, el niño, el bulldog y el señor de la perrera. En el Campo, entre el lobo, el espantapájaros, el tractor y el oso goloso.
 - **Progreso:** cada tipo de gato gana experiencia, que se gasta en abrir mejoras para siempre. La colección reúne los gatos y sus ramas.
 - **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
 - **Estadísticas:** partidas, fases superadas, gatos colocados, mejoras compradas, y enemigos y jefes debilitados a lo largo de todas las partidas. Lo que falta por descubrir sale con silueta y candado.
-- **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed permite repetirlos.
+- **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed, que es un código de 8 caracteres, permite repetirlos.
 - **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, el coche teledirigido distrae a otros, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
 - **Historia:** 6 escenas en viñetas, al empezar, en los cambios de fase y tras ganar, cuentan el viaje de los gatos de la casa al campo.
 - **Tutorial:** la primera vez, el Gato básico enseña a jugar en una partida corta y fácil. Se puede saltar y repetir desde el menú.
@@ -61,6 +62,8 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | Daño de Caza y Bombardeo | 15 y 10 | 100 y 150, provisionales |
 | Presas escapadas en el modo infinito | — | Cada enemigo que llega suma 5 |
 | Gatos que alcanzan a los pájaros altos | — | Lanza piedras, Puntero Láser, Cometa, OVNI y el flotador con su rama B |
+| Gatos con la mejora 5 | — | Uno por rama de cada tipo, a la vez |
+| Idiomas | Inglés y español de España | También chino simplificado y japonés |
 | Desniveles del mapa | Sí | Fuera, de momento |
 | Cazador como jefe del Campo | De ejemplo | Fuera, por PEGI 7 |
 
@@ -68,7 +71,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -774,13 +777,75 @@ No cambian las partidas normales, ni su equilibrio ni sus seeds.
 
 **Comprobado:** 258 pruebas, que recorren el tutorial con el primer gato en los 62 sitios donde se puede colocar; simulaciones con uno y con dos gatos, y compilación con las librerías de Unity 6000.7.1f1. Tomás la dio por buena el 31/12/2026.
 
+### 1.0: equilibrio, idiomas y publicación
+
+PR [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48), 31/12/2026.
+
+Es la primera versión para publicar. Reúne lo que pidió Tomás tras probar el juego, una revisión de todo el equilibrio y lo necesario para distribuirlo.
+
+**Añadido**
+
+- **Inicio de fase (PR 42):** las 4 fases empiezan en pausa. Con al menos un gato colocado, arrancan solas a velocidad lenta tras 5 segundos sin tocar nada, o al pulsar el botón de velocidad. El tutorial y el modo infinito solo empiezan con el botón.
+- **Límite de la mejora 5 (PR 47):** solo un gato por rama de cada tipo puede tenerla. Venderlo o cambiar de fase deja libre su sitio.
+- **Idiomas (PR 43):** chino simplificado y japonés, con tipografías propias. El juego empieza en inglés y recuerda el idioma que se elija.
+- **Seeds (PR 48):** son un código de 8 números y letras mayúsculas, como `BHTKPM61`, que detecta los errores al copiarlo.
+- **F11 (PR 44):** alterna entre pantalla completa y ventana.
+- **Botones amarillos (PR 42 y 43):** empiezan ocultos, y Alt + D los muestra, también en la versión pública. «Reiniciar todo» pide confirmación.
+- **Publicación (PR 42 y 46):** nombre y autor definitivos, «King of the Street», de «TSoler Developer»; icono, y créditos con el uso de IA y las licencias de las tipografías. El progreso de la carpeta anterior se copia una vez, sin borrarlo.
+- **Compilación para Windows:** se hizo en el ordenador de Tomás y no está en el repositorio.
+- **Página de itch.io:** la preparó Tomás, en [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Sus imágenes, el tráiler y el texto en inglés están en [Banners](Design/Banners), [Capturas](Design/Capturas), [Trailer](Design/Trailer) e [Itch](Design/Itch), dentro de `Design`.
+
+El formato del progreso guardado no cambia: sigue en la versión 9.
+
+![Textos en chino simplificado y en japonés](Design/Historia/1.0-chino-y-japones.jpg)
+
+**Valores que cambian**
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Probabilidad de encontrar un gato al entrar en una zona | 1 entre 50, y seguro en la entrada 31 | 1 entre 20, y seguro en la 20 |
+| Experiencia por ataque del lanza piedras, desde la primera mejora | De 2 a 14 | De 2,5 a 17: entre un 17 y un 47 % más |
+| Velocidad del pato | 1,2 | 1 |
+| Vida de los enemigos de la Calle, de la oleada 1 a la 9 | De 16,5 a 44,26 | De 21,45 a 45,74 |
+| Vida de los pájaros que vuelan alto | La de un pájaro normal | Un 25 % menos |
+| Pájaros altos en el modo infinito | 1 de cada 3 variantes de pájaro | 1 de cada 10 |
+| Vida por oleada en el modo infinito | +13 % | +17 % |
+| Daño inicial del Gato Bolos | 3,5 | 4,5. Sus mejoras de daño también suben 1 punto |
+| Daño inicial del Surfista | 5 | 6. Sus mejoras de daño también suben, entre 1,5 y 3 puntos |
+| Mejora 4C del flotador | Solo moja | También sube el daño a 9 |
+| Experiencia que piden las mejoras del Gato Bolos | — | Un 20 % menos |
+| Experiencia que piden las mejoras del OVNI | — | Un 30 % menos |
+| Experiencia que pide la rama B del Puntero Láser | — | Un 15 % más |
+
+**Resultados de las simulaciones**
+
+| Partida normal, con los cuatro gatos iniciales | Antes de la revisión | Después |
+|---|---|---|
+| Victorias colocando bien | 74 % | 78 % |
+| Victorias colocando sin fijarse | 37 % | 41 % |
+
+- Son 400 partidas, con el mismo jugador simulado antes y después. Reparte los gatos entre las ramas, como obliga a hacer el límite, así que estas cifras no se comparan con las de versiones anteriores.
+- **Modo infinito:** con los diez gatos al máximo siempre se acaba perdiendo, entre las oleadas 27 y 30 en 7 partidas; antes, algunas no terminaban. Con los cuatro iniciales, la mitad de quienes colocan bien pierde hacia la 14.
+
+**Cambios durante el desarrollo**
+
+- El primer cambio de la versión en las seeds las hizo empezar por `12-`, y la revisión del equilibrio, por `13-`. Con el código de 8 caracteres, la versión va dentro y no se ve. Las seeds anteriores ya no sirven.
+- «Continuar...» se veía desde el principio de las escenas de la historia. Se corrigió en el PR 45: sale a los 5 segundos.
+- Al poner Tomás el icono, Unity volvió a guardar el autor y el nombre antiguos. Se recuperaron en el PR 46, con el icono cuadrado de Tomás.
+
+**Comprobado:** 274 pruebas y compilación del código con las librerías de Unity 6000.7.1f1. Tomás dio por buenos los cambios el 31/12/2026.
+
+**Pendiente**
+
+- Con los diez gatos en juego, la primera rama del básico y del flotador llega hacia las 60 partidas, por encima de las 50 que quiere Tomás. Falta decidir si se baja su coste en experiencia.
+- Las traducciones al chino y al japonés son de Claude, y falta que las revise alguien nativo.
+
 ### Lo que viene
 
-Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminada.
+La siguiente versión la decidió Tomás el 30/12/2026. No está empezada: se empieza cuando Tomás lo diga.
 
 | Versión | Qué traerá |
 |---|---|
-| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Ya están hechos los cambios que pidió Tomás, que los dio por buenos el 31/12/2026: el lanza piedras gana más experiencia, los patos van más lentos y cada fase empieza en pausa y arranca sola, a velocidad lenta, tras 5 segundos sin tocar nada con al menos un gato. También el nombre y el autor definitivos, el icono, los créditos y Alt + D para los botones amarillos. Y el chino simplificado y el japonés, con el inglés como idioma de inicio. F11 alterna entre pantalla completa y ventana. En las escenas de la historia se ha corregido que «Continuar...» se viera desde el principio: sale a los 5 segundos. La revisión del equilibrio está hecha, y Tomás la dio por buena el 31/12/2026: solo un gato por rama llega a la mejora 5, y los gatos nuevos salen 1 vez de cada 20, con la entrada 20 segura |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
