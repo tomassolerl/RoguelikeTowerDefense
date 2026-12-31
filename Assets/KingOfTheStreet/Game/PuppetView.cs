@@ -15,7 +15,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private SpriteRenderer body;
         [SerializeField] private MeshFilter filter;
         [SerializeField] private MeshRenderer picture;
-        [Tooltip("The closed eyes, which bend with the picture. Empty for the ones without them.")]
+        [Tooltip("The closed eyes, or the ones that look away, which bend with the picture. Empty for the ones without them.")]
         [SerializeField] private MeshRenderer lids;
         [SerializeField] private MeshFilter lidsFilter;
 
@@ -42,6 +42,8 @@ namespace KingOfTheStreet.Game
         public MotionState State;
         /// <summary>Null for the ones whose eyes do not show.</summary>
         public Sprite Lids { get; set; }
+        /// <summary>The eyes that look at what distracts it. Null for the ones whose eyes do not show.</summary>
+        public Sprite Gaze { get; set; }
 
         private void Awake()
         {
@@ -133,11 +135,12 @@ namespace KingOfTheStreet.Game
             picture.sortingOrder = body.sortingOrder;
             if (lids == null)
                 return;
-            lids.enabled = Lids != null && Puppet.HasEyesClosed(State);
+            Sprite eyes = Puppet.HasEyesClosed(State) ? Lids : State.Distracted > 0.5f ? Gaze : null;
+            lids.enabled = eyes != null;
             // The same order, and a bit nearer, so that nothing else of its row can get in between.
             lids.sortingOrder = body.sortingOrder;
-            if (lids.enabled && shownLids != Lids)
-                Paint(lids, shownLids = Lids);
+            if (lids.enabled && shownLids != eyes)
+                Paint(lids, shownLids = eyes);
         }
 
         private void Paint(MeshRenderer view, Sprite sprite)

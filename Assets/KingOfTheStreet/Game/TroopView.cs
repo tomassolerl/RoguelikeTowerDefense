@@ -13,6 +13,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private PuppetView puppet;
         [Tooltip("The closed eyes, over the picture, to blink and to sleep. The one called plain is for every upgrade without its own. One without a sprite has its eyes covered.")]
         [SerializeField] private Picture[] lids;
+        [Tooltip("The eyes that look up to one side, for while a boss distracts it. They work as the closed ones.")]
+        [SerializeField] private Picture[] gazes;
         [Tooltip("One for each upgrade. The cat shows that of the last one it took.")]
         [SerializeField] private Picture[] upgrades;
         [Tooltip("Where each of its laser beams starts, in cells from the centre. Empty for the cats without them.")]
@@ -46,7 +48,7 @@ namespace KingOfTheStreet.Game
         [Tooltip("Degrees that it leans while its ability makes it faster.")]
         [SerializeField] private float hastyLean = 25f;
 
-        [Header("While it is distracted")]
+        [Header("While it sleeps")]
         [Tooltip("The ball that it has fallen asleep with.")]
         [SerializeField] private SpriteRenderer yarn;
         [Tooltip("One of the Z that rise from its head, so that the player sees it from afar. It is where they start, and as large as they get.")]
@@ -58,10 +60,25 @@ namespace KingOfTheStreet.Game
         [Tooltip("Seconds that it takes to fall asleep and to wake up.")]
         [SerializeField] private float drowsyTime = 0.6f;
 
+        [Header("While a boss distracts it")]
+        [Tooltip("The cloud of what it thinks of. The player has to see it from afar.")]
+        [SerializeField] private SpriteRenderer thought;
+        [Tooltip("Inside the cloud: the picture of the boss.")]
+        [SerializeField] private SpriteRenderer thoughtPicture;
+        [Tooltip("How far the cloud goes up and down, in cells, how much the boss turns inside it, in degrees, and the seconds that both take.")]
+        [SerializeField] private float thoughtFloat = 0.04f;
+        [SerializeField] private float thoughtTurn = 8f;
+        [SerializeField] private float thoughtTime = 1.6f;
+        [Tooltip("Seconds that the cloud takes to come out.")]
+        [SerializeField] private float thoughtGrow = 0.25f;
+
         private Vector3 size;
         private Vector3 sleepPlace;
         private Vector3 sleepSize;
         private SpriteRenderer[] sleeps;
+        private Vector3 thoughtPlace;
+        private Vector3 thoughtSize;
+        private float thoughtOut;
         private int level;
         private Cell? cell;
         private bool wasDistracted;
@@ -99,7 +116,10 @@ namespace KingOfTheStreet.Game
             sleeps[0] = sleep;
             for (int i = 1; i < sleeps.Length; i++)
                 sleeps[i] = Instantiate(sleep, transform);
-            puppet.Lids = LidsOf("plain");
+            thoughtPlace = thought.transform.localPosition;
+            thoughtSize = thought.transform.localScale;
+            puppet.Lids = EyesOf(lids, "plain");
+            puppet.Gaze = EyesOf(gazes, "plain");
             if (stand != null)
                 standView = Instantiate(stand, transform.parent);
             if (thread != null)
@@ -121,9 +141,9 @@ namespace KingOfTheStreet.Game
                 Destroy(threadView.gameObject);
         }
 
-        private Sprite LidsOf(string upgrade)
+        private static Sprite EyesOf(Picture[] eyes, string upgrade)
         {
-            Picture own = System.Array.Find(lids, l => l.id == upgrade) ?? System.Array.Find(lids, l => l.id == "plain");
+            Picture own = System.Array.Find(eyes, e => e.id == upgrade) ?? System.Array.Find(eyes, e => e.id == "plain");
             return own?.sprite;
         }
 
@@ -159,7 +179,8 @@ namespace KingOfTheStreet.Game
         }
 
         /// <param name="isDeafened">Whether the noise of a boss makes it attack more slowly.</param>
-        public void Refresh(Troop troop, bool isDeafened)
+        /// <param name="distraction">The picture of the boss that distracts it. Null for none.</param>
+        public void Refresh(Troop troop, bool isDeafened, Sprite distraction)
         {
             Color color = isDeafened ? deafened : Color.white;
             color.a = troop.IsCaught ? awayAlpha : 1f;
@@ -168,7 +189,8 @@ namespace KingOfTheStreet.Game
             {
                 level = troop.Level;
                 body.sprite = PictureOf(troop);
-                puppet.Lids = LidsOf(troop.Upgrades[level - 1].Id);
+                puppet.Lids = EyesOf(lids, troop.Upgrades[level - 1].Id);
+                puppet.Gaze = EyesOf(gazes, troop.Upgrades[level - 1].Id);
                 Shake(landing);
             }
             // Also the first time, when the player has just placed it. The ones that a boss moves slide there instead.
@@ -197,9 +219,11 @@ namespace KingOfTheStreet.Game
             // Little by little, because a fast cat attacks again before it has come back.
             puppet.State.Strike = Mathf.MoveTowards(puppet.State.Strike, attackLeft > 0f ? Puppet.StrikeAt(1f - attackLeft / attackTime) : 0f, Time.deltaTime * 16f);
             puppet.State.Squash = shake * Puppet.WobbleAt(Time.time - shakenAt) - 0.5f * away;
-            puppet.State.Asleep = Mathf.MoveTowards(puppet.State.Asleep, troop.IsDistracted ? 1f : 0f, Time.deltaTime / drowsyTime);
+            puppet.State.Asleep = Mathf.MoveTowards(puppet.State.Asleep, troop.IsAsleep ? 1f : 0f, Time.deltaTime / drowsyTime);
+            puppet.State.Distracted = Mathf.MoveTowards(puppet.State.Distracted, distraction != null ? 1f : 0f, Time.deltaTime / drowsyTime);
             transform.localRotation = Quaternion.Euler(0f, 0f, troop.IsHasty ? hastyLean * Mathf.Sin(Time.time * 20f) : 0f);
-            ShowSleep(troop.IsDistracted);
+            ShowSleep(troop.IsAsleep);
+            ShowThought(distraction);
             ShowBeam(troop);
         }
 
@@ -239,14 +263,14 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>The Z rise one after another, grow and fade out.</summary>
-        private void ShowSleep(bool isDistracted)
+        private void ShowSleep(bool isAsleep)
         {
-            yarn.gameObject.SetActive(isDistracted);
+            yarn.gameObject.SetActive(isAsleep);
             yarn.sortingOrder = body.sortingOrder + 1;
             for (int i = 0; i < sleeps.Length; i++)
             {
-                sleeps[i].gameObject.SetActive(isDistracted);
-                if (!isDistracted)
+                sleeps[i].gameObject.SetActive(isAsleep);
+                if (!isAsleep)
                     continue;
                 float way = Mathf.Repeat(Time.time / sleepTime + (float)i / sleeps.Length, 1f);
                 var place = new Vector3(sleepWay.x * way + 0.05f * Mathf.Sin(way * 9f), sleepWay.y * way);
@@ -256,6 +280,22 @@ namespace KingOfTheStreet.Game
                 color.a = Mathf.Clamp01(5f * way) * Mathf.Clamp01(4f - 4f * way);
                 sleeps[i].color = color;
             }
+        }
+
+        private void ShowThought(Sprite distraction)
+        {
+            thought.gameObject.SetActive(distraction != null);
+            if (distraction == null)
+            {
+                thoughtOut = 0f;
+                return;
+            }
+            thoughtPicture.sprite = distraction;
+            thoughtOut = Mathf.MoveTowards(thoughtOut, 1f, Time.deltaTime / thoughtGrow);
+            float swing = Mathf.Sin(Time.time / thoughtTime * 2f * Mathf.PI);
+            thought.transform.localPosition = thoughtPlace + Vector3.up * (thoughtFloat * swing);
+            thought.transform.localScale = thoughtSize * Mathf.SmoothStep(0f, 1f, thoughtOut);
+            thoughtPicture.transform.localRotation = Quaternion.Euler(0f, 0f, thoughtTurn * swing);
         }
     }
 }

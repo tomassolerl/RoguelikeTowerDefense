@@ -1,4 +1,5 @@
-# Dibuja los ojos cerrados de cada gato, para parpadear y dormir: python3 lids.py. Van encima del dibujo del gato.
+# Dibuja los ojos cerrados de cada gato, para parpadear y dormir, los que miran arriba y a un lado cuando un jefe lo
+# distrae, y la nube de lo que piensa entonces: python3 lids.py. Los ojos van encima del dibujo del gato.
 # El color del párpado sale del pelo que rodea el ojo. Necesita Pillow.
 import os
 from PIL import Image, ImageDraw
@@ -16,6 +17,31 @@ EYES = {
     'kite_cat': ([(111, 157), (145, 157)], 11.5, 14),
     'ufo_cat': ([(107.5, 106), (148.5, 106)], 14.5, 17.5),
 }
+def gaze(cat, eyes, rx, ry, name):
+    im = Image.new('RGBA', (256 * S, 256 * S), INK[:3] + (0,)); d = ImageDraw.Draw(im)
+    def oval(x, y, a, b, color): d.ellipse([(x - a) * S, (y - b) * S, (x + a) * S, (y + b) * S], fill=color)
+    for x, y in eyes:
+        w, h = rx * .76, ry * .8
+        oval(x, y, rx, ry, INK)
+        oval(x, y, w, h, (255, 255, 255, 255))
+        px, py, r = x + w * .36, y - h * .32, w * .62
+        oval(px, py, r, r * 1.05, INK)
+        oval(px - r * .35, py - r * .4, r * .34, r * .34, (255, 255, 255, 255))
+        if cat == 'sick_cat':
+            # Sigue con los ojos a medio cerrar, algo más abiertos.
+            lid = Image.new('L', im.size, 0); ImageDraw.Draw(lid).ellipse([(x - w) * S, (y - h) * S, (x + w) * S, (y + h) * S], fill=255)
+            ImageDraw.Draw(lid).rectangle([0, int((y - h * .45) * S), 256 * S, 256 * S], fill=0)
+            im.paste(Image.open(os.path.join(SPRITES, cat + '.png')).convert('RGBA').getpixel((int(x), int(y - h * .7))), (0, 0), lid)
+            d.line([(x - w * .9) * S, (y - h * .45) * S, (x + w * .9) * S, (y - h * .45) * S], fill=INK, width=int(4 * S))
+    im.resize((256, 256), Image.LANCZOS).save(os.path.join(SPRITES, name + '.png'))
+def cloud(name):
+    im = Image.new('RGBA', (256 * S, 256 * S), INK[:3] + (0,)); d = ImageDraw.Draw(im)
+    puffs = [(128, 104, 78, 62), (66, 108, 46, 42), (190, 108, 46, 42), (92, 62, 46, 40), (160, 58, 50, 42), (92, 152, 44, 36), (160, 154, 48, 36), (62, 210, 17, 15), (34, 238, 10, 9)]
+    for grow, color in ((0, INK), (-8, (255, 255, 255, 255))):
+        for x, y, a, b in puffs:
+            a, b = a + (grow if a > 12 else -5 if grow else 0), b + (grow if b > 12 else -5 if grow else 0)
+            d.ellipse([(x - a) * S, (y - b) * S, (x + a) * S, (y + b) * S], fill=color)
+    im.resize((256, 256), Image.LANCZOS).save(os.path.join(SPRITES, name + '.png'))
 def draw(cat, eyes, rx, ry, name):
     fur = Image.open(os.path.join(SPRITES, cat + '.png')).convert('RGBA')
     im = Image.new('RGBA', (256 * S, 256 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -37,5 +63,9 @@ def draw(cat, eyes, rx, ry, name):
     im.save(os.path.join(SPRITES, name + '.png'))
 for cat, (eyes, rx, ry) in EYES.items():
     draw(cat, eyes, rx, ry, cat + '_lids')
+    gaze(cat, eyes, rx, ry, cat + '_gaze')
 draw('stone_cat', EYES['stone_cat'][0][:1], 20.5, 24.5, 'stone_cat_lid_left')
 draw('float_cat', EYES['float_cat'][0][1:], 23, 25, 'float_cat_lid_right')
+gaze('stone_cat', EYES['stone_cat'][0][:1], 20.5, 24.5, 'stone_cat_gaze_left')
+gaze('float_cat', EYES['float_cat'][0][1:], 23, 25, 'float_cat_gaze_right')
+cloud('thought')

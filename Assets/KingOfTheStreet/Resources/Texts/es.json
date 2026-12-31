@@ -118,8 +118,12 @@
       "value": "Coloca tus gatos y quita la pausa para empezar"
     },
     {
-      "key": "hud.gato_distraido",
+      "key": "hud.gato_dormido",
       "value": "Un gato se ha dormido: arrástralo a otra casilla"
+    },
+    {
+      "key": "hud.gato_distraido",
+      "value": "Un gato se ha distraído: arrástralo a otra casilla"
     },
     {
       "key": "hud.gato_en_la_red",
@@ -136,6 +140,14 @@
     {
       "key": "dormido.entendido",
       "value": "Entendido"
+    },
+    {
+      "key": "distraido.titulo",
+      "value": "¡Un gato se ha distraído!"
+    },
+    {
+      "key": "distraido.detalle",
+      "value": "Mientras está distraído no ataca ni usa su habilidad.\nArrástralo a otra casilla libre para que vuelva a atacar."
     },
     {
       "key": "obstaculo.titulo",
@@ -687,7 +699,7 @@
     },
     {
       "key": "mejora.despierta",
-      "value": "Los gatos a su alcance no se duermen"
+      "value": "Los gatos a su alcance no se duermen ni se distraen"
     },
     {
       "key": "habilidad.pleno",
@@ -711,7 +723,7 @@
     },
     {
       "key": "habilidad.concierto_detalle",
-      "value": "Despierta a todos los gatos, que atacan un {5:0 %} más rápido durante {6} s. Recarga: {1} s"
+      "value": "Espabila a todos los gatos, que atacan un {5:0 %} más rápido durante {6} s. Recarga: {1} s"
     },
     {
       "key": "tropa.gato_cometa",
@@ -1003,7 +1015,7 @@
     },
     {
       "key": "jefe.coche_teledirigido",
-      "value": "Mientras recorre el camino, puede dormir hasta a la mitad de tus gatos."
+      "value": "Mientras recorre el camino, puede distraer hasta a la mitad de tus gatos."
     },
     {
       "key": "jefe.camion_basura",

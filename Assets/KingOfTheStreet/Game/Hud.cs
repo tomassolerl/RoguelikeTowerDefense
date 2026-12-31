@@ -159,7 +159,7 @@ namespace KingOfTheStreet.Game
                 return notice;
             foreach (Troop troop in session.Troops)
                 if (troop.IsDistracted)
-                    return Texts.Get("hud.gato_distraido");
+                    return Texts.Get(troop.IsAsleep ? "hud.gato_dormido" : "hud.gato_distraido");
             foreach (Troop troop in session.Troops)
                 if (troop.IsCaught)
                     return Texts.Get("hud.gato_en_la_red");

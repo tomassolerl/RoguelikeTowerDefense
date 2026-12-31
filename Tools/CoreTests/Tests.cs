@@ -132,13 +132,13 @@ internal static class Tests
         foreach (PictureMotion motion in Program.LoadMovements().pictures)
         {
             var puppet = new Puppet(motion);
-            foreach (float asleep in new[] { 0f, 1f })
+            foreach ((float asleep, float distracted) in new[] { (0f, 0f), (1f, 0f), (0f, 1f) })
                 foreach (float strike in new[] { -0.15f, 0f, 1f })
                     for (int i = 0; i < 40; i++)
                     {
                         (float[] x, float[] y) = PoseOf(puppet, new MotionState
                         {
-                            Time = i * 0.37f, Strides = i * 0.13f, Walking = 1f, Asleep = asleep, Strike = strike, AimX = 0.6f, AimY = -0.8f, Seed = 0.4f
+                            Time = i * 0.37f, Strides = i * 0.13f, Walking = 1f, Asleep = asleep, Distracted = distracted, Strike = strike, AimX = 0.6f, AimY = -0.8f, Seed = 0.4f
                         });
                         for (int p = 0; p < Puppet.Points; p++)
                         {
@@ -155,7 +155,7 @@ internal static class Tests
         {
             var puppet = new Puppet(motion);
             (float[] x, float[] y) last = PoseOf(puppet, default);
-            // The time, the steps and falling asleep go on little by little, and so does the drawing. Eyes are apart: they blink at once.
+            // The time, the steps, falling asleep and getting distracted go on little by little, and so does the drawing. Eyes are apart: they blink at once.
             var eyes = new HashSet<int>();
             for (int p = 0; p < Puppet.Points; p++)
                 if (motion.parts.Any(e => e.kind == MotionPart.Eye &&
@@ -165,7 +165,8 @@ internal static class Tests
             {
                 float time = i / 120f;
                 (float[] x, float[] y) now = PoseOf(puppet, new MotionState
-                    { Time = time, Strides = time * 1.5f, Walking = Math.Min(1f, time), Asleep = Math.Clamp(time - 5f, 0f, 1f) });
+                    { Time = time, Strides = time * 1.5f, Walking = Math.Min(1f, time), Asleep = Math.Clamp(time - 5f, 0f, 1f) - Math.Clamp(time - 6f, 0f, 1f),
+                        Distracted = Math.Clamp(time - 7.5f, 0f, 1f) });
                 for (int p = 0; p < Puppet.Points; p++)
                     True(eyes.Contains(p) || MathF.Abs(now.x[p] - last.x[p]) + MathF.Abs(now.y[p] - last.y[p]) < 0.035f, $"{motion.id} jumps at {time} s");
                 last = now;
@@ -217,11 +218,14 @@ internal static class Tests
         string scene = Program.SceneAndPrefabs();
         foreach (TroopData troop in Program.LoadGame().troops.Where(t => t.id != "laser_cat"))
             True(Program.HasSprite(troop.id + "_lids") && scene.Contains(Program.GuidOf(troop.id + "_lids")), "no closed eyes of " + troop.id);
+        foreach (TroopData troop in Program.LoadGame().troops.Where(t => t.id != "laser_cat"))
+            True(Program.HasSprite(troop.id + "_gaze") && scene.Contains(Program.GuidOf(troop.id + "_gaze")), "no distracted eyes of " + troop.id);
     }
 
     public static void MotionBlinksAndSleeps()
     {
         True(Puppet.HasEyesClosed(new MotionState { Asleep = 1f }), "it sleeps with its eyes open");
+        True(Enumerable.Range(0, 100).Any(i => !Puppet.HasEyesClosed(new MotionState { Distracted = 1f, Time = i / 10f })), "a distracted one looks asleep");
         float closed = Enumerable.Range(0, 6000).Count(i => Puppet.HasEyesClosed(new MotionState { Time = i / 100f, Seed = 0.2f })) / 100f;
         True(closed > 1f && closed < 5f, "seconds of each minute with its eyes closed: " + closed);
     }
@@ -1757,6 +1761,7 @@ internal static class Tests
         Troop cat = session.PlaceTroop(data.Troop("melee"), new Cell(0, 0));
         session.DistractOne();
         True(cat.IsDistracted, "not distracted");
+        True(cat.IsAsleep, "it does not sleep, without a boss");
         RunUntil(session, () => session.WaveIndex == 2);
         True(cat.IsDistracted, "it recovered by itself");
         True(session.CanMove(cat), "it cannot be moved between waves");
@@ -2345,7 +2350,12 @@ internal static class Tests
                     var slept = new List<Troop>();
                     var moments = new List<float>();
                     int now = 0;
-                    session.TroopDistracted += t => { slept.Add(t); now++; };
+                    session.TroopDistracted += t =>
+                    {
+                        slept.Add(t);
+                        now++;
+                        True(!t.IsAsleep && t.DistractedBy == boss.Data, "the car puts it to sleep");
+                    };
                     while (!session.IsOver)
                     {
                         now = 0;
@@ -2355,7 +2365,7 @@ internal static class Tests
                             moments.Add(boss.Distance);
                         if (wakes)
                             foreach (Troop troop in session.Troops.Where(t => t.IsDistracted).ToArray())
-                                True(session.MoveTroop(troop, new Cell(troop.Cell.x, troop.Cell.y + 1)), "it does not wake up");
+                                True(session.MoveTroop(troop, new Cell(troop.Cell.x, troop.Cell.y + 1)) && troop.DistractedBy == null, "it does not go back to work");
                     }
                     Equal(cats / 2, slept.Count, "asleep, of " + cats);
                     Equal(slept.Count, slept.Distinct().Count(), "twice the same");
@@ -2373,7 +2383,8 @@ internal static class Tests
         session.DistractOne();
         session.DistractOne();
         RunUntil(session, () => session.IsOver);
-        Equal(3, session.Troops.Count(t => t.IsDistracted), "asleep, of 6");
+        Equal(3, session.Troops.Count(t => t.IsDistracted), "asleep or distracted, of 6");
+        Equal(2, session.Troops.Count(t => t.IsAsleep), "asleep, of 6");
     }
 
     public static void ACatSleepsOnceInEachWaveOfAPhase()
@@ -2807,7 +2818,7 @@ internal static class Tests
                 session.PlaceTroop(data.Troop("float"), new Cell(x, 6));
             }
             Troop sleeper = session.Troops.First(t => t.Type.id == "thrower" && t.Cell.x == 6);
-            sleeper.FallAsleep(0);
+            sleeper.Distract(0);
             Enemy boss = WaitForBoss(session);
             var cells = session.Troops.ToDictionary(t => t, t => t.Cell);
             var caught = new List<(Troop cat, float at)>();
@@ -3465,7 +3476,7 @@ internal static class Tests
                 for (int i = 0; i < 60; i++)
                     session.PlaceTroop(data.Troop(i % 3 == 0 ? "float_cat" : "basic_cat"), new Cell(random.Next(20), random.Next(12)));
                 foreach (Troop troop in session.Troops)
-                    troop.FallAsleep(0);
+                    troop.Distract(0);
                 session.SkipToBossWave();
                 WaitForBoss(session);
                 var known = new HashSet<Parcel>();

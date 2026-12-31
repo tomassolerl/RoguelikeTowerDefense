@@ -23,6 +23,8 @@ internal static class MotionPreview
             bool isCat = motion.id.EndsWith("_cat");
             all[motion.id] = PosesOf(puppet, isCat ? "attack" : "walk", SpeedOf(data, motion));
             all[motion.id + ":" + (isCat ? "asleep" : "still")] = PosesOf(puppet, isCat ? "asleep" : "still", 0f);
+            if (isCat)
+                all[motion.id + ":distracted"] = PosesOf(puppet, "distracted", 0f);
         }
         // The same moments for all, because they share the seed.
         bool[] closed = Enumerable.Range(0, Frames).Select(i => Puppet.HasEyesClosed(new MotionState { Time = i * FrameTime, Seed = Seed })).ToArray();
@@ -51,6 +53,8 @@ internal static class MotionPreview
             }
             else if (what == "asleep")
                 state.Asleep = 1f;
+            else if (what == "distracted")
+                state.Distracted = 1f;
             else if (what == "attack" && time > 1f)
             {
                 state.Strike = Puppet.StrikeAt((time - 1f) % 0.7f / 0.35f);

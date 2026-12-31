@@ -38,7 +38,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Modo infinito:** al ganar la fase 4 se puede seguir en el Campo de noche, con oleadas sin fin y un récord.
 - **Estadísticas:** partidas, fases superadas, gatos colocados, mejoras compradas, y enemigos y jefes debilitados a lo largo de todas las partidas. Lo que falta por descubrir sale con silueta y candado.
 - **Mapas:** el camino, el agua y los obstáculos cambian en cada partida, dentro de la dificultad de cada fase. Una seed permite repetirlos.
-- **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
+- **Imprevistos:** de vez en cuando un gato se duerme hasta que el jugador lo mueve, el coche teledirigido distrae a otros, y en las oleadas 3 y 7 de cada fase se puede mover un obstáculo.
 - **Sonido:** una música por fase, que crece con la oleada y con el jefe, un ambiente para cada zona y efectos para los gatos, las habilidades, los enemigos, los jefes y los botones. La música y los efectos tienen cada uno su volumen en Ajustes.
 - **Idiomas:** español de España e inglés, con cambio sin reiniciar.
 
@@ -700,7 +700,7 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play.
 | Entrada | Acción |
 |---|---|
 | Arrastrar con el clic izquierdo | Colocar un gato desde la tienda |
-| Arrastrar un gato dormido | Moverlo a otra casilla, para que se despierte y vuelva a atacar |
+| Arrastrar un gato dormido o distraído | Moverlo a otra casilla, para que vuelva a atacar |
 | Arrastrar un obstáculo | Moverlo a una casilla de al lado, en las oleadas 3 y 7 de cada fase. Late mientras se puede, y las casillas donde cabe se pintan de verde |
 | Clic derecho | Cancelar el arrastre |
 | Clic en un gato | Abrir su panel: valores, mejoras, venta y habilidad activa. También se ve su alcance. En rojo, el camino que le tapa la decoración |
@@ -814,7 +814,7 @@ Las 15 pistas de música, los 73 efectos y los 5 ambientes de `Assets/KingOfTheS
 | `wave_cleared.wav` | Oleada superada | Propia, sin licencia de terceros |
 | `boss.wav` | Aparece el jefe | Propia, sin licencia de terceros |
 | `ability.wav` | Habilidad activa | Propia, sin licencia de terceros |
-| `cat_asleep.wav` | Un gato se duerme | Propia, sin licencia de terceros |
+| `cat_asleep.wav` | Un gato se duerme solo. Si lo distrae el coche teledirigido, no suena | Propia, sin licencia de terceros |
 | `new_cat.wav` | Gato nuevo | Propia, sin licencia de terceros |
 | `phase_cleared.wav` | Fase superada | Propia, sin licencia de terceros |
 | `defeat.wav` | Derrota | Propia, sin licencia de terceros |
@@ -982,7 +982,7 @@ Cada oleada se genera al empezar, con la semilla de la partida. Todo se configur
   - `eggEnemy`, `eggTime`, `eggFrom` y `eggTo`: qué enemigo sale de su huevo, a los cuántos segundos, y entre qué partes del camino lo pone (con 0,25, al 25 %).
   - `dashes`, `dashSpeed`, `dashTime` y `dashFree`: cuántos acelerones da un jefe, por cuánto multiplican su velocidad, sus segundos y las últimas casillas del camino en las que no da ninguno.
   - `shoveChance`: probabilidad de que mueva a cada gato pegado al camino.
-  - `sleepShare` y `sleepCats`: parte de los gatos que duerme como mucho, y cuántos a la vez.
+  - `sleepShare` y `sleepCats`: parte de los gatos que distrae como mucho, y cuántos a la vez.
   - `bagEvery`, `bagEnemy`, `minBag`, `maxBag` y `bagGap`: cada cuántas casillas suelta una bolsa, qué enemigo sale de ella, cuántos y con qué segundos entre ellos.
   - `parcelEvery`, `parcelTime` y `maxParcels`: cada cuántas casillas deja un paquete, sus segundos y cuántos puede haber a la vez.
   - `noiseRange` y `noise`: a qué distancia frena a los gatos, en casillas, y cuánto: con 0,4 atacan un 40 % más lento.

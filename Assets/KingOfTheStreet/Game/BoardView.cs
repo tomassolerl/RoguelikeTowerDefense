@@ -141,7 +141,7 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float strokeBehind = 0.75f;
         [Tooltip("From 0 to 1: how angry the dog has to be to leave them.")]
         [SerializeField, Range(0f, 1f)] private float strokeRage = 0.25f;
-        [Tooltip("The wave of one that puts cats to sleep: its colour, the cells that it reaches and its seconds.")]
+        [Tooltip("The wave of one that distracts cats: its colour, the cells that it reaches and its seconds.")]
         [SerializeField] private Color lull = new Color(0.97f, 0.77f, 0.25f, 0.5f);
         [SerializeField] private float lullRadius = 4f;
         [SerializeField] private float lullTime = 0.8f;
@@ -980,7 +980,8 @@ namespace KingOfTheStreet.Game
                 seen.Add(troop);
                 if (!troops.TryGetValue(troop, out TroopView view))
                     troops.Add(troop, view = Instantiate(catalog.CatOf(troop.Type.id), units));
-                view.Refresh(troop, session.NoiseOn(troop) > 0f);
+                EnemyData distraction = troop.DistractedBy;
+                view.Refresh(troop, session.NoiseOn(troop) > 0f, distraction == null ? null : catalog.EnemyOf(distraction.id).PictureOf(null));
             }
             RemoveUnseen(troops);
         }

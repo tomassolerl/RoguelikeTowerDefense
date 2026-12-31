@@ -301,13 +301,17 @@ namespace KingOfTheStreet.Core
         public Cell Cell { get; internal set; }
         /// <summary>It does not attack until the player moves it.</summary>
         public bool IsDistracted { get; private set; }
+        /// <summary>The boss that has its attention. Null for one that has fallen asleep by itself, and for one that attacks.</summary>
+        public EnemyData DistractedBy { get; private set; }
+        /// <summary>The rules are the same for one that sleeps and for one that a boss distracts. Only what the player sees changes.</summary>
+        public bool IsAsleep => IsDistracted && DistractedBy == null;
         /// <summary>A boss carries it. Until it is back in its cell, which nobody can take, it does nothing and the player cannot change it.</summary>
         public bool IsCaught { get; private set; }
-        /// <summary>Whether it is awake and in its place.</summary>
+        /// <summary>Whether it pays attention and is in its place.</summary>
         public bool IsAtWork => !IsDistracted && !IsCaught;
-        /// <summary>The last wave of the phase in which it fell asleep. Negative for none.</summary>
+        /// <summary>The last wave of the phase in which it fell asleep or a boss distracted it. Negative for none.</summary>
         internal int SleptInWave { get; private set; } = -1;
-        /// <summary>Seconds before it can fall asleep again, in the endless mode.</summary>
+        /// <summary>Seconds before it can get distracted again, whatever the reason, in the endless mode.</summary>
         internal float RestLeft;
         /// <summary>Where it was placed. The ones that move have their base there.</summary>
         public Point Position => new Point(Cell.x, Cell.y);
@@ -367,20 +371,23 @@ namespace KingOfTheStreet.Core
             Spent = type.cost;
         }
 
-        internal void FallAsleep(int wave)
+        /// <param name="boss">What distracts it. Null for one that falls asleep.</param>
+        internal void Distract(int wave, EnemyData boss = null)
         {
             IsDistracted = true;
+            DistractedBy = boss;
             SleptInWave = wave;
             ShotsLeft = 0;
             Beams.Clear();
         }
 
-        /// <param name="rest">Seconds before it can fall asleep again.</param>
+        /// <param name="rest">Seconds before it can get distracted again.</param>
         internal void WakeUp(float rest)
         {
             if (!IsDistracted)
                 return;
             IsDistracted = false;
+            DistractedBy = null;
             RestLeft = rest;
             Beams.Clear();
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using KingOfTheStreet.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -61,7 +62,7 @@ namespace KingOfTheStreet.Game
         private Vector2 centerFrom;
         /// <summary>Whether what is being dragged has left its cell. Until then, it may be only a click.</summary>
         private bool leftItsCell;
-        /// <summary>Whether this run has already explained what a distracted troop is. It does it only once.</summary>
+        /// <summary>Whether this run has already explained what a troop that sleeps or is distracted needs. It does it only once.</summary>
         private bool explainedDistraction;
         /// <summary>Whether the run is stopped until the player moves the first distracted troop.</summary>
         private bool waitsForTroop;
@@ -466,7 +467,8 @@ namespace KingOfTheStreet.Game
             explainedDistraction = true;
             StopToWait();
             waitsForTroop = true;
-            dialog.Open("dormido.titulo", "dormido.detalle", null, ("dormido.entendido", dialog.Close));
+            bool isAsleep = session.Troops.First(t => t.IsDistracted).IsAsleep;
+            dialog.Open(isAsleep ? "dormido.titulo" : "distraido.titulo", isAsleep ? "dormido.detalle" : "distraido.detalle", null, ("dormido.entendido", dialog.Close));
         }
 
         // Every time, because the player may not want to. The notice is part of the HUD: the map has to stay in reach.

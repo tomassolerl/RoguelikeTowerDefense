@@ -26,7 +26,7 @@ namespace KingOfTheStreet.Core
         internal Random Random { get; }
         /// <summary>The troops that it has already tried to move, has greeted or has caught.</summary>
         internal readonly HashSet<Troop> Passed = new HashSet<Troop>();
-        /// <summary>How many it has put to sleep. The ones that wake up count too.</summary>
+        /// <summary>How many it has distracted. The ones that the player has already moved count too.</summary>
         internal int Slept;
         /// <summary>Whether it takes the next cat that it goes by.</summary>
         internal bool WantsCat;
@@ -113,7 +113,7 @@ namespace KingOfTheStreet.Core
             return true;
         }
 
-        /// <summary>How many cats it tries to put to sleep now.</summary>
+        /// <summary>How many cats it tries to distract now.</summary>
         internal int SleepersAt(float distance)
         {
             if (sleeps.Count == 0 || distance < sleeps.Peek().place)

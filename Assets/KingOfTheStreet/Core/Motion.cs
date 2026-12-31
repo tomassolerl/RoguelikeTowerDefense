@@ -64,7 +64,7 @@ namespace KingOfTheStreet.Core
         public const string Wing = "wing";
         /// <summary>Closes for a moment, to blink. The cats have a drawing for that instead.</summary>
         public const string Eye = "eye";
-        /// <summary>Hangs while it sleeps.</summary>
+        /// <summary>Hangs while it sleeps, and rises while it is distracted.</summary>
         public const string Head = "head";
         /// <summary>Twitches now and then.</summary>
         public const string Ear = "ear";
@@ -105,6 +105,8 @@ namespace KingOfTheStreet.Core
         public float Seed;
         /// <summary>From 0, awake, to 1.</summary>
         public float Asleep;
+        /// <summary>From 0, minding its work, to 1, looking at what it thinks of, up to its right side of the screen.</summary>
+        public float Distracted;
         /// <summary>From -0.2 to 1: how far an attack has gone.</summary>
         public float Strike;
         /// <summary>Where the attack goes. Its length is 1, or 0 for none.</summary>
@@ -217,7 +219,7 @@ namespace KingOfTheStreet.Core
             float grow = breath / Pixels - 0.22f * state.Squash - landing + 0.07f * strike * (0.4f + 0.6f * state.AimY);
             float wide = 0.2f * state.Squash + 0.7f * landing + 0.05f * strike - 0.35f * breath / Pixels;
             // To one side with each leg, and towards what it attacks.
-            float lean = 0.13f * strike * state.AimX - Tan(motion.rock * walking * Sin(state.Strides));
+            float lean = 0.13f * strike * state.AimX + state.Distracted * (0.035f + 0.02f * Sin(state.Time * 0.3f + state.Seed)) - Tan(motion.rock * walking * Sin(state.Strides));
             for (int i = 0; i < Points; i++)
             {
                 float tall = height[i];
@@ -244,18 +246,22 @@ namespace KingOfTheStreet.Core
                     turn = forward = up = state.Walking * (float)Math.Sin(2f * stride + part.offset * Turn);
                     break;
                 case MotionPart.Sway:
-                    turn = forward = up = Sin(state.Time * part.speed + part.offset + state.Seed) * (1f - 0.75f * state.Asleep);
+                    turn = forward = up = Sin(state.Time * part.speed + part.offset + state.Seed) * (1f - 0.75f * state.Asleep) * (1f - state.Distracted) +
+                        1.3f * state.Distracted * Sin(state.Time * (part.speed + 0.6f) + part.offset + state.Seed);
                     break;
                 case MotionPart.Wing:
                     float beat = state.Time * part.speed + part.offset + state.Seed;
                     turn = forward = up = Sin(beat + 0.08f * Sin(beat)) * (1f - state.Asleep);
                     break;
                 case MotionPart.Head:
-                    turn = forward = up = state.Asleep * (1f + 0.12f * Sin(state.Time * 0.25f + state.Seed)) +
+                    float idle = state.Asleep * (1f + 0.12f * Sin(state.Time * 0.25f + state.Seed)) +
                         0.2f * (1f - state.Asleep) * Sin(state.Time * 0.21f + state.Seed * 3f);
+                    turn = forward = idle + state.Distracted * (1f + 0.45f * Sin(state.Time * 0.6f + state.Seed));
+                    up = idle - 0.6f * state.Distracted;
                     break;
                 case MotionPart.Ear:
-                    turn = forward = up = NowAndThen(state.Time, 5.3f, 0.35f, state.Seed + part.offset);
+                    turn = forward = up = NowAndThen(state.Time, 5.3f, 0.35f, state.Seed + part.offset) +
+                        state.Distracted * NowAndThen(state.Time, 1.6f, 0.3f, state.Seed + part.offset);
                     break;
                 case MotionPart.Arm:
                     turn = up = state.Strike;
