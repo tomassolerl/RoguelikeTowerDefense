@@ -1074,6 +1074,10 @@
       "value": "New enemy"
     },
     {
+      "key": "aviso.titulo",
+      "value": "Warning!"
+    },
+    {
       "key": "nuevo.raton",
       "value": "It goes straight for your food. It has no tricks."
     },

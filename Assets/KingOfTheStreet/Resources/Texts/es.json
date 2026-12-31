@@ -1074,6 +1074,10 @@
       "value": "Enemigo nuevo"
     },
     {
+      "key": "aviso.titulo",
+      "value": "¡Aviso!"
+    },
+    {
       "key": "nuevo.raton",
       "value": "Va directo a tu comida. No tiene ningún truco."
     },

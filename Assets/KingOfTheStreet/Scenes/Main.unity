@@ -2184,6 +2184,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.EnemyNotice
   picture: {fileID: 957441699903838767}
+  heading: {fileID: 566713306864242007}
   enemyName: {fileID: 798322779573761583}
   detail: {fileID: 842478286793406136}
   group: {fileID: 738347118375692594}

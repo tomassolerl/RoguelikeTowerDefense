@@ -13,6 +13,8 @@ namespace KingOfTheStreet.Game
     public sealed class EnemyNotice : MonoBehaviour
     {
         [SerializeField] private Image picture;
+        [Tooltip("What kind of notice it is.")]
+        [SerializeField] private LocalizedText heading;
         [SerializeField] private LocalizedText enemyName;
         [Tooltip("What the enemy does, or what to do with the cat.")]
         [SerializeField] private LocalizedText detail;
@@ -28,7 +30,8 @@ namespace KingOfTheStreet.Game
 
         private sealed class Notice
         {
-            public string Title;
+            public string Heading;
+            public string Name;
             public string Detail;
             public Sprite Sprite;
             /// <summary>Null for one that stays its whole time.</summary>
@@ -39,11 +42,11 @@ namespace KingOfTheStreet.Game
         public event Action Shown;
 
         public void Add(EnemyData enemy, Sprite sprite) =>
-            Add(new Notice { Title = enemy.nameKey, Detail = enemy.detailKey, Sprite = sprite });
+            Add(new Notice { Heading = "enemigonuevo.titulo", Name = enemy.nameKey, Detail = enemy.detailKey, Sprite = sprite });
 
         /// <param name="isStillDistracted">Once it is false, the notice goes away or does not come up.</param>
         public void AddDistraction(Sprite cat, Func<bool> isStillDistracted) =>
-            Add(new Notice { Title = "distraido.titulo", Detail = "distraido.detalle", Sprite = cat, IsUseful = isStillDistracted });
+            Add(new Notice { Heading = "aviso.titulo", Name = "distraido.titulo", Detail = "distraido.detalle", Sprite = cat, IsUseful = isStillDistracted });
 
         private void Add(Notice notice)
         {
@@ -82,7 +85,8 @@ namespace KingOfTheStreet.Game
             shownTime = 0f;
             group.alpha = 0f;
             picture.sprite = shown.Sprite;
-            enemyName.Set(shown.Title);
+            heading.Set(shown.Heading);
+            enemyName.Set(shown.Name);
             detail.Set(shown.Detail);
             // The boss that distracts a cat already has a sound.
             if (shown.IsUseful == null)
