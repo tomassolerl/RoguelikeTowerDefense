@@ -13,7 +13,7 @@ internal static class Program
     private static readonly string Root = typeof(Program).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "RepoRoot").Value;
 
-    private static readonly string Assets = Path.Combine(Root, "Assets", "KingOfTheStreet");
+    public static readonly string Assets = Path.Combine(Root, "Assets", "KingOfTheStreet");
 
     private static int Main(string[] args)
     {
@@ -205,6 +205,55 @@ internal static class Program
         return parts.Where(p => parents.Contains(Regex.Match(p, @"m_TransformParent: \{fileID: (\d+)\}").Groups[1].Value))
             .Where(p => !Regex.IsMatch(p, @"m_SourcePrefab: .*guid: " + guid))
             .Select(p => Regex.Match(p, @"propertyPath: m_Name\s+value: (.*)").Groups[1].Value);
+    }
+
+    /// <summary>The characters of a TrueType font, from the formats 4 and 12 of its cmap table.</summary>
+    public static HashSet<int> CharactersOf(string font)
+    {
+        byte[] b = File.ReadAllBytes(Path.Combine(Assets, font));
+        int U16(int at) => b[at] << 8 | b[at + 1];
+        int U32(int at) => U16(at) << 16 | U16(at + 2);
+        int cmap = Enumerable.Range(0, U16(4)).Select(i => 12 + i * 16)
+            .Where(at => System.Text.Encoding.ASCII.GetString(b, at, 4) == "cmap").Select(at => U32(at + 8)).Single();
+        var found = new HashSet<int>();
+        for (int i = 0; i < U16(cmap + 2); i++)
+        {
+            int table = cmap + U32(cmap + 4 + i * 8 + 4);
+            if (U16(table) == 12)
+                for (int group = table + 16, last = group + U32(table + 12) * 12; group < last; group += 12)
+                    found.UnionWith(Enumerable.Range(U32(group), U32(group + 4) - U32(group) + 1));
+            if (U16(table) != 4)
+                continue;
+            int size = U16(table + 6);
+            for (int s = 0; s < size; s += 2)
+            {
+                int end = U16(table + 14 + s), start = U16(table + 16 + size + s);
+                int delta = U16(table + 16 + size * 2 + s), at = table + 16 + size * 3 + s, offset = U16(at);
+                for (int c = start; c <= end && c < 0xFFFF; c++)
+                {
+                    int glyph = offset == 0 ? c : U16(at + offset + (c - start) * 2);
+                    if (glyph != 0 && (glyph + delta & 0xFFFF) != 0)
+                        found.Add(c);
+                }
+            }
+        }
+        return found;
+    }
+
+    /// <summary>The labels of the scene and of the prefabs that would keep the same font in every language.</summary>
+    public static IEnumerable<string> LabelsWithoutLanguageFont()
+    {
+        string GuidOf(string file) => Regex.Match(File.ReadAllText(Path.Combine(Assets, file + ".meta")), @"guid: (\w+)").Groups[1].Value;
+        string ObjectOf(string part) => Regex.Match(part, @"m_GameObject: \{fileID: (\d+)\}").Groups[1].Value;
+        string script = GuidOf("Game/LanguageFont.cs"), lilita = GuidOf("Fonts/LilitaOne-Regular.ttf");
+        foreach (string file in new[] { "*.unity", "*.prefab" }.SelectMany(type => Directory.GetFiles(Assets, type, SearchOption.AllDirectories)))
+        {
+            string[] parts = File.ReadAllText(file).Split("\n--- ");
+            Dictionary<string, bool> titles = parts.Where(p => p.Contains(script)).ToDictionary(ObjectOf, p => p.Contains("\n  isTitle: 1"));
+            foreach (string label in parts.Where(p => p.Contains("\n  m_FontData:")))
+                if (!titles.TryGetValue(ObjectOf(label), out bool isTitle) || isTitle != label.Contains(lilita))
+                    yield return Path.GetFileName(file) + ":" + ObjectOf(label);
+        }
     }
 
     /// <summary>Every string in the Unity code that has the shape of a text code.</summary>

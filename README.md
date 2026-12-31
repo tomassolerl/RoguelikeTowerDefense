@@ -46,7 +46,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Tutorial:** la primera vez, el Gato básico enseña a jugar en una partida corta y fácil. Se puede saltar y repetir desde el menú.
 - **Animaciones:** gatos, enemigos y jefes se mueven según lo que hacen: andan, vuelan, atacan, respiran, se duermen o se distraen.
 - **Sonido:** una música por fase, que crece con la oleada y con el jefe, un ambiente para cada zona y efectos para los gatos, las habilidades, los enemigos, los jefes y los botones. La música y los efectos tienen cada uno su volumen en Ajustes.
-- **Idiomas:** español de España e inglés, con cambio sin reiniciar.
+- **Idiomas:** inglés, con el que empieza, español de España, chino simplificado y japonés, con cambio sin reiniciar.
 
 ### Qué ha cambiado respecto al GDD
 
@@ -780,7 +780,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026. Ninguna está terminad
 
 | Versión | Qué traerá |
 |---|---|
-| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos. Además, cada fase empezará en pausa y arrancará sola, a velocidad lenta, cuando haya al menos un gato y el jugador lleve 5 segundos sin tocar nada, o cuando pulse el botón de velocidad |
+| 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Ya están hechos los cambios que pidió Tomás, que los dio por buenos el 31/12/2026: el lanza piedras gana más experiencia, los patos van más lentos y cada fase empieza en pausa y arranca sola, a velocidad lenta, tras 5 segundos sin tocar nada con al menos un gato. También el nombre y el autor definitivos, el icono, los créditos y Alt + D para los botones amarillos. Y el chino simplificado y el japonés, con el inglés como idioma de inicio |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
@@ -817,7 +817,7 @@ Los de los seis gatos nuevos y las ramas B y C del flotador salen de `Design/Gat
 
 A la izquierda hay doce botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, elegir qué jefe sale y verlo con su aviso, saltar de fase, sumar 10000 Felipesos, borrar el récord guardado y reiniciarlo todo. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
 
-«Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias, récord ni estadísticas. Actúa al momento, sin pedir confirmación. No cambia los ajustes, y la partida en curso sigue con los gatos que ya están en el mapa.
+«Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias, récord ni estadísticas. Antes pide confirmación, con «Cancelar» como botón principal. No cambia los ajustes, y la partida en curso sigue con los gatos que ya están en el mapa.
 
 Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 
@@ -825,9 +825,9 @@ Los dos botones de mapa empiezan de nuevo la fase actual y devuelven lo gastado 
 
 En la pantalla de mejoras hay otros tres, que solo afectan al tipo de gato que se está viendo: dos suman 1000 y 500.000 de experiencia, y el tercero la deja a 0 y vuelve a bloquear sus mejoras canjeadas. Los tres cambian el progreso guardado. Los gatos que ya están en el mapa conservan lo que han comprado.
 
-La tecla **C** oculta todos estos botones y el recuadro con la dificultad, y los vuelve a mostrar. Funciona en cualquier pantalla, salvo mientras se escribe una seed. Al abrir el juego siempre se ven.
+**Alt + D** muestra todos estos botones y el recuadro con la dificultad, y los vuelve a ocultar. Funciona en cualquier pantalla, salvo mientras se escribe una seed. Al abrir el juego siempre están ocultos.
 
-Todos estos botones, y el recuadro con la dificultad, son de amarillo chillón, para distinguirlos de lo que saldrá en la versión final. Solo se ven en el editor y en las compilaciones con **Development Build** marcado, y la tecla C solo funciona ahí.
+Todos estos botones, y el recuadro con la dificultad, son de amarillo chillón, para distinguirlos del resto. Están también en la versión pública, así que quien pulse Alt + D puede usarlos y cambiar su progreso.
 
 ## Estructura
 
@@ -846,6 +846,7 @@ Todo está en `Assets/KingOfTheStreet`:
 - `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery` y los de la interfaz, en `Interface`; sus originales en SVG están en `Design/Graficos/Fuentes`. Los de las escenas de la historia están en `Story`, y salen de `Design/Cinematicas/Fuentes`.
 - `Resources/Audio`: la música de cada fase, en tres capas, los ambientes y los efectos. Se generan con el código de `Design/Sonido`.
 - `Fonts`: las tipografías, con su licencia. Son los únicos recursos de terceros.
+- `Resources/Fonts`: las del chino y el japonés, que se cargan solo con su idioma.
 
 ## Editar la escena y los prefabs
 
@@ -868,14 +869,29 @@ El componente `Catalog` relaciona cada `id` de `balance.json` con su prefab. Cad
 
 ## Licencias
 
+El juego lleva un archivo con los créditos, el uso de IA y las licencias: [Credits.txt](Assets/StreamingAssets/Credits.txt). Al compilar para Windows queda en `King of the Street_Data/StreamingAssets`.
+
+El icono, de `Design/Icono`, es un dibujo original hecho por código, sin recursos de terceros.
+
 ### Tipografías
 
 | Recurso | Autoría | Licencia |
 |---|---|---|
 | Lilita One (`LilitaOne-Regular.ttf`) | Juan Montoreano | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/LilitaOne-OFL.txt) |
 | Nunito ExtraBold (`Nunito-ExtraBold.ttf`) | The Nunito Project Authors | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/Nunito-OFL.txt) |
+| ZCOOL KuaiLe, en los títulos en chino (`KingTitleChinese.ttf`) | The ZCOOL KuaiLe Project Authors | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/ZCOOLKuaiLe-OFL.txt) |
+| Noto Sans SC, en el resto del chino (`KingBodyChinese.ttf`) | Adobe | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/NotoSansSC-OFL.txt) |
+| Mochiy Pop One, en los títulos en japonés (`KingTitleJapanese.ttf`) | The Mochiypop Project Authors | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/MochiyPopOne-OFL.txt) |
+| M PLUS Rounded 1c, en el resto del japonés (`KingBodyJapanese.ttf`) | The Rounded M+ Project Authors | [SIL Open Font License 1.1](Assets/KingOfTheStreet/Fonts/MPLUSRounded1c-OFL.txt) |
 
 Vienen de [Google Fonts](https://github.com/google/fonts). Nunito se publica como fuente variable, que el texto de Unity no admite: este archivo es su peso 800. La licencia permite el uso comercial dentro del juego, pero no vender las fuentes por separado, y su texto debe acompañarlas.
+
+Las cuatro del chino y el japonés son versiones modificadas, y por eso llevan otro nombre: las letras latinas y las cifras son las de Lilita One o Nunito, y también sus medidas verticales, para que los textos no cambien de altura. Tienen todos los caracteres de GB2312 en chino y de EUC-JP en japonés. Solo hay que volver a crearlas si un texto usa uno que no esté, y una prueba lo avisa:
+
+```
+pip install fonttools
+python3 Tools/Fonts/build.py CARPETA_CON_LOS_ORIGINALES
+```
 
 ### Sonidos
 
@@ -990,6 +1006,7 @@ En `balance.json`:
 - `minLength` y `maxLength` de cada fase: longitud mínima y máxima del camino.
 - `scenery` de cada fase: qué obstáculos (`props`) y cuántos, cuántos lagos, la probabilidad de que haya un río (`riverChance`) y el mínimo de casillas útiles para el gato flotador (`minWaterSpots`). El `id` de cada obstáculo es el que tiene su prefab en `Catalog`.
 - `run.propMoveWaves`: oleadas de cada fase en las que se puede mover un obstáculo.
+- `run.autoStartDelay`: segundos sin tocar nada con los que una fase empieza sola, si hay algún gato.
 - `distraction` de cada fase: en cuántas oleadas se distraen gatos (`minWaves` y `maxWaves`), desde cuál (`firstWave`), qué parte de la oleada ha salido ya (`minMoment` y `maxMoment`) y cuántos pueden estar distraídos a la vez (`maxCats`).
 - `run.generation`: versión de los mapas, las oleadas y las distracciones, que cada seed lleva delante. Súbela al cambiar algo que dé otra partida con la misma seed. Una prueba avisa.
 - Para una fase con un mapa siempre igual, usa `route`, una lista de esquinas, con `water` y `props`:

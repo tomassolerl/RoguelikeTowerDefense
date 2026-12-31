@@ -114,6 +114,10 @@
       "value": "Siguiente oleada en {0}"
     },
     {
+      "key": "hud.empieza_sola",
+      "value": "La fase empieza sola en {0}"
+    },
+    {
       "key": "infinito.preparacion",
       "value": "Coloca tus gatos y quita la pausa para empezar"
     },
@@ -344,6 +348,10 @@
     {
       "key": "mejora.empujon_todos",
       "value": "Golpea a todos los que estén a su alcance. Al empujar, el choque hace {1} de daño al de detrás"
+    },
+    {
+      "key": "mejora.dos_frases",
+      "value": "{0}. {1}"
     },
     {
       "key": "habilidad.caza",
@@ -616,6 +624,22 @@
     {
       "key": "desarrollo.reiniciar_todo",
       "value": "Reiniciar todo"
+    },
+    {
+      "key": "reinicio.titulo",
+      "value": "¿Borrar todo tu progreso?"
+    },
+    {
+      "key": "reinicio.detalle",
+      "value": "Perderás la experiencia, las mejoras canjeadas, los gatos encontrados, el récord y las estadísticas. No se puede deshacer."
+    },
+    {
+      "key": "reinicio.cancelar",
+      "value": "Cancelar"
+    },
+    {
+      "key": "reinicio.borrar",
+      "value": "Borrar todo"
     },
     {
       "key": "tropa.gato_bolos",

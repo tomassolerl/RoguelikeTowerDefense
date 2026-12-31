@@ -404,6 +404,7 @@ GameObject:
   - component: {fileID: 215172419275315087}
   - component: {fileID: 917086740806183347}
   - component: {fileID: 108090015883027917}
+  - component: {fileID: 1147530538764840492}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -473,6 +474,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "Gato b\u00e1sico"
+--- !u!114 &1147530538764840492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 341309575154341373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 1
 --- !u!114 &108090015883027917
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -614,6 +628,7 @@ GameObject:
   - component: {fileID: 570800525597900601}
   - component: {fileID: 235084275276128535}
   - component: {fileID: 860061976601848331}
+  - component: {fileID: 868300483674808237}
   m_Layer: 5
   m_Name: Experience
   m_TagString: Untagged
@@ -683,6 +698,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "Experiencia: 1.200"
+--- !u!114 &868300483674808237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 197731830464343801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 0
 --- !u!114 &860061976601848331
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -784,6 +812,7 @@ GameObject:
   - component: {fileID: 1052467532179817597}
   - component: {fileID: 843424174744366681}
   - component: {fileID: 1002837777313258339}
+  - component: {fileID: 482119711631723995}
   m_Layer: 5
   m_Name: Upgrades
   m_TagString: Untagged
@@ -853,6 +882,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: 3 de 11 mejoras
+--- !u!114 &482119711631723995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 290829587484418259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 0
 --- !u!114 &1002837777313258339
 MonoBehaviour:
   m_ObjectHideFlags: 0

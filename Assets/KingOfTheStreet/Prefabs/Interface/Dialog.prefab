@@ -238,6 +238,7 @@ GameObject:
   - component: {fileID: 1428623144777241188}
   - component: {fileID: 936891384020978993}
   - component: {fileID: 1004927704962951649}
+  - component: {fileID: 920061611704278169}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -307,6 +308,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Pausa
+--- !u!114 &920061611704278169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1076114190208811437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 1
 --- !u!114 &936891384020978993
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -354,6 +368,7 @@ GameObject:
   - component: {fileID: 1048462724090457279}
   - component: {fileID: 1139878599314228436}
   - component: {fileID: 911209847172833230}
+  - component: {fileID: 475157181234792642}
   m_Layer: 5
   m_Name: Detail
   m_TagString: Untagged
@@ -423,6 +438,19 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Partida de pr\u00e1ctica"
+--- !u!114 &475157181234792642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1028103784894360551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 0
 --- !u!114 &911209847172833230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -618,6 +646,7 @@ GameObject:
   - component: {fileID: 973966034934539592}
   - component: {fileID: 928709203129953448}
   - component: {fileID: 968020150371146091}
+  - component: {fileID: 686325222473796997}
   m_Layer: 5
   m_Name: Placeholder
   m_TagString: Untagged
@@ -687,6 +716,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "Por ejemplo: 5-482913057"
+--- !u!114 &686325222473796997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 898521532946429084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 0
 --- !u!114 &968020150371146091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -711,6 +753,7 @@ GameObject:
   - component: {fileID: 426954144893529409}
   - component: {fileID: 10430094506278802}
   - component: {fileID: 498845359372837069}
+  - component: {fileID: 496052287673841841}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -780,6 +823,19 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
+--- !u!114 &496052287673841841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 233490459341386305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 0
 --- !u!1 &243673043322925758
 GameObject:
   m_ObjectHideFlags: 0
@@ -984,6 +1040,7 @@ GameObject:
   - component: {fileID: 1087629001355702764}
   - component: {fileID: 677454623773860625}
   - component: {fileID: 715823744510488}
+  - component: {fileID: 1012991276161643769}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -1053,6 +1110,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "Seed: 5-482913057"
+--- !u!114 &1012991276161643769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566973475435929071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 0
 --- !u!114 &677454623773860625
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1527,6 +1597,7 @@ GameObject:
   - component: {fileID: 343929508473200607}
   - component: {fileID: 191637660994316071}
   - component: {fileID: 180054480459575458}
+  - component: {fileID: 1079817069708461615}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -1596,6 +1667,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Música
+--- !u!114 &1079817069708461615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 447962676651783446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 1
 --- !u!114 &191637660994316071
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2060,6 +2144,7 @@ GameObject:
   - component: {fileID: 799237772952531283}
   - component: {fileID: 882302666900524970}
   - component: {fileID: 152872448954256500}
+  - component: {fileID: 581165743160585627}
   m_Layer: 5
   m_Name: Figure
   m_TagString: Untagged
@@ -2129,6 +2214,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: 60
+--- !u!114 &581165743160585627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876673532269565653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 1
 --- !u!114 &882302666900524970
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2282,6 +2380,7 @@ GameObject:
   - component: {fileID: 793813635872883682}
   - component: {fileID: 871992630510099178}
   - component: {fileID: 425283009405561530}
+  - component: {fileID: 287733459503438972}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -2351,6 +2450,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Efectos
+--- !u!114 &287733459503438972
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 650984445547750452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 1
 --- !u!114 &871992630510099178
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2815,6 +2927,7 @@ GameObject:
   - component: {fileID: 455957328673739315}
   - component: {fileID: 881310754779311672}
   - component: {fileID: 650570540474166597}
+  - component: {fileID: 847654778120046697}
   m_Layer: 5
   m_Name: Figure
   m_TagString: Untagged
@@ -2884,6 +2997,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: 70
+--- !u!114 &847654778120046697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 933123662546925108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 1
 --- !u!114 &881310754779311672
 MonoBehaviour:
   m_ObjectHideFlags: 0

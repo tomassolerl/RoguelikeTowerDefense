@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -790,7 +791,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("11 77bc8ace76a0708b", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
+        Equal("12 358f02e737b898be", data.run.generation + " " + hash.ToString("x"), "generation and its runs");
     }
 
     public static void SeedsAreReadAsTheyAreShown()
@@ -2133,7 +2134,7 @@ internal static class Tests
         ulong hash = 14695981039346656037;
         foreach (char c in run)
             hash = unchecked((hash ^ c) * 1099511628211);
-        Equal("11 68785438b09e5486", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
+        Equal("12 2f92f3eba389cafa", data.run.generation + " " + hash.ToString("x"), "generation and its endless mode");
     }
 
     public static void InterfaceMatchesTheData()
@@ -2145,6 +2146,44 @@ internal static class Tests
         Equal("", string.Join(" ", data.troops.Select(t => "id: " + t.id).Except(Program.ListInScene("cardColors"))), "cats without colour");
         Equal("", string.Join(" ", data.Bosses().Select(b => "id: " + b.id).Except(Program.ListInScene("cardColors"))), "bosses without colour");
         Equal("", string.Join(" ", Program.UnusedSprites("Interface")), "sprites that nothing uses");
+    }
+
+    public static void TheSaveOfTheOldFolderIsBroughtOnce()
+    {
+        string root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        string old = Path.Combine(root, "DefaultCompany", "KingOfTheStreet");
+        string now = Path.Combine(root, "TSoler Developer", "King of the Street");
+        try
+        {
+            Directory.CreateDirectory(now);
+            True(!OldSave.Bring(now, "a.json", "a.json.bak"), "there was nothing to bring");
+
+            Directory.CreateDirectory(old);
+            File.WriteAllText(Path.Combine(old, "a.json"), "old");
+            File.WriteAllText(Path.Combine(old, "a.json.bak"), "older");
+            True(OldSave.Bring(now, "a.json", "a.json.bak"), "the old save is brought");
+            Equal("old older", File.ReadAllText(Path.Combine(now, "a.json")) + " " + File.ReadAllText(Path.Combine(now, "a.json.bak")), "what was brought");
+            Equal("old", File.ReadAllText(Path.Combine(old, "a.json")), "the old save stays where it was");
+
+            File.WriteAllText(Path.Combine(now, "a.json"), "new");
+            True(!OldSave.Bring(now, "a.json", "a.json.bak"), "a newer save is never replaced");
+            Equal("new", File.ReadAllText(Path.Combine(now, "a.json")), "the newer save");
+
+            File.Delete(Path.Combine(now, "a.json"));
+            True(!OldSave.Bring(now, "a.json", "a.json.bak"), "a backup of now is worth more than an old save");
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    public static void TheCreditsCarryTheLicenceOfEveryFont()
+    {
+        string credits = File.ReadAllText(Path.Combine(Program.Assets, "..", "StreamingAssets", "Credits.txt"));
+        True(credits.Contains("SIL OPEN FONT LICENSE Version 1.1"), "the text of the licence");
+        foreach (string licence in Directory.GetFiles(Path.Combine(Program.Assets, "Fonts"), "*-OFL.txt"))
+            True(credits.Contains(File.ReadLines(licence).First().Trim()), "copyright of " + Path.GetFileName(licence));
     }
 
     public static void DevelopmentButtonsAreYellow() =>
@@ -2166,12 +2205,14 @@ internal static class Tests
         True(!progress.FollowsUnlocked(cat, Of("4b")), "another branch");
     }
 
-    public static void BothLanguagesHaveEveryText()
+    public static void EveryLanguageHasEveryText()
     {
         GameData data = Program.LoadGame();
         var spanish = new TextTable(Program.Load<TextFile>("Resources/Texts/es.json"));
         var english = new TextTable(Program.Load<TextFile>("Resources/Texts/en.json"));
-        True(new HashSet<string>(spanish.Keys).SetEquals(english.Keys), "the languages have different texts");
+        TextTable[] languages = Languages.Select(l => new TextTable(Program.Load<TextFile>($"Resources/Texts/{l}.json"))).ToArray();
+        foreach (TextTable language in languages)
+            Equal("", string.Join(" ", spanish.Keys.Except(language.Keys).Concat(language.Keys.Except(spanish.Keys))), "the languages have different texts");
         var needed = new HashSet<string>(Program.TextKeysInCode()
             .Concat(Program.TextKeysInScene())
             .Concat(data.phases.Append(data.endless.phase).Append(data.tutorial.phase).Select(p => p.nameKey))
@@ -2191,12 +2232,55 @@ internal static class Tests
                 // The abilities describe themselves.
                 Equal(upgrade.changes.Any(c => c.stat == "ability") && upgrade.changes.All(c => !string.IsNullOrEmpty(c.text)), upgrade.textKey == "", $"description of {upgrade.Id} of {troop.id}");
                 // It fails if a text asks for more values than the upgrade changes.
-                spanish.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
-                english.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
+                foreach (TextTable language in languages)
+                    language.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
             }
         True(spanish.Get("mejora.velocidad", 0.35f).Contains("0,35") && english.Get("mejora.velocidad", 0.35f).Contains("0.35"), "decimals");
         Equal("missing.key", spanish.Get("missing.key"), "fallback");
     }
+
+    /// <summary>The same as in Texts.cs, which needs Unity.</summary>
+    private static readonly string[] Languages = { "en", "es", "zh-CN", "ja" };
+
+    public static void TheGameHasThoseLanguagesAndStartsInEnglish()
+    {
+        string code = File.ReadAllText(Path.Combine(Program.Assets, "Game", "Texts.cs"));
+        True(code.Contains("Languages = { \"" + string.Join("\", \"", Languages) + "\" }"), "languages of Texts.cs");
+        Equal(string.Join(" ", Languages.OrderBy(l => l, StringComparer.Ordinal)),
+            string.Join(" ", Directory.GetFiles(Path.Combine(Program.Assets, "Resources", "Texts"), "*.json").Select(Path.GetFileNameWithoutExtension).OrderBy(l => l, StringComparer.Ordinal)), "files of texts");
+    }
+
+    public static void TranslationsKeepTheValuesOfEachText()
+    {
+        Dictionary<string, string> Values(string language) => Program.Load<TextFile>($"Resources/Texts/{language}.json").entries
+            .ToDictionary(e => e.key, e => string.Join(" ", Regex.Matches(e.value, @"\{[^}]*\}").Select(m => m.Value.Replace(" ", "")).Distinct().OrderBy(v => v, StringComparer.Ordinal)));
+        Dictionary<string, string> spanish = Values("es");
+        foreach (string language in Languages)
+            foreach (KeyValuePair<string, string> text in Values(language))
+                Equal(spanish[text.Key], text.Value, text.Key + " in " + language);
+    }
+
+    /// <summary>A character that a font does not have would show as an empty box.</summary>
+    public static void TheFontsHaveEveryCharacterOfTheTexts()
+    {
+        foreach (string language in Languages)
+        {
+            TextFile file = Program.Load<TextFile>($"Resources/Texts/{language}.json");
+            var used = file.entries.SelectMany(e => e.value).Where(c => c != '\n').Concat("0123456789.,%+-").Distinct().ToArray();
+            foreach (string font in new[]
+            {
+                string.IsNullOrEmpty(file.titleFont) ? "Fonts/LilitaOne-Regular.ttf" : $"Resources/Fonts/{file.titleFont}.ttf",
+                string.IsNullOrEmpty(file.bodyFont) ? "Fonts/Nunito-ExtraBold.ttf" : $"Resources/Fonts/{file.bodyFont}.ttf",
+            })
+            {
+                HashSet<int> has = Program.CharactersOf(font);
+                Equal("", string.Concat(used.Where(c => !has.Contains(c))), $"characters of {language} missing in {font}");
+            }
+        }
+    }
+
+    public static void EveryLabelFollowsTheFontOfTheLanguage() =>
+        Equal("", string.Join(" ", Program.LabelsWithoutLanguageFont()), "labels without LanguageFont, or with the title box wrong");
 
     // ---- Bosses
 
@@ -5787,5 +5871,59 @@ internal static class Tests
             True(Regex.IsMatch(scene, @"\n  " + field + @": \{fileID: [1-9]\d*\}\n"), field + " is not linked");
         foreach (string method in new[] { "StartTutorial", "GoOnWithTutorial", "SkipTutorial" })
             True(scene.Contains("      value: " + method + "\n"), "no button for " + method);
+    }
+
+    public static void APhaseStartsByItselfOnceThePlayerTouchesNothing()
+    {
+        var start = new PhaseStart(5f);
+        True(!start.IsWaiting && !start.PassTime(60f, true, false), "it only waits when asked to");
+        start.Wait();
+        for (int i = 0; i < 100; i++)
+            True(!start.PassTime(1f, false, false), "without cats");
+        Near(5f, start.TimeLeft, 0.001f, "the time does not go by without cats");
+        for (int i = 0; i < 100; i++)
+        {
+            True(!start.PassTime(4f, true, false), "before the time");
+            True(!start.PassTime(1f, true, true), "whoever keeps clicking");
+        }
+        Near(5f, start.TimeLeft, 0.001f, "a click starts the time again");
+        True(!start.PassTime(4.5f, true, false), "half a second to go");
+        Near(0.5f, start.TimeLeft, 0.001f, "time left");
+        True(start.PassTime(0.5f, true, false) && !start.IsWaiting, "it starts");
+        True(!start.PassTime(60f, true, false), "only once");
+    }
+
+    public static void ThePlayerCanStartAPhaseAndTheNextOneWaitsAgain()
+    {
+        var start = new PhaseStart(5f);
+        start.Wait();
+        start.PassTime(4f, true, false);
+        start.Stop();
+        True(!start.IsWaiting && !start.PassTime(60f, true, false), "the player started it, and may stop it again");
+        start.Wait();
+        True(start.IsWaiting && !start.PassTime(4f, true, false), "the next phase counts from zero");
+        // Selling the only cat.
+        start.PassTime(0.1f, false, false);
+        True(!start.PassTime(4f, true, false) && start.PassTime(1f, true, false), "without its last cat it counts again");
+    }
+
+    // The code that uses it needs Unity, so this only looks at it.
+    public static void EveryPhaseWaitsButTheTutorialAndTheEndlessModeDoNotStartByThemselves()
+    {
+        Equal(5f, Program.LoadGame().run.autoStartDelay, "seconds");
+        string root = Program.ReadCode("GameRoot");
+        string Method(string name) => root.Substring(root.IndexOf(" void " + name + "("), 1100).Split("\n        }")[0];
+        foreach (string method in new[] { "Enter", "BeginNextPhase" })
+            True(Method(method).Contains("WaitToStart();"), method + " waits");
+        foreach (string method in new[] { "BeginTutorial", "BeginEndless" })
+            True(Method(method).Contains("SetSpeed(StoppedSpeed);") && Method(method).Contains("phaseStart.Stop();"), method + " needs the button");
+        True(Method("ChangeSpeed").Contains("phaseStart.Stop();"), "the button starts it");
+    }
+
+    public static void DucksGoSlowerThanTheOthersThatCanBeSlowedDown()
+    {
+        GameData data = Program.LoadGame();
+        EnemyData duck = data.Enemy("duck");
+        True(duck.slippery && duck.speed < data.Enemy("bird").speed && duck.speed < data.Enemy("mouse").speed, "speed of the duck: " + duck.speed);
     }
 }
