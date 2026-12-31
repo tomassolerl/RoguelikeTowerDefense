@@ -488,7 +488,7 @@ RectTransform:
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: -218.8423, y: 30}
   m_SizeDelta: {x: 191.3737, y: 102.2109}
-  m_Pivot: {x: 0.4954, y: 0.5039}
+  m_Pivot: {x: 0.497, y: 0.5008}
 --- !u!222 &621398732051892106
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -850,7 +850,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 742882710229518881}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -1101,7 +1101,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963243138738297912}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -1352,7 +1352,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 799642192932861520}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -1603,7 +1603,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 387076009448751176}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -2333,7 +2333,7 @@ RectTransform:
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 146.1577, y: -140}
   m_SizeDelta: {x: 191.3737, y: 102.2109}
-  m_Pivot: {x: 0.4954, y: 0.5039}
+  m_Pivot: {x: 0.497, y: 0.5008}
 --- !u!222 &255794445857084420
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2593,7 +2593,7 @@ RectTransform:
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 1180, y: -589.9999}
   m_SizeDelta: {x: 156.5339, y: 215.2341}
-  m_Pivot: {x: 0.5002, y: 0.0323}
+  m_Pivot: {x: 0.5001, y: 0.0324}
 --- !u!222 &566819517852272067
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1 y la 0.8.5 están terminadas y en `main`. Las escenas y el inicio pasan a la 0.8.6, por decisión de Tomás del 31/12/2026. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1 y la 0.8.5 están terminadas y en `main`. La 0.8.6, con las escenas de la historia, está en curso desde el 31/12/2026. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -26,7 +26,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 ### Técnica y forma de trabajar
 
 9. **No se adelantan versiones de la hoja de ruta.** Cada tarea se ciñe a la versión en curso. [Aceptada]
-10. **Nada se sube directamente a `main`.** Todo entra por pull request, y solo Tomás lo fusiona. [Aceptada]
+10. **Nada se sube directamente a `main`.** Todo entra por pull request, y solo Tomás lo fusiona. Excepción, decidida por Tomás el 31/12/2026: los recursos de diseño, como dibujos y sonidos, se pueden subir directamente a `main`, en `Design`. El código y las reglas siguen entrando por pull request. [Aceptada]
 11. **No se da por probado lo que no se ha ejecutado.** El entorno en la nube no tiene el editor de Unity: cada pull request dice qué se probó y qué debe comprobar Tomás en el editor. [Aceptada]
 12. **No se cambia la versión de Unity ni se añaden paquetes o assets de terceros sin preguntar.** Todo recurso externo necesita una licencia que permita uso comercial, anotada en el repositorio. [Aceptada]
 13. **No se pierde el progreso del jugador.** Un cambio en el formato de guardado incluye la migración de las partidas anteriores. [Aceptada]
@@ -48,7 +48,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 - Todos los enemigos siguen la misma ruta. Cada uno que llega al final suma una presa escapada. Si llega el jefe de la fase, se pierde la partida al momento; lo decidió Tomás el 30/12/2026.
 - La dificultad de una fase arranca donde terminó la anterior.
-- Hay una animación al inicio y otra en cada cambio de fase. Llegan en la 0.8.5, y las de cambio de fase cuentan la historia, como explica «Historia».
+- Hay una escena al empezar cada partida, otra en cada cambio de fase y otra al terminar. Cuentan la historia, como explica «Historia».
 - Al empezar cada fase, y el modo infinito, se señala por dónde van a salir los enemigos. Pedido por Tomás el 30/12/2026. Provisional: es una flecha roja que se mueve en la primera casilla del camino, apunta hacia donde van y desaparece al empezar la primera oleada.
 - Los mapas son procedurales, con restricciones por fase, como explica «Mapas al azar». Los desniveles de §2.1 quedan fuera, de momento. Decidido por Tomás el 29/12/2026.
 
@@ -56,7 +56,28 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 
 - El jugador es un gato que se escapa de una casa, va por la calle y el parque, y llega al campo.
 - El cambio de fase tiene que contar ese viaje, no ser solo un cambio de escena.
-- Las escenas llegan en la 0.8.5. Los detalles los definirá Tomás antes de esa versión: no se inventan.
+- El Gato básico sueña con el campo de una postal. Se escapa de casa con los otros tres gatos iniciales, que viven con él, y se lleva su comedero: por eso los ratones y los pájaros los siguen. Pasan por la calle y el parque, y llegan al campo de la postal. En casa reciben una postal con su huella. Decidido por Tomás el 31/12/2026.
+
+**Escenas (0.8.6, decididas por Tomás el 31/12/2026).** Los diseños están en `Design/Cinematicas`; `historia.html` es la referencia de cómo tienen que quedar.
+
+| Escena | Viñetas | Cuándo |
+|---|---|---|
+| 1. La postal | 3 | Siempre que se pulsa jugar una partida nueva, antes de que empiece |
+| 2. La escapada | 3 | Al pasar a la Calle |
+| 3. Un sitio verde | 3 | Al pasar al Parque |
+| 4. El último tramo | 2 | Al pasar al Campo |
+| 5. La llegada | 3 | Tras ganar, si se elige el modo infinito, antes de cargarlo |
+| 6. Una huella | 2 | Tras ganar, si se elige el menú principal, antes de cargarlo |
+
+- Volver al menú en cualquier otro momento, como desde la pausa, al perder o desde el modo infinito, no muestra ninguna.
+- Ocupan toda la pantalla y su único texto es «Continuar...». Las viñetas aparecen cada 1,8 segundos, y los movimientos se repiten hasta el cierre, salvo la postal de la escena 6, que cae una vez y se queda en el felpudo.
+- «Continuar...» sale a los 5 segundos. Desde entonces, un clic, la barra espaciadora o Escape cierran la escena. A los 15 se cierra sola.
+- La primera vez no se puede cerrar antes de los 5 segundos. Las demás se puede omitir desde el principio. La cuenta es de cada escena, se guarda entre partidas y solo suma cuando la escena se cierra.
+- Mientras se ve una escena solo suenan sus efectos, con el volumen «Efectos», sin variar de tono. La música y el ambiente se apagan antes y vuelven al terminar, ya con los del sitio al que se llega. `phase_cleared`, `victory` y `boss_weakened` terminan antes.
+- Provisional, propuesto por Claude: la partida está parada durante la escena; el aviso de gato nuevo sale después; las escenas salen también con una seed introducida y cuentan como vistas; si la ventana pierde el foco, la escena, sus sonidos y su cuenta se paran juntos; si la pantalla no es 16:9, se ve entera, con azul oscuro alrededor.
+- Provisional, propuesto por Claude al montarlas: si aún suena el final de la fase, la pantalla se queda en azul oscuro hasta que termina, 4 segundos como mucho; los demás efectos se apagan en 0,3 segundos; la postal de la escena 6 cae encima del felpudo, y en el visor quedaba debajo; los gatos que no están asustados parpadean.
+- El botón amarillo de saltar la fase también muestra la escena.
+- **Técnica:** `story.json` dice cuándo sale cada escena, sus tiempos, sus sonidos y el recorrido de cada movimiento. Cada escena es un prefab de `Resources/Story`, con sus dibujos en `Sprites/Story`, y se carga solo al verla. `Story.cs`, en `Core`, decide qué escena toca y lleva la cuenta; `StoryScreen`, en `Canvas`, la enseña. El dibujo y el sonido siguen el mismo reloj.
 
 ### Dificultad (decidida por Tomás el 29/12/2026)
 
@@ -590,7 +611,8 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.7.5** | Los 6 enemigos comunes nuevos, con sus variantes, y la regla de aparición por fases. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.0** | Música y los 23 primeros efectos de sonido. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **0.8.1** | 55 sonidos nuevos. El encargo es `Design/Sonido/PROMPT-0.8.1.md`. Decidido por Tomás el 30/12/2026 | Sin definir |
-| **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, y escenas entre fases que cuenten la historia. Incluye las que faltaban: el inicio, el candado que se rompe y el gato dormido. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.5** | Animaciones: movimiento más natural de gatos, enemigos y jefes, el candado que se rompe, el gato dormido y el gato distraído. Decidido por Tomás el 30/12/2026 | Sin definir |
+| **0.8.6** | En curso. Las 6 escenas que cuentan la historia, con sus sonidos. Decidido por Tomás el 31/12/2026 | Sin definir |
 | **0.9.0** | Pendiente. Tutorial. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Pendiente. Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los ajustes de equilibrio y el inicio de fase en pausa, ya pedidos, están en «Pendiente de decidir». Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.1** | Pendiente. Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador: la línea roja 8 sigue igual. Decidido por Tomás el 30/12/2026 | Sin definir |
@@ -619,7 +641,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Lo que es de desarrollo:** todo botón o mensaje que no vaya a salir en la versión final se ve de amarillo chillón, `#FFFF00`, para que quede claro que es temporal. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que solo se muestra con `Debug.isDebugBuild`. La tecla C los oculta y los vuelve a mostrar, y tampoco existe en la versión final; pedido por Tomás el 30/12/2026. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
-- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La actual es la 7, que añade los enemigos comunes ya vistos.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La actual es la 8, que añade las escenas de la historia ya vistas.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.
@@ -653,10 +675,6 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 **De la 0.6.0 y la 0.6.5**
 
 - Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos».
-
-**Antes de la 0.8.5**
-
-- Los detalles de la historia y de las escenas entre fases. Los definirá Tomás.
 
 **Para la 1.0**
 

@@ -66,7 +66,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 - **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs) y [progreso guardado](#progreso-guardado)
-- **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas) y [sonido](#ajustar-el-sonido)
+- **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
 
 ## Historia de las versiones
@@ -712,7 +712,7 @@ Tomás decidió estas versiones y su orden el 30/12/2026, y añadió la 0.8.6 el
 
 | Versión | Qué traerá |
 |---|---|
-| 0.8.6 | Escenas que cuentan la historia, con sus sonidos, al empezar y en los cambios de fase. Los diseños de Tomás están en [Design/Cinematicas](Design/Cinematicas) |
+| 0.8.6 | En curso. Escenas que cuentan la historia, con sus sonidos, al empezar y en los cambios de fase. Los diseños de Tomás están en [Design/Cinematicas](Design/Cinematicas) |
 | 0.9.0 | Tutorial. En una prueba con otra persona, iba perdida al principio |
 | 1.0 | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. En el equilibrio: que el lanza piedras gane experiencia menos despacio y que los patos vayan algo más lentos. Además, cada fase empezará en pausa y arrancará sola, a velocidad lenta, cuando haya al menos un gato y el jugador lleve 5 segundos sin tocar nada, o cuando pulse el botón de velocidad |
 | 1.1 | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador |
@@ -776,8 +776,10 @@ Todo está en `Assets/KingOfTheStreet`:
 - `Resources/Data/balance.json`: tropas, enemigos, mapas, oleadas y economía.
 - `Resources/Data/scenery.json`: cómo se decora el mapa de cada fase. No cambia las reglas.
 - `Resources/Data/movement.json`: cómo se mueve el dibujo de cada gato y de cada enemigo. Tampoco cambia las reglas.
+- `Resources/Data/story.json`: cuándo sale cada escena de la historia, sus tiempos, sus sonidos y sus movimientos. Tampoco cambia las reglas.
+- `Resources/Story`: un prefab por escena de la historia, que se carga al verla.
 - `Resources/Texts`: un archivo por idioma. El código pide cada texto con `Texts.Get("menu.jugar")`.
-- `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery` y los de la interfaz, en `Interface`. Sus originales en SVG están en `Design/Graficos/Fuentes`.
+- `Resources/Sprites`: dibujos hechos para este proyecto. La escena y los prefabs los usan directamente. Los de los escenarios están en `Scenery` y los de la interfaz, en `Interface`; sus originales en SVG están en `Design/Graficos/Fuentes`. Los de las escenas de la historia están en `Story`, y salen de `Design/Cinematicas/Fuentes`.
 - `Resources/Audio`: la música de cada fase, en tres capas, los ambientes y los efectos. Se generan con el código de `Design/Sonido`.
 - `Fonts`: las tipografías, con su licencia. Son los únicos recursos de terceros.
 
@@ -985,6 +987,25 @@ dotnet run -c Release --project Tools/CoreTests -- --motion /tmp/poses.json
 node Design/Animaciones/Fuentes/preview.js /tmp/poses.json /tmp/fotogramas 3 256 mouse wolf basic_cat:asleep=basic_cat+basic_cat_lids
 ```
 
+## Ajustar las escenas de la historia
+
+**Los dibujos,** en el Inspector: abre el prefab de la escena, en `Resources/Story`. Se ven todas las viñetas con cada cosa en su sitio, antes de moverse. Lo que se mueve lleva el componente `Story Motion`: qué movimiento hace, los segundos que tarda y los que lleva ya de ventaja al empezar. La página mide 1600 × 900.
+
+**Los tiempos, los sonidos y los movimientos,** en `story.json`:
+
+- `continueAt` y `closeAt`: cuándo sale «Continuar...» y cuándo se cierra sola la escena, en segundos.
+- `panelGap` y `panelTime`: segundos entre viñetas y los que tarda en entrar cada una.
+- `scenes`: `moment` dice cuándo sale: `run`, al empezar una partida; `phase`, antes de la fase `phase`; `endless`, antes del modo infinito; `menu`, al volver al menú tras ganar. En `sounds`, el segundo (`at`), el archivo, el volumen y el tono de cada efecto, en orden.
+- `motions`: el recorrido de cada movimiento, en posiciones (`keys`) de 0 a 1. `x` e `y` son unidades de la página, `turn`, grados, y `alpha`, la opacidad. `alternate` va y vuelve, `once` se queda al final y `hold` salta sin pasos intermedios. `ease` es el `cubic-bezier` de CSS.
+
+La caja de «Continuar...» y los fundidos están en `Story`, dentro de `Canvas`.
+
+Para ver sin Unity cómo quedan en el segundo 6,5, con Playwright y Chromium:
+
+```
+node Design/Cinematicas/Fuentes/preview.js /tmp/fotogramas 6.5
+```
+
 ## Ajustar el sonido
 
 En el objeto `Sound` de la escena `Main`:
@@ -998,7 +1019,7 @@ Un botón nuevo suena si lleva el componente `Button Sound`. Los que salen de `T
 
 ## Progreso guardado
 
-La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas y los enemigos y jefes ya vistos se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
+La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas, los enemigos y jefes ya vistos y las escenas de la historia ya vistas se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 

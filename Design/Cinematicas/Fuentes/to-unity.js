@@ -105,7 +105,7 @@ const file = name => name.toLowerCase().replace(/ /g, '_');
   const cuts = new Map();
   const draw = async (n, p, name, reach) => {
     if (n.body) {
-      const scale = shared.get(n.body) * DETAIL, big = 500;
+      const scale = shared.get(n.body) * DETAIL, big = 540;
       if (!cuts.has(n.body)) {
         const size = Math.min(2 * big, 2048 / scale), box = { x: -size / 2, y: -size / 2, w: size, h: size };
         const cut = await trim(await raster(n.body, box, scale));
@@ -192,10 +192,10 @@ const file = name => name.toLowerCase().replace(/ /g, '_');
       await build(p.nodes, drawing, p.v[0], p.v[1], { x0: -MARGIN, x1: MARGIN, y0: -MARGIN, y1: MARGIN });
       add(panel, 'Frame', { x: rw / 2, y: rh / 2, w: rw, h: rh, px: .5, py: .5, sprite: 'Story/frame', sliced: true });
     }
-    // Los gatos que no están asustados parpadean con los párpados del juego
+    // Los gatos que no están asustados parpadean con los párpados del juego. El de la foto, no.
     let blinks = 0;
     for (const o of objects.filter(e => /_cat$/.test(e.sprite || '') && !e.sprite.includes('/') && e.w > 100)) {
-      if (o.motion && o.motion.id == 'tremble' || o.parent.motion && o.parent.motion.id == 'tremble') continue;
+      if (s == 5 || o.motion && o.motion.id == 'tremble' || o.parent.motion && o.parent.motion.id == 'tremble') continue;
       add(o, 'Closed eyes', { x: o.w / 2, y: o.h / 2, w: o.w, h: o.h, px: .5, py: .5, sprite: o.sprite + '_lids', group: true, motion: { id: 'blink_eyes', duration: 3.4 + blinks % 4 * .5, ahead: blinks++ * 1.3 % 3 } });
     }
     writePrefab(SCENES[s], root, panels);
@@ -232,7 +232,7 @@ const file = name => name.toLowerCase().replace(/ /g, '_');
         const sprite = o.sprite ? `{fileID: 21300000, guid: ${guidOf(SPRITES + o.sprite + '.png')}, type: 3}` : '{fileID: 0}';
         script114('image', 'fe87c0e1cc204ed48ad3b37840f39efc', 'UnityEngine.UI::UnityEngine.UI.Image', `  m_Material: {fileID: 0}\n  m_Color: {r: ${c[0]}, g: ${c[1]}, b: ${c[2]}, a: 1}\n  m_RaycastTarget: 0\n  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}\n  m_Maskable: 1\n  m_OnCullStateChanged:\n    m_PersistentCalls:\n      m_Calls: []\n  m_Sprite: ${sprite}\n  m_Type: ${o.sliced ? 1 : 0}\n  m_PreserveAspect: 0\n  m_FillCenter: 1\n  m_FillMethod: 4\n  m_FillAmount: 1\n  m_FillClockwise: 1\n  m_FillOrigin: 0\n  m_UseSpriteMesh: 0\n  m_PixelsPerUnitMultiplier: 1`);
       }
-      if (o.group) yaml.push(`--- !u!225 &${ref(o, 'group')}\nCanvasGroup:\n  ${base}\n  m_GameObject: {fileID: ${ref(o, 'object')}}\n  m_Enabled: 1\n  m_Alpha: 1\n  m_Interactable: 1\n  m_BlocksRaycasts: 1\n  m_IgnoreParentGroups: 0`);
+      if (o.group) yaml.push(`--- !u!225 &${ref(o, 'group')}\nCanvasGroup:\n  ${base}\n  m_GameObject: {fileID: ${ref(o, 'object')}}\n  m_Enabled: 1\n  m_Alpha: ${o.name == 'Closed eyes' ? 0 : 1}\n  m_Interactable: 1\n  m_BlocksRaycasts: 1\n  m_IgnoreParentGroups: 0`);
       if (o.mask) script114('mask', '3312d7739989d2b4e91e6319e9a96d76', 'UnityEngine.UI::UnityEngine.UI.RectMask2D', '  m_Padding: {x: 0, y: 0, z: 0, w: 0}\n  m_Softness: {x: 0, y: 0}');
       if (o.motion) script114('motion', script('StoryMotion'), 'KingOfTheStreet.Game::KingOfTheStreet.Game.StoryMotion', `  motion: ${motionName(o.motion.id)}\n  duration: ${num(o.motion.duration)}\n  ahead: ${num(o.motion.ahead)}`);
       if (o.root) script114('page', script('StoryPage'), 'KingOfTheStreet.Game::KingOfTheStreet.Game.StoryPage', `  panels:\n${panels.map(p => `  - {fileID: ${ref(p, 'rect')}}`).join('\n')}`);

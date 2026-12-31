@@ -10,6 +10,8 @@ La historia del juego en 6 escenas sin texto, con 16 viñetas que se mueven y su
 - `Fuentes/cues.js`: en qué segundo suena cada efecto, con su volumen y su tono, y los tiempos de «Continuar...» y del cierre.
 - `Fuentes/story.js`: piezas de los dibujos. Usa también `cats.js` y `bosses.js`, de `Design/Jefes/Fuentes`.
 - `Fuentes/player.js`: el visor.
+- `Fuentes/to-unity.js`: saca de aquí los dibujos, los prefabs y `story.json` del juego. Vuelve a escribirlos enteros: lo que se haya cambiado en el Inspector se pierde.
+- `Fuentes/preview.js`: dibuja las escenas del juego sin abrir Unity, y con `--visor`, también las del visor, para compararlas.
 
 | Escena | Viñetas |
 |---|---|

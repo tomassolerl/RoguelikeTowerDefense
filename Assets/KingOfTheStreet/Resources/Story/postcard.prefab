@@ -855,7 +855,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 3}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 90.3881, y: -64.1079}
+  m_AnchoredPosition: {x: 90.5687, y: -64.0336}
   m_SizeDelta: {x: 181.2636, y: 125.4902}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &275093738951555917
@@ -1807,7 +1807,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 4}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 342.5019, y: -245.8507}
+  m_AnchoredPosition: {x: 343.1743, y: -245.5604}
   m_SizeDelta: {x: 679.7386, y: 470.5882}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &486579441546922380
@@ -2525,8 +2525,8 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 165, y: -56.4}
-  m_SizeDelta: {x: 161.4109, y: 110.0529}
-  m_Pivot: {x: 0.4929, y: 0.512}
+  m_SizeDelta: {x: 161.4109, y: 106.3845}
+  m_Pivot: {x: 0.4912, y: 0.4977}
 --- !u!222 &1016397387593153198
 CanvasRenderer:
   m_ObjectHideFlags: 0
