@@ -628,6 +628,22 @@
       "value": "全部重置"
     },
     {
+      "key": "reinicio.titulo",
+      "value": "要清除全部进度吗？"
+    },
+    {
+      "key": "reinicio.detalle",
+      "value": "经验、已解锁的升级、找到的猫咪、最高纪录和统计都会消失，而且无法恢复。"
+    },
+    {
+      "key": "reinicio.cancelar",
+      "value": "取消"
+    },
+    {
+      "key": "reinicio.borrar",
+      "value": "全部清除"
+    },
+    {
       "key": "tropa.gato_bolos",
       "value": "保龄球猫"
     },

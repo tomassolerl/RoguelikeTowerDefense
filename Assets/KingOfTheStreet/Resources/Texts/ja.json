@@ -628,6 +628,22 @@
       "value": "すべてリセット"
     },
     {
+      "key": "reinicio.titulo",
+      "value": "すべての進行状況を消しますか？"
+    },
+    {
+      "key": "reinicio.detalle",
+      "value": "経験値、解放した強化、見つけたネコ、最高記録、統計がすべて消えます。元には戻せません。"
+    },
+    {
+      "key": "reinicio.cancelar",
+      "value": "キャンセル"
+    },
+    {
+      "key": "reinicio.borrar",
+      "value": "すべて消す"
+    },
+    {
       "key": "tropa.gato_bolos",
       "value": "ボウリングネコ"
     },

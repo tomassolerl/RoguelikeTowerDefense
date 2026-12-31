@@ -817,7 +817,7 @@ Los de los seis gatos nuevos y las ramas B y C del flotador salen de `Design/Gat
 
 A la izquierda hay doce botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, elegir qué jefe sale y verlo con su aviso, saltar de fase, sumar 10000 Felipesos, borrar el récord guardado y reiniciarlo todo. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
 
-«Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias, récord ni estadísticas. Actúa al momento, sin pedir confirmación. No cambia los ajustes, y la partida en curso sigue con los gatos que ya están en el mapa.
+«Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias, récord ni estadísticas. Antes pide confirmación, con «Cancelar» como botón principal. No cambia los ajustes, y la partida en curso sigue con los gatos que ya están en el mapa.
 
 Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 

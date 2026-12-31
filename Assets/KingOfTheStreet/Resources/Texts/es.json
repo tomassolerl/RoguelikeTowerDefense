@@ -626,6 +626,22 @@
       "value": "Reiniciar todo"
     },
     {
+      "key": "reinicio.titulo",
+      "value": "¿Borrar todo tu progreso?"
+    },
+    {
+      "key": "reinicio.detalle",
+      "value": "Perderás la experiencia, las mejoras canjeadas, los gatos encontrados, el récord y las estadísticas. No se puede deshacer."
+    },
+    {
+      "key": "reinicio.cancelar",
+      "value": "Cancelar"
+    },
+    {
+      "key": "reinicio.borrar",
+      "value": "Borrar todo"
+    },
+    {
       "key": "tropa.gato_bolos",
       "value": "Gato Bolos"
     },
