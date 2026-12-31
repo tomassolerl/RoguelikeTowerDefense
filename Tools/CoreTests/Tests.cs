@@ -2205,12 +2205,14 @@ internal static class Tests
         True(!progress.FollowsUnlocked(cat, Of("4b")), "another branch");
     }
 
-    public static void BothLanguagesHaveEveryText()
+    public static void EveryLanguageHasEveryText()
     {
         GameData data = Program.LoadGame();
         var spanish = new TextTable(Program.Load<TextFile>("Resources/Texts/es.json"));
         var english = new TextTable(Program.Load<TextFile>("Resources/Texts/en.json"));
-        True(new HashSet<string>(spanish.Keys).SetEquals(english.Keys), "the languages have different texts");
+        TextTable[] languages = Languages.Select(l => new TextTable(Program.Load<TextFile>($"Resources/Texts/{l}.json"))).ToArray();
+        foreach (TextTable language in languages)
+            Equal("", string.Join(" ", spanish.Keys.Except(language.Keys).Concat(language.Keys.Except(spanish.Keys))), "the languages have different texts");
         var needed = new HashSet<string>(Program.TextKeysInCode()
             .Concat(Program.TextKeysInScene())
             .Concat(data.phases.Append(data.endless.phase).Append(data.tutorial.phase).Select(p => p.nameKey))
@@ -2230,12 +2232,55 @@ internal static class Tests
                 // The abilities describe themselves.
                 Equal(upgrade.changes.Any(c => c.stat == "ability") && upgrade.changes.All(c => !string.IsNullOrEmpty(c.text)), upgrade.textKey == "", $"description of {upgrade.Id} of {troop.id}");
                 // It fails if a text asks for more values than the upgrade changes.
-                spanish.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
-                english.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
+                foreach (TextTable language in languages)
+                    language.Get(upgrade.textKey, upgrade.changes.Select(c => (object)c.value).ToArray());
             }
         True(spanish.Get("mejora.velocidad", 0.35f).Contains("0,35") && english.Get("mejora.velocidad", 0.35f).Contains("0.35"), "decimals");
         Equal("missing.key", spanish.Get("missing.key"), "fallback");
     }
+
+    /// <summary>The same as in Texts.cs, which needs Unity.</summary>
+    private static readonly string[] Languages = { "en", "es", "zh-CN", "ja" };
+
+    public static void TheGameHasThoseLanguagesAndStartsInEnglish()
+    {
+        string code = File.ReadAllText(Path.Combine(Program.Assets, "Game", "Texts.cs"));
+        True(code.Contains("Languages = { \"" + string.Join("\", \"", Languages) + "\" }"), "languages of Texts.cs");
+        Equal(string.Join(" ", Languages.OrderBy(l => l, StringComparer.Ordinal)),
+            string.Join(" ", Directory.GetFiles(Path.Combine(Program.Assets, "Resources", "Texts"), "*.json").Select(Path.GetFileNameWithoutExtension).OrderBy(l => l, StringComparer.Ordinal)), "files of texts");
+    }
+
+    public static void TranslationsKeepTheValuesOfEachText()
+    {
+        Dictionary<string, string> Values(string language) => Program.Load<TextFile>($"Resources/Texts/{language}.json").entries
+            .ToDictionary(e => e.key, e => string.Join(" ", Regex.Matches(e.value, @"\{[^}]*\}").Select(m => m.Value.Replace(" ", "")).Distinct().OrderBy(v => v, StringComparer.Ordinal)));
+        Dictionary<string, string> spanish = Values("es");
+        foreach (string language in Languages)
+            foreach (KeyValuePair<string, string> text in Values(language))
+                Equal(spanish[text.Key], text.Value, text.Key + " in " + language);
+    }
+
+    /// <summary>A character that a font does not have would show as an empty box.</summary>
+    public static void TheFontsHaveEveryCharacterOfTheTexts()
+    {
+        foreach (string language in Languages)
+        {
+            TextFile file = Program.Load<TextFile>($"Resources/Texts/{language}.json");
+            var used = file.entries.SelectMany(e => e.value).Where(c => c != '\n').Concat("0123456789.,%+-").Distinct().ToArray();
+            foreach (string font in new[]
+            {
+                string.IsNullOrEmpty(file.titleFont) ? "Fonts/LilitaOne-Regular.ttf" : $"Resources/Fonts/{file.titleFont}.ttf",
+                string.IsNullOrEmpty(file.bodyFont) ? "Fonts/Nunito-ExtraBold.ttf" : $"Resources/Fonts/{file.bodyFont}.ttf",
+            })
+            {
+                HashSet<int> has = Program.CharactersOf(font);
+                Equal("", string.Concat(used.Where(c => !has.Contains(c))), $"characters of {language} missing in {font}");
+            }
+        }
+    }
+
+    public static void EveryLabelFollowsTheFontOfTheLanguage() =>
+        Equal("", string.Join(" ", Program.LabelsWithoutLanguageFont()), "labels without LanguageFont, or with the title box wrong");
 
     // ---- Bosses
 

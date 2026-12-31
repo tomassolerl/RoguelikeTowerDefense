@@ -350,6 +350,10 @@
       "value": "Hits everyone within range. A pushed enemy deals {1} damage to the one it bumps into"
     },
     {
+      "key": "mejora.dos_frases",
+      "value": "{0}. {1}"
+    },
+    {
       "key": "habilidad.caza",
       "value": "Hunt"
     },
@@ -620,6 +624,22 @@
     {
       "key": "desarrollo.reiniciar_todo",
       "value": "Reset everything"
+    },
+    {
+      "key": "reinicio.titulo",
+      "value": "Erase all your progress?"
+    },
+    {
+      "key": "reinicio.detalle",
+      "value": "You will lose your experience, unlocked upgrades, cats found, record and statistics. This cannot be undone."
+    },
+    {
+      "key": "reinicio.cancelar",
+      "value": "Cancel"
+    },
+    {
+      "key": "reinicio.borrar",
+      "value": "Erase everything"
     },
     {
       "key": "tropa.gato_bolos",

@@ -14,6 +14,11 @@ Made with Unity. King of the Street is not sponsored by or affiliated with Unity
 Fonts:
 - Lilita One, by Juan Montoreano. SIL Open Font License 1.1.
 - Nunito ExtraBold, by The Nunito Project Authors. SIL Open Font License 1.1.
+- For Chinese: ZCOOL KuaiLe, by The ZCOOL KuaiLe Project Authors, and Noto Sans SC, by Adobe. SIL Open Font License 1.1.
+- For Japanese: Mochiy Pop One, by The Mochiypop Project Authors, and M PLUS Rounded 1c, by The Rounded M+ Project Authors.
+  SIL Open Font License 1.1.
+The Chinese and Japanese fonts of the game are modified versions, under other names: they take their Latin letters
+and figures from Lilita One and Nunito.
 
 
 ESPAÑOL
@@ -30,6 +35,11 @@ Hecho con Unity. King of the Street no está patrocinado por Unity Technologies 
 Tipografías:
 - Lilita One, de Juan Montoreano. SIL Open Font License 1.1.
 - Nunito ExtraBold, de The Nunito Project Authors. SIL Open Font License 1.1.
+- Para el chino: ZCOOL KuaiLe, de The ZCOOL KuaiLe Project Authors, y Noto Sans SC, de Adobe. SIL Open Font License 1.1.
+- Para el japonés: Mochiy Pop One, de The Mochiypop Project Authors, y M PLUS Rounded 1c, de The Rounded M+ Project Authors.
+  SIL Open Font License 1.1.
+Las tipografías del chino y del japonés son versiones modificadas, con otro nombre: sus letras latinas y sus
+cifras son las de Lilita One y Nunito.
 
 
 FONT LICENSE
@@ -41,6 +51,18 @@ with Reserved Font Name Lilita
 
 Nunito:
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+ZCOOL KuaiLe:
+Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
+
+Noto Sans SC:
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+Mochiy Pop One:
+Copyright 2020 The Mochiypop Project Authors (https://github.com/fontdasu/Mochiypop)
+
+M PLUS Rounded 1c:
+Copyright 2016 The Rounded M+ Project Authors.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at: https://openfontlicense.org

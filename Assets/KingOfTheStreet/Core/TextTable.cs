@@ -9,6 +9,11 @@ namespace KingOfTheStreet.Core
     public sealed class TextFile
     {
         public string language;
+
+        // Fonts of Resources/Fonts, for the languages whose characters the fonts of the scene do not have.
+        public string titleFont;
+        public string bodyFont;
+
         public TextEntry[] entries;
     }
 

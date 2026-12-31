@@ -259,6 +259,7 @@ GameObject:
   - component: {fileID: 309768659206526756}
   - component: {fileID: 35336602102627131}
   - component: {fileID: 796848132778657007}
+  - component: {fileID: 321270968589948212}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -328,6 +329,19 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "Gato b\u00e1sico"
+--- !u!114 &321270968589948212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018444695408903383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8c2e4dc45e6e38e6aad10c91577a4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.LanguageFont
+  isTitle: 1
 --- !u!114 &796848132778657007
 MonoBehaviour:
   m_ObjectHideFlags: 0

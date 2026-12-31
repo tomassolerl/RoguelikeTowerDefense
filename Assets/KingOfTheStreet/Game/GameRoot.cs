@@ -905,9 +905,17 @@ namespace KingOfTheStreet.Game
             store.Save(progress);
         }
 
-        /// <summary>The run goes on, with the cats that are already on the map. The settings stay as they are.</summary>
+        /// <summary>Asks first: a player who finds the yellow buttons could lose everything by accident. The main option is the safe one.</summary>
         public void ResetAll()
         {
+            StopActions();
+            dialog.Open("reinicio.titulo", "reinicio.detalle", null, ("reinicio.cancelar", dialog.Close), ("reinicio.borrar", ResetProgress));
+        }
+
+        /// <summary>The run goes on, with the cats that are already on the map. The settings stay as they are.</summary>
+        private void ResetProgress()
+        {
+            dialog.Close();
             progress.ResetAll();
             session.AllUnlocked = false;
             hud.LockCards(progress);
