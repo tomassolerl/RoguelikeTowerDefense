@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 31/12/2026:** la 1.0, la primera versión pública, está publicada para Windows en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La 1.1, la versión web para PC y móvil, está terminada, y Tomás la ha probado en un proyecto aparte de itch.io. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 01/01/2027:** la 1.2 está publicada en itch.io, para jugar en el navegador y para descargar en Windows: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La subió Tomás, tras probarla en las dos y en un iPhone. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -31,7 +31,8 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.8.6](#086-escenas-de-la-historia) | 6 escenas que cuentan la historia, con sus sonidos | [40](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/40) | 251 | En `main`, 31/12/2026 |
 | [0.9.0](#090-tutorial) | Tutorial jugable y una frase sobre cada gato en la tienda | [41](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/41) | 258 | En `main`, 31/12/2026 |
 | [1.0](#10-equilibrio-idiomas-y-publicación) | Equilibrio revisado, inicio de fase en pausa, chino y japonés, seeds de 8 caracteres y publicación en itch.io | [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48) | 274 | En `main`, 31/12/2026 |
-| [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | Terminada, 31/12/2026 |
+| [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | En `main`, 01/01/2027 |
+| [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | Terminada y publicada, 01/01/2027 |
 
 ### Qué tiene el juego hoy
 
@@ -49,6 +50,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Animaciones:** gatos, enemigos y jefes se mueven según lo que hacen: andan, vuelan, atacan, respiran, se duermen o se distraen.
 - **Sonido:** una música por fase, que crece con la oleada y con el jefe, un ambiente para cada zona y efectos para los gatos, las habilidades, los enemigos, los jefes y los botones. La música y los efectos tienen cada uno su volumen en Ajustes.
 - **Plataformas:** Windows y navegador, en PC y en móvil. En el móvil se juega en horizontal y con el dedo.
+- **Partida en el servidor:** con un nombre y su etiqueta, el progreso se carga en cualquier dispositivo, en la web o en Windows. Es opcional, y sin conexión se juega igual.
 - **Código de la partida:** todo el progreso cabe en un texto que se copia y se carga desde Ajustes, para no perderlo o seguir en otro dispositivo.
 - **Idiomas:** inglés, con el que empieza, español de España, chino simplificado y japonés, con cambio sin reiniciar.
 
@@ -74,7 +76,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil), [1.2](#12-la-partida-en-el-servidor) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs), [compilar la versión web](#compilar-la-versión-web), [el servidor de las partidas](#el-servidor-de-las-partidas) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -893,13 +895,53 @@ Las longitudes salen de partidas simuladas.
 - No se ha probado en un móvil Android ni en Safari.
 - Las pantallas de mejoras, colección y estadísticas no son más grandes en el móvil.
 
+### 1.2: la partida en el servidor
+
+[PR 51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51), 01/01/2027.
+
+El jugador elige un nombre y su partida se guarda también en un servidor. Con ese nombre la carga en cualquier dispositivo, en la web o en Windows. Las reglas, el equilibrio y las seeds no cambian, y el progreso guardado sigue en la versión 9.
+
+**Añadido**
+
+- **Nombre con etiqueta:** el servidor añade 3 caracteres al nombre elegido, como `Tomasín#4YN`, y con las dos cosas se carga la partida. Fue idea de Tomás.
+- **Recuadro en el menú principal:** arriba a la derecha, enseña el nombre. Al pulsarlo se elige uno, se usa otro jugador, se copia o se oculta la etiqueta.
+- **Copiar a notas:** en el ordenador copia el nombre. En un móvil, en la versión web, intenta abrir la lista de aplicaciones, como Notas o WhatsApp, y si no puede, lo copia.
+- **Paso de las partidas de antes:** quien ya jugaba en ese dispositivo solo elige un nombre, y se sube todo, estadísticas incluidas. También se puede escribir un código largo de la 1.1, que sigue en los ajustes.
+- **Dos dispositivos:** si solo ha avanzado uno, se carga lo último. Si han avanzado los dos, el juego pregunta con cuál quedarse.
+- **Sin conexión o sin nombre** se juega igual, con la partida del dispositivo.
+- **Servidor:** propio y en el plan gratuito de Cloudflare, como explica [el servidor de las partidas](#el-servidor-de-las-partidas). Guarda el nombre, la etiqueta y el progreso. No pide contraseña ni correo.
+
+**Valores**
+
+| Qué | Valor |
+|---|---|
+| Largo del nombre | De 6 a 16 caracteres; desde 2 si lleva letras chinas o japonesas |
+| Etiquetas para cada nombre | 32.768 |
+| Etiquetas equivocadas que admite cada nombre | 30 al día |
+| Envío del progreso durante la partida | Cada 60 segundos, y al acabar cada oleada o fase |
+
+**Cambios durante el desarrollo**
+
+- La primera propuesta era un código automático de 12 caracteres. A Tomás le pareció largo y propuso el nombre con etiqueta.
+- Se pensó en enviar el nombre por correo. Tomás lo dejó fuera, de momento, y pidió el botón de copiar a notas.
+- En la primera compilación, el recuadro no salía en el menú, porque en la escena colgaba también del tutorial. Se corrigió, y una prueba nueva detecta ese fallo.
+
+**Comprobado:** 290 pruebas de las reglas y 10 del servidor. Las reglas se probaron también contra el servidor publicado, con dos dispositivos simulados. Tomás probó la versión en el PC, en la web y en Windows, y en un iPhone, y la dio por buena el 01/01/2027.
+
+**Publicación:** Tomás subió la web y la de Windows a la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street) el 01/01/2027. Es la primera vez que la versión web es pública: la 1.1 solo se probó en un proyecto aparte.
+
+**Limitaciones**
+
+- Si el jugador pierde su nombre o su etiqueta, no se pueden recuperar.
+- El iPhone sigue borrando la partida al cerrar el navegador: al volver hay que escribir el nombre con su etiqueta.
+- No se sabe si itch.io deja que «Copiar a notas» abra la lista de aplicaciones en el iPhone.
+- Una vez, al cambiar el tamaño de la ventana mientras cargaba la web, el menú quedó ampliado y cortado. No se repitió ni se encontró la causa.
+- No se ha probado en un móvil Android ni en Safari.
+- Los textos nuevos en chino y japonés son de Claude, y falta que los revise alguien nativo.
+
 ### Lo que viene
 
-La siguiente versión la decidió Tomás el 31/12/2026. Está programada, a falta de poner en marcha el servidor y de que Tomás la pruebe.
-
-| Versión | Qué traerá |
-|---|---|
-| 1.2 | Un servidor que guarda la partida del jugador, para no perderla al cerrar el navegador. Servirá para la web y para Windows, y quien juegue con el código podrá pasar su partida. El jugador se identifica con un nombre y una etiqueta, como `Tomasín#4YN` |
+No hay ninguna versión decidida después de la 1.2.
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
 

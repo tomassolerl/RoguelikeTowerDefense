@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0 y la 1.1 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entra en `main` con el PR 50. La 1.2, el servidor de las partidas, está programada, con el servidor publicado, y a falta de que Tomás la pruebe. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1 y la 1.2 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entra con el PR 51, y publicó en itch.io la web y la de Windows. No hay ninguna versión decidida después. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -611,7 +611,7 @@ Las decisiones las aprobó Tomás el 31/12/2026, a propuesta de Claude; el aviso
 
 ### Partida en el servidor (1.2)
 
-El método lo decidió Tomás el 01/01/2027. Lo marcado como provisional lo propuso Claude.
+El método lo decidió Tomás el 01/01/2027. Ese día la probó en el PC, en la web y en Windows, y en un iPhone, y la dio por buena. Lo marcado como provisional lo propuso Claude y se queda así.
 
 - **Jugador:** el jugador elige un nombre y el servidor le añade una etiqueta de 3 caracteres, como `Tomasín#4YN`. Con las dos cosas carga su partida en cualquier dispositivo, en la web o en Windows. Cada nombre tiene 32.768 etiquetas.
 - **Nombre:** mínimo de 6 caracteres, o de 2 si lleva letras chinas o japonesas. Provisional: máximo de 16, con letras de cualquier idioma, cifras, espacios, puntos y guiones. Dos nombres que solo cambian en mayúsculas o tildes cuentan como el mismo, y comparten etiquetas. La etiqueta no usa I, L, O ni U, como las seeds.
@@ -737,7 +737,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **0.9.0** | Tutorial y frase de cada gato en la tienda. Decidido por Tomás el 30/12/2026 | Sin definir |
 | **1.0** | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los cambios están en «Mejoras de la 1.0». Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
 | **1.1** | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador. Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
-| **1.2** | En curso. Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que hoy van en un código. Decidido por Tomás el 31/12/2026 | Sin definir |
+| **1.2** | Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que iban en un código. Decidido por Tomás el 31/12/2026 y cerrada el 01/01/2027 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. La 1.2 une el progreso de las dos. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 
@@ -801,10 +801,6 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 **De la 0.6.0 y la 0.6.5**
 
 - Si bajan los costes en experiencia de los gatos actuales, como explica «Gatos nuevos». Con los diez gatos en juego, colocando bien, la primera rama del básico y del flotador llega hacia las 60 partidas, por encima de las 50 que quiere Tomás.
-
-**De la 1.2**
-
-- Si el recuadro se queda en la esquina de arriba.
 
 **Sin fecha**
 
