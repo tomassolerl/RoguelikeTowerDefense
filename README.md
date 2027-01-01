@@ -1252,7 +1252,7 @@ Hace falta Node.js 22 o posterior. Desde la carpeta `Server`:
 | `npx wrangler login` | Entra en la cuenta de Cloudflare, con el navegador |
 | `npm run deploy` | Lo publica. La primera vez crea también la base de datos. Al terminar dice su dirección |
 
-La dirección se escribe en `Assets/KingOfTheStreet/Resources/Data/server.json`, sin barra al final, y hay que volver a compilar el juego. No es secreta. Si está vacía, el juego funciona sin servidor.
+La dirección se escribe en `Assets/KingOfTheStreet/Resources/Data/server.json`, sin barra al final, y hay que volver a compilar el juego. No es secreta. Si está vacía, el juego funciona sin servidor. La de ahora es `https://king-of-the-street.tsolerdeveloper.workers.dev`, en la cuenta de Tomás. No se cambia, porque los juegos ya descargados dejarían de encontrar el servidor.
 
 Para comprobar las reglas del juego contra un servidor en marcha: `dotnet run --project Tools/CoreTests -- --server http://localhost:8787`. Crea un jugador de prueba.
 

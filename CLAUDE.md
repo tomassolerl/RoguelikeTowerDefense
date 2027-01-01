@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0 y la 1.1 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entra en `main` con el PR 50. La 1.2, el servidor de las partidas, está programada y a falta de que Tomás cree la cuenta del servidor y la pruebe. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0 y la 1.1 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entra en `main` con el PR 50. La 1.2, el servidor de las partidas, está programada, con el servidor publicado, y a falta de que Tomás la pruebe. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
