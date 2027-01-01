@@ -637,7 +637,7 @@
     },
     {
       "key": "reinicio.detalle",
-      "value": "経験値、解放した強化、見つけたネコ、最高記録、統計がすべて消えます。元には戻せません。"
+      "value": "ゲームは終了し、経験値、解放した強化、コレクション、最高記録、統計、ランキングの順位がすべて消えます。元には戻せません。"
     },
     {
       "key": "reinicio.cancelar",
@@ -1393,7 +1393,7 @@
     },
     {
       "key": "jugador.reglas_mal",
-      "value": "その名前は使えません。6～16文字の英数字にしてください。日本語の名前は2文字から使えます。"
+      "value": "その名前は使えません。6～16文字の英数字で、悪口は入れないでください。日本語の名前は2文字から使えます。"
     },
     {
       "key": "jugador.repetido",
@@ -1510,6 +1510,70 @@
     {
       "key": "menu.version",
       "value": "v{0}"
+    },
+    {
+      "key": "menu.ranking",
+      "value": "ランキング"
+    },
+    {
+      "key": "ranking.titulo",
+      "value": "世界ランキング"
+    },
+    {
+      "key": "ranking.puesto",
+      "value": "{0}."
+    },
+    {
+      "key": "ranking.cargando",
+      "value": "読み込み中……"
+    },
+    {
+      "key": "ranking.detalle",
+      "value": "いちばん遠くまで進んだプレイヤー"
+    },
+    {
+      "key": "ranking.sin_conexion",
+      "value": "ランキングを読み込めませんでした。後でもう一度お試しください。"
+    },
+    {
+      "key": "ranking.sin_nombre",
+      "value": "ランキングに載るには、名前を決めてください"
+    },
+    {
+      "key": "ranking.oculto",
+      "value": "あなたの名前はランキングに載っていません。載せると全員に見えますが、タグは表示されません。"
+    },
+    {
+      "key": "ranking.sin_partida",
+      "value": "1回遊ぶとランキングに載ります"
+    },
+    {
+      "key": "ranking.fuera",
+      "value": "あなたの記録はランキングに載っていません"
+    },
+    {
+      "key": "ranking.bloqueado",
+      "value": "黄色いテスト用ボタンを使ったため、ランキングには載りません。戻るには「すべてリセット」を押してください。"
+    },
+    {
+      "key": "ranking.anonimo",
+      "value": "名無しのネコ"
+    },
+    {
+      "key": "ranking.aparecer",
+      "value": "ランキングに載る"
+    },
+    {
+      "key": "ranking.quitar",
+      "value": "載るのをやめる"
+    },
+    {
+      "key": "ranking.no",
+      "value": "載らない"
+    },
+    {
+      "key": "ranking.pregunta",
+      "value": "「{0}」をランキングに載せますか？名前は全員に見えますが、タグは表示されません。「ランキング」でいつでも変更できます。"
     }
   ]
 }

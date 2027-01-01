@@ -78,6 +78,7 @@ internal static class Bots
         /// <summary>Wave of the endless mode in which the first enemy escapes, counting from 1. Zero for none.</summary>
         public int FirstEscape;
         public string Attacks;
+        public RunResult Ranked;
         /// <summary>From 0 to 1: how far along the road the last boss got.</summary>
         public float BossReached;
         /// <summary>Cats that fell asleep while there was a boss, and cats that it moved.</summary>
@@ -520,6 +521,42 @@ internal static class Bots
         }));
     }
 
+    /// <summary>What the two parts of the score of the ranking weigh, by how far the runs get.</summary>
+    /// <param name="runs">Of each way of playing.</param>
+    public static void ReportRanking(Func<GameData> load, int runs)
+    {
+        RankingData ranking = load().ranking;
+        var all = new List<(RunResult run, int seed)>();
+        foreach (int tier in new[] { 0, 1, 2, 3, 4, 5 })
+            foreach (int choices in new[] { 5, 60 })
+            {
+                var player = new Player { Buys = AllFour, Choices = choices, Tier = tier, Branches = "abc", GoesOn = true };
+                var results = new RunResult[runs];
+                Parallel.For(0, runs, seed => results[seed] = Play(load(), player, seed, null).Ranked);
+                all.AddRange(results.Select((r, seed) => (r, seed)));
+            }
+        double Money(RunResult run) => (double)run.money * ranking.money;
+        double Enemies(RunResult run) => (double)run.points * run.waves;
+        Console.WriteLine("waves: runs, points of the enemies, points x waves, weighed money, and how much the first is of the second");
+        foreach (var group in all.Select(a => a.run).GroupBy(r => (r.waves - 1) / 5).OrderBy(g => g.Key))
+        {
+            double Middle(Func<RunResult, double> value) => group.Select(value).OrderBy(v => v).ElementAt(group.Count() / 2);
+            Console.WriteLine(FormattableString.Invariant($"  {group.Key * 5 + 1,2} to {group.Key * 5 + 5,2}: {group.Count(),4}, {Middle(r => r.points),7:0}, {Middle(Enemies),9:0}, {Middle(Money),9:0}, {Middle(r => Enemies(r) / Money(r)):0.00}"));
+        }
+        Console.WriteLine("most of both together: " + all.Max(a => Enemies(a.run) + Money(a.run)).ToString("0"));
+        // Without the weight of the waves.
+        var sums = all.Select(a => (a.run.waves, sum: Enemies(a.run) + Money(a.run))).ToList();
+        long pairs = 0, wrong = 0;
+        foreach (var a in sums)
+            foreach (var b in sums.Where(b => b.waves < a.waves))
+            {
+                pairs++;
+                wrong += b.sum > a.sum ? 1 : 0;
+            }
+        Console.WriteLine(FormattableString.Invariant($"without the weight of the waves, who got less far goes first in {100.0 * wrong / pairs:0.0} % of the pairs"));
+        Console.WriteLine($"runs with exactly the same score as another: {all.Select(a => ranking.ScoreOf(a.run)).GroupBy(s => s).Where(g => g.Count() > 1).Sum(g => g.Count())} of {all.Count}");
+    }
+
     private static string Row(int[,] runs, int column) =>
         string.Join("/", Enumerable.Range(0, runs.GetLength(0)).Select(p => runs[p, column]));
 
@@ -646,6 +683,7 @@ internal static class Bots
         result.BossEscaped = session.BossEscaped;
         result.Phase = session.PhaseIndex;
         result.Wave = session.WaveIndex;
+        result.Ranked = session.Result;
         result.Attacks = string.Join(", ", attacks.Select(a => a.Key + " " + a.Value));
         return result;
     }

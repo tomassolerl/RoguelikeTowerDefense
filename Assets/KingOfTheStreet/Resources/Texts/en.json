@@ -635,7 +635,7 @@
     },
     {
       "key": "reinicio.detalle",
-      "value": "You will lose your experience, unlocked upgrades, cats found, record and statistics. This cannot be undone."
+      "value": "The run will end, and you will lose your experience, unlocked upgrades, collection, record, statistics and place in the ranking. This cannot be undone."
     },
     {
       "key": "reinicio.cancelar",
@@ -1391,7 +1391,7 @@
     },
     {
       "key": "jugador.reglas_mal",
-      "value": "That name cannot be used. It needs from 6 to 16 letters or numbers."
+      "value": "That name cannot be used. It needs from 6 to 16 letters or numbers, and no insults."
     },
     {
       "key": "jugador.repetido",
@@ -1508,6 +1508,70 @@
     {
       "key": "menu.version",
       "value": "v{0}"
+    },
+    {
+      "key": "menu.ranking",
+      "value": "Ranking"
+    },
+    {
+      "key": "ranking.titulo",
+      "value": "World ranking"
+    },
+    {
+      "key": "ranking.puesto",
+      "value": "{0}."
+    },
+    {
+      "key": "ranking.cargando",
+      "value": "Loading..."
+    },
+    {
+      "key": "ranking.detalle",
+      "value": "The ones who have got furthest"
+    },
+    {
+      "key": "ranking.sin_conexion",
+      "value": "The ranking could not be loaded. Try again later."
+    },
+    {
+      "key": "ranking.sin_nombre",
+      "value": "To be in the ranking, choose a name"
+    },
+    {
+      "key": "ranking.oculto",
+      "value": "Your name is not in the ranking. If you want, everyone will see it, without the tag."
+    },
+    {
+      "key": "ranking.sin_partida",
+      "value": "Play a run to enter the ranking"
+    },
+    {
+      "key": "ranking.fuera",
+      "value": "Your run is not in the ranking"
+    },
+    {
+      "key": "ranking.bloqueado",
+      "value": "You have used the yellow test buttons, so you are not in the ranking. To come back, press \"Reset everything\"."
+    },
+    {
+      "key": "ranking.anonimo",
+      "value": "Anonymous cat"
+    },
+    {
+      "key": "ranking.aparecer",
+      "value": "Be in the ranking"
+    },
+    {
+      "key": "ranking.quitar",
+      "value": "Stop being in it"
+    },
+    {
+      "key": "ranking.no",
+      "value": "Stay out of it"
+    },
+    {
+      "key": "ranking.pregunta",
+      "value": "Do you want \"{0}\" to be in the ranking? Everyone will see the name, but never your tag. You can change it at any time in \"Ranking\"."
     }
   ]
 }

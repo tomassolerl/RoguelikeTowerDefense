@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2 y la 1.2.1 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que es el PR 52. No hay ninguna versión decidida después. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2 y la 1.2.1 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. Está en curso la 1.3, el ranking global, que pidió ese mismo día. Los eventos con aspectos para los gatos, que serían la 1.4, esperan a que Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -21,7 +21,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 5. **Todo se puede hacer solo con el ratón.** Las teclas son atajos, para no cerrar la puerta a la versión táctil. [GDD §2.2 y §5]
 6. **No se inventa diseño.** Lo que figure en «Pendiente de decidir» se pregunta. Si hace falta un valor para avanzar, se marca como provisional y se avisa. [Aceptada]
 7. **Bloons TD6 es solo una referencia de estilo.** No se copian sus gráficos, sonidos, nombres, textos ni mapas. [Aceptada]
-8. **Sin anuncios, micropagos ni recogida de datos del jugador.** Excepción, decidida por Tomás el 01/01/2027: el servidor de la 1.2 guarda el progreso con el nombre que elige el jugador, y nada más. [Aceptada]
+8. **Sin anuncios, micropagos ni recogida de datos del jugador.** Excepción, decidida por Tomás el 01/01/2027: el servidor de la 1.2 guarda el progreso con el nombre que elige el jugador, y nada más. El ranking de la 1.3, que también decidió Tomás, enseña ese nombre a los demás solo si el jugador acepta. [Aceptada]
 
 ### Técnica y forma de trabajar
 
@@ -639,6 +639,24 @@ Pedido por Tomás el 01/01/2027. Ese día la probó y la dio por buena. Lo marca
 - **Número de versión:** en pequeño, en la esquina inferior derecha del menú principal. Sale de `bundleVersion`, en `ProjectSettings`, que se sube con cada versión.
 - **Técnica:** `BottomTabs`, en `Core`, decide qué pestaña está abierta. `AbilityCard` es cada tarjeta. Una habilidad nueva necesita su icono en `Ability Icons`, en `Catalog`, y una prueba lo avisa. Los iconos los dibuja `Design/Graficos/Fuentes/Interface/Abilities/abilities.js`.
 
+### Ranking global (1.3)
+
+Pedido y decidido por Tomás el 01/01/2027. Lo marcado como provisional lo propuso Claude.
+
+- **Qué enseña:** los 5 jugadores que han llegado más lejos, contando juntas las fases y el modo infinito. Quien no está entre ellos ve además su propio puesto, en una sexta fila. La del jugador va resaltada. Solo se ve el nombre, nunca la etiqueta ni la puntuación.
+- **Orden:** primero, quien ha llegado más lejos; si dos pierden en la misma oleada, decide la puntuación, lo más exacta posible. Si también empatan, va delante quien llegó antes. Todo es un solo número, para ordenar sin condiciones: `oleadas × 100.000.000.000 + puntos × oleadas + dinero × 25`. Son números enteros y no se redondea nada. Las oleadas son todas las jugadas: la 4-3 es la 33, y la 1 del modo infinito, la 41.
+- **Puntos por cada enemigo debilitado:** normal 5, rápido 7, resistente 9, los que llevan a otros dentro 15, los que vuelan alto 20, jefe 50 y jefe con variante 75. Si es de varios tipos, cuenta el más alto. El dinero es el que queda al final más lo que daría vender todos los gatos.
+- El jugador no sabe cómo se calcula ni que hay una puntuación.
+- Provisional: el 25 iguala el peso de los enemigos y el del dinero. Está en `ranking`, en `balance.json`; el servidor repite la cuenta en `ranking.js`, y una prueba avisa si no coinciden. Las mediciones están en el README.
+- **Qué partidas cuentan:** la mejor de cada jugador. El tutorial y las partidas con una seed introducida, no. Provisional: el ranking empieza vacío, porque de las partidas anteriores no se sabe cuántos puntos dieron; y salir al menú cuenta como terminar la partida.
+- **Botones amarillos:** al usar cualquiera, el progreso queda marcado y el jugador sale del ranking y pierde su mejor partida. La marca va con el progreso, también al servidor y en el código largo. Solo la quita «Reiniciar todo», y vuelve si se usa otro después. Lo usado antes de la 1.3 no se puede saber.
+- **«Reiniciar todo»** borra también la colección y las estadísticas, termina la partida en curso y vuelve al menú. Lo que tenía el servidor se sustituye por el progreso vacío, también si el juego se cierra antes de avisarle. Solo se conserva si el jugador quería aparecer en el ranking.
+- **Insultos:** el servidor no acepta nombres nuevos con insultos en español, inglés, chino o japonés. Provisional: los que ya existían salen como «Gato anónimo». La lista está en `Server/src/rude.js`.
+- **Quitar a un jugador:** Tomás entra con su contraseña en la página `/admin` del servidor, y pulsa «Quitar». No se borra su partida, no vuelve a entrar solo y se puede volver a admitir.
+- Provisional: nadie aparece sin haberlo aceptado. El juego lo pregunta una vez en cada visita, hasta que el jugador responde, y solo si tiene nombre y alguna partida; se cambia en la pantalla del ranking.
+- **Trampas:** el servidor rechaza los resultados que el juego no puede dar (`limits.js`), pero no puede saber si una partida posible es inventada.
+- **Técnica:** el juego no envía la puntuación: el servidor la saca del progreso que ya recibía, así que no hay nada más que enviar. `RankingData`, en `Core`, hace la cuenta; `RankingScreen`, en `Canvas`, la enseña. Al cambiar los enemigos, las oleadas o el dinero, `limits.js` se vuelve a crear con `--limits`, como explica el README.
+
 ### Controles en PC (§5)
 
 | Entrada | Acción |
@@ -752,6 +770,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **1.1** | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador. Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
 | **1.2** | Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que iban en un código. Decidido por Tomás el 31/12/2026 y cerrada el 01/01/2027 | Sin definir |
 | **1.2.1** | Pestaña de habilidades junto a la tienda, con sus iconos, y número de versión en el menú principal. Decidido por Tomás y cerrada el 01/01/2027 | Sin definir |
+| **1.3** | Ranking global, con filtro de insultos, bloqueo por los botones amarillos y una página para quitar jugadores. Decidido por Tomás el 01/01/2027. En curso | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. La 1.2 une el progreso de las dos. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 
@@ -781,7 +800,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Lo que es de desarrollo:** todo botón o mensaje para probar el juego se ve de amarillo chillón, `#FFFF00`, para que no se confunda con el resto. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que está oculto al abrir el juego. Alt + D los muestra y los vuelve a ocultar, también en la versión pública. Decidido por Tomás el 31/12/2026; sustituye a la tecla C. «Reiniciar todo» pide confirmación antes de borrar el progreso, para que nadie lo pierda sin querer; decidido por Tomás el 31/12/2026. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
-- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La 8 añadió las escenas de la historia ya vistas. La actual es la 9, que añade si se ha visto el tutorial.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La 8 añadió las escenas de la historia ya vistas. La 9 añadió si se ha visto el tutorial. La actual es la 10, que añade la mejor partida para el ranking, si el jugador quiere aparecer y si ha usado los botones amarillos.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.

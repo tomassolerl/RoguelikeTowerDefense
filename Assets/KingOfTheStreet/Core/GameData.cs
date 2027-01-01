@@ -17,6 +17,7 @@ namespace KingOfTheStreet.Core
         public EndlessData endless;
         public TutorialData tutorial;
         public AbilityData[] abilities;
+        public RankingData ranking = new RankingData();
 
         /// <summary>The same game with the phase of the tutorial as the only one, and without what the tutorial does not teach.</summary>
         internal GameData ForTutorial()

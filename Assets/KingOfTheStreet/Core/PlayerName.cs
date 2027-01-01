@@ -29,5 +29,8 @@ namespace KingOfTheStreet.Core
         }
 
         public static string Format(string name, string tag) => name + Mark + tag;
+
+        /// <summary>What the other players can see.</summary>
+        public static string WithoutTag(string whole) => TryRead(whole, out string name, out _) ? name : whole;
     }
 }

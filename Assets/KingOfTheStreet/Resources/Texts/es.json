@@ -635,7 +635,7 @@
     },
     {
       "key": "reinicio.detalle",
-      "value": "Perderás la experiencia, las mejoras canjeadas, los gatos encontrados, el récord y las estadísticas. No se puede deshacer."
+      "value": "La partida terminará y perderás la experiencia, las mejoras canjeadas, la colección, el récord, las estadísticas y tu puesto en el ranking. No se puede deshacer."
     },
     {
       "key": "reinicio.cancelar",
@@ -1391,7 +1391,7 @@
     },
     {
       "key": "jugador.reglas_mal",
-      "value": "Ese nombre no vale. Tiene que tener de 6 a 16 letras o números."
+      "value": "Ese nombre no vale. Tiene que tener de 6 a 16 letras o números, sin insultos."
     },
     {
       "key": "jugador.repetido",
@@ -1508,6 +1508,70 @@
     {
       "key": "menu.version",
       "value": "v{0}"
+    },
+    {
+      "key": "menu.ranking",
+      "value": "Ranking"
+    },
+    {
+      "key": "ranking.titulo",
+      "value": "Ranking global"
+    },
+    {
+      "key": "ranking.puesto",
+      "value": "{0}."
+    },
+    {
+      "key": "ranking.cargando",
+      "value": "Cargando..."
+    },
+    {
+      "key": "ranking.detalle",
+      "value": "Los que han llegado más lejos"
+    },
+    {
+      "key": "ranking.sin_conexion",
+      "value": "No se ha podido cargar el ranking. Prueba más tarde."
+    },
+    {
+      "key": "ranking.sin_nombre",
+      "value": "Para salir en el ranking, elige un nombre"
+    },
+    {
+      "key": "ranking.oculto",
+      "value": "Tu nombre no sale en el ranking. Si quieres, todos lo verán, sin la etiqueta."
+    },
+    {
+      "key": "ranking.sin_partida",
+      "value": "Juega una partida para entrar en el ranking"
+    },
+    {
+      "key": "ranking.fuera",
+      "value": "Tu partida no está en el ranking"
+    },
+    {
+      "key": "ranking.bloqueado",
+      "value": "Has usado los botones amarillos de pruebas, así que no sales en el ranking. Para volver, pulsa «Reiniciar todo»."
+    },
+    {
+      "key": "ranking.anonimo",
+      "value": "Gato anónimo"
+    },
+    {
+      "key": "ranking.aparecer",
+      "value": "Aparecer en el ranking"
+    },
+    {
+      "key": "ranking.quitar",
+      "value": "Dejar de aparecer"
+    },
+    {
+      "key": "ranking.no",
+      "value": "No aparecer"
+    },
+    {
+      "key": "ranking.pregunta",
+      "value": "¿Quieres que «{0}» salga en el ranking? Todos verán el nombre, pero nunca tu etiqueta. Puedes cambiarlo cuando quieras en «Ranking»."
     }
   ]
 }

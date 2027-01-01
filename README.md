@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 01/01/2027:** la 1.2.1, con la pestaña de habilidades, está terminada y publicada en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La subió Tomás, tras probarla y darla por buena. Se juega en el navegador o se descarga para Windows. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 01/01/2027:** la 1.2.1, con la pestaña de habilidades, está terminada y publicada en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La subió Tomás, tras probarla y darla por buena. Se juega en el navegador o se descarga para Windows. La 1.3, el [ranking global](#13-ranking-global), está en curso.
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -33,7 +33,8 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.0](#10-equilibrio-idiomas-y-publicación) | Equilibrio revisado, inicio de fase en pausa, chino y japonés, seeds de 8 caracteres y publicación en itch.io | [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48) | 274 | En `main`, 31/12/2026 |
 | [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | En `main`, 01/01/2027 |
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
-| [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | Publicada, 01/01/2027 |
+| [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
+| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) | 299 | En curso |
 
 ### Qué tiene el juego hoy
 
@@ -77,7 +78,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil), [1.2](#12-la-partida-en-el-servidor), [1.2.1](#121-pestaña-de-habilidades) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil), [1.2](#12-la-partida-en-el-servidor), [1.2.1](#121-pestaña-de-habilidades), [1.3](#13-ranking-global) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs), [compilar la versión web](#compilar-la-versión-web), [el servidor de las partidas](#el-servidor-de-las-partidas) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -965,9 +966,56 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 
 **Sin comprobar por separado:** las otras ocho habilidades desde su tarjeta, y las pestañas en el móvil.
 
+### 1.3: ranking global
+
+En curso. Las reglas están en «Ranking global», en [CLAUDE.md](CLAUDE.md).
+
+**Añadido**
+
+- **Ranking** en el menú principal, debajo del nombre del jugador: los 5 que han llegado más lejos y, si no está entre ellos, el puesto del jugador.
+- **Permiso:** el nombre solo se ve si el jugador acepta, y lo puede cambiar cuando quiera.
+- **Filtro de insultos** en los nombres, en los 4 idiomas.
+- **Página `/admin`** en el servidor, para quitar a un jugador del ranking.
+- **Bloqueo:** quien usa un botón amarillo no sale en el ranking hasta que pulsa «Reiniciar todo».
+
+**Corregido**
+
+- «Reiniciar todo» dejaba seguir la partida, que sumaba estadísticas y experiencia al progreso recién borrado. Ahora la termina.
+- Si el juego se cerraba justo después de «Reiniciar todo», el progreso antiguo podía volver desde el servidor.
+
+**La puntuación, medida**
+
+En 720 partidas simuladas, lo que pesan los enemigos frente al dinero, con el dinero multiplicado por 25:
+
+| Oleada en la que acaba | Enemigos ÷ dinero |
+|---|---|
+| 6 a 10 | 0,08 |
+| 11 a 15 | 0,37 |
+| 16 a 20 | 0,45 |
+| 21 a 25 | 0,95 |
+| 26 a 30 | 1,21 |
+| 36 a 40 | 0,78 |
+| 51 a 55 | 0,94 |
+| 56 a 60 | 1,03 |
+
+Al principio pesa más el dinero, porque hay pocos enemigos y se multiplican por pocas oleadas; desde la Calle y el Parque pesan casi igual. Sin ese 25, desde la oleada 21 los enemigos pesarían entre 20 y 30 veces más. La suma más alta fue de unos 2,6 millones, muy por debajo de los 100.000 millones que vale cada oleada.
+
+Ejemplo de dos jugadores que pierden en la oleada 3 del modo infinito, la 43:
+
+| | Puntos × 43 | Dinero × 25 | Desempate |
+|---|---|---|---|
+| A: 6.400 puntos y 10.000 Felipesos | 275.200 | 250.000 | 525.200 |
+| B: 6.100 puntos y 11.000 Felipesos | 262.300 | 275.000 | **537.300**, va delante |
+
+![Ranking global](Design/Historia/1.3-ranking.jpg)
+
+Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity. Los nombres son inventados.
+
+**Comprobado:** 299 pruebas de las reglas, 16 del servidor y compilación del código con las librerías de Unity 6000.7.1f1. Falta probarlo en Unity.
+
 ### Lo que viene
 
-No hay ninguna versión decidida después de la 1.2.1.
+Después de la 1.3 no hay ninguna versión decidida. Tomás ha pensado en eventos con un aspecto de gato único para los 5 primeros, que esperan a que él lo diga.
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
 
@@ -1002,9 +1050,9 @@ Los de los seis gatos nuevos y las ramas B y C del flotador salen de `Design/Gat
 
 ### Botones de desarrollo
 
-A la izquierda hay doce botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, elegir qué jefe sale y verlo con su aviso, saltar de fase, sumar 10000 Felipesos, borrar el récord guardado y reiniciarlo todo. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
+A la izquierda hay doce botones para probar el juego: encontrar un gato nuevo, con su aviso, perder los que se hayan encontrado, dormir a un gato al azar, sin contar el límite de la fase, generar otro mapa, repetir un mapa, desbloquear las mejoras en esa partida, sin tocar la experiencia guardada, ir a la oleada 10, que en el modo infinito lleva al siguiente jefe, elegir qué jefe sale y verlo con su aviso, saltar de fase, sumar 10000 Felipesos, borrar el récord guardado y reiniciarlo todo. Usar cualquiera de ellos, menos el último, deja al jugador fuera del ranking. Los que encuentran y pierden gatos cambian el progreso guardado, también en una partida con seed.
 
-«Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias, récord ni estadísticas. Antes pide confirmación, con «Cancelar» como botón principal. No cambia los ajustes, y la partida en curso sigue con los gatos que ya están en el mapa.
+«Reiniciar todo» deja el progreso guardado como el de alguien que nunca ha jugado: sin experiencia, mejoras canjeadas, gatos encontrados, cuentas de desbloqueo, victorias, récord, estadísticas ni puesto en el ranking. Antes pide confirmación, con «Cancelar» como botón principal. No cambia los ajustes. Termina la partida en curso y vuelve al menú, y es lo único que permite volver al ranking tras usar los demás botones.
 
 Abajo a la izquierda se ve la dificultad del mapa, con el rango de la fase, la longitud del camino, cuánto tapan los obstáculos y cuánto se pliega.
 
@@ -1324,11 +1372,21 @@ La dirección se escribe en `Assets/KingOfTheStreet/Resources/Data/server.json`,
 
 Para comprobar las reglas del juego contra un servidor en marcha: `dotnet run --project Tools/CoreTests -- --server http://localhost:8787`. Crea un jugador de prueba.
 
+### Quitar a un jugador del ranking
+
+Se hace en `https://king-of-the-street.tsolerdeveloper.workers.dev/admin`, sin programar. Antes hay que poner una contraseña, una sola vez:
+
+1. En el panel de Cloudflare, abre «Workers & Pages» y después `king-of-the-street`.
+2. En «Settings > Variables and Secrets», añade un secreto («Secret») llamado `ADMIN_PASSWORD`, con una contraseña de al menos 12 caracteres, y publícalo con «Deploy».
+3. Abre la página. Pide un usuario, que puede ser cualquiera, y esa contraseña.
+
+Cada jugador tiene un botón «Quitar». Su partida no se borra, y el botón pasa a ser «Volver a admitir». Sin la contraseña puesta, la página no existe. La contraseña no se escribe nunca en el repositorio, que es público.
+
 ## Progreso guardado
 
 En la versión web se guarda en el navegador, como explica «Versión web y móvil», en [CLAUDE.md](CLAUDE.md). En Windows:
 
-La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas, los enemigos y jefes ya vistos, las escenas de la historia ya vistas y si se ha visto el tutorial se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
+La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas, los enemigos y jefes ya vistos, las escenas de la historia ya vistas, si se ha visto el tutorial y lo del ranking se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 
@@ -1401,6 +1459,8 @@ dotnet run -c Release --project Tools/CoreTests -- --new-cats
 dotnet run -c Release --project Tools/CoreTests -- --phases
 dotnet run -c Release --project Tools/CoreTests -- --experience --with-new-cats
 dotnet run -c Release --project Tools/CoreTests -- --tutorial
+dotnet run -c Release --project Tools/CoreTests -- --ranking --runs 20
+dotnet run -c Release --project Tools/CoreTests -- --limits
 ```
 
-El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo hace lo mismo con otra fase y otro número de partidas. El octavo, con otro número de gatos, solo con esas formas de jugar y sin perder por nada que no sea ese jefe. El noveno pasa solo las pruebas cuyo nombre contiene ese texto. El décimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El undécimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. El duodécimo cuenta con que el jugador ya ha encontrado los gatos nuevos, y dice cuántas partidas se ganan al añadir cada uno. El decimotercero juega cada fase por separado con las mejoras que pide y con un nivel menos; dice cuántas veces se supera, y qué sale en cada oleada: enemigos, variantes, los que vuelan alto y dinero. Admite `--phase` y `--runs`. El decimocuarto dice cuántas partidas piden las ramas de los gatos nuevos. El último juega el tutorial con uno y con dos gatos sin mejorar en cada sitio posible, y dice cuántos ratones escapan.
+El primero pasa las pruebas. El segundo juega partidas completas con distintas formas de jugar para valorar el equilibrio. El tercero, solo las formas cuyo nombre contiene ese texto. El cuarto dice cuántas partidas hacen falta para completar la primera rama y todas las ramas de cada gato, mejorando y repitiendo gatos. El quinto resume 1.000 mapas de cada fase y dibuja los primeros. El sexto juega la Casa muchas veces con cada uno de sus jefes, para compararlos. El séptimo hace lo mismo con otra fase y otro número de partidas. El octavo, con otro número de gatos, solo con esas formas de jugar y sin perder por nada que no sea ese jefe. El noveno pasa solo las pruebas cuyo nombre contiene ese texto. El décimo juega 60 partidas seguidas desde cero, para ver hasta dónde se llega en cada una y cuándo se desbloquean las mejoras. El undécimo dice hasta qué oleada del modo infinito llegan las partidas que ganan, y cuánto duran. El duodécimo cuenta con que el jugador ya ha encontrado los gatos nuevos, y dice cuántas partidas se ganan al añadir cada uno. El decimotercero juega cada fase por separado con las mejoras que pide y con un nivel menos; dice cuántas veces se supera, y qué sale en cada oleada: enemigos, variantes, los que vuelan alto y dinero. Admite `--phase` y `--runs`. El decimocuarto dice cuántas partidas piden las ramas de los gatos nuevos. El decimoquinto juega el tutorial con uno y con dos gatos sin mejorar en cada sitio posible, y dice cuántos ratones escapan. El decimosexto compara lo que pesan en el ranking los enemigos y el dinero. El último escribe en `Server/src/limits.js` lo máximo que puede dar cada oleada, con lo que el servidor rechaza los resultados imposibles: hay que repetirlo al cambiar los enemigos, las oleadas o el dinero.

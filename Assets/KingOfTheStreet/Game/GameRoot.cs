@@ -47,6 +47,9 @@ namespace KingOfTheStreet.Game
         [SerializeField] private CollectionScreen collection;
         [SerializeField] private UpgradesScreen upgrades;
         [SerializeField] private StatisticsScreen statistics;
+        [SerializeField] private RankingScreen ranking;
+        [Tooltip("The one that opens it, in the main menu. It hides if the game has no server.")]
+        [SerializeField] private GameObject rankingButton;
         [SerializeField] private StartScreens startScreens;
         [SerializeField] private StoryScreen storyScreen;
         [SerializeField] private TutorialGuide guide;
@@ -115,6 +118,10 @@ namespace KingOfTheStreet.Game
         private bool sendsSoon = true;
         /// <summary>Whether this visit has already said that the browser may forget the progress. It lasts when the game starts again with another progress.</summary>
         private static bool saidMayForget;
+        /// <summary>The same for the question about the ranking, which comes back in another visit if the player does not answer.</summary>
+        private static bool askedRanking;
+        /// <summary>Whether the ranking is open and waits for the server to have the last of this device.</summary>
+        private bool ranksSoon;
         /// <summary>The same for the first screens, which that new start does not need.</summary>
         private static bool skipsStart;
         private float savedAt;
@@ -150,6 +157,7 @@ namespace KingOfTheStreet.Game
             upgrades.ShowDevButtons(false);
             collection.Close();
             statistics.Close();
+            ranking.Close();
             newCatNotice.Hide();
             storyScreen.Init(story);
             guide.Close();
@@ -239,6 +247,11 @@ namespace KingOfTheStreet.Game
             else if (escape && statistics.IsOpen)
             {
                 statistics.GoBack();
+                escape = false;
+            }
+            else if (escape && ranking.IsOpen)
+            {
+                ranking.Close();
                 escape = false;
             }
             else if (escape && settings.IsOpen)
@@ -938,8 +951,12 @@ namespace KingOfTheStreet.Game
         private void RefreshCloud()
         {
             account.Refresh(cloud);
+            if (rankingButton.activeSelf != (cloud != null))
+                rankingButton.SetActive(cloud != null);
             if (cloud == null)
                 return;
+            if (ranksSoon && !cloud.IsBusy)
+                AskRanking();
             const float soonest = 5f;
             float passed = Time.unscaledTime - sentAt;
             if (passed >= sendEvery || sendsSoon && passed >= soonest || sentAt == 0f)
@@ -949,7 +966,7 @@ namespace KingOfTheStreet.Game
                 cloud.Refresh(ProgressStore.TextOf(progress), progress.HasPlayed);
             }
             // Never in the middle of a run or over another question.
-            if (cloud.Found != null && session == null && !storyScreen.IsOpen && !IsPaused && !statistics.IsOpen)
+            if (cloud.Found != null && session == null && !storyScreen.IsOpen && !IsPaused && !statistics.IsOpen && !ranking.IsOpen)
                 TakeFound();
         }
 
@@ -992,6 +1009,78 @@ namespace KingOfTheStreet.Game
             Preferences.Set(offeredKey, 1);
             Preferences.Save();
             OpenAccount();
+        }
+
+        // ---- The ranking
+
+        /// <summary>From the main menu.</summary>
+        public void OpenRanking()
+        {
+            if (cloud == null)
+                return;
+            ranking.Open();
+            SendForRanking();
+        }
+
+        /// <summary>The server works out the ranking from the progress that it has, so it gets this one first.</summary>
+        private void SendForRanking()
+        {
+            sentAt = Time.unscaledTime;
+            cloud.Refresh(ProgressStore.TextOf(progress), progress.HasPlayed);
+            ranksSoon = true;
+        }
+
+        private void AskRanking()
+        {
+            ranksSoon = false;
+            CloudSync asked = cloud;
+            cloud.AskRanking((status, answer) =>
+            {
+                // The game may have started again with another progress, or the player may have left the screen.
+                if (this == null || cloud != asked || !ranking.IsOpen || ranksSoon)
+                    return;
+                ranking.Show(status == 200 ? answer : null, progress, cloud.Name == null ? null : PlayerName.WithoutTag(cloud.Name));
+            });
+        }
+
+        /// <summary>From the button of the ranking.</summary>
+        public void ChooseRanking()
+        {
+            if (cloud == null || ranksSoon)
+                return;
+            if (cloud.Name == null)
+            {
+                ranking.Close();
+                OpenAccount();
+                return;
+            }
+            SetRanking(progress.Ranking == RankingChoice.Shown ? RankingChoice.Hidden : RankingChoice.Shown);
+            OpenRanking();
+        }
+
+        private void SetRanking(RankingChoice choice)
+        {
+            progress.Ranking = choice;
+            store.Save(progress);
+            sendsSoon = true;
+        }
+
+        /// <summary>Nobody appears in it without having said so. It only asks whoever has something to show.</summary>
+        private void OfferRanking()
+        {
+            if (askedRanking || dialog.IsOpen || cloud?.Name == null || progress.Ranking != RankingChoice.NotAsked || progress.Best == null)
+                return;
+            askedRanking = true;
+            dialog.Open("ranking.titulo", "ranking.pregunta", new object[] { PlayerName.WithoutTag(cloud.Name) },
+                ("ranking.aparecer", () => AnswerRanking(RankingChoice.Shown)), ("ranking.no", () => AnswerRanking(RankingChoice.Hidden)));
+        }
+
+        private void AnswerRanking(RankingChoice choice)
+        {
+            dialog.Close();
+            SetRanking(choice);
+            if (choice == RankingChoice.Shown)
+                OpenRanking();
         }
 
         /// <summary>From the corner of the main menu.</summary>
@@ -1120,6 +1209,9 @@ namespace KingOfTheStreet.Game
         private void OpenMenu()
         {
             dialog.Close();
+            // Leaving the run ends it.
+            if (tutorial == null)
+                session?.Rank();
             board.Clear();
             session = null;
             StopActions();
@@ -1131,6 +1223,7 @@ namespace KingOfTheStreet.Game
             recordBox.SetActive(progress.Record > 0);
             record.Set("menu.record", progress.Record);
             WarnMayForget();
+            OfferRanking();
         }
 
         public void OpenPause()
@@ -1366,14 +1459,15 @@ namespace KingOfTheStreet.Game
             dialog.Open("reinicio.titulo", "reinicio.detalle", null, ("reinicio.cancelar", dialog.Close), ("reinicio.borrar", ResetProgress));
         }
 
-        /// <summary>The run goes on, with the cats that are already on the map. The settings stay as they are.</summary>
+        /// <summary>
+        /// The run ends too, because its cats and its money come from before, and what it did would go to the new progress. The game
+        /// starts again, as with the progress of another device, so no screen keeps anything. The settings stay as they are.
+        /// </summary>
         private void ResetProgress()
         {
-            dialog.Close();
             progress.ResetAll();
-            session.AllUnlocked = false;
-            hud.LockCards(progress);
-            store.Save(progress);
+            cloud?.Erase();
+            LoadProgress(progress);
         }
 
         public void UnlockUpgrades() => session.AllUnlocked = true;

@@ -2411,6 +2411,9 @@ internal static class Tests
             progress.SeeScene(scene);
         progress.SeeTutorial();
         ProgressFile file = progress.ToFile();
+        file.tampered = false;
+        file.ranking = (int)RankingChoice.Shown;
+        file.best = new RunResult { waves = next(), points = next(), money = next() };
         Tally[] Of(IEnumerable<string> ids) => ids.Select(id => new Tally { id = id, count = next() }).Where(t => t.count > 0).ToArray();
         file.wins = next();
         file.record = next();
@@ -2433,7 +2436,7 @@ internal static class Tests
         string All(IEnumerable<string> lines) => string.Join(",", lines.OrderBy(l => l, StringComparer.Ordinal));
         string Counts(Tally[] tallies) => All(tallies.Where(t => t.count != 0).Select(t => t.id + "=" + t.count));
         StatisticsFile s = file.statistics;
-        return string.Join("\n", file.version, file.wins, file.record, file.tutorial, All(file.cats), All(file.bosses), All(file.enemies), All(file.scenes),
+        return string.Join("\n", file.version, file.wins, file.record, file.tutorial, file.tampered, file.ranking, file.best.waves, file.best.points, file.best.money, All(file.cats), All(file.bosses), All(file.enemies), All(file.scenes),
             All(file.entries.Where(e => e.count != 0).Select(e => e.phase + "=" + e.count)),
             All(file.troops.Where(t => t.experience != 0 || t.upgrades.Length > 0).Select(t => t.id + "=" + t.experience + ":" + All(t.upgrades))),
             s.runs, s.farthestPhase ?? "", s.farthestWave, Counts(s.phases), Counts(s.placed), Counts(s.upgrades), Counts(s.weakened));
@@ -2468,6 +2471,8 @@ internal static class Tests
             file.scenes = Some(file.scenes);
             file.troops = Some(file.troops);
             file.tutorial = random.Next(2) == 0;
+            file.tampered = random.Next(2) == 0;
+            file.ranking = random.Next(3);
             foreach (TroopProgress troop in file.troops)
             {
                 troop.upgrades = Some(troop.upgrades);
@@ -4903,6 +4908,160 @@ internal static class Tests
         Equal("2 14", read.Wins + " " + read.Record, "wins and record");
         True(read.Has(data.troops[0]) && !read.Has(data.Troop("one")), "cats");
         Equal(0, read.EntriesTo("phase1"), "entries");
+    }
+
+    // ---- Ranking
+
+    private static RunResult Ran(int waves, int points, int money) => new RunResult { waves = waves, points = points, money = money };
+
+    public static void TheRankingPutsFirstWhoeverGotFurther()
+    {
+        RankingData ranking = Program.LoadGame().ranking;
+        True(ranking.ScoreOf(Ran(34, 0, 0)) > ranking.ScoreOf(Ran(33, int.MaxValue / 2, int.MaxValue)), "nothing makes up for a wave");
+        True(ranking.ScoreOf(Ran(33, 5000, 1001)) > ranking.ScoreOf(Ran(33, 5000, 1000)), "one coin counts");
+        True(ranking.ScoreOf(Ran(33, 5001, 1000)) > ranking.ScoreOf(Ran(33, 5000, 1001)), "and one point more than that");
+        Equal(33L * ranking.waveWeight + 5000 * 33 + 1000 * 25, ranking.ScoreOf(Ran(33, 5000, 1000)), "the sum");
+        (long points, long money)[] most = Limits.Of(Program.LoadGame());
+        for (int i = 0; i < most.Length; i++)
+            True(most[i].points * (i + 1) + most[i].money * ranking.money < ranking.waveWeight, "all that fits in a run weighs less than a wave, in the wave " + (i + 1));
+        True(ranking.ScoreOf(Ran(1000, int.MaxValue, int.MaxValue)) < 1L << 53, "the server keeps it whole");
+    }
+
+    public static void EachKindOfEnemyHasItsPoints()
+    {
+        GameData data = Program.LoadGame();
+        var wave = new WaveData { health = 1, variantPower = 1 };
+        int Of(string enemy, string variant, bool isBoss = false) => data.ranking.PointsOf(new Enemy(
+            new Spawn(data.Enemy(enemy), data.variants.SingleOrDefault(v => v.id == variant), wave, data.phases[0], 0f, isBoss), new Point(0, 0)));
+        Equal("5 5 5 15", $"{Of("mouse", null)} {Of("coat_mouse", null)} {Of("hen", null)} {Of("trench_coat", null)}", "plain");
+        Equal("7 9 20", $"{Of("mouse", "fast")} {Of("mouse", "tough")} {Of("duck", "high")}", "variants");
+        Equal("15 15", $"{Of("trench_coat", "fast")} {Of("trench_coat", "tough")}", "of two kinds, the best one");
+        Equal("50 75 75", $"{Of("crow", null, true)} {Of("bear", "fast", true)} {Of("bear", "tough", true)}", "bosses");
+    }
+
+    public static void TheRankingKeepsTheBestRunAndHowItEnded()
+    {
+        GameData data = Program.LoadGame();
+        data.run.maxEscaped = 5;
+        // Three cats get far with these, and nobody gets past the first wave without any.
+        foreach (WaveData wave in data.phases[0].waves.Take(5))
+            wave.health = 0.01f;
+        var progress = new Progress();
+        int points = 0;
+        RunResult Play(bool isPractice, bool withCat)
+        {
+            var session = new GameSession(data, 3, progress, isPractice);
+            points = 0;
+            session.EnemyWeakened += e => points += data.ranking.PointsOf(e);
+            if (withCat)
+                foreach (Cell cell in session.Route.Cells.Select(c => new Cell(c.x, c.y + 1)).Where(c => session.CanPlace(data.troops[0], c)).Take(3).ToArray())
+                    session.PlaceTroop(data.troops[0], cell);
+            while (!session.IsOver)
+                session.Advance(0.5f);
+            Equal(points, session.Result.points, "points");
+            Equal(session.Money + session.Troops.Sum(session.SellValue), session.Result.money, "money");
+            Equal(session.WaveIndex + 1, session.Result.waves, "waves");
+            return session.Result;
+        }
+        string Told(RunResult r) => r == null ? "none" : $"{r.waves} {r.points} {r.money}";
+        Play(true, true);
+        Equal("none", Told(progress.Best), "practice does not count");
+        RunResult good = Play(false, true);
+        Equal(Told(good), Told(progress.Best), "the first one");
+        RunResult bad = Play(false, false);
+        True(data.ranking.ScoreOf(bad) < data.ranking.ScoreOf(good), "the one without cats is worse");
+        Equal(Told(good), Told(progress.Best), "a worse one does not replace it");
+        Equal(Told(good), Told(Progress.FromFile(CloudTests.FileOf(CloudTests.TextOf(progress)), data).Best), "after saving");
+    }
+
+    public static void WavesCountFromTheFirstPhaseToTheEndlessMode()
+    {
+        GameData data = Program.LoadGame();
+        var session = new GameSession(data, 3);
+        Equal(0, session.Result.waves, "before the first one");
+        session.SkipToBossWave();
+        Equal(9, session.Result.waves, "before the last one of the phase");
+        session.SkipPhase();
+        Equal(10, session.Result.waves, "a phase cleared");
+        session.StartNextPhase();
+        Equal(10, session.Result.waves, "waiting for the next one");
+        RunUntil(session, () => session.State == SessionState.Fighting, 60);
+        Equal(11, session.Result.waves, "the first one of the second phase");
+        while (session.State != SessionState.Won)
+        {
+            session.SkipToBossWave();
+            session.SkipPhase();
+            if (session.State == SessionState.PhaseCleared)
+                session.StartNextPhase();
+        }
+        Equal(40, session.Result.waves, "won");
+        session.StartEndless();
+        RunUntil(session, () => session.State == SessionState.Fighting, 60);
+        Equal(41, session.Result.waves, "the first one of the endless mode");
+    }
+
+    /// <summary>Tomás: any of them keeps the player out, and only erasing everything lets them in again, until the next one.</summary>
+    public static void AnyButtonOfDevelopmentKeepsThePlayerOutOfTheRanking()
+    {
+        GameData data = Program.LoadGame();
+        foreach ((string name, Action<GameSession, Progress> press) in new (string, Action<GameSession, Progress>)[]
+        {
+            ("money", (s, p) => s.AddMoney(1)), ("boss wave", (s, p) => s.SkipToBossWave()), ("phase", (s, p) => s.SkipPhase()), ("map", (s, p) => s.ChangeMap()),
+            ("sleep", (s, p) => s.DistractOne()), ("boss", (s, p) => s.OnlyBoss = "mop"), ("upgrades", (s, p) => s.AllUnlocked = true), ("record", (s, p) => p.ResetRecord()),
+            ("find a cat", (s, p) => p.FindNext(data)), ("lose the cats", (s, p) => p.ResetCats()), ("reset a cat", (s, p) => p.Reset("basic_cat")), ("experience", (s, p) => p.Tamper())
+        })
+        {
+            Progress progress = Progress.FromFile(new ProgressFile { version = Progress.CurrentVersion, troops = new TroopProgress[0], best = Ran(20, 9, 9), ranking = 1 }, data);
+            for (int time = 0; time < 2; time++)
+            {
+                True(!progress.IsTampered, name + ": not yet");
+                var session = new GameSession(data, 3, progress);
+                press(session, progress);
+                True(progress.IsTampered && progress.Best == null, name);
+                while (!session.IsOver && session.State != SessionState.PhaseCleared)
+                    session.Advance(1f);
+                True(progress.Best == null, name + ": the run does not count");
+                Progress read = Progress.FromFile(CloudTests.FileOf(CloudTests.TextOf(progress)), data);
+                True(read.IsTampered, name + ": another device knows it");
+                True(SaveCode.TryReadShort(SaveCode.WriteShort(progress.ToFile()), out ProgressFile file, out _) && file.tampered, name + ": the code too");
+                progress.ResetAll();
+            }
+            Equal("False Shown", $"{progress.IsTampered} {progress.Ranking}", name + ": after erasing everything");
+        }
+    }
+
+    public static void ProgressOfVersion9StartsOutOfTheRanking()
+    {
+        Progress read = Progress.FromFile(new ProgressFile { version = 9, wins = 2, tutorial = true, troops = new TroopProgress[0] }, Program.LoadGame());
+        Equal("2 True False NotAsked none", $"{read.Wins} {read.HasSeenTutorial} {read.IsTampered} {read.Ranking} {(read.Best == null ? "none" : "some")}", "what it has");
+    }
+
+    public static void TheServerOrdersTheRankingAsTheGame()
+    {
+        GameData data = Program.LoadGame();
+        string code = System.IO.File.ReadAllText(System.IO.Path.Combine(Program.Assets, "..", "..", "Server", "src", "ranking.js"));
+        Equal(data.ranking.waveWeight + " " + data.ranking.money, Regex.Match(code, @"WAVE = (\d+);").Groups[1].Value + " " + Regex.Match(code, @"MONEY = (\d+);").Groups[1].Value, "the weights");
+        Equal(Limits.Write(data), System.IO.File.ReadAllText(System.IO.Path.Combine(Program.Assets, "..", "..", "Server", "src", "limits.js")), "the limits: make them again with --limits");
+        (long points, long money)[] limits = Limits.Of(data);
+        for (int seed = 1; seed <= 30; seed++)
+        {
+            long points = 0, money = data.run.startingMoney;
+            for (int i = 0; i < 65; i++)
+            {
+                PhaseData phase = i < 40 ? data.phases[i / 10] : data.endless.phase;
+                List<Spawn> spawns = i < 40
+                    ? WaveGenerator.Create(data, phase, i % 10, new SeededRandom(seed, i), new SeededRandom(seed, i, 1))
+                    : WaveGenerator.CreateEndless(data, i - 40, new SeededRandom(seed, i), new SeededRandom(seed, i, 1));
+                foreach (Spawn spawn in spawns)
+                {
+                    points += data.ranking.PointsOf(new Enemy(spawn, new Point(0, 0))) + (spawn.Enemy.inside + (string.IsNullOrEmpty(spawn.Enemy.eggEnemy) ? 0 : 1)) * data.ranking.common;
+                    money += spawn.Enemy.reward + (spawn.Enemy.inside > 0 ? spawn.Enemy.inside * data.Enemy(spawn.Enemy.insideEnemy).reward : 0) +
+                        (string.IsNullOrEmpty(spawn.Enemy.eggEnemy) ? 0 : data.Enemy(spawn.Enemy.eggEnemy).reward);
+                }
+                money += i < 40 ? phase.waves[i % 10].reward : data.endless.WaveAt(i - 40).reward;
+                True(points <= limits[i].points && money <= limits[i].money, $"wave {i + 1} of the seed {seed}: {points} {money} of {limits[i]}");
+            }
+        }
     }
 
     // ---- Statistics

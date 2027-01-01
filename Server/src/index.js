@@ -8,13 +8,19 @@
 //   /join  {name, tag}                    -> 200 {name, tag, key, save, revision, device}, 404 if there is none, 423 if the name has had too many wrong tags today
 //   /load  {key}                          -> 200 the same as /join, 404 if there is none
 //   /save  {key, save, device, revision}  -> 200 {revision}, 409 if another device has saved since that revision, 404 if there is none
+//   /ranking {key}                       -> 200 {top: [{name, you}], place}, for anyone. The place is 0 for whoever is not there, or gives no key
+// /admin is a page for whoever keeps the server: see admin.js.
 // And 429 for whoever asks too much.
+import { admin } from './admin.js';
 import { cleanName, isTag, keyOf, newTag } from './names.js';
+import { runOf, scoreOf } from './ranking.js';
+import { isRude } from './rude.js';
 
 // Ten times what everything takes.
 const MAX_LENGTH = 64 * 1024;
 // Wrong tags that each name allows in a day. There are 32768, so going through half of them takes more than a year.
 const MAX_WRONG = 30;
+const TOP = 5;
 const PLAYER = 'shown AS name, tag, key, save, revision, device';
 
 const CORS = {
@@ -39,12 +45,32 @@ const TABLES = [
     UNIQUE (name, tag)
   ) WITHOUT ROWID`,
   'CREATE TABLE IF NOT EXISTS wrong (name TEXT PRIMARY KEY, day TEXT NOT NULL, count INTEGER NOT NULL) WITHOUT ROWID',
+  // The best run of those who want to be seen. "at" is when they got there, because among equals the first one goes ahead.
+  // Whoever is banned keeps their row, so that they do not come back with the next save.
+  `CREATE TABLE IF NOT EXISTS ranking (
+    id INTEGER PRIMARY KEY,
+    key TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    waves INTEGER NOT NULL,
+    score INTEGER NOT NULL,
+    at TEXT NOT NULL,
+    banned INTEGER NOT NULL DEFAULT 0
+  )`,
+  'CREATE INDEX IF NOT EXISTS ranking_order ON ranking (banned, score DESC, at, id)',
 ];
 
-const ACTIONS = { '/new': create, '/join': join, '/load': load, '/save': save };
+const ACTIONS = { '/new': create, '/join': join, '/load': load, '/save': save, '/ranking': ranking };
 
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname === '/admin') {
+      try {
+        return await admin(request, env, (query, ...values) => all(env.DB, query, ...values));
+      } catch (error) {
+        console.error(error);
+        return new Response('El servidor no ha podido. Prueba más tarde.', { status: 503 });
+      }
+    }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (request.method !== 'POST') return answer(405);
     try {
@@ -74,7 +100,8 @@ async function create(db, { name, save, device }) {
   const version = versionOf(save);
   if (!version || !isKey(device)) return answer(400);
   const shown = cleanName(name);
-  if (!shown) return answer(422);
+  // Everybody can see it in the ranking. The names of before stay, and the ranking does not say them.
+  if (!shown || isRude(shown)) return answer(422);
   const key = newKey();
   // Two players can have the same name, but not the same tag too.
   for (let i = 0; i < 10; i++) {
@@ -82,6 +109,7 @@ async function create(db, { name, save, device }) {
     const made = await run(db, `INSERT INTO players (key, name, tag, shown, save, version, revision, device, day)
       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?) ON CONFLICT (name, tag) DO NOTHING RETURNING revision`,
       key, keyOf(shown), tag, shown, save, version, device, today());
+    if (made) await rank(db, key, save);
     if (made) return answer(201, { name: shown, tag, key, revision: made.revision });
   }
   return answer(409);
@@ -115,13 +143,33 @@ async function save(db, { key, save, device, revision }) {
   // again, because an answer may not have reached it. An older version of the game never covers what a later one saved.
   const saved = await run(db, `UPDATE players SET save = ?2, version = ?3, revision = revision + 1, device = ?4, day = ?5
     WHERE key = ?1 AND (device = ?4 OR revision = ?6) AND version <= ?3 RETURNING revision`, key, save, version, device, today(), revision);
+  if (saved) await rank(db, key, save);
   if (saved) return answer(200, saved);
   return answer((await run(db, 'SELECT 1 FROM players WHERE key = ?', key)) ? 409 : 404);
 }
 
-/** The first row, or undefined. It creates the tables the first time, so that nothing has to be done by hand after a deploy. */
-async function run(db, query, ...values) {
-  const ask = async () => (await db.prepare(query).bind(...values).all()).results[0];
+/** Leaves in the ranking what the last progress of a player says. It writes only if something changes, because the free plan counts it. */
+async function rank(db, key, save) {
+  const best = runOf(parse(save));
+  if (!best) return run(db, 'DELETE FROM ranking WHERE key = ? AND banned = 0', key);
+  return run(db, `INSERT INTO ranking (key, name, waves, score, at) SELECT key, shown, ?2, ?3, ?4 FROM players WHERE key = ?1
+    ON CONFLICT (key) DO UPDATE SET waves = excluded.waves, score = excluded.score, at = excluded.at WHERE score <> excluded.score`,
+    key, best.waves, scoreOf(best), new Date().toISOString());
+}
+
+async function ranking(db, { key }) {
+  const top = await all(db, 'SELECT key, name FROM ranking WHERE banned = 0 ORDER BY score DESC, at, id LIMIT ?', TOP);
+  const mine = isKey(key) && await run(db, 'SELECT id, score, at FROM ranking WHERE key = ? AND banned = 0', key);
+  const ahead = mine && await run(db, 'SELECT COUNT(*) AS count FROM ranking WHERE banned = 0 AND (score > ?1 OR score = ?1 AND (at < ?2 OR at = ?2 AND id < ?3))', mine.score, mine.at, mine.id);
+  return answer(200, { top: top.map((row) => ({ name: isRude(row.name) ? '' : row.name, you: row.key === key })), place: ahead ? ahead.count + 1 : 0 });
+}
+
+/** The first row, or undefined. */
+const run = async (db, query, ...values) => (await all(db, query, ...values))[0];
+
+/** It creates the tables the first time, so that nothing has to be done by hand after a deploy. */
+async function all(db, query, ...values) {
+  const ask = async () => (await db.prepare(query).bind(...values).all()).results;
   try {
     return await ask();
   } catch (error) {
