@@ -2597,6 +2597,47 @@ internal static class Tests
     public static void EveryLabelFollowsTheFontOfTheLanguage() =>
         Equal("", string.Join(" ", Program.LabelsWithoutLanguageFont()), "labels without LanguageFont, or with the title box wrong");
 
+    // ---- The progress in the server
+
+    public static void TheNameOfAPlayerIsReadWithItsTag()
+    {
+        foreach ((string text, string name, string tag) in new[]
+            { ("Tomasin#4YN", "Tomasin", "4YN"), (" tomasín # 4yn\n", "tomasín", "4YN"), ("猫猫＃il0", "猫猫", "110"), ("a#b c#OOO", "a#b c", "000"), ("King of the Street\r\nTomasín#4YN\n", "Tomasín", "4YN") })
+        {
+            True(PlayerName.TryRead(text, out string readName, out string readTag), text);
+            Equal(name + " " + tag, readName + " " + readTag, text);
+        }
+        foreach (string text in new[] { null, "", "#4YN", "Tomasin", "Tomasin#4Y", "Tomasin#4YNN", "K2abc", "KING1-abc" })
+            True(!PlayerName.TryRead(text, out _, out _), "not a player: " + text);
+        Equal("Tomasín#4YN", PlayerName.Format("Tomasín", "4YN"), "as the player sees it");
+    }
+
+    public static void TheProgressTravelsBetweenDevices() => CloudTests.Run(new CloudTests.FakeServer().Send);
+
+    public static void ASaveThatComesBackIsTheSame()
+    {
+        // Otherwise a device would believe that it has changed right after it takes what the server has.
+        GameData data = Program.LoadGame();
+        int count = 1000;
+        string text = CloudTests.TextOf(Progress.FromFile(FullProgress(data, () => count += 37), data));
+        Equal(text, CloudTests.TextOf(Progress.FromFile(CloudTests.FileOf(text), data)), "everything");
+    }
+
+    public static void EveryObjectHasOneParent() =>
+        Equal("", string.Join(" ", Program.ObjectsWithWrongParent()), "objects in the list of a parent that is not theirs");
+
+    public static void TheSceneHasTheBoxOfThePlayer()
+    {
+        string scene = File.ReadAllText(Path.Combine(Program.Assets, "Scenes", "Main.unity"));
+        foreach (string field in new[] { "account", "box", "title", "player" })
+        {
+            string id = Regex.Match(scene, $@"\n  {field}: \{{fileID: (\d+)\}}").Groups[1].Value;
+            True(id != "" && Regex.IsMatch(scene, $@"--- !u!\d+ &{id}\b"), field);
+        }
+        string address = Regex.Match(File.ReadAllText(Path.Combine(Program.Assets, "Resources", "Data", "server.json")), "\"address\": \"(.*)\"").Groups[1].Value;
+        True(address == "" || address.StartsWith("https://") && !address.EndsWith("/"), "the address of the server");
+    }
+
     // ---- Bosses
 
     /// <summary>The last wave of the only phase brings this boss after one mouse, and nobody weakens it.</summary>

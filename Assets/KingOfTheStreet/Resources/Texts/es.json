@@ -1348,6 +1348,142 @@
     {
       "key": "iphone.detalle",
       "value": "En iPhone y iPad, la partida puede perderse al cerrar el navegador. Copia el código para recuperarla después, desde Ajustes."
+    },
+    {
+      "key": "jugador.titulo",
+      "value": "Jugador"
+    },
+    {
+      "key": "jugador.sin_nombre",
+      "value": "Guarda tu partida"
+    },
+    {
+      "key": "jugador.sin_conexion",
+      "value": "Jugador (sin conexión)"
+    },
+    {
+      "key": "jugador.nombre",
+      "value": "Tu jugador"
+    },
+    {
+      "key": "jugador.elegir",
+      "value": "Elegir nombre"
+    },
+    {
+      "key": "jugador.ya_tengo",
+      "value": "Ya tengo uno"
+    },
+    {
+      "key": "jugador.otro",
+      "value": "Usar otro jugador"
+    },
+    {
+      "key": "jugador.para_que",
+      "value": "Elige un nombre y tu partida se guardará también en el servidor. Con él podrás seguir jugando en cualquier dispositivo, en la web o en Windows."
+    },
+    {
+      "key": "jugador.detalle",
+      "value": "{0}\nApúntalo con su etiqueta: carga tu partida en cualquier dispositivo, y si lo pierdes no se puede recuperar."
+    },
+    {
+      "key": "jugador.reglas",
+      "value": "De 6 a 16 letras o números. El juego le añadirá una etiqueta, como #4YN. Mejor que no sea tu nombre real."
+    },
+    {
+      "key": "jugador.reglas_mal",
+      "value": "Ese nombre no vale. Tiene que tener de 6 a 16 letras o números."
+    },
+    {
+      "key": "jugador.repetido",
+      "value": "Ese nombre lo tienen demasiados jugadores. Elige otro."
+    },
+    {
+      "key": "jugador.ejemplo",
+      "value": "Gato hambriento"
+    },
+    {
+      "key": "jugador.ejemplo_etiqueta",
+      "value": "Nombre#4YN"
+    },
+    {
+      "key": "jugador.escribir",
+      "value": "Escribirlo"
+    },
+    {
+      "key": "jugador.cargar",
+      "value": "Escribe tu nombre con su etiqueta, como Nombre#4YN. También vale un código largo de la versión 1.1."
+    },
+    {
+      "key": "jugador.sin_etiqueta",
+      "value": "Falta la etiqueta o el código no es válido. Tiene que ser como Nombre#4YN."
+    },
+    {
+      "key": "jugador.no_existe",
+      "value": "No hay ningún jugador con ese nombre y esa etiqueta. Revísalos y vuelve a probar."
+    },
+    {
+      "key": "jugador.esperando",
+      "value": "Conectando..."
+    },
+    {
+      "key": "jugador.fallo",
+      "value": "No se ha podido usar el servidor. Tu partida sigue guardada en este dispositivo. Prueba más tarde."
+    },
+    {
+      "key": "jugador.espera",
+      "value": "Demasiados intentos. Espera un minuto y vuelve a probar."
+    },
+    {
+      "key": "jugador.bloqueado",
+      "value": "Hoy ha habido demasiadas etiquetas equivocadas con ese nombre. Prueba mañana."
+    },
+    {
+      "key": "jugador.notas",
+      "value": "Copiar a notas"
+    },
+    {
+      "key": "jugador.copiado",
+      "value": "Copiado. Pégalo donde quieras guardarlo."
+    },
+    {
+      "key": "jugador.nota",
+      "value": "King of the Street\n{0}"
+    },
+    {
+      "key": "jugador.ocultar",
+      "value": "Ocultar la etiqueta"
+    },
+    {
+      "key": "jugador.mostrar",
+      "value": "Mostrar la etiqueta"
+    },
+    {
+      "key": "jugador.sustituir",
+      "value": "La partida de {0} sustituirá a la de este dispositivo, que no está en el servidor. No se puede deshacer."
+    },
+    {
+      "key": "jugador.dos",
+      "value": "¿Con qué partida te quedas?"
+    },
+    {
+      "key": "jugador.dos_detalle",
+      "value": "Has jugado en dos dispositivos por separado, y solo se conserva una.\nEste dispositivo: {0} partidas, {1} victorias.\nServidor: {2} partidas, {3} victorias."
+    },
+    {
+      "key": "jugador.la_del_servidor",
+      "value": "La del servidor"
+    },
+    {
+      "key": "jugador.la_de_aqui",
+      "value": "La de este dispositivo"
+    },
+    {
+      "key": "iphone.jugador",
+      "value": "En iPhone y iPad, el navegador puede borrar la partida de este dispositivo al cerrarse. La tuya está en el servidor: para volver a cargarla, recuerda {0}"
+    },
+    {
+      "key": "iphone.elegir",
+      "value": "En iPhone y iPad, la partida puede perderse al cerrar el navegador. Elige un nombre para guardarla en el servidor."
     }
   ]
 }

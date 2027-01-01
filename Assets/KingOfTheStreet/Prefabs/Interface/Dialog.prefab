@@ -93,6 +93,7 @@ MonoBehaviour:
   title: {fileID: 936891384020978993}
   detail: {fileID: 911209847172833230}
   input: {fileID: 645105198480089648}
+  placeholder: {fileID: 968020150371146091}
   buttons: {fileID: 659898115267988665}
   mainButtonPrefab: {fileID: 9010452856586978647, guid: b9cdbd1c2bfc74ee2dd6d2ebac51f99a, type: 3}
   buttonPrefab: {fileID: 8697731707866928728, guid: d0cf2e7c334071848a939c32cf7e92b9, type: 3}

@@ -1350,6 +1350,142 @@
     {
       "key": "iphone.detalle",
       "value": "在iPhone和iPad上，关闭浏览器后进度可能会丢失。请复制代码，之后可在“设置”中恢复。"
+    },
+    {
+      "key": "jugador.titulo",
+      "value": "玩家"
+    },
+    {
+      "key": "jugador.sin_nombre",
+      "value": "保存你的进度"
+    },
+    {
+      "key": "jugador.sin_conexion",
+      "value": "玩家（离线）"
+    },
+    {
+      "key": "jugador.nombre",
+      "value": "你的玩家"
+    },
+    {
+      "key": "jugador.elegir",
+      "value": "选择名字"
+    },
+    {
+      "key": "jugador.ya_tengo",
+      "value": "我已经有了"
+    },
+    {
+      "key": "jugador.otro",
+      "value": "使用其他玩家"
+    },
+    {
+      "key": "jugador.para_que",
+      "value": "选择一个名字，你的进度也会保存到服务器。用它可以在任何设备上继续玩，网页版和Windows版都行。"
+    },
+    {
+      "key": "jugador.detalle",
+      "value": "{0}\n请连同标签一起记下来：它能在任何设备上载入你的进度，丢失后无法找回。"
+    },
+    {
+      "key": "jugador.reglas",
+      "value": "6到16个字母或数字，中文名字2个字起。游戏会加上标签，例如#4YN。最好不要用真名。"
+    },
+    {
+      "key": "jugador.reglas_mal",
+      "value": "这个名字不能用。需要6到16个字母或数字，中文名字2个字起。"
+    },
+    {
+      "key": "jugador.repetido",
+      "value": "使用这个名字的玩家太多了。请换一个。"
+    },
+    {
+      "key": "jugador.ejemplo",
+      "value": "贪吃猫"
+    },
+    {
+      "key": "jugador.ejemplo_etiqueta",
+      "value": "名字#4YN"
+    },
+    {
+      "key": "jugador.escribir",
+      "value": "输入"
+    },
+    {
+      "key": "jugador.cargar",
+      "value": "输入你的名字和标签，例如名字#4YN。1.1版的长代码也可以用。"
+    },
+    {
+      "key": "jugador.sin_etiqueta",
+      "value": "缺少标签，或者代码无效。格式应为名字#4YN。"
+    },
+    {
+      "key": "jugador.no_existe",
+      "value": "没有这个名字和标签的玩家。请检查后再试。"
+    },
+    {
+      "key": "jugador.esperando",
+      "value": "正在连接……"
+    },
+    {
+      "key": "jugador.fallo",
+      "value": "无法连接服务器。你的进度仍保存在这台设备上。请稍后再试。"
+    },
+    {
+      "key": "jugador.espera",
+      "value": "尝试次数过多。请等一分钟再试。"
+    },
+    {
+      "key": "jugador.bloqueado",
+      "value": "今天这个名字的错误标签次数过多。请明天再试。"
+    },
+    {
+      "key": "jugador.notas",
+      "value": "复制到备忘录"
+    },
+    {
+      "key": "jugador.copiado",
+      "value": "已复制。粘贴到你想保存的地方。"
+    },
+    {
+      "key": "jugador.nota",
+      "value": "King of the Street\n{0}"
+    },
+    {
+      "key": "jugador.ocultar",
+      "value": "隐藏标签"
+    },
+    {
+      "key": "jugador.mostrar",
+      "value": "显示标签"
+    },
+    {
+      "key": "jugador.sustituir",
+      "value": "{0}的进度会替换这台设备上的进度，而它没有保存到服务器。此操作无法撤销。"
+    },
+    {
+      "key": "jugador.dos",
+      "value": "保留哪个进度？"
+    },
+    {
+      "key": "jugador.dos_detalle",
+      "value": "你在两台设备上分别玩过，只能保留一个。\n这台设备：{0}局，{1}胜。\n服务器：{2}局，{3}胜。"
+    },
+    {
+      "key": "jugador.la_del_servidor",
+      "value": "服务器上的"
+    },
+    {
+      "key": "jugador.la_de_aqui",
+      "value": "这台设备上的"
+    },
+    {
+      "key": "iphone.jugador",
+      "value": "在iPhone和iPad上，浏览器关闭时可能会清除这台设备上的进度。你的进度在服务器上：要重新载入，请记住{0}"
+    },
+    {
+      "key": "iphone.elegir",
+      "value": "在iPhone和iPad上，关闭浏览器后进度可能会丢失。选择一个名字，把它保存到服务器。"
     }
   ]
 }

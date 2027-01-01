@@ -16,18 +16,20 @@ namespace KingOfTheStreet.Game
         [DllImport("__Internal")] private static extern string KingRead(string key);
         [DllImport("__Internal")] private static extern int KingWrite(string key, string value);
         [DllImport("__Internal")] private static extern int KingMayForget();
-        [DllImport("__Internal")] private static extern void KingShowText(string title, string text, string action, string back);
+        [DllImport("__Internal")] private static extern void KingShowText(string title, string text, string action, string back, string note, string copied);
         [DllImport("__Internal")] private static extern void KingAskText(string title, string action, string back, Action<string> answered);
         [DllImport("__Internal")] private static extern int KingIsShowing();
+        [DllImport("__Internal")] private static extern void KingSendLast(string address, string text);
 #else
         public static readonly bool IsWeb = false;
 
         private static string KingRead(string key) => null;
         private static int KingWrite(string key, string value) => 0;
         private static int KingMayForget() => 0;
-        private static void KingShowText(string title, string text, string action, string back) { }
+        private static void KingShowText(string title, string text, string action, string back, string note, string copied) { }
         private static void KingAskText(string title, string action, string back, Action<string> answered) { }
         private static int KingIsShowing() => 0;
+        private static void KingSendLast(string address, string text) { }
 #endif
 
         // Never change it: what players have saved is under it. It does not depend on the address of the game, which itch.io
@@ -65,7 +67,13 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>Shows a text with a button that copies it.</summary>
-        public static void ShowText(string title, string text, string action, string back) => KingShowText(title, text, action, back);
+        /// <param name="note">What a phone offers to send to another app, such as its notes, instead of copying the text. Empty for only copying.</param>
+        /// <param name="copied">What the box says once it has copied the text. Empty for nothing more than a mark.</param>
+        public static void ShowText(string title, string text, string action, string back, string note = "", string copied = "") =>
+            KingShowText(title, text, action, back, note, copied);
+
+        /// <summary>Sends a text to a server even if the page closes right after. Nobody knows whether it arrives.</summary>
+        public static void SendLast(string address, string text) => KingSendLast(address, text);
 
         /// <summary>Asks for a text, which the player pastes or writes.</summary>
         public static void AskText(string title, string action, string back, Action<string> answered)

@@ -1,0 +1,15 @@
+{
+  // The server that keeps the progress of the players, on Cloudflare. See "El servidor de las partidas", in the README.
+  "name": "king-of-the-street",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Without an id, Cloudflare creates the database in the first deploy, and every later one finds it.
+  "d1_databases": [{ "binding": "DB", "database_name": "king-of-the-street" }],
+  // For each address. They only stop whoever tries tags at random or fills the database: the game asks far less.
+  "ratelimits": [
+    { "name": "FEW", "namespace_id": "1201", "simple": { "limit": 5, "period": 60 } },
+    { "name": "MANY", "namespace_id": "1202", "simple": { "limit": 30, "period": 60 } }
+  ]
+}

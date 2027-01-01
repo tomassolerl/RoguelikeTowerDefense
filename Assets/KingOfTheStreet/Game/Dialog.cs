@@ -15,6 +15,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private LocalizedText detail;
         [Tooltip("Only shows when the dialog asks for something.")]
         [SerializeField] private InputField input;
+        [Tooltip("What the box says while it is empty.")]
+        [SerializeField] private LocalizedText placeholder;
         [Tooltip("Holds the buttons, which are created each time that it opens.")]
         [SerializeField] private Transform buttons;
         [Tooltip("The first button of the dialogs that have a main action.")]
@@ -57,11 +59,13 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>The same as <see cref="Open"/>, with a box where the player writes. <see cref="Answer"/> has what it says.</summary>
-        public void Ask(string titleCode, string detailCode, params (string code, Action action)[] options)
+        /// <param name="exampleCode">What the box says while it is empty.</param>
+        /// <param name="isCapitals">Whether small letters turn into capitals, as in the seeds.</param>
+        public void Ask(string titleCode, string detailCode, string exampleCode, bool isCapitals, params (string code, Action action)[] options)
         {
             Open(titleCode, detailCode, null, options);
-            // The seeds, which are the only thing that it asks for, have no small letters.
-            input.onValidateInput = (text, place, added) => char.ToUpperInvariant(added);
+            placeholder.Set(exampleCode);
+            input.onValidateInput = (text, place, added) => isCapitals ? char.ToUpperInvariant(added) : added;
             Answer = "";
             input.gameObject.SetActive(true);
             input.ActivateInputField();
