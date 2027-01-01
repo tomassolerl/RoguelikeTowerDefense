@@ -60,6 +60,17 @@ namespace KingOfTheStreet.Game
         [Tooltip("Says what the cat under the pointer does.")]
         [SerializeField] private ShopTip shopTip;
 
+        [Header("Abilities, which take the place of the shop")]
+        [Tooltip("The cards are created inside, one for each cat on the map that has an active ability.")]
+        [SerializeField] private RectTransform abilities;
+        [SerializeField] private AbilityCard abilityCardPrefab;
+        [Tooltip("Stands to the right of the one of the shop. It hides while no cat has an active ability.")]
+        [SerializeField] private RectTransform abilitiesTab;
+        [Tooltip("Between both tabs.")]
+        [SerializeField] private float tabGap = 8f;
+        [Tooltip("Colour of a tab while the other one is open.")]
+        [SerializeField] private Color restingTab = Color.white;
+
         [Header("Prop that can be moved")]
         [Tooltip("Covers the shop while the player decides.")]
         [SerializeField] private GameObject propNotice;
@@ -71,19 +82,23 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float tapTipTime = 4f;
 
         private readonly List<ShopCard> cards = new List<ShopCard>();
+        private readonly List<AbilityCard> abilityCards = new List<AbilityCard>();
+        private readonly BottomTabs tabs = new BottomTabs();
+        private Catalog catalog;
+        private Action<Troop> useAbility;
         private float openTabHeight;
         private float shopPlace;
         /// <summary>From 0, with the shop in its place, to 1.</summary>
         private float tucked;
-        /// <summary>From 0, with the shop open, to 1.</summary>
+        /// <summary>From 0, with a tab open, to 1.</summary>
         private float freed;
         private float tipEnd;
         private string notice = "";
         private float noticeEnd;
         private Tutorial tutorial;
 
-        /// <summary>The player has just opened the shop, or closed it.</summary>
-        public event Action<bool> ShopToggled;
+        /// <summary>The player has just opened the shop or the abilities, or closed them.</summary>
+        public event Action<bool> TabToggled;
 
         public float TopHeight => topHeight * touchLayout.Growth;
         public float ShopHeight => Mathf.Lerp(shopHeight, closedShopHeight, freed);
@@ -93,8 +108,10 @@ namespace KingOfTheStreet.Game
             set => gameObject.SetActive(value);
         }
 
-        public void Init(GameData data, Catalog catalog, Action<TroopData> pickTroop)
+        public void Init(GameData data, Catalog newCatalog, Action<TroopData> pickTroop, Action<Troop> newUseAbility)
         {
+            catalog = newCatalog;
+            useAbility = newUseAbility;
             openTabHeight = shopTab.anchoredPosition.y;
             shopPlace = shop.anchoredPosition.y;
             foreach (TroopData troop in data.troops)
@@ -107,6 +124,7 @@ namespace KingOfTheStreet.Game
             for (int i = catalog.CatsToCome(data); i > 0; i--)
                 Instantiate(cardPrefab, shop).InitToCome();
             troopPanel.Init(catalog);
+            ShowTab();
         }
 
         /// <summary>Shows a padlock over the cats that the player lacks. Call it when a run starts.</summary>
@@ -122,8 +140,8 @@ namespace KingOfTheStreet.Game
         {
             tutorial = newTutorial;
             shopTip.Hide();
-            if (tutorial != null && !shop.gameObject.activeSelf)
-                ToggleShop();
+            if (tutorial != null)
+                OpenShop();
         }
 
         public RectTransform CardOf(TroopData troop) => (RectTransform)cards.Find(c => c.Troop == troop).transform;
@@ -155,28 +173,71 @@ namespace KingOfTheStreet.Game
         public void BreakPadlock(TroopData cat)
         {
             cards.Find(c => c.Troop == cat).BreakPadlock();
-            if (!shop.gameObject.activeSelf)
-                ToggleShop();
+            OpenShop();
+        }
+
+        private void OpenShop()
+        {
+            if (tabs.Open != BottomTab.Shop)
+                Press(BottomTab.Shop);
         }
 
         public void ToggleShop()
         {
-            bool open = !shop.gameObject.activeSelf;
             // The tutorial needs it until the player knows how it works.
-            if (!open && tutorial != null && !tutorial.IsFree)
+            if (tabs.Open == BottomTab.Shop && tutorial != null && !tutorial.IsFree)
                 return;
-            shopTip.Hide();
-            shop.gameObject.SetActive(open);
-            PlaceShop();
-            ShopToggled?.Invoke(open);
+            Press(BottomTab.Shop);
         }
 
-        /// <summary>Moves the shop down, out of the screen, or up to its place again.</summary>
+        public void ToggleAbilities() => Press(BottomTab.Abilities);
+
+        private void Press(BottomTab tab)
+        {
+            bool isOpen = tabs.Press(tab);
+            ShowTab();
+            TabToggled?.Invoke(isOpen);
+        }
+
+        /// <summary>Shows what the open tab has, and hides the rest.</summary>
+        private void ShowTab()
+        {
+            shopTip.Hide();
+            shop.gameObject.SetActive(tabs.Open == BottomTab.Shop);
+            abilities.gameObject.SetActive(tabs.Open == BottomTab.Abilities);
+            shopTab.GetComponent<Image>().color = tabs.Open == BottomTab.Abilities ? restingTab : Color.white;
+            abilitiesTab.GetComponent<Image>().color = tabs.Open == BottomTab.Shop ? restingTab : Color.white;
+            PlaceShop();
+        }
+
+        /// <summary>One card for each cat with an active ability, in the order in which they were placed.</summary>
+        private void RefreshAbilities(GameSession session, Troop aiming)
+        {
+            int count = 0;
+            foreach (Troop troop in session.Troops)
+            {
+                if (session.AbilityOf(troop) == null)
+                    continue;
+                if (count == abilityCards.Count)
+                {
+                    abilityCards.Add(Instantiate(abilityCardPrefab, abilities));
+                    abilityCards[count].Init(catalog, useAbility);
+                }
+                abilityCards[count].gameObject.SetActive(true);
+                abilityCards[count++].Refresh(session, troop, troop == aiming);
+            }
+            for (int i = count; i < abilityCards.Count; i++)
+                abilityCards[i].gameObject.SetActive(false);
+            if (tabs.Refresh(count > 0))
+                ShowTab();
+        }
+
+        /// <summary>Moves what the open tab has down, out of the screen, or up to its place again.</summary>
         /// <param name="frees">Whether the map takes the room that it leaves.</param>
         private void Tuck(bool frees, bool hides)
         {
             float step = Time.unscaledDeltaTime / tuckTime;
-            bool isOpen = shop.gameObject.activeSelf;
+            bool isOpen = tabs.Open != BottomTab.None;
             tucked = Mathf.MoveTowards(tucked, hides ? 1f : 0f, step);
             freed = Mathf.MoveTowards(freed, TouchMode.IsOn && (frees || !isOpen) ? 1f : 0f, step);
             PlaceShop();
@@ -186,7 +247,10 @@ namespace KingOfTheStreet.Game
         {
             float down = shopHeight * 1.5f * Mathf.SmoothStep(0f, 1f, tucked);
             shop.anchoredPosition = new Vector2(shop.anchoredPosition.x, shopPlace - down);
-            shopTab.anchoredPosition = new Vector2(shopTab.anchoredPosition.x, (shop.gameObject.activeSelf ? openTabHeight : closedTabHeight) - down);
+            abilities.anchoredPosition = shop.anchoredPosition;
+            shopTab.anchoredPosition = new Vector2(shopTab.anchoredPosition.x, (tabs.Open != BottomTab.None ? openTabHeight : closedTabHeight) - down);
+            // The one of the shop is wider on a touch screen.
+            abilitiesTab.anchoredPosition = shopTab.anchoredPosition + Vector2.right * (shopTab.rect.width * shopTab.localScale.x + tabGap);
         }
 
         /// <summary>Shows a message for a few seconds.</summary>
@@ -198,13 +262,14 @@ namespace KingOfTheStreet.Game
 
         /// <param name="selected">The troop whose panel is open, or null.</param>
         /// <param name="dragged">The troop that the player is placing, or null.</param>
-        /// <param name="isAiming">Whether the player is choosing where an ability lands.</param>
+        /// <param name="aiming">The troop whose ability waits for the player to choose where it lands, or null.</param>
         /// <param name="isMovingProp">Whether the run waits for the player to move a prop.</param>
         /// <param name="startsIn">Seconds until the phase starts by itself. Null if it does not wait for that.</param>
         /// <param name="hidesShop">Whether the player drags something out of it on a touch screen.</param>
-        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming, bool isMovingProp, float? startsIn, bool hidesShop)
+        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, Troop aiming, bool isMovingProp, float? startsIn, bool hidesShop)
         {
             propNotice.SetActive(isMovingProp);
+            RefreshAbilities(session, aiming);
             // What is bigger on a touch screen would cover the last cards, so the shop also goes away while a cat is selected.
             Tuck(hidesShop, hidesShop || TouchMode.IsOn && selected != null);
             if (tipEnd > 0f && Time.unscaledTime >= tipEnd)
@@ -216,6 +281,7 @@ namespace KingOfTheStreet.Game
             if (dragged != null || isMovingProp)
                 shopTip.Hide();
             shopTab.gameObject.SetActive(!isMovingProp);
+            abilitiesTab.gameObject.SetActive(!isMovingProp && tabs.HasAbilities);
             troopPanel.Refresh(session, selected);
             speed.text = Texts.Get(speedCode);
             speedIcon.sprite = Array.Find(speedIcons, i => i.code == speedCode).sprite;
@@ -226,7 +292,7 @@ namespace KingOfTheStreet.Game
                 : Texts.Get("hud.oleada", session.WaveIndex + 1, session.Phase.waves.Length);
             escaped.text = Texts.Get("hud.escapados_cifra", session.Escaped, session.MaxEscaped);
             money.text = Texts.Get("hud.cifra", session.Money);
-            message.text = MessageOf(session, speedCode, isAiming, startsIn);
+            message.text = MessageOf(session, speedCode, aiming != null, startsIn);
             messageBox.SetActive(message.text != "");
 
             // The endless mode has more waves than dots, so they show the current ten.

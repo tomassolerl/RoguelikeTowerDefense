@@ -1484,6 +1484,30 @@
     {
       "key": "iphone.elegir",
       "value": "En iPhone y iPad, la partida puede perderse al cerrar el navegador. Elige un nombre para guardarla en el servidor."
+    },
+    {
+      "key": "habilidades.titulo",
+      "value": "Habilidades"
+    },
+    {
+      "key": "habilidades.lista",
+      "value": "Lista"
+    },
+    {
+      "key": "habilidades.segundos",
+      "value": "{0} s"
+    },
+    {
+      "key": "habilidades.bloqueada",
+      "value": "Bloqueada"
+    },
+    {
+      "key": "habilidades.no_disponible",
+      "value": "No disponible"
+    },
+    {
+      "key": "menu.version",
+      "value": "v{0}"
     }
   ]
 }

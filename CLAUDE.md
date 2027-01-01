@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1 y la 1.2 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entra con el PR 51, y publicó en itch.io la web y la de Windows. No hay ninguna versión decidida después. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1 y la 1.2 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió la 1.2.1, que está en curso. No hay ninguna versión decidida después. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -591,7 +591,7 @@ Los cambios los propuso Claude tras simular el juego entero, y Tomás los aprob�
 
 ### Versión web y móvil (1.1)
 
-Las decisiones las aprobó Tomás el 31/12/2026, a propuesta de Claude; el aviso de iPhone fue idea suya. Tomás la probó en el PC, con Brave, y en un iPhone, con Chrome, y la dio por buena ese día. Lo marcado como provisional se queda así. No se ha probado en Android ni en Safari.
+Las decisiones las aprobó Tomás el 31/12/2026, a propuesta de Claude; el aviso de iPhone fue idea suya. Tomás la probó en el PC, con Brave, y en un iPhone, con Chrome, y la dio por buena ese día. Lo marcado como provisional se queda así. El 01/01/2027 confirmó que también va bien en Safari y en Android.
 
 - **Móvil:** solo en horizontal. En vertical, un aviso pide girarlo y todo se para, también las escenas.
 - **Tienda:** se esconde al sacar un gato, y el mapa ocupa su sitio. En PC no cambia nada.
@@ -626,11 +626,23 @@ El método lo decidió Tomás el 01/01/2027. Ese día la probó en el PC, en la 
 - **Técnica:** el servidor está en `Server`, en JavaScript, para Cloudflare Workers con su base de datos D1, que son gratuitos y no se paran aunque nadie juegue. `CloudSync`, en `Core`, decide qué se envía y qué se carga, sin Unity, y tiene pruebas; `Cloud`, en `Game`, hace las preguntas. La dirección está en `Resources/Data/server.json`: vacía, el juego funciona sin servidor y no enseña el recuadro.
 - El servidor no mira qué hay dentro de un progreso, salvo su versión: una versión anterior del juego no puede sustituir lo que guardó una posterior.
 
+### Habilidades y número de versión (1.2.1)
+
+Pedido por Tomás el 01/01/2027.
+
+- **Pestaña «Habilidades»:** a la derecha de la de la tienda, para usar las habilidades activas sin pulsar antes el gato. Solo existe mientras haya en el mapa un gato con la mejora 5 de la rama de la habilidad.
+- Funciona como la tienda: una pestaña ocupa el sitio de la otra, y al pulsar la que está abierta se cierra. Al empezar está abierta la tienda.
+- Cada habilidad tiene una tarjeta con su icono. Al pulsarla se usa igual que desde el gato: sola o eligiendo un sitio del mapa. El botón del panel del gato se mantiene.
+- Provisional, propuesto por Claude: la tarjeta enseña también el gato, el nombre y el estado («Lista», los segundos que faltan, «Bloqueada» o «No disponible»), y su color sube mientras se recarga. El marco amarillo señala la que espera un sitio en el mapa.
+- Provisional: si se va el último gato con habilidad estando abierta su pestaña, se abre la tienda. La pestaña que no está abierta se oscurece. En el móvil se esconde en los mismos casos que la tienda. Suena como la tienda y no tiene tecla.
+- **Número de versión:** en pequeño, en la esquina inferior derecha del menú principal. Sale de `bundleVersion`, en `ProjectSettings`, que se sube con cada versión.
+- **Técnica:** `BottomTabs`, en `Core`, decide qué pestaña está abierta. `AbilityCard` es cada tarjeta. Una habilidad nueva necesita su icono en `Ability Icons`, en `Catalog`, y una prueba lo avisa. Los iconos los dibuja `Design/Graficos/Fuentes/Interface/Abilities/abilities.js`.
+
 ### Controles en PC (§5)
 
 | Entrada | Acción |
 |---|---|
-| Clic izquierdo | Tienda, pausa, seleccionar, mejorar y vender tropa |
+| Clic izquierdo | Tienda, habilidades, pausa, seleccionar, mejorar y vender tropa |
 | Mantener clic izquierdo y arrastrar | Colocar una tropa; al soltar en un lugar no válido se cancela la compra. También mueve un gato distraído y, en las oleadas 3 y 7, un obstáculo |
 | Clic derecho | Cancelar el arrastre |
 | Rueda | Zoom |
@@ -738,6 +750,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **1.0** | Revisión general del proyecto y del equilibrio, compilación para Windows y distribución en itch.io, declarando el uso de IA. Los cambios están en «Mejoras de la 1.0». Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
 | **1.1** | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador. Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
 | **1.2** | Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que iban en un código. Decidido por Tomás el 31/12/2026 y cerrada el 01/01/2027 | Sin definir |
+| **1.2.1** | Pestaña de habilidades junto a la tienda, con sus iconos, y número de versión en el menú principal. Decidido por Tomás el 01/01/2027 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. La 1.2 une el progreso de las dos. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 

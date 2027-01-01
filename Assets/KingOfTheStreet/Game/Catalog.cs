@@ -50,6 +50,8 @@ namespace KingOfTheStreet.Game
         [SerializeField] private TroopView[] cats;
         [Tooltip("What goes behind each cat in the shop, its panel and the upgrades, and behind each boss in its notice.")]
         [SerializeField] private CardColor[] cardColors;
+        [Tooltip("The icon of each active ability of balance.json.")]
+        [SerializeField] private NamedSprite[] abilityIcons;
         [Tooltip("Places for cats in the shop and in the collection. The ones that balance.json does not fill say that a cat is coming.")]
         [SerializeField, Min(0)] private int catPlaces = 10;
         [SerializeField] private EnemyView[] enemies;
@@ -65,6 +67,8 @@ namespace KingOfTheStreet.Game
         public TroopView CatOf(string id) => Find(cats, c => c.Id == id, id);
 
         public Color CardColorOf(string id) => Find(cardColors, c => c.id == id, id).color;
+
+        public Sprite AbilityIconOf(string id) => Find(abilityIcons, a => a.id == id, id).sprite;
 
         public EnemyView EnemyOf(string id) => Find(enemies, e => e.Id == id, id);
 

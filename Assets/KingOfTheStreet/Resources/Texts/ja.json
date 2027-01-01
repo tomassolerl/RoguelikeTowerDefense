@@ -1486,6 +1486,30 @@
     {
       "key": "iphone.elegir",
       "value": "iPhoneとiPadでは、ブラウザを閉じると進行状況が消えることがあります。名前を決めてサーバーに保存しましょう。"
+    },
+    {
+      "key": "habilidades.titulo",
+      "value": "アビリティ"
+    },
+    {
+      "key": "habilidades.lista",
+      "value": "使用可能"
+    },
+    {
+      "key": "habilidades.segundos",
+      "value": "{0}秒"
+    },
+    {
+      "key": "habilidades.bloqueada",
+      "value": "使用不可"
+    },
+    {
+      "key": "habilidades.no_disponible",
+      "value": "待機中"
+    },
+    {
+      "key": "menu.version",
+      "value": "v{0}"
     }
   ]
 }
