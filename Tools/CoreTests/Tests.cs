@@ -2623,6 +2623,9 @@ internal static class Tests
         Equal(text, CloudTests.TextOf(Progress.FromFile(CloudTests.FileOf(text), data)), "everything");
     }
 
+    public static void EveryObjectHasOneParent() =>
+        Equal("", string.Join(" ", Program.ObjectsWithWrongParent()), "objects in the list of a parent that is not theirs");
+
     public static void TheSceneHasTheBoxOfThePlayer()
     {
         string scene = File.ReadAllText(Path.Combine(Program.Assets, "Scenes", "Main.unity"));

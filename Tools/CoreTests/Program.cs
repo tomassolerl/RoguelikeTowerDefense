@@ -262,6 +262,23 @@ internal static class Program
         }
     }
 
+    /// <summary>The objects that are in the list of children of a parent which is not theirs, or in two: Unity may hang them from the wrong one.</summary>
+    public static IEnumerable<string> ObjectsWithWrongParent()
+    {
+        foreach (string file in new[] { "*.unity", "*.prefab" }.SelectMany(type => Directory.GetFiles(Assets, type, SearchOption.AllDirectories)))
+        {
+            // What a prefab placed in the scene brings is "stripped", and does not say its parent.
+            var parts = Regex.Split(File.ReadAllText(file), @"\r?\n--- ").Select(part => (id: Regex.Match(part, @"^!u!(?:4|224) &(-?\d+)\r?\n").Groups[1].Value, part)).Where(p => p.id != "").ToList();
+            Dictionary<string, string> parents = parts.ToDictionary(p => p.id, p => Regex.Match(p.part, @"m_Father: \{fileID: (-?\d+)\}").Groups[1].Value);
+            var children = parts.SelectMany(p => Regex.Matches(p.part, @"\n  - \{fileID: (-?\d+)\}").Select(match => (parent: p.id, id: match.Groups[1].Value))).ToList();
+            foreach (var same in children.GroupBy(child => child.id))
+                if (same.Count() > 1 || parents.TryGetValue(same.Key, out string parent) && parent != same.First().parent)
+                    yield return Path.GetFileName(file) + ":" + same.Key;
+            foreach (string lost in parents.Where(p => p.Value != "0" && parents.ContainsKey(p.Value)).Select(p => p.Key).Except(children.Select(child => child.id)))
+                yield return Path.GetFileName(file) + ":" + lost;
+        }
+    }
+
     /// <summary>Every string in the Unity code that has the shape of a text code.</summary>
     public static IEnumerable<string> TextKeysInCode() =>
         Directory.GetFiles(Path.Combine(Assets, "Game"), "*.cs")
