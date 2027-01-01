@@ -130,7 +130,7 @@ namespace KingOfTheStreet.Game
 
             board.Init(JsonUtility.FromJson<SceneryLooks>(Resources.Load<TextAsset>("Data/scenery").text));
             boardCamera.Init(data.run.gridWidth, data.run.gridHeight);
-            hud.Init(data, catalog, PickTroop);
+            hud.Init(data, catalog, PickTroop, UseAbilityOf);
             devTools.Init();
             collection.Init(data, catalog, progress, type => upgrades.Open(progress, type));
             statistics.Init(data, catalog, progress);
@@ -141,7 +141,7 @@ namespace KingOfTheStreet.Game
                 collection.Refresh();
             }, sound);
 
-            hud.ShopToggled += open => sound.Play(open ? Effect.ShopOpen : Effect.ShopClose);
+            hud.TabToggled += open => sound.Play(open ? Effect.ShopOpen : Effect.ShopClose);
             enemyNotice.Shown += () => sound.Play(Effect.EnemyNew);
 
             // Whatever the scene was saved with, the game starts in the menu.
@@ -284,7 +284,7 @@ namespace KingOfTheStreet.Game
             tutorial?.Refresh(board.Selected, upgrades.IsOpen);
             RefreshCamera(pointer);
             board.Refresh();
-            hud.Refresh(session, Speeds[IsHeld ? StoppedSpeed : speed].code, board.Selected, dragged, aiming != null, waitsForProp,
+            hud.Refresh(session, Speeds[IsHeld ? StoppedSpeed : speed].code, board.Selected, dragged, aiming, waitsForProp,
                 phaseStart.IsWaiting ? phaseStart.TimeLeft : (float?)null, IsDraggingFromShop && leftShop);
             if (tutorial == null)
                 devTools.Refresh(session);
@@ -550,9 +550,11 @@ namespace KingOfTheStreet.Game
             aims = false;
         }
 
-        public void UseAbility()
+        public void UseAbility() => UseAbilityOf(board.Selected);
+
+        /// <param name="troop">The selected one, or the one of a card of the abilities.</param>
+        private void UseAbilityOf(Troop troop)
         {
-            Troop troop = board.Selected;
             // The same button cancels it on a touch screen.
             if (aiming != null && aiming == troop && TouchMode.IsOn)
             {

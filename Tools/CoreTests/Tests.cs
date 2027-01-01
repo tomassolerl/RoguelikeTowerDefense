@@ -2638,6 +2638,55 @@ internal static class Tests
         True(address == "" || address.StartsWith("https://") && !address.EndsWith("/"), "the address of the server");
     }
 
+    // ---- The tabs under the map
+
+    public static void OnlyOneTabUnderTheMapIsOpen()
+    {
+        var tabs = new BottomTabs();
+        Equal(BottomTab.Shop, tabs.Open, "at the start");
+        True(!tabs.Press(BottomTab.Abilities) && tabs.Open == BottomTab.Shop, "without abilities their tab does nothing");
+
+        True(!tabs.Refresh(true) && tabs.Open == BottomTab.Shop, "the first ability only brings its tab");
+        True(tabs.Press(BottomTab.Abilities) && tabs.Open == BottomTab.Abilities, "the abilities take the place of the shop");
+        True(!tabs.Press(BottomTab.Abilities) && tabs.Open == BottomTab.None, "the same tab closes them");
+        True(tabs.Press(BottomTab.Abilities) && tabs.Press(BottomTab.Shop) && tabs.Open == BottomTab.Shop, "the shop takes the place of the abilities");
+        True(!tabs.Press(BottomTab.Shop) && tabs.Open == BottomTab.None, "the same tab closes the shop");
+
+        True(!tabs.Refresh(false) && tabs.Open == BottomTab.None, "a closed tab stays closed without abilities");
+        tabs.Refresh(true);
+        tabs.Press(BottomTab.Abilities);
+        True(tabs.Refresh(false) && tabs.Open == BottomTab.Shop && !tabs.HasAbilities, "the shop comes back once the last one is gone");
+    }
+
+    public static void TheTabOfTheAbilitiesHasWhatItNeeds()
+    {
+        string scene = File.ReadAllText(Path.Combine(Program.Assets, "Scenes", "Main.unity"));
+        string card = File.ReadAllText(Path.Combine(Program.Assets, "Prefabs", "Interface", "Ability card.prefab"));
+        void Has(string file, params string[] fields)
+        {
+            foreach (string field in fields)
+            {
+                string id = Regex.Match(file, $@"\n  {field}: \{{fileID: (\d+)\}}").Groups[1].Value;
+                True(id != "" && Regex.IsMatch(file, $@"--- !u!\d+ &{id}\b"), field);
+            }
+        }
+        Has(scene, "abilities", "abilitiesTab");
+        Has(card, "button", "background", "portrait", "charge", "chargePortrait", "icon", "cat", "selection", "title", "state");
+        True(scene.Contains("m_MethodName: ToggleAbilities"), "what its tab does");
+
+        string cardId = Regex.Match(scene, @"\n  abilityCardPrefab: \{fileID: (\d+), guid: (\w+)").Groups[1].Value;
+        True(cardId != "" && card.Contains("&" + cardId + "\n"), "the card of the scene");
+
+        // A missing one would stop the game as soon as its cat reaches the last upgrade.
+        string icons = Regex.Match(scene, @"\n  abilityIcons:\n((?:  - id: .*\n    sprite: .*\n)+)").Groups[1].Value;
+        foreach (AbilityData ability in Program.LoadGame().abilities)
+        {
+            string guid = Regex.Match(icons, $@"- id: {ability.id}\n    sprite: \{{fileID: 21300000, guid: (\w+)").Groups[1].Value;
+            string meta = Path.Combine(Program.Assets, "Resources", "Sprites", "Interface", "Abilities", ability.id + ".png.meta");
+            True(guid != "" && File.ReadAllText(meta).Contains("guid: " + guid), "icon of " + ability.id);
+        }
+    }
+
     // ---- Bosses
 
     /// <summary>The last wave of the only phase brings this boss after one mouse, and nobody weakens it.</summary>

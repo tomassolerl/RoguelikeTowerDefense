@@ -85,6 +85,7 @@ Los sprites de `Interface` tienen los bordes puestos: úsalos en modo Sliced con
 | `fish_pattern` | Fondo de Mejoras y de Colección, en modo Tiled |
 | `cat_silhouette`, `Icons/lock` | Gatos por desbloquear, en Colección. Añadidos en la 0.5.0 |
 | `menu_background`, `crown` | Menú principal. Los gatos, los enemigos y el comedero son los sprites del juego |
+| `Abilities/` | El icono de cada habilidad activa, en la pestaña «Habilidades». Añadidos en la 1.2.1; los dibuja `Fuentes/Interface/Abilities/abilities.js` |
 | `Icons/` | Moneda, pausa, velocidades y datos de la tropa. `experience` y `coin` acompañan también al coste de cada mejora |
 
 Color de cada gato: básico `#8FC7E8`, lanza piedras `#F5B277`, enfermo `#C9A6DC`, flotador `#6CC4E8`. Texto oscuro `#2B1D1B`; sobre rojo, verde, azul y gris, blanco.

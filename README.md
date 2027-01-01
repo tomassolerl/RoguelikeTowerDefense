@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 01/01/2027:** la 1.2 está publicada en itch.io, para jugar en el navegador y para descargar en Windows: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La subió Tomás, tras probarla en las dos y en un iPhone. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 01/01/2027:** la 1.2.1, con la pestaña de habilidades, está terminada y publicada en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La subió Tomás, tras probarla y darla por buena. Se juega en el navegador o se descarga para Windows. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -32,7 +32,8 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [0.9.0](#090-tutorial) | Tutorial jugable y una frase sobre cada gato en la tienda | [41](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/41) | 258 | En `main`, 31/12/2026 |
 | [1.0](#10-equilibrio-idiomas-y-publicación) | Equilibrio revisado, inicio de fase en pausa, chino y japonés, seeds de 8 caracteres y publicación en itch.io | [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48) | 274 | En `main`, 31/12/2026 |
 | [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | En `main`, 01/01/2027 |
-| [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | Terminada y publicada, 01/01/2027 |
+| [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
+| [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | Publicada, 01/01/2027 |
 
 ### Qué tiene el juego hoy
 
@@ -76,7 +77,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil), [1.2](#12-la-partida-en-el-servidor) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil), [1.2](#12-la-partida-en-el-servidor), [1.2.1](#121-pestaña-de-habilidades) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs), [compilar la versión web](#compilar-la-versión-web), [el servidor de las partidas](#el-servidor-de-las-partidas) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -892,7 +893,7 @@ Las longitudes salen de partidas simuladas.
 
 - En el iPhone, Chrome borra la partida al cerrarse: hay que copiar el código antes. Es el motivo de la 1.2.
 - El iPhone solo permite la pantalla completa para vídeos.
-- No se ha probado en un móvil Android ni en Safari.
+- Al cerrarla no se había probado en un móvil Android ni en Safari. El 01/01/2027 Tomás confirmó que va bien en los dos.
 - Las pantallas de mejoras, colección y estadísticas no son más grandes en el móvil.
 
 ### 1.2: la partida en el servidor
@@ -926,7 +927,7 @@ El jugador elige un nombre y su partida se guarda también en un servidor. Con e
 - Se pensó en enviar el nombre por correo. Tomás lo dejó fuera, de momento, y pidió el botón de copiar a notas.
 - En la primera compilación, el recuadro no salía en el menú, porque en la escena colgaba también del tutorial. Se corrigió, y una prueba nueva detecta ese fallo.
 
-**Comprobado:** 290 pruebas de las reglas y 10 del servidor. Las reglas se probaron también contra el servidor publicado, con dos dispositivos simulados. Tomás probó la versión en el PC, en la web y en Windows, y en un iPhone, y la dio por buena el 01/01/2027. En el iPhone, «Copiar a notas» abre la lista de aplicaciones, como WhatsApp o Notas.
+**Comprobado:** 290 pruebas de las reglas y 10 del servidor. Las reglas se probaron también contra el servidor publicado, con dos dispositivos simulados. Tomás probó la versión en el PC, en la web y en Windows, y en un iPhone, y la dio por buena el 01/01/2027. Ese día confirmó también que va bien en Safari y en Android. En el iPhone, «Copiar a notas» abre la lista de aplicaciones, como WhatsApp o Notas.
 
 **Publicación:** Tomás subió la web y la de Windows a la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street) el 01/01/2027. Es la primera vez que la versión web es pública: la 1.1 solo se probó en un proyecto aparte.
 
@@ -935,12 +936,38 @@ El jugador elige un nombre y su partida se guarda también en un servidor. Con e
 - Si el jugador pierde su nombre o su etiqueta, no se pueden recuperar.
 - El iPhone sigue borrando la partida al cerrar el navegador: al volver hay que escribir el nombre con su etiqueta.
 - Una vez, al cambiar el tamaño de la ventana mientras cargaba la web, el menú quedó ampliado y cortado. No se repitió ni se encontró la causa.
-- No se ha probado en un móvil Android ni en Safari.
 - Los textos nuevos en chino y japonés son de Claude, y falta que los revise alguien nativo.
+
+### 1.2.1: pestaña de Habilidades
+
+[PR 52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52), 01/01/2027.
+
+Las habilidades activas se usan desde una pestaña junto a la tienda. Las reglas, el equilibrio, las seeds y el progreso guardado no cambian.
+
+**Añadido**
+
+- **Pestaña «Habilidades»:** a la derecha de la tienda. Aparece cuando un gato llega a la mejora 5 de la rama con habilidad, y desaparece si no queda ninguno. Se abre y se cierra como la tienda.
+- **Una tarjeta por habilidad:** con su icono, el gato, el nombre y el tiempo de recarga. Mientras se recarga, la tarjeta se va pintando de gris a su color, de abajo arriba, como pidió Tomás. El botón del panel del gato sigue ahí.
+- **10 iconos nuevos,** uno por habilidad, dibujados por Claude.
+- **Número de versión** en la esquina inferior derecha del menú principal. También lo pidió Tomás.
+
+**Cambios durante el desarrollo**
+
+- Al principio, la tarjeta se quedaba gris hasta acabar la recarga. Tomás pidió que se fuera pintando, para intuir cuánto falta sin mirar el número.
+
+![Pestaña de Habilidades](Design/Historia/1.2.1-habilidades.jpg)
+
+Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity.
+
+**Comprobado:** 292 pruebas y compilación del código con las librerías de Unity 6000.7.1f1. En la versión web compilada, en el PC, se comprobaron la pestaña, la recarga, «Bombardeo», «Caza» y el número de versión, sin errores. Tomás la probó y la dio por buena el 01/01/2027.
+
+**Publicación:** Tomás la subió a la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street) el 01/01/2027.
+
+**Sin comprobar por separado:** las otras ocho habilidades desde su tarjeta, y las pestañas en el móvil.
 
 ### Lo que viene
 
-No hay ninguna versión decidida después de la 1.2.
+No hay ninguna versión decidida después de la 1.2.1.
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
 

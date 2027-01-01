@@ -1486,6 +1486,30 @@
     {
       "key": "iphone.elegir",
       "value": "在iPhone和iPad上，关闭浏览器后进度可能会丢失。选择一个名字，把它保存到服务器。"
+    },
+    {
+      "key": "habilidades.titulo",
+      "value": "技能"
+    },
+    {
+      "key": "habilidades.lista",
+      "value": "可使用"
+    },
+    {
+      "key": "habilidades.segundos",
+      "value": "{0}秒"
+    },
+    {
+      "key": "habilidades.bloqueada",
+      "value": "被封锁"
+    },
+    {
+      "key": "habilidades.no_disponible",
+      "value": "不可用"
+    },
+    {
+      "key": "menu.version",
+      "value": "v{0}"
     }
   ]
 }

@@ -1484,6 +1484,30 @@
     {
       "key": "iphone.elegir",
       "value": "On iPhone and iPad, your progress may be lost when the browser closes. Choose a name to save it on the server."
+    },
+    {
+      "key": "habilidades.titulo",
+      "value": "Abilities"
+    },
+    {
+      "key": "habilidades.lista",
+      "value": "Ready"
+    },
+    {
+      "key": "habilidades.segundos",
+      "value": "{0} s"
+    },
+    {
+      "key": "habilidades.bloqueada",
+      "value": "Blocked"
+    },
+    {
+      "key": "habilidades.no_disponible",
+      "value": "Unavailable"
+    },
+    {
+      "key": "menu.version",
+      "value": "v{0}"
     }
   ]
 }
