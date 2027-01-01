@@ -23,6 +23,12 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--server"))
+        {
+            CloudTests.RunAgainst(args.SkipWhile(a => a != "--server").Skip(1).First());
+            return 0;
+        }
+
         if (args.Contains("--new-cats"))
         {
             Bots.ReportNewCats(LoadWithNewCats, args.SkipWhile(a => a != "--new-cats").Skip(1).FirstOrDefault() ?? "",

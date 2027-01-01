@@ -61,7 +61,7 @@ namespace KingOfTheStreet.Game
         {
             if (!canSave)
                 return;
-            string text = JsonUtility.ToJson(progress.ToFile());
+            string text = TextOf(progress);
             if (Browser.IsWeb)
             {
                 SaveInBrowser(text);
@@ -80,6 +80,28 @@ namespace KingOfTheStreet.Game
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 Debug.LogError("Could not save the progress: " + e);
+            }
+        }
+
+        /// <summary>Whether what it has loaded is what the player had. Otherwise it saves nothing, and the server must not get it either.</summary>
+        public bool CanSave => canSave;
+
+        /// <summary>What it saves, which is also what the server keeps.</summary>
+        public static string TextOf(Progress progress) => JsonUtility.ToJson(progress.ToFile());
+
+        /// <summary>Reads what <see cref="TextOf"/> gave, here or on another device.</summary>
+        /// <param name="isLater">Whether it is good, but this version of the game is too old for it.</param>
+        public static bool TryReadText(string text, GameData data, out Progress progress, out bool isLater)
+        {
+            progress = null;
+            isLater = false;
+            try
+            {
+                return TryConvert(JsonUtility.FromJson<ProgressFile>(text), data, out progress, out isLater);
+            }
+            catch (ArgumentException)
+            {
+                return false;
             }
         }
 
@@ -108,6 +130,13 @@ namespace KingOfTheStreet.Game
                     return false;
                 }
             }
+            return TryConvert(file, data, out progress, out isLater);
+        }
+
+        private static bool TryConvert(ProgressFile file, GameData data, out Progress progress, out bool isLater)
+        {
+            progress = null;
+            isLater = false;
             try
             {
                 progress = Progress.FromFile(file, data);
@@ -120,7 +149,7 @@ namespace KingOfTheStreet.Game
             }
             catch (Exception e)
             {
-                Debug.LogWarning("The code of the progress is broken: " + e);
+                Debug.LogWarning("The progress is broken: " + e);
                 return false;
             }
         }

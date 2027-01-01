@@ -75,7 +75,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 ### Índice
 
 - **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil) y [lo que viene](#lo-que-viene)
-- **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs), [compilar la versión web](#compilar-la-versión-web) y [progreso guardado](#progreso-guardado)
+- **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs), [compilar la versión web](#compilar-la-versión-web), [el servidor de las partidas](#el-servidor-de-las-partidas) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
 
@@ -895,11 +895,11 @@ Las longitudes salen de partidas simuladas.
 
 ### Lo que viene
 
-La siguiente versión la decidió Tomás el 31/12/2026. No está empezada.
+La siguiente versión la decidió Tomás el 31/12/2026. Está programada, a falta de poner en marcha el servidor y de que Tomás la pruebe.
 
 | Versión | Qué traerá |
 |---|---|
-| 1.2 | Un servidor que guarda la partida del jugador, para no perderla al cerrar el navegador. Servirá para la web y para Windows, y quien juegue con el código podrá pasar su partida. Falta decidir cómo se identifica el jugador |
+| 1.2 | Un servidor que guarda la partida del jugador, para no perderla al cerrar el navegador. Servirá para la web y para Windows, y quien juegue con el código podrá pasar su partida. El jugador se identifica con un nombre y una etiqueta, como `Tomasín#4YN` |
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
 
@@ -1237,6 +1237,24 @@ Hace falta el módulo «Web Build Support» de Unity, que se añade desde Unity 
 Deja el juego en `Builds/Web` y, al lado, `king-of-the-street-web.zip`, que es lo que se sube a itch.io. En su página hay que marcar ese archivo como jugable en el navegador, y activar «Mobile friendly», en horizontal, y el botón de pantalla completa. No funciona abriendo `index.html` con doble clic: necesita un servidor.
 
 La primera vez tarda bastante, porque Unity convierte todos los dibujos y sonidos. Para volver a compilar la de Windows hay que cambiar de plataforma en «Build Profiles».
+
+## El servidor de las partidas
+
+Está en `Server` y guarda el progreso de quien elige un nombre, como explica «Partida en el servidor», en [CLAUDE.md](CLAUDE.md). Funciona en el plan gratuito de Cloudflare, con Workers y su base de datos D1. Cada día admite 100.000 preguntas y 100.000 filas escritas; si se pasan, el juego sigue con la partida del dispositivo y lo vuelve a intentar.
+
+Hace falta Node.js 22 o posterior. Desde la carpeta `Server`:
+
+| Orden | Qué hace |
+|---|---|
+| `npm install` | Descarga las herramientas, solo la primera vez |
+| `npm test` | Prueba el servidor en el ordenador, con una base de datos que se borra al terminar |
+| `npm run dev` | Lo pone en marcha en el ordenador, en `http://localhost:8787` |
+| `npx wrangler login` | Entra en la cuenta de Cloudflare, con el navegador |
+| `npm run deploy` | Lo publica. La primera vez crea también la base de datos. Al terminar dice su dirección |
+
+La dirección se escribe en `Assets/KingOfTheStreet/Resources/Data/server.json`, sin barra al final, y hay que volver a compilar el juego. No es secreta. Si está vacía, el juego funciona sin servidor.
+
+Para comprobar las reglas del juego contra un servidor en marcha: `dotnet run --project Tools/CoreTests -- --server http://localhost:8787`. Crea un jugador de prueba.
 
 ## Progreso guardado
 

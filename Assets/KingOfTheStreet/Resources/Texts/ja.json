@@ -1350,6 +1350,150 @@
     {
       "key": "iphone.detalle",
       "value": "iPhoneやiPadでは、ブラウザを閉じると進行状況が消えることがあります。コードをコピーしておけば、設定から元に戻せます。"
+    },
+    {
+      "key": "jugador.titulo",
+      "value": "プレイヤー"
+    },
+    {
+      "key": "jugador.sin_nombre",
+      "value": "進行状況を保存"
+    },
+    {
+      "key": "jugador.sin_conexion",
+      "value": "プレイヤー（オフライン）"
+    },
+    {
+      "key": "jugador.nombre",
+      "value": "あなたのプレイヤー"
+    },
+    {
+      "key": "jugador.elegir",
+      "value": "名前を決める"
+    },
+    {
+      "key": "jugador.ya_tengo",
+      "value": "もう持っている"
+    },
+    {
+      "key": "jugador.otro",
+      "value": "別のプレイヤーを使う"
+    },
+    {
+      "key": "jugador.para_que",
+      "value": "名前を決めると、進行状況がサーバーにも保存されます。その名前で、ウェブ版でもWindows版でも、どの端末からでも続きを遊べます。"
+    },
+    {
+      "key": "jugador.detalle",
+      "value": "{0}\nタグも一緒にメモしてください。どの端末でも進行状況を読み込めますが、なくすと元に戻せません。"
+    },
+    {
+      "key": "jugador.reglas",
+      "value": "6～16文字の英数字。日本語の名前は2文字から使えます。ゲームが#4YNのようなタグを付けます。本名は避けましょう。"
+    },
+    {
+      "key": "jugador.reglas_mal",
+      "value": "その名前は使えません。6～16文字の英数字にしてください。日本語の名前は2文字から使えます。"
+    },
+    {
+      "key": "jugador.repetido",
+      "value": "その名前のプレイヤーが多すぎます。別の名前にしてください。"
+    },
+    {
+      "key": "jugador.ejemplo",
+      "value": "はらぺこねこ"
+    },
+    {
+      "key": "jugador.ejemplo_etiqueta",
+      "value": "名前#4YN"
+    },
+    {
+      "key": "jugador.escribir",
+      "value": "入力する"
+    },
+    {
+      "key": "jugador.cargar",
+      "value": "名前とタグを入力してください。例：名前#4YN。バージョン1.1の長いコードも使えます。"
+    },
+    {
+      "key": "jugador.sin_etiqueta",
+      "value": "タグがないか、コードが正しくありません。名前#4YNのように入力してください。"
+    },
+    {
+      "key": "jugador.no_existe",
+      "value": "その名前とタグのプレイヤーはいません。確認してもう一度お試しください。"
+    },
+    {
+      "key": "jugador.esperando",
+      "value": "接続中……"
+    },
+    {
+      "key": "jugador.fallo",
+      "value": "サーバーに接続できませんでした。進行状況はこの端末に保存されています。後でもう一度お試しください。"
+    },
+    {
+      "key": "jugador.espera",
+      "value": "試した回数が多すぎます。1分待ってからもう一度お試しください。"
+    },
+    {
+      "key": "jugador.bloqueado",
+      "value": "今日はその名前でタグの間違いが多すぎました。明日もう一度お試しください。"
+    },
+    {
+      "key": "jugador.copiar",
+      "value": "コピー"
+    },
+    {
+      "key": "jugador.copiado",
+      "value": "コピーしました。保存したい場所に貼り付けてください。"
+    },
+    {
+      "key": "jugador.correo",
+      "value": "自分にメールで送る"
+    },
+    {
+      "key": "jugador.correo_asunto",
+      "value": "King of the Streetのプレイヤー"
+    },
+    {
+      "key": "jugador.correo_texto",
+      "value": "プレイヤーは{0}です"
+    },
+    {
+      "key": "jugador.ocultar",
+      "value": "タグを隠す"
+    },
+    {
+      "key": "jugador.mostrar",
+      "value": "タグを表示"
+    },
+    {
+      "key": "jugador.sustituir",
+      "value": "{0}の進行状況が、この端末のものと置き換わります。この端末のものはサーバーにありません。元に戻せません。"
+    },
+    {
+      "key": "jugador.dos",
+      "value": "どちらの進行状況を残しますか？"
+    },
+    {
+      "key": "jugador.dos_detalle",
+      "value": "2台の端末で別々に遊んだため、残せるのは1つだけです。\nこの端末：{0}回、{1}勝。\nサーバー：{2}回、{3}勝。"
+    },
+    {
+      "key": "jugador.la_del_servidor",
+      "value": "サーバーのもの"
+    },
+    {
+      "key": "jugador.la_de_aqui",
+      "value": "この端末のもの"
+    },
+    {
+      "key": "iphone.jugador",
+      "value": "iPhoneとiPadでは、ブラウザを閉じるとこの端末の進行状況が消えることがあります。サーバーには保存されています。もう一度読み込むには、{0}を覚えておいてください。"
+    },
+    {
+      "key": "iphone.elegir",
+      "value": "iPhoneとiPadでは、ブラウザを閉じると進行状況が消えることがあります。名前を決めてサーバーに保存しましょう。"
     }
   ]
 }

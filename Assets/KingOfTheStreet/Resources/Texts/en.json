@@ -1348,6 +1348,150 @@
     {
       "key": "iphone.detalle",
       "value": "On iPhone and iPad, your progress may be lost when you close the browser. Copy the code to get it back later, in Settings."
+    },
+    {
+      "key": "jugador.titulo",
+      "value": "Player"
+    },
+    {
+      "key": "jugador.sin_nombre",
+      "value": "Save your progress"
+    },
+    {
+      "key": "jugador.sin_conexion",
+      "value": "Player (offline)"
+    },
+    {
+      "key": "jugador.nombre",
+      "value": "Your player"
+    },
+    {
+      "key": "jugador.elegir",
+      "value": "Choose a name"
+    },
+    {
+      "key": "jugador.ya_tengo",
+      "value": "I already have one"
+    },
+    {
+      "key": "jugador.otro",
+      "value": "Use another player"
+    },
+    {
+      "key": "jugador.para_que",
+      "value": "Choose a name and your progress will also be saved on the server. With it you can carry on playing on any device, on the web or on Windows."
+    },
+    {
+      "key": "jugador.detalle",
+      "value": "{0}\nWrite it down, with its tag: it loads your progress on any device, and cannot be recovered if you lose it."
+    },
+    {
+      "key": "jugador.reglas",
+      "value": "From 6 to 16 letters or numbers. The game will add a tag, such as #4YN. Better not your real name."
+    },
+    {
+      "key": "jugador.reglas_mal",
+      "value": "That name cannot be used. It needs from 6 to 16 letters or numbers."
+    },
+    {
+      "key": "jugador.repetido",
+      "value": "Too many players have that name. Choose another one."
+    },
+    {
+      "key": "jugador.ejemplo",
+      "value": "Hungry cat"
+    },
+    {
+      "key": "jugador.ejemplo_etiqueta",
+      "value": "Name#4YN"
+    },
+    {
+      "key": "jugador.escribir",
+      "value": "Write it"
+    },
+    {
+      "key": "jugador.cargar",
+      "value": "Write your name with its tag, such as Name#4YN. A long code from version 1.1 works too."
+    },
+    {
+      "key": "jugador.sin_etiqueta",
+      "value": "The tag is missing or the code is not valid. It has to look like Name#4YN."
+    },
+    {
+      "key": "jugador.no_existe",
+      "value": "There is no player with that name and that tag. Check them and try again."
+    },
+    {
+      "key": "jugador.esperando",
+      "value": "Connecting..."
+    },
+    {
+      "key": "jugador.fallo",
+      "value": "The server could not be reached. Your progress is still saved on this device. Try again later."
+    },
+    {
+      "key": "jugador.espera",
+      "value": "Too many attempts. Wait a minute and try again."
+    },
+    {
+      "key": "jugador.bloqueado",
+      "value": "Today there have been too many wrong tags for that name. Try again tomorrow."
+    },
+    {
+      "key": "jugador.copiar",
+      "value": "Copy"
+    },
+    {
+      "key": "jugador.copiado",
+      "value": "Copied. Paste it wherever you want to keep it."
+    },
+    {
+      "key": "jugador.correo",
+      "value": "Send it to my email"
+    },
+    {
+      "key": "jugador.correo_asunto",
+      "value": "My player in King of the Street"
+    },
+    {
+      "key": "jugador.correo_texto",
+      "value": "My player is {0}"
+    },
+    {
+      "key": "jugador.ocultar",
+      "value": "Hide the tag"
+    },
+    {
+      "key": "jugador.mostrar",
+      "value": "Show the tag"
+    },
+    {
+      "key": "jugador.sustituir",
+      "value": "The progress of {0} will replace the one on this device, which is not on the server. This cannot be undone."
+    },
+    {
+      "key": "jugador.dos",
+      "value": "Which progress do you keep?"
+    },
+    {
+      "key": "jugador.dos_detalle",
+      "value": "You have played on two devices separately, and only one stays.\nThis device: {0} runs, {1} wins.\nServer: {2} runs, {3} wins."
+    },
+    {
+      "key": "jugador.la_del_servidor",
+      "value": "The one on the server"
+    },
+    {
+      "key": "jugador.la_de_aqui",
+      "value": "The one on this device"
+    },
+    {
+      "key": "iphone.jugador",
+      "value": "On iPhone and iPad, the browser may erase the progress of this device when it closes. Yours is on the server: to load it again, remember {0}"
+    },
+    {
+      "key": "iphone.elegir",
+      "value": "On iPhone and iPad, your progress may be lost when the browser closes. Choose a name to save it on the server."
     }
   ]
 }

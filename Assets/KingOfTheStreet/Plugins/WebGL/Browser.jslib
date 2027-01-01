@@ -5,7 +5,7 @@ var KingBrowser = {
 
     // Shows a box over the game with a text to copy, or an empty one where to paste. The buttons are of the page, and not of
     // the game, because browsers only let a real press touch the clipboard, and phones only open their keyboard for it.
-    open: function (title, text, action, back, onAccept) {
+    open: function (title, text, action, back, onAccept, mail, mailAddress) {
       King.close();
       var overlay = document.createElement('div');
       overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;' +
@@ -66,6 +66,16 @@ var KingBrowser = {
         });
       });
       panel.append(heading, box, row);
+      if (mail) {
+        var link = document.createElement('a');
+        link.textContent = mail;
+        link.href = mailAddress;
+        // The game is inside another page, which a mail service could not replace.
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.style.cssText = 'color:inherit;font-size:16px;text-align:center;padding:8px';
+        panel.appendChild(link);
+      }
       overlay.appendChild(panel);
       // In full screen the game is all that can be seen, and the box would stay behind it.
       if (document.fullscreenElement)
@@ -109,8 +119,8 @@ var KingBrowser = {
   },
 
   KingShowText__deps: ['$King'],
-  KingShowText: function (title, text, action, back) {
-    King.open(UTF8ToString(title), UTF8ToString(text), UTF8ToString(action), UTF8ToString(back), null);
+  KingShowText: function (title, text, action, back, mail, mailAddress) {
+    King.open(UTF8ToString(title), UTF8ToString(text), UTF8ToString(action), UTF8ToString(back), null, UTF8ToString(mail), UTF8ToString(mailAddress));
   },
 
   KingAskText__deps: ['$King', '$stringToNewUTF8', 'free'],
@@ -120,6 +130,13 @@ var KingBrowser = {
       {{{ makeDynCall('vi', 'answered') }}}(pointer);
       _free(pointer);
     });
+  },
+
+  // A phone may close the game at any time after the player leaves it, and would cut a normal question short.
+  KingSendLast: function (address, text) {
+    try {
+      navigator.sendBeacon(UTF8ToString(address), UTF8ToString(text));
+    } catch (e) { }
   },
 
   KingIsShowing__deps: ['$King'],

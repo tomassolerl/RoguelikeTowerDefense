@@ -36,6 +36,8 @@ namespace KingOfTheStreet.Game
         [Tooltip("Holds the record of the endless mode. It hides until there is one.")]
         [SerializeField] private GameObject recordBox;
         [SerializeField] private LocalizedText record;
+        [Tooltip("The name of the player, in the main menu.")]
+        [SerializeField] private AccountBox account;
         [SerializeField] private Dialog dialog;
         [SerializeField] private Dialog settings;
         [Tooltip("Share of the display that the window takes when the game is not in full screen.")]
@@ -58,6 +60,9 @@ namespace KingOfTheStreet.Game
         [SerializeField, Range(0f, 0.3f)] private float lift = 0.1f;
         [Tooltip("Seconds between saves during a run in the browser, which may close at any time without saying so.")]
         [SerializeField, Min(1f)] private float saveEvery = 10f;
+
+        [Tooltip("How often the progress goes to the server during a run, in seconds. It also goes when something ends and when the player leaves the game.")]
+        [SerializeField, Min(20f)] private float sendEvery = 60f;
 
         [Header("Sound")]
         [SerializeField] private GameSound sound;
@@ -103,8 +108,15 @@ namespace KingOfTheStreet.Game
         private int fingers;
         private Vector2 finger;
         private float spread;
-        /// <summary>Whether this visit has already said that the browser may forget the progress.</summary>
-        private bool saidMayForget;
+        /// <summary>Null if the game has no server, or if the progress of this device could not be read.</summary>
+        private CloudSync cloud;
+        private float sentAt;
+        /// <summary>Whether something important has been saved, and the server should have it soon.</summary>
+        private bool sendsSoon = true;
+        /// <summary>Whether this visit has already said that the browser may forget the progress. It lasts when the game starts again with another progress.</summary>
+        private static bool saidMayForget;
+        /// <summary>The same for the first screens, which that new start does not need.</summary>
+        private static bool skipsStart;
         private float savedAt;
 
         private void Awake()
@@ -114,6 +126,7 @@ namespace KingOfTheStreet.Game
             phaseStart = new PhaseStart(data.run.autoStartDelay);
             store = new ProgressStore();
             progress = store.Load(data);
+            cloud = store.CanSave ? Cloud.Open() : null;
 
             board.Init(JsonUtility.FromJson<SceneryLooks>(Resources.Load<TextAsset>("Data/scenery").text));
             boardCamera.Init(data.run.gridWidth, data.run.gridHeight);
@@ -143,7 +156,11 @@ namespace KingOfTheStreet.Game
             turnNotice.SetActive(false);
             quitButton.SetActive(!Browser.IsWeb);
             ShowMenu();
-            StartCoroutine(startScreens.Play());
+            if (!skipsStart)
+                StartCoroutine(startScreens.Play());
+            else
+                startScreens.gameObject.SetActive(false);
+            skipsStart = false;
         }
 
         private void OnApplicationQuit() => store.Save(progress);
@@ -151,7 +168,11 @@ namespace KingOfTheStreet.Game
         private void OnApplicationFocus(bool hasFocus)
         {
             if (!hasFocus)
-                store.Save(progress);
+                SaveBeforeLeaving();
+            // Another device may have played meanwhile.
+            else if (session == null)
+                cloud?.Recheck();
+            sendsSoon = true;
             // The browser stops the game, but not what already sounds.
             if (Browser.IsWeb)
                 AudioListener.volume = hasFocus ? 1f : 0f;
@@ -160,7 +181,14 @@ namespace KingOfTheStreet.Game
         private void OnApplicationPause(bool isPaused)
         {
             if (isPaused)
-                store.Save(progress);
+                SaveBeforeLeaving();
+        }
+
+        private void SaveBeforeLeaving()
+        {
+            store.Save(progress);
+            if (Browser.IsWeb && cloud?.LastWord(ProgressStore.TextOf(progress)) is CloudMessage last)
+                Cloud.SendLast(last);
         }
 
         private bool IsPaused => dialog.IsOpen || newCatNotice.IsOpen || collection.IsOpen || upgrades.IsOpen || settings.IsOpen;
@@ -169,6 +197,7 @@ namespace KingOfTheStreet.Game
         {
             TouchMode.Refresh();
             Browser.Refresh();
+            RefreshCloud();
             Keyboard keyboard = Keyboard.current;
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
             // On any screen, so it goes before what stops the rest.
@@ -825,7 +854,7 @@ namespace KingOfTheStreet.Game
         private string SeedText => RunSeed.Format(data.run.generation, session.Seed);
 
         /// <summary>Asks for the seed of an earlier run, to play it again as practice.</summary>
-        public void OpenSeed() => dialog.Ask("seed.titulo", "seed.ayuda",
+        public void OpenSeed() => dialog.Ask("seed.titulo", "seed.ayuda", "seed.ejemplo", true,
             ("menu.jugar", PlaySeed), ("seed.pegar", PasteSeed), ("menu.volver", dialog.Close));
 
         private void PasteSeed()
@@ -877,16 +906,206 @@ namespace KingOfTheStreet.Game
         private void LoadProgress(Progress other)
         {
             store.Replace(other);
+            // Until then this still has the progress of before, which must not go to the server.
+            cloud = null;
+            skipsStart = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         /// <summary>Once in each visit, and only if there is something to lose.</summary>
         private void WarnMayForget()
         {
-            if (saidMayForget || !progress.HasPlayed || !Browser.MayForget)
+            if (saidMayForget || !progress.HasPlayed)
                 return;
+            if (!Browser.MayForget)
+            {
+                OfferPlayer();
+                return;
+            }
             saidMayForget = true;
-            dialog.Open("iphone.titulo", "iphone.detalle", null, ("partida.copiar", CopyProgress), ("dormido.entendido", dialog.Close));
+            if (cloud?.Name != null)
+                dialog.Open("iphone.titulo", "iphone.jugador", new object[] { cloud.Name }, ("dormido.entendido", dialog.Close));
+            else if (cloud != null)
+                dialog.Open("iphone.titulo", "iphone.elegir", null, ("jugador.elegir", AskNewName), ("partida.copiar", CopyProgress), ("dormido.entendido", dialog.Close));
+            else
+                dialog.Open("iphone.titulo", "iphone.detalle", null, ("partida.copiar", CopyProgress), ("dormido.entendido", dialog.Close));
+        }
+
+        // ---- The server
+
+        private void RefreshCloud()
+        {
+            account.Refresh(cloud);
+            if (cloud == null)
+                return;
+            const float soonest = 5f;
+            float passed = Time.unscaledTime - sentAt;
+            if (passed >= sendEvery || sendsSoon && passed >= soonest || sentAt == 0f)
+            {
+                sentAt = Time.unscaledTime;
+                sendsSoon = false;
+                cloud.Refresh(ProgressStore.TextOf(progress), progress.HasPlayed);
+            }
+            // Never in the middle of a run or over another question.
+            if (cloud.Found != null && session == null && !storyScreen.IsOpen && !IsPaused && !statistics.IsOpen)
+                TakeFound();
+        }
+
+        /// <summary>Another device has gone further. If this one has too, the player chooses.</summary>
+        private void TakeFound()
+        {
+            CloudMessage found = cloud.Found;
+            if (!ProgressStore.TryReadText(found.save, data, out Progress other, out bool isLater))
+            {
+                // Nothing else goes to the server until the game starts again, so that it does not cover what is there.
+                cloud = null;
+                dialog.Open("jugador.nombre", isLater ? "partida.otra_version" : "jugador.fallo", null, ("dormido.entendido", dialog.Close));
+            }
+            else if (!cloud.IsConflict(ProgressStore.TextOf(progress), progress.HasPlayed))
+                TakeProgress(found, other);
+            else
+                dialog.Open("jugador.dos", "jugador.dos_detalle",
+                    new object[] { progress.Statistics.Runs, progress.Wins, other.Statistics.Runs, other.Wins },
+                    ("jugador.la_del_servidor", () => TakeProgress(found, other)),
+                    ("jugador.la_de_aqui", () =>
+                    {
+                        cloud.KeepMine();
+                        sendsSoon = true;
+                        dialog.Close();
+                    }));
+        }
+
+        private void TakeProgress(CloudMessage found, Progress other)
+        {
+            cloud.Take(found, ProgressStore.TextOf(other));
+            LoadProgress(other);
+        }
+
+        /// <summary>Only once on each device, when there is already something to lose. The corner of the menu always offers it.</summary>
+        private void OfferPlayer()
+        {
+            const string offeredKey = "offersPlayer";
+            if (cloud == null || cloud.Name != null || Preferences.Get(offeredKey, 0) != 0)
+                return;
+            Preferences.Set(offeredKey, 1);
+            Preferences.Save();
+            OpenAccount();
+        }
+
+        /// <summary>From the corner of the main menu.</summary>
+        public void OpenAccount()
+        {
+            if (cloud == null)
+                return;
+            if (cloud.Name == null)
+            {
+                dialog.Open("jugador.nombre", "jugador.para_que", null,
+                    ("jugador.elegir", AskNewName), ("jugador.ya_tengo", AskPlayer), ("menu.volver", dialog.Close));
+                return;
+            }
+            var options = new List<(string, Action)> { ("jugador.copiar", CopyPlayer) };
+            // In the web it is next to the button that copies it, because browsers only open the mail after a real press.
+            if (!Browser.IsWeb)
+                options.Add(("jugador.correo", () => Application.OpenURL(MailOfPlayer)));
+            options.Add((AccountBox.IsHidden ? "jugador.mostrar" : "jugador.ocultar", HidePlayer));
+            options.Add(("jugador.otro", AskPlayer));
+            options.Add(("menu.volver", dialog.Close));
+            dialog.Open("jugador.nombre", "jugador.detalle", new object[] { AccountBox.IsHidden ? AccountBox.Hide(cloud.Name) : cloud.Name }, options.ToArray());
+        }
+
+        private void HidePlayer()
+        {
+            AccountBox.IsHidden = !AccountBox.IsHidden;
+            OpenAccount();
+        }
+
+        private string MailOfPlayer => "mailto:?subject=" + Uri.EscapeDataString(Texts.Get("jugador.correo_asunto")) +
+            "&body=" + Uri.EscapeDataString(Texts.Get("jugador.correo_texto", cloud.Name));
+
+        private void CopyPlayer()
+        {
+            if (Browser.IsWeb)
+            {
+                Browser.ShowText(Texts.Get("jugador.nombre"), cloud.Name, Texts.Get("jugador.copiar"), Texts.Get("menu.volver"), Texts.Get("jugador.correo"), MailOfPlayer);
+                return;
+            }
+            GUIUtility.systemCopyBuffer = cloud.Name;
+            dialog.SetDetail("jugador.copiado");
+        }
+
+        private void AskNewName()
+        {
+            if (Browser.IsWeb)
+            {
+                dialog.Open("jugador.elegir", "jugador.reglas", null, ("jugador.escribir", () => AskInPage("jugador.elegir", CreatePlayer)), ("menu.volver", OpenAccount));
+                return;
+            }
+            dialog.Ask("jugador.elegir", "jugador.reglas", "jugador.ejemplo", false,
+                ("partida.aceptar", () => CreatePlayer(dialog.Answer)), ("menu.volver", OpenAccount));
+        }
+
+        /// <summary>The player writes in the page, and not in the game, because phones only open their keyboard for it.</summary>
+        private static void AskInPage(string titleCode, Action<string> answered) =>
+            Browser.AskText(Texts.Get(titleCode), Texts.Get("partida.aceptar"), Texts.Get("menu.volver"), answered);
+
+        private void CreatePlayer(string name)
+        {
+            dialog.SetDetail("jugador.esperando");
+            cloud.Create(name, ProgressStore.TextOf(progress), status =>
+            {
+                if (status == 201)
+                    // Only if the player is still there. The corner shows the name anyway.
+                    OpenIfWaiting(OpenAccount);
+                else
+                    OpenIfWaiting(() => dialog.SetDetail(status == 422 ? "jugador.reglas_mal" : status == 409 ? "jugador.repetido" : ProblemOf(status)));
+            });
+        }
+
+        private void OpenIfWaiting(Action action)
+        {
+            // The answer can also come when the game has already started again with another progress.
+            if (this != null && cloud != null && session == null && dialog.IsOpen)
+                action();
+        }
+
+        private static string ProblemOf(int status) => status == 429 ? "jugador.espera" : status == 423 ? "jugador.bloqueado" : "jugador.fallo";
+
+        /// <summary>It also takes the long codes of before, so that whoever has one does not need to know where else it goes.</summary>
+        private void AskPlayer()
+        {
+            if (Browser.IsWeb)
+            {
+                dialog.Open("jugador.ya_tengo", "jugador.cargar", null, ("jugador.escribir", () => AskInPage("jugador.ya_tengo", LookForPlayer)), ("menu.volver", OpenAccount));
+                return;
+            }
+            dialog.Ask("jugador.ya_tengo", "jugador.cargar", "jugador.ejemplo_etiqueta", false,
+                ("partida.aceptar", () => LookForPlayer(dialog.Answer)), ("seed.pegar", () => LookForPlayer(GUIUtility.systemCopyBuffer)), ("menu.volver", OpenAccount));
+        }
+
+        private void LookForPlayer(string text)
+        {
+            if (!PlayerName.TryRead(text, out string name, out string tag))
+            {
+                if (ProgressStore.TryRead(text, data, out _, out _))
+                    ReadProgress(text);
+                else
+                    dialog.SetDetail("jugador.sin_etiqueta");
+                return;
+            }
+            dialog.SetDetail("jugador.esperando");
+            cloud.Look(name, tag, (status, found) => OpenIfWaiting(() =>
+            {
+                if (status != 200)
+                    dialog.SetDetail(status == 404 ? "jugador.no_existe" : ProblemOf(status));
+                else if (!ProgressStore.TryReadText(found.save, data, out Progress other, out bool isLater))
+                    dialog.SetDetail(isLater ? "partida.otra_version" : "jugador.fallo");
+                // What is here is also in the server, under the name of before, unless the player had none.
+                else if (!progress.HasPlayed || cloud.IsSaved(ProgressStore.TextOf(progress)))
+                    TakeProgress(found, other);
+                else
+                    dialog.Open("partida.sustituir", "jugador.sustituir", new object[] { PlayerName.Format(found.name, found.tag) },
+                        ("reinicio.cancelar", dialog.Close), ("partida.cargar", () => TakeProgress(found, other)));
+            }));
         }
 
         private void PlaySeed()
@@ -910,6 +1129,7 @@ namespace KingOfTheStreet.Game
             hud.Visible = false;
             devTools.Visible = false;
             menu.SetActive(true);
+            sendsSoon = true;
             recordBox.SetActive(progress.Record > 0);
             record.Set("menu.record", progress.Record);
             WarnMayForget();
@@ -973,6 +1193,7 @@ namespace KingOfTheStreet.Game
         private void OnStateChanged(SessionState state)
         {
             store.Save(progress);
+            sendsSoon = true;
             if (state == SessionState.Waiting || state == SessionState.Fighting)
                 return;
 
