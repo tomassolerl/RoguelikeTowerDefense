@@ -947,7 +947,7 @@ Las habilidades activas se usan desde una pestaña junto a la tienda. Las reglas
 **Añadido**
 
 - **Pestaña «Habilidades»:** a la derecha de la tienda. Aparece cuando un gato llega a la mejora 5 de la rama con habilidad, y desaparece si no queda ninguno. Se abre y se cierra como la tienda.
-- **Una tarjeta por habilidad:** con su icono, el gato, el nombre y el tiempo de recarga. El botón del panel del gato sigue ahí.
+- **Una tarjeta por habilidad:** con su icono, el gato, el nombre y el tiempo de recarga. Mientras se recarga, la tarjeta se va pintando de gris a su color, de abajo arriba, como pidió Tomás. El botón del panel del gato sigue ahí.
 - **10 iconos nuevos,** uno por habilidad, dibujados por Claude.
 - **Número de versión** en la esquina inferior derecha del menú principal.
 

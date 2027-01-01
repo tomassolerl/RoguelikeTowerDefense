@@ -10,8 +10,11 @@ namespace KingOfTheStreet.Game
     {
         [SerializeField] private Button button;
         [SerializeField] private Image background;
-        [Tooltip("Goes up behind the icon while the ability gets ready. It takes the colour that the Catalog gives to the cat.")]
-        [SerializeField] private Image charge;
+        [Tooltip("Behind the icon. Once the ability is charged it takes the colour that the Catalog gives to the cat.")]
+        [SerializeField] private Image portrait;
+        [Tooltip("The same card in colour. It clips what it has inside, and grows from the bottom while the ability charges.")]
+        [SerializeField] private RectTransform charge;
+        [SerializeField] private Image chargePortrait;
         [SerializeField] private Image icon;
         [Tooltip("Which cat has it.")]
         [SerializeField] private Image cat;
@@ -20,9 +23,11 @@ namespace KingOfTheStreet.Game
         [SerializeField] private LocalizedText title;
         [SerializeField] private LocalizedText state;
 
-        [Header("While it can be used, and while it cannot")]
-        [SerializeField] private Color available = Color.white;
-        [SerializeField] private Color unavailable = Color.white;
+        [Header("The card, once it is charged and before")]
+        [SerializeField] private Color charged = Color.white;
+        [SerializeField] private Color uncharged = Color.white;
+        [SerializeField] private Color unchargedPortrait = Color.white;
+        [Tooltip("The icon while the ability cannot be used, whether it is charged or not.")]
         [SerializeField] private Color unavailableIcon = Color.white;
 
         private Catalog catalog;
@@ -47,18 +52,19 @@ namespace KingOfTheStreet.Game
                 title.Set(ability.nameKey);
                 icon.sprite = catalog.AbilityIconOf(ability.id);
                 cat.sprite = catalog.CatOf(troop.Type.id).PictureOf(troop);
-                charge.color = catalog.CardColorOf(troop.Type.id);
+                chargePortrait.color = catalog.CardColorOf(troop.Type.id);
             }
 
             bool canUse = session.CanUseAbility(troop);
             button.interactable = canUse;
-            background.color = canUse ? available : unavailable;
             icon.color = canUse ? Color.white : unavailableIcon;
             selection.SetActive(isAiming);
-            // It is only full when the player can use it, so that it never looks ready before.
+            // The colour only tells how much is left. Between waves, for example, a charged one keeps it although it cannot be used.
             float left = Mathf.Clamp01(troop.AbilityWait / ability.cooldown);
-            charge.gameObject.SetActive(canUse || left > 0f && left < 1f);
-            charge.rectTransform.anchorMax = new Vector2(1f, 1f - left);
+            background.color = left > 0f ? uncharged : charged;
+            portrait.color = left > 0f ? unchargedPortrait : chargePortrait.color;
+            charge.gameObject.SetActive(left > 0f);
+            charge.anchorMax = new Vector2(1f, 1f - left);
 
             // A boss is too near. The wait has stopped, so its seconds would mislead.
             if (session.IsSilenced(troop))

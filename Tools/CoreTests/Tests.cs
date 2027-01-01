@@ -2671,7 +2671,7 @@ internal static class Tests
             }
         }
         Has(scene, "abilities", "abilitiesTab");
-        Has(card, "button", "background", "charge", "icon", "cat", "selection", "title", "state");
+        Has(card, "button", "background", "portrait", "charge", "chargePortrait", "icon", "cat", "selection", "title", "state");
         True(scene.Contains("m_MethodName: ToggleAbilities"), "what its tab does");
 
         string cardId = Regex.Match(scene, @"\n  abilityCardPrefab: \{fileID: (\d+), guid: (\w+)").Groups[1].Value;
