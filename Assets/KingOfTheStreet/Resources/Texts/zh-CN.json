@@ -1440,24 +1440,16 @@
       "value": "今天这个名字的错误标签次数过多。请明天再试。"
     },
     {
-      "key": "jugador.copiar",
-      "value": "复制"
+      "key": "jugador.notas",
+      "value": "复制到备忘录"
     },
     {
       "key": "jugador.copiado",
       "value": "已复制。粘贴到你想保存的地方。"
     },
     {
-      "key": "jugador.correo",
-      "value": "发到我的邮箱"
-    },
-    {
-      "key": "jugador.correo_asunto",
-      "value": "我在King of the Street的玩家"
-    },
-    {
-      "key": "jugador.correo_texto",
-      "value": "我的玩家是{0}"
+      "key": "jugador.nota",
+      "value": "King of the Street\n{0}"
     },
     {
       "key": "jugador.ocultar",

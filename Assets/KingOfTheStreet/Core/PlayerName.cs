@@ -9,7 +9,7 @@ namespace KingOfTheStreet.Core
         public const char Mark = '#';
         private const int TagLength = 3;
 
-        /// <param name="text">As the player writes it: in the tag, small letters count as capitals, and I, L and O as the digits that they look like.</param>
+        /// <param name="text">As the player writes it: in the tag, small letters count as capitals, and I, L and O as the digits that they look like. It can have lines before, as the note that the game makes.</param>
         public static bool TryRead(string text, out string name, out string tag)
         {
             name = tag = null;
@@ -20,6 +20,7 @@ namespace KingOfTheStreet.Core
                 return false;
             string end = whole.Substring(mark + 1).Trim().ToUpperInvariant().Replace('I', '1').Replace('L', '1').Replace('O', '0');
             string start = whole.Substring(0, mark).Trim();
+            start = start.Substring(start.LastIndexOf('\n') + 1);
             if (end.Length != TagLength || start.Length == 0)
                 return false;
             name = start;

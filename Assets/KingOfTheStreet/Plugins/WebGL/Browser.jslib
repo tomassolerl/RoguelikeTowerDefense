@@ -5,7 +5,7 @@ var KingBrowser = {
 
     // Shows a box over the game with a text to copy, or an empty one where to paste. The buttons are of the page, and not of
     // the game, because browsers only let a real press touch the clipboard, and phones only open their keyboard for it.
-    open: function (title, text, action, back, onAccept, mail, mailAddress) {
+    open: function (title, text, action, back, onAccept, note, copied) {
       King.close();
       var overlay = document.createElement('div');
       overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;' +
@@ -46,17 +46,32 @@ var KingBrowser = {
           onAccept(answer);
           return;
         }
-        box.focus();
-        box.setSelectionRange(0, box.value.length);
-        var done = function () { main.textContent = '\u2713'; };
-        var older = function () {
-          try { if (document.execCommand('copy')) done(); } catch (e) { }
+        var copy = function () {
+          box.focus();
+          box.setSelectionRange(0, box.value.length);
+          var done = function () {
+            main.textContent = '\u2713';
+            said.textContent = copied || '';
+          };
+          var older = function () {
+            try { if (document.execCommand('copy')) done(); } catch (e) { }
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText)
+            navigator.clipboard.writeText(box.value).then(done, older);
+          else
+            older();
         };
-        if (navigator.clipboard && navigator.clipboard.writeText)
-          navigator.clipboard.writeText(box.value).then(done, older);
+        // The list of apps of a phone, such as its notes or WhatsApp. The page that holds the game has to allow it, and then
+        // canShare says so. If the player closes the list without choosing, nothing is copied.
+        var shared = { text: note };
+        if (note && King.isMobile() && navigator.share && navigator.canShare && navigator.canShare(shared))
+          navigator.share(shared).catch(function (e) { if (e.name !== 'AbortError') copy(); });
         else
-          older();
+          copy();
       });
+      var said = document.createElement('div');
+      said.setAttribute('role', 'status');
+      said.style.cssText = 'font-size:16px;text-align:center';
       // The game listens to the whole page, and would take what the player writes here as shortcuts.
       ['keydown', 'keyup', 'keypress', 'mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'wheel', 'paste'].forEach(function (type) {
         overlay.addEventListener(type, function (e) {
@@ -66,16 +81,8 @@ var KingBrowser = {
         });
       });
       panel.append(heading, box, row);
-      if (mail) {
-        var link = document.createElement('a');
-        link.textContent = mail;
-        link.href = mailAddress;
-        // The game is inside another page, which a mail service could not replace.
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.style.cssText = 'color:inherit;font-size:16px;text-align:center;padding:8px';
-        panel.appendChild(link);
-      }
+      if (copied)
+        panel.appendChild(said);
       overlay.appendChild(panel);
       // In full screen the game is all that can be seen, and the box would stay behind it.
       if (document.fullscreenElement)
@@ -84,6 +91,15 @@ var KingBrowser = {
       King.overlay = overlay;
       if (onAccept)
         box.focus();
+    },
+
+    // A recent iPad says that it is a Mac.
+    isApple: function () {
+      return /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+    },
+
+    isMobile: function () {
+      return King.isApple() || /Android/.test(navigator.userAgent);
     },
 
     close: function () {
@@ -112,15 +128,15 @@ var KingBrowser = {
     }
   },
 
-  // An iPhone or an iPad whose browser forgets what a game inside another page keeps. A recent iPad says that it is a Mac.
+  // An iPhone or an iPad whose browser forgets what a game inside another page keeps.
+  KingMayForget__deps: ['$King'],
   KingMayForget: function () {
-    var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-    return apple && window.self !== window.top ? 1 : 0;
+    return King.isApple() && window.self !== window.top ? 1 : 0;
   },
 
   KingShowText__deps: ['$King'],
-  KingShowText: function (title, text, action, back, mail, mailAddress) {
-    King.open(UTF8ToString(title), UTF8ToString(text), UTF8ToString(action), UTF8ToString(back), null, UTF8ToString(mail), UTF8ToString(mailAddress));
+  KingShowText: function (title, text, action, back, note, copied) {
+    King.open(UTF8ToString(title), UTF8ToString(text), UTF8ToString(action), UTF8ToString(back), null, UTF8ToString(note), UTF8ToString(copied));
   },
 
   KingAskText__deps: ['$King', '$stringToNewUTF8', 'free'],

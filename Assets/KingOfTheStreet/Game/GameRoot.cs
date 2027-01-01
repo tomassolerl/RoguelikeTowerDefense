@@ -1003,10 +1003,7 @@ namespace KingOfTheStreet.Game
                     ("jugador.elegir", AskNewName), ("jugador.ya_tengo", AskPlayer), ("menu.volver", dialog.Close));
                 return;
             }
-            var options = new List<(string, Action)> { ("jugador.copiar", CopyPlayer) };
-            // In the web it is next to the button that copies it, because browsers only open the mail after a real press.
-            if (!Browser.IsWeb)
-                options.Add(("jugador.correo", () => Application.OpenURL(MailOfPlayer)));
+            var options = new List<(string, Action)> { ("jugador.notas", CopyPlayer) };
             options.Add((AccountBox.IsHidden ? "jugador.mostrar" : "jugador.ocultar", HidePlayer));
             options.Add(("jugador.otro", AskPlayer));
             options.Add(("menu.volver", dialog.Close));
@@ -1019,14 +1016,13 @@ namespace KingOfTheStreet.Game
             OpenAccount();
         }
 
-        private string MailOfPlayer => "mailto:?subject=" + Uri.EscapeDataString(Texts.Get("jugador.correo_asunto")) +
-            "&body=" + Uri.EscapeDataString(Texts.Get("jugador.correo_texto", cloud.Name));
-
+        /// <summary>A phone with the web version offers its apps, such as the notes. Everywhere else it goes to the clipboard.</summary>
         private void CopyPlayer()
         {
             if (Browser.IsWeb)
             {
-                Browser.ShowText(Texts.Get("jugador.nombre"), cloud.Name, Texts.Get("jugador.copiar"), Texts.Get("menu.volver"), Texts.Get("jugador.correo"), MailOfPlayer);
+                Browser.ShowText(Texts.Get("jugador.nombre"), cloud.Name, Texts.Get("jugador.notas"), Texts.Get("menu.volver"),
+                    Texts.Get("jugador.nota", cloud.Name), Texts.Get("jugador.copiado"));
                 return;
             }
             GUIUtility.systemCopyBuffer = cloud.Name;

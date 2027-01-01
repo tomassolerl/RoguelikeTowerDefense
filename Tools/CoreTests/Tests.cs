@@ -2602,7 +2602,7 @@ internal static class Tests
     public static void TheNameOfAPlayerIsReadWithItsTag()
     {
         foreach ((string text, string name, string tag) in new[]
-            { ("Tomasin#4YN", "Tomasin", "4YN"), (" tomasín # 4yn\n", "tomasín", "4YN"), ("猫猫＃il0", "猫猫", "110"), ("a#b c#OOO", "a#b c", "000") })
+            { ("Tomasin#4YN", "Tomasin", "4YN"), (" tomasín # 4yn\n", "tomasín", "4YN"), ("猫猫＃il0", "猫猫", "110"), ("a#b c#OOO", "a#b c", "000"), ("King of the Street\r\nTomasín#4YN\n", "Tomasín", "4YN") })
         {
             True(PlayerName.TryRead(text, out string readName, out string readTag), text);
             Equal(name + " " + tag, readName + " " + readTag, text);

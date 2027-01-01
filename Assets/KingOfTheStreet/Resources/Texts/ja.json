@@ -1440,24 +1440,16 @@
       "value": "今日はその名前でタグの間違いが多すぎました。明日もう一度お試しください。"
     },
     {
-      "key": "jugador.copiar",
-      "value": "コピー"
+      "key": "jugador.notas",
+      "value": "メモにコピー"
     },
     {
       "key": "jugador.copiado",
       "value": "コピーしました。保存したい場所に貼り付けてください。"
     },
     {
-      "key": "jugador.correo",
-      "value": "自分にメールで送る"
-    },
-    {
-      "key": "jugador.correo_asunto",
-      "value": "King of the Streetのプレイヤー"
-    },
-    {
-      "key": "jugador.correo_texto",
-      "value": "プレイヤーは{0}です"
+      "key": "jugador.nota",
+      "value": "King of the Street\n{0}"
     },
     {
       "key": "jugador.ocultar",

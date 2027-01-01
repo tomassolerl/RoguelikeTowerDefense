@@ -616,7 +616,7 @@ El método lo decidió Tomás el 01/01/2027. Lo marcado como provisional lo prop
 - **Jugador:** el jugador elige un nombre y el servidor le añade una etiqueta de 3 caracteres, como `Tomasín#4YN`. Con las dos cosas carga su partida en cualquier dispositivo, en la web o en Windows. Cada nombre tiene 32.768 etiquetas.
 - **Nombre:** mínimo de 6 caracteres, o de 2 si lleva letras chinas o japonesas. Provisional: máximo de 16, con letras de cualquier idioma, cifras, espacios, puntos y guiones. Dos nombres que solo cambian en mayúsculas o tildes cuentan como el mismo, y comparten etiquetas. La etiqueta no usa I, L, O ni U, como las seeds.
 - Se ve en un recuadro del menú principal, a la derecha. Decidido por Tomás. Provisional: arriba, porque abajo está el gato flotador; al pulsarlo se copia, se oculta la etiqueta o se usa otro jugador.
-- **Correo:** sin decidir. Provisional: un botón abre la aplicación de correo del jugador con su nombre escrito. El juego y el servidor no ven la dirección.
+- **Copiar a notas:** de momento no se envía ningún correo. Un botón copia el nombre con su etiqueta; en la versión web, en un móvil, abre la lista de aplicaciones, como Notas o WhatsApp, y si el navegador no lo permite, lo copia. Decidido por Tomás el 01/01/2027. Sin comprobar: si itch.io permite abrir esa lista. Provisional: lo que se envía lleva el nombre del juego en la primera línea, y esa nota entera también vale al pegarla en «Ya tengo uno».
 - **Se puede jugar sin nombre y sin conexión.** El progreso está siempre en el dispositivo, como antes, y el servidor tiene una copia completa, también de las estadísticas.
 - Provisional: el juego ofrece elegir nombre una sola vez, al volver al menú con algo jugado. En un iPhone o un iPad, en cada visita, con el aviso que ya había.
 - Provisional: el progreso va al servidor al volver al menú, al acabar una oleada o una fase, al salir y cada 60 segundos.
@@ -804,7 +804,6 @@ Al resolver un punto, pásalo a su sección y bórralo de aquí.
 
 **De la 1.2**
 
-- Cómo le llega su nombre con la etiqueta al correo: lo envía el propio jugador, lo envía el servidor o no hay correo. La idea del correo es de Tomás.
 - Si el recuadro se queda en la esquina de arriba.
 
 **Sin fecha**

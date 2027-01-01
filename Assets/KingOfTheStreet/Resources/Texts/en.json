@@ -1438,24 +1438,16 @@
       "value": "Today there have been too many wrong tags for that name. Try again tomorrow."
     },
     {
-      "key": "jugador.copiar",
-      "value": "Copy"
+      "key": "jugador.notas",
+      "value": "Copy to notes"
     },
     {
       "key": "jugador.copiado",
       "value": "Copied. Paste it wherever you want to keep it."
     },
     {
-      "key": "jugador.correo",
-      "value": "Send it to my email"
-    },
-    {
-      "key": "jugador.correo_asunto",
-      "value": "My player in King of the Street"
-    },
-    {
-      "key": "jugador.correo_texto",
-      "value": "My player is {0}"
+      "key": "jugador.nota",
+      "value": "King of the Street\n{0}"
     },
     {
       "key": "jugador.ocultar",

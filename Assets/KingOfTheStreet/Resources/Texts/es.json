@@ -1438,24 +1438,16 @@
       "value": "Hoy ha habido demasiadas etiquetas equivocadas con ese nombre. Prueba mañana."
     },
     {
-      "key": "jugador.copiar",
-      "value": "Copiar"
+      "key": "jugador.notas",
+      "value": "Copiar a notas"
     },
     {
       "key": "jugador.copiado",
       "value": "Copiado. Pégalo donde quieras guardarlo."
     },
     {
-      "key": "jugador.correo",
-      "value": "Enviármelo por correo"
-    },
-    {
-      "key": "jugador.correo_asunto",
-      "value": "Mi jugador de King of the Street"
-    },
-    {
-      "key": "jugador.correo_texto",
-      "value": "Mi jugador es {0}"
+      "key": "jugador.nota",
+      "value": "King of the Street\n{0}"
     },
     {
       "key": "jugador.ocultar",
