@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 01/01/2027:** la 1.2 está publicada en itch.io, para jugar en el navegador y para descargar en Windows: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La subió Tomás, tras probarla en las dos y en un iPhone. La 1.2.1, con la pestaña de habilidades, está terminada: Tomás la probó compilada y la dio por buena ese mismo día. Lo siguiente está en [lo que viene](#lo-que-viene).
+**Situación a 01/01/2027:** la 1.2.1, con la pestaña de habilidades, está terminada y publicada en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). La subió Tomás, tras probarla y darla por buena. Se juega en el navegador o se descarga para Windows. Lo siguiente está en [lo que viene](#lo-que-viene).
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.0](#10-equilibrio-idiomas-y-publicación) | Equilibrio revisado, inicio de fase en pausa, chino y japonés, seeds de 8 caracteres y publicación en itch.io | [42](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/42), [43](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/43), [44](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/44), [45](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/45), [46](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/46), [47](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/47) y [48](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/48) | 274 | En `main`, 31/12/2026 |
 | [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | En `main`, 01/01/2027 |
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
-| [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | Terminada, 01/01/2027 |
+| [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | Publicada, 01/01/2027 |
 
 ### Qué tiene el juego hoy
 
@@ -960,6 +960,8 @@ Las habilidades activas se usan desde una pestaña junto a la tienda. Las reglas
 Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity.
 
 **Comprobado:** 292 pruebas y compilación del código con las librerías de Unity 6000.7.1f1. En la versión web compilada, en el PC, se comprobaron la pestaña, la recarga, «Bombardeo», «Caza» y el número de versión, sin errores. Tomás la probó y la dio por buena el 01/01/2027.
+
+**Publicación:** Tomás la subió a la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street) el 01/01/2027.
 
 **Sin comprobar por separado:** las otras ocho habilidades desde su tarjeta, y las pestañas en el móvil.
 
