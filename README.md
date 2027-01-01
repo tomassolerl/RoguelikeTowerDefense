@@ -926,7 +926,7 @@ El jugador elige un nombre y su partida se guarda también en un servidor. Con e
 - Se pensó en enviar el nombre por correo. Tomás lo dejó fuera, de momento, y pidió el botón de copiar a notas.
 - En la primera compilación, el recuadro no salía en el menú, porque en la escena colgaba también del tutorial. Se corrigió, y una prueba nueva detecta ese fallo.
 
-**Comprobado:** 290 pruebas de las reglas y 10 del servidor. Las reglas se probaron también contra el servidor publicado, con dos dispositivos simulados. Tomás probó la versión en el PC, en la web y en Windows, y en un iPhone, y la dio por buena el 01/01/2027.
+**Comprobado:** 290 pruebas de las reglas y 10 del servidor. Las reglas se probaron también contra el servidor publicado, con dos dispositivos simulados. Tomás probó la versión en el PC, en la web y en Windows, y en un iPhone, y la dio por buena el 01/01/2027. En el iPhone, «Copiar a notas» abre la lista de aplicaciones, como WhatsApp o Notas.
 
 **Publicación:** Tomás subió la web y la de Windows a la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street) el 01/01/2027. Es la primera vez que la versión web es pública: la 1.1 solo se probó en un proyecto aparte.
 
@@ -934,7 +934,6 @@ El jugador elige un nombre y su partida se guarda también en un servidor. Con e
 
 - Si el jugador pierde su nombre o su etiqueta, no se pueden recuperar.
 - El iPhone sigue borrando la partida al cerrar el navegador: al volver hay que escribir el nombre con su etiqueta.
-- No se sabe si itch.io deja que «Copiar a notas» abra la lista de aplicaciones en el iPhone.
 - Una vez, al cambiar el tamaño de la ventana mientras cargaba la web, el menú quedó ampliado y cortado. No se repitió ni se encontró la causa.
 - No se ha probado en un móvil Android ni en Safari.
 - Los textos nuevos en chino y japonés son de Claude, y falta que los revise alguien nativo.
