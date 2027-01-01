@@ -8,6 +8,9 @@ namespace KingOfTheStreet.Game
     public sealed class Dialog : MonoBehaviour
     {
         [SerializeField] private LocalizedText title;
+        [Tooltip("What grows on a touch screen, as long as it fits.")]
+        [SerializeField] private RectTransform panel;
+        [SerializeField, Min(1f)] private float touchGrowth = 1.25f;
         [Tooltip("Only shows when there is something to say.")]
         [SerializeField] private LocalizedText detail;
         [Tooltip("Only shows when the dialog asks for something.")]
@@ -29,6 +32,15 @@ namespace KingOfTheStreet.Game
         [SerializeField] private GameObject volumes;
 
         private string seed;
+
+        // Its height depends on what it has inside, which changes while it is open.
+        private void LateUpdate()
+        {
+            const float margin = 20f;
+            float room = ((RectTransform)transform).rect.height - margin;
+            float size = !TouchMode.IsOn || panel.rect.height <= 0f ? 1f : Mathf.Clamp(room / panel.rect.height, 1f, touchGrowth);
+            panel.localScale = Vector3.one * size;
+        }
 
         public bool IsOpen => gameObject.activeSelf;
 
@@ -106,6 +118,11 @@ namespace KingOfTheStreet.Game
 
         public void CopySeed()
         {
+            if (Browser.IsWeb)
+            {
+                Browser.ShowText(Texts.Get("seed.valor", seed), seed, Texts.Get("seed.copiar"), Texts.Get("menu.volver"));
+                return;
+            }
             GUIUtility.systemCopyBuffer = seed;
             copyButton.SetText("seed.copiada");
         }

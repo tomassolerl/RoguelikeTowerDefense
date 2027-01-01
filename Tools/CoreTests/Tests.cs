@@ -2319,7 +2319,8 @@ internal static class Tests
             .Concat(data.troops.SelectMany(t => t.upgrades).Select(u => u.textKey).Where(k => k != ""))
             .Concat(data.abilities.SelectMany(a => new[] { a.nameKey, a.textKey })));
         Equal("", string.Join(" ", needed.Except(spanish.Keys)), "texts without translation");
-        Equal("", string.Join(" ", spanish.Keys.Except(needed)), "texts that nothing uses");
+        // The ones for a touch screen take the place of another, whose code has the same start.
+        Equal("", string.Join(" ", spanish.Keys.Except(needed).Where(k => !k.EndsWith(TouchEnd) || !needed.Contains(k.Substring(0, k.Length - TouchEnd.Length)))), "texts that nothing uses");
         foreach (TroopData troop in data.troops)
             foreach (UpgradeData upgrade in troop.upgrades)
             {
@@ -2331,6 +2332,226 @@ internal static class Tests
             }
         True(spanish.Get("mejora.velocidad", 0.35f).Contains("0,35") && english.Get("mejora.velocidad", 0.35f).Contains("0.35"), "decimals");
         Equal("missing.key", spanish.Get("missing.key"), "fallback");
+    }
+
+    /// <summary>The same as in Texts.cs.</summary>
+    private const string TouchEnd = "_tactil";
+
+    /// <summary>Nobody can click, or press the right button, with a finger.</summary>
+    public static void NoTextForATouchScreenSpeaksOfTheMouse()
+    {
+        True(File.ReadAllText(Path.Combine(Program.Assets, "Game", "Texts.cs")).Contains($"TouchEnd = \"{TouchEnd}\""), "the end of the codes in Texts.cs");
+        foreach (string language in Languages)
+        {
+            var table = new TextTable(Program.Load<TextFile>($"Resources/Texts/{language}.json"));
+            foreach (string key in table.Keys)
+            {
+                string shown = table.Get(table.Has(key + TouchEnd) ? key + TouchEnd : key);
+                True(!Regex.IsMatch(shown, @"\bclick|\bclic\b|右键|右クリック|クリック", RegexOptions.IgnoreCase), key + " in " + language);
+            }
+        }
+    }
+
+    // ---- The progress as a text
+
+    public static void TheCodeOfTheProgressGivesItBack()
+    {
+        foreach (string file in new[] { "a", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ñ 猫 🐈", new string('x', 1000), "{\"version\":9,\"troops\":[]}" })
+        {
+            True(SaveCode.TryRead(SaveCode.Write(file), out string back), file);
+            Equal(file, back, "what comes back");
+        }
+        var random = new Random(3);
+        for (int i = 0; i < 200; i++)
+        {
+            string file = string.Concat(Enumerable.Range(0, random.Next(1, 600)).Select(_ => "ab{}:1"[random.Next(6)]));
+            True(SaveCode.TryRead(SaveCode.Write(file), out string back) && back == file, "random file " + i);
+        }
+    }
+
+    public static void TheCodeOfTheProgressBearsWhatAppsAdd()
+    {
+        string code = SaveCode.Write("{\"version\":9}");
+        string broken = "\uFEFF " + code.Substring(0, 12) + "\r\n" + code.Substring(12) + "\u200B \n";
+        True(SaveCode.TryRead(broken, out string back) && back == "{\"version\":9}", "with spaces, line breaks and marks");
+    }
+
+    public static void ABrokenCodeOfTheProgressIsNotRead()
+    {
+        string code = SaveCode.Write("{\"version\":9,\"wins\":3,\"record\":12,\"cats\":[\"kite_cat\",\"surf_cat\"]}");
+        foreach (string text in new[] { null, "", "BHTKPM61", SaveCode.Start, SaveCode.Start + "????", SaveCode.Start + "AAAAAAAA", code.Substring(5) })
+            True(!SaveCode.TryRead(text, out _), "not a code: " + text);
+        for (int i = SaveCode.Start.Length; i < code.Length; i++)
+        {
+            True(!SaveCode.TryRead(code.Substring(0, i), out _), "cut at " + i);
+            // The last letters may have bits that do not count.
+            if (i < code.Length - 4)
+                True(!SaveCode.TryRead(code.Substring(0, i) + (code[i] == 'A' ? 'B' : 'A') + code.Substring(i + 1), out _), "changed at " + i);
+        }
+    }
+
+    /// <summary>One who has everything, with a different number for each thing.</summary>
+    private static ProgressFile FullProgress(GameData data, Func<int> next)
+    {
+        var progress = new Progress();
+        foreach (TroopData troop in data.troops)
+        {
+            progress.Add(troop.id, 100000000);
+            foreach (UpgradeData upgrade in troop.upgrades.OrderBy(u => u.tier))
+                progress.Unlock(troop, upgrade);
+        }
+        while (progress.FindNext(data) != null) { }
+        string[] bosses = data.phases.SelectMany(p => p.bosses).ToArray();
+        foreach (EnemyData enemy in data.enemies)
+            if (bosses.Contains(enemy.id))
+                progress.MeetBoss(enemy.id);
+            else
+                progress.MeetEnemy(enemy.id);
+        foreach (string scene in StoryScenes())
+            progress.SeeScene(scene);
+        progress.SeeTutorial();
+        ProgressFile file = progress.ToFile();
+        Tally[] Of(IEnumerable<string> ids) => ids.Select(id => new Tally { id = id, count = next() }).Where(t => t.count > 0).ToArray();
+        file.wins = next();
+        file.record = next();
+        file.entries = data.phases.Select(p => new PhaseEntries { phase = p.id, count = next() }).Where(e => e.count > 0).ToArray();
+        file.statistics = new StatisticsFile
+        {
+            runs = next(), farthestPhase = data.endless.phase.id, farthestWave = next(), phases = Of(data.phases.Select(p => p.id).Append(data.endless.phase.id)),
+            placed = Of(data.troops.Select(t => t.id)),
+            upgrades = Of(data.troops.SelectMany(t => t.upgrades.Select(u => t.id + "." + u.Id))),
+            weakened = Of(data.enemies.SelectMany(e => data.variants.Select(v => e.id + "." + v.id).Append(e.id)))
+        };
+        return file;
+    }
+
+    private static string[] StoryScenes() => Program.LoadStory().scenes.Select(s => s.id).ToArray();
+
+    /// <summary>Everything that a progress has, whatever the order. What is zero counts as missing.</summary>
+    private static string Told(ProgressFile file)
+    {
+        string All(IEnumerable<string> lines) => string.Join(",", lines.OrderBy(l => l, StringComparer.Ordinal));
+        string Counts(Tally[] tallies) => All(tallies.Where(t => t.count != 0).Select(t => t.id + "=" + t.count));
+        StatisticsFile s = file.statistics;
+        return string.Join("\n", file.version, file.wins, file.record, file.tutorial, All(file.cats), All(file.bosses), All(file.enemies), All(file.scenes),
+            All(file.entries.Where(e => e.count != 0).Select(e => e.phase + "=" + e.count)),
+            All(file.troops.Where(t => t.experience != 0 || t.upgrades.Length > 0).Select(t => t.id + "=" + t.experience + ":" + All(t.upgrades))),
+            s.runs, s.farthestPhase ?? "", s.farthestWave, Counts(s.phases), Counts(s.placed), Counts(s.upgrades), Counts(s.weakened));
+    }
+
+    public static void TheShortCodeLosesNothing()
+    {
+        GameData data = Program.LoadGame();
+        void Check(ProgressFile file, string what)
+        {
+            string code = SaveCode.WriteShort(file);
+            True(code != null && Regex.IsMatch(code, "^[0-9A-Za-z]+$"), what + ": letters and numbers");
+            True(SaveCode.TryReadShort(" " + code + "\n", out ProgressFile back, out bool isLater) && !isLater, what + ": it is read");
+            Equal(Told(file), Told(back), what);
+            Progress.FromFile(back, data);
+        }
+        Check(new Progress().ToFile(), "nobody has played");
+        int count = 1000;
+        Check(FullProgress(data, () => count += 37), "everything");
+        Check(FullProgress(data, () => int.MaxValue), "the most of everything");
+        True(SaveCode.WriteShort(new Progress().ToFile()).Length < 20, "nobody has played: short");
+        True(SaveCode.WriteShort(FullProgress(data, () => 1000)).Length < 600, "everything: short");
+        var random = new Random(5);
+        for (int i = 0; i < 300; i++)
+        {
+            // Not even what never happens in the game may be lost.
+            ProgressFile file = FullProgress(data, () => random.Next(3) == 0 ? 0 : random.Next(1 << random.Next(1, 31)));
+            T[] Some<T>(T[] all) => all.Where(_ => random.Next(2) == 0).ToArray();
+            file.cats = Some(file.cats);
+            file.bosses = Some(file.bosses);
+            file.enemies = Some(file.enemies);
+            file.scenes = Some(file.scenes);
+            file.troops = Some(file.troops);
+            file.tutorial = random.Next(2) == 0;
+            foreach (TroopProgress troop in file.troops)
+            {
+                troop.upgrades = Some(troop.upgrades);
+                troop.experience = random.Next(1 << random.Next(1, 31));
+            }
+            Check(file, "random progress " + i);
+        }
+    }
+
+    public static void ABrokenShortCodeIsNotRead()
+    {
+        int count = 0;
+        string code = SaveCode.WriteShort(FullProgress(Program.LoadGame(), () => count += 3));
+        foreach (string text in new[] { null, "", SaveCode.ShortStart, "K20", "K2zzzz", "BHTKPM61", code.Substring(1), code + "0", code.Replace(code[9], '-') })
+            True(!SaveCode.TryReadShort(text, out _, out _), "not a code: " + text);
+        for (int i = SaveCode.ShortStart.Length; i < code.Length; i++)
+        {
+            True(!SaveCode.TryReadShort(code.Substring(0, i), out _, out _), "cut at " + i);
+            True(!SaveCode.TryReadShort(code.Substring(0, i) + (code[i] == 'A' ? 'B' : 'A') + code.Substring(i + 1), out _, out _), "changed at " + i);
+        }
+    }
+
+    /// <summary>What the short one does not know has to go in the long one, instead of being lost.</summary>
+    public static void TheShortCodeDoesNotTakeWhatItDoesNotKnow()
+    {
+        ProgressFile file = FullProgress(Program.LoadGame(), () => 1);
+        True(SaveCode.WriteShort(file) != null, "it knows all that there is now: if not, ShortSave needs another edition");
+        file.cats = file.cats.Append("ghost_cat").ToArray();
+        True(SaveCode.WriteShort(file) == null, "an unknown cat");
+        file = FullProgress(Program.LoadGame(), () => 1);
+        file.statistics.farthestPhase = "moon";
+        True(SaveCode.WriteShort(file) == null, "an unknown phase");
+        file = FullProgress(Program.LoadGame(), () => 1);
+        file.version++;
+        True(SaveCode.WriteShort(file) == null, "a later version");
+    }
+
+    /// <summary>The players keep them: a new version must still read these, which are of the 1.1.</summary>
+    public static void TheCodesAlreadyCopiedAreStillRead()
+    {
+        True(SaveCode.TryReadShort("K22iL0ChfqXMERlBR4OSHKbyEJ8Hxck4V0g2KZmb0rU4B5UyTe5KO6jtNzABCmyj9OvaTNjgw5kJV0dnCfnFZcYh56sY3nc8D7KLXPKCFuR0S2ENYYfTfpebxBWMEHN7KTxcaYWUAHREaU5UaOqxAahw9YnhRTOscx0aYnGDMAP8nHgyXQPf5chIXuIe0Accvb9a4QxVp6aHRuGNR9YEVrDSj62rU2TMPpQRmFqEhdegQGGWIxNbes5zuffUOVBHkfPpxEUlgnOek8HHdZfFFagy17YZcrUmPWXlOFiAVEolHhXjuPBanGIdaD6CAaz01nihDpbQl5vDVBJHGkPVlZkSPNOQXAjQZ23u261ZdzhfyFcifeoSNQ2YxQuYo4XZ6feTEfOD9DU3KLMKS6iso0GOZoZ3LwZGATphA4je8iPHyj5WtMIyf0lb5ysL9fPoTPNZzMHtrrBnB", out ProgressFile back, out _), "the short one");
+        Equal("10 110 6 16 10 6", string.Join(" ", back.troops.Length, back.troops.Sum(t => t.upgrades.Length), back.cats.Length, back.bosses.Length, back.enemies.Length, back.scenes.Length), "how much there is");
+        Equal("3 6 21 night 24", $"{back.wins} {back.record} {back.statistics.runs} {back.statistics.farthestPhase} {back.statistics.farthestWave}", "the numbers");
+        Tally[] counts = back.statistics.phases.Concat(back.statistics.placed).Concat(back.statistics.upgrades).Concat(back.statistics.weakened).ToArray();
+        Equal("229 84501", $"{counts.Length} {counts.Sum(t => t.count)}", "the counts");
+        Equal(69, back.statistics.placed.Single(t => t.id == "ufo_cat").count, "placed");
+        True(SaveCode.TryRead("KING1-2BFmCzl7InZlcnNpb24iOjksIndpbnMiOjMsInJlY29yZCI6MTIsImNhdHMiOlsia2l0ZV9jYXQiLCJzdXJmgQsAAV19", out string text) && text == "{\"version\":9,\"wins\":3,\"record\":12,\"cats\":[\"kite_cat\",\"surf_cat\"]}", "the long one");
+    }
+
+    // ---- Touch screen
+
+    public static void WhatIsDraggedShowsAboveTheFingerAndStillReachesTheBottom()
+    {
+        Equal(0f, TouchRules.Lift(0f, 100f), "at the bottom");
+        Equal(300f, TouchRules.Lift(200f, 100f), "from twice the lift on, all of it");
+        Equal(900f, TouchRules.Lift(800f, 100f), "higher");
+        Equal(50f, TouchRules.Lift(50f, 0f), "without lift");
+        for (int i = 1; i <= 400; i++)
+            True(TouchRules.Lift(i, 100f) > TouchRules.Lift(i - 1, 100f), "it never goes back, at " + i);
+    }
+
+    public static void ACrowdedMapSharesOutThePoses()
+    {
+        Equal(1, TouchRules.FramesPerPose(0, 60), "none");
+        Equal(1, TouchRules.FramesPerPose(60, 60), "as many as fit");
+        Equal(2, TouchRules.FramesPerPose(61, 60), "one more");
+        Equal(4, TouchRules.FramesPerPose(220, 60), "the most of the endless mode");
+        Equal(1, TouchRules.FramesPerPose(220, 0), "without limit");
+    }
+
+    /// <summary>What the scene has to give to the code of the web version. A missing one would stop the game as it opens.</summary>
+    public static void TheSceneHasWhatTheWebVersionNeeds()
+    {
+        string scene = File.ReadAllText(Path.Combine(Program.Assets, "Scenes", "Main.unity"));
+        foreach (string field in new[] { "quitButton", "turnNotice", "touchLayout" })
+        {
+            string id = Regex.Match(scene, $@"\n  {field}: \{{fileID: (\d+)\}}").Groups[1].Value;
+            True(id != "" && Regex.IsMatch(scene, $@"--- !u!\d+ &{id}\b"), field);
+        }
+        string[] ids = Regex.Matches(scene, @"\n--- !u!\d+ &(-?\d+)").Select(m => m.Groups[1].Value).ToArray();
+        Equal(ids.Length, ids.Distinct().Count(), "ids of the scene");
+        True(File.ReadAllText(Path.Combine(Program.Assets, "Prefabs", "Interface", "Dialog.prefab")).Contains("\n  panel: {fileID: 994977859952194733}"), "the panel of the dialogs");
+        // The save of the players is under this name.
+        True(File.ReadAllText(Path.Combine(Program.Assets, "Game", "Browser.cs")).Contains("Folder = \"king-of-the-street/\""), "where the browser keeps the progress");
     }
 
     /// <summary>The same as in Texts.cs, which needs Unity.</summary>

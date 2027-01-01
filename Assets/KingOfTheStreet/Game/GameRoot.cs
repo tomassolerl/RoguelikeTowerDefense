@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using KingOfTheStreet.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
 
 namespace KingOfTheStreet.Game
 {
@@ -46,6 +49,16 @@ namespace KingOfTheStreet.Game
         [SerializeField] private StoryScreen storyScreen;
         [SerializeField] private TutorialGuide guide;
 
+        [Header("Browser and touch screen")]
+        [Tooltip("Hides in the browser, which has no way to close the game.")]
+        [SerializeField] private GameObject quitButton;
+        [Tooltip("Covers everything while a phone is upright.")]
+        [SerializeField] private GameObject turnNotice;
+        [Tooltip("How much higher than the finger what is dragged shows, in heights of the screen.")]
+        [SerializeField, Range(0f, 0.3f)] private float lift = 0.1f;
+        [Tooltip("Seconds between saves during a run in the browser, which may close at any time without saying so.")]
+        [SerializeField, Min(1f)] private float saveEvery = 10f;
+
         [Header("Sound")]
         [SerializeField] private GameSound sound;
 
@@ -82,6 +95,17 @@ namespace KingOfTheStreet.Game
         private int speedBefore;
         /// <summary>Each phase waits until the player is ready. The tutorial and the endless mode start only with the button.</summary>
         private PhaseStart phaseStart;
+        /// <summary>Whether what the player drags has left the shop, on a touch screen.</summary>
+        private bool leftShop;
+        /// <summary>Whether the finger is already choosing where the ability lands.</summary>
+        private bool aims;
+        /// <summary>Where the fingers that move the map were. Zero, one or two of them.</summary>
+        private int fingers;
+        private Vector2 finger;
+        private float spread;
+        /// <summary>Whether this visit has already said that the browser may forget the progress.</summary>
+        private bool saidMayForget;
+        private float savedAt;
 
         private void Awake()
         {
@@ -116,6 +140,8 @@ namespace KingOfTheStreet.Game
             newCatNotice.Hide();
             storyScreen.Init(story);
             guide.Close();
+            turnNotice.SetActive(false);
+            quitButton.SetActive(!Browser.IsWeb);
             ShowMenu();
             StartCoroutine(startScreens.Play());
         }
@@ -126,17 +152,37 @@ namespace KingOfTheStreet.Game
         {
             if (!hasFocus)
                 store.Save(progress);
+            // The browser stops the game, but not what already sounds.
+            if (Browser.IsWeb)
+                AudioListener.volume = hasFocus ? 1f : 0f;
+        }
+
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+                store.Save(progress);
         }
 
         private bool IsPaused => dialog.IsOpen || newCatNotice.IsOpen || collection.IsOpen || upgrades.IsOpen || settings.IsOpen;
 
         private void Update()
         {
+            TouchMode.Refresh();
+            Browser.Refresh();
             Keyboard keyboard = Keyboard.current;
             bool escape = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
             // On any screen, so it goes before what stops the rest.
             if (keyboard != null && keyboard.f11Key.wasPressedThisFrame)
                 SetFullScreen(!Screen.fullScreen);
+            // The screen is too narrow for the map. Everything waits, also the scenes of the story.
+            bool isUpright = TouchMode.IsPhone && Screen.height > Screen.width;
+            if (turnNotice.activeSelf != isUpright)
+                turnNotice.SetActive(isUpright);
+            if (isUpright || Browser.IsShowing)
+            {
+                StopActions();
+                return;
+            }
             if (storyScreen.IsOpen)
             {
                 // Nothing else happens in the frame in which it closes, so what closes it does nothing more.
@@ -178,6 +224,12 @@ namespace KingOfTheStreet.Game
                 return;
             }
 
+            if (Browser.IsWeb && Time.unscaledTime - savedAt >= saveEvery)
+            {
+                savedAt = Time.unscaledTime;
+                store.Save(progress);
+            }
+
             Vector2 pointer = Pointer.current != null ? Pointer.current.position.ReadValue() : Vector2.zero;
             if (!IsPaused)
             {
@@ -204,13 +256,13 @@ namespace KingOfTheStreet.Game
             RefreshCamera(pointer);
             board.Refresh();
             hud.Refresh(session, Speeds[IsHeld ? StoppedSpeed : speed].code, board.Selected, dragged, aiming != null, waitsForProp,
-                phaseStart.IsWaiting ? phaseStart.TimeLeft : (float?)null);
+                phaseStart.IsWaiting ? phaseStart.TimeLeft : (float?)null, IsDraggingFromShop && leftShop);
             if (tutorial == null)
                 devTools.Refresh(session);
             else
                 guide.Refresh(dialog.IsOpen || settings.IsOpen || upgrades.IsOpen && !tutorial.IsInTree, boardCamera.View);
             if (!IsPaused)
-                ReadPointer(boardCamera.ScreenToBoard(pointer));
+                ReadPointer(pointer);
             if ((waitsForTroop || waitsForProp) && !(waitsForTroop && session.Troops.Any(t => t.IsAsleep)) && !(waitsForProp && session.CanMoveProps))
                 SetSpeed(speedBefore);
         }
@@ -259,13 +311,37 @@ namespace KingOfTheStreet.Game
                 OpenTroopUpgrades();
         }
 
-        private void ReadPointer(Vector2 position)
+        private bool IsDraggingFromShop => dragged != null && IsTouch;
+
+        /// <summary>Whether it is a finger, and not the mouse, what moves now.</summary>
+        private static bool IsTouch => Pointer.current is Touchscreen;
+
+        /// <summary>Whether there is something of the interface there. The one of Unity follows the pointer, which a finger leaves without when it goes up.</summary>
+        private static bool IsOverInterface(Vector2 screen)
+        {
+            Hits.Clear();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = screen }, Hits);
+            return Hits.Count > 0;
+        }
+
+        private static readonly List<RaycastResult> Hits = new List<RaycastResult>();
+
+        /// <param name="screen">Where the pointer is, in pixels.</param>
+        private void ReadPointer(Vector2 screen)
         {
             Pointer pointer = Pointer.current;
             if (pointer == null)
                 return;
+            bool overInterface = IsTouch ? IsOverInterface(screen) : EventSystem.current.IsPointerOverGameObject();
+            // The finger would hide it. While it may be only a tap, everything stays where it is.
+            if (IsTouch && (dragged != null || leftItsCell && (movedTroop != null || movedProp >= 0)))
+            {
+                leftShop |= !overInterface;
+                screen.y = TouchRules.Lift(screen.y, lift * Screen.height);
+                overInterface |= IsOverInterface(screen);
+            }
+            Vector2 position = boardCamera.ScreenToBoard(screen);
             var cell = new Cell(Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.y));
-            bool overInterface = EventSystem.current.IsPointerOverGameObject();
 
             if (aiming != null)
             {
@@ -317,6 +393,10 @@ namespace KingOfTheStreet.Game
                 sound.Play(Effect.Denied);
                 if (fits && tutorial != null)
                     guide.SayTooFar();
+            }
+            else if (IsTouch && !leftShop)
+            {
+                hud.TapTip(dragged);
             }
             dragged = null;
         }
@@ -409,6 +489,11 @@ namespace KingOfTheStreet.Game
                 aiming = null;
                 return;
             }
+            if (IsTouch)
+            {
+                AimWithFinger(pointer, position, overInterface);
+                return;
+            }
             if (overInterface)
                 return;
             board.ShowAim(position, session.AbilityOf(aiming).radius);
@@ -418,9 +503,33 @@ namespace KingOfTheStreet.Game
             aiming = null;
         }
 
+        /// <summary>It lands where the finger goes up. Without a right button, going up over the interface keeps it for later.</summary>
+        private void AimWithFinger(Pointer pointer, Vector2 position, bool overInterface)
+        {
+            if (pointer.press.isPressed)
+            {
+                aims |= !overInterface;
+                if (aims && !overInterface)
+                    board.ShowAim(position, session.AbilityOf(aiming).radius);
+                return;
+            }
+            if (aims && !overInterface)
+            {
+                session.UseAbility(aiming, new Point(position.x, position.y));
+                aiming = null;
+            }
+            aims = false;
+        }
+
         public void UseAbility()
         {
             Troop troop = board.Selected;
+            // The same button cancels it on a touch screen.
+            if (aiming != null && aiming == troop && TouchMode.IsOn)
+            {
+                aiming = null;
+                return;
+            }
             if (IsPaused || troop == null || !session.CanUseAbility(troop))
                 return;
             if (session.AbilityOf(troop).aim == AbilityData.AimPoint)
@@ -448,6 +557,7 @@ namespace KingOfTheStreet.Game
 
         private void StopActions()
         {
+            aims = false;
             dragged = null;
             aiming = null;
             movedTroop = null;
@@ -480,14 +590,53 @@ namespace KingOfTheStreet.Game
                 float scroll = Mouse.current.scroll.ReadValue().y;
                 notches = scroll == 0f ? 0f : Mathf.Sign(scroll);
             }
+            ReadFingers();
             float unit = canvas.scaleFactor / Screen.height;
             boardCamera.Refresh(hud.TopHeight * unit, hud.ShopHeight * unit, notches, pointer);
         }
 
+        /// <summary>One finger moves the map and two of them also change the zoom, unless they are dragging something else.</summary>
+        private void ReadFingers()
+        {
+            int now = 0;
+            Vector2 middle = Vector2.zero;
+            float distance = 0f;
+            if (Touchscreen.current != null && !IsPaused && dragged == null && aiming == null && centeredTroop == null && !leftItsCell)
+            {
+                Vector2 first = Vector2.zero;
+                foreach (TouchControl touch in Touchscreen.current.touches)
+                {
+                    if (!touch.press.isPressed || IsOverInterface(touch.startPosition.ReadValue()))
+                        continue;
+                    Vector2 place = touch.position.ReadValue();
+                    if (now++ == 0)
+                    {
+                        first = middle = place;
+                        continue;
+                    }
+                    middle = (first + place) / 2f;
+                    distance = Vector2.Distance(first, place);
+                    break;
+                }
+            }
+            if (now == 2 && fingers != 2)
+                StopActions();
+            // One that may be about to drag a cat or an obstacle does not move the map.
+            bool isHeld = now == 1 && (movedTroop != null || movedProp >= 0);
+            if (now > 0 && now == fingers && !isHeld)
+                boardCamera.Slide(finger, middle, now == 2 && spread > 1f && distance > 1f ? distance / spread : 1f);
+            fingers = now;
+            finger = middle;
+            spread = distance;
+        }
+
         private void PickTroop(TroopData troop)
         {
+            leftShop = false;
             if (!session.CanBuy(troop) || tutorial != null && !tutorial.Offers(troop))
             {
+                if (TouchMode.IsOn)
+                    hud.TapTip(troop);
                 sound.Play(Effect.Denied);
                 return;
             }
@@ -677,7 +826,68 @@ namespace KingOfTheStreet.Game
 
         /// <summary>Asks for the seed of an earlier run, to play it again as practice.</summary>
         public void OpenSeed() => dialog.Ask("seed.titulo", "seed.ayuda",
-            ("menu.jugar", PlaySeed), ("seed.pegar", () => dialog.Answer = GUIUtility.systemCopyBuffer), ("menu.volver", dialog.Close));
+            ("menu.jugar", PlaySeed), ("seed.pegar", PasteSeed), ("menu.volver", dialog.Close));
+
+        private void PasteSeed()
+        {
+            if (Browser.IsWeb)
+                Browser.AskText(Texts.Get("seed.titulo"), Texts.Get("partida.aceptar"), Texts.Get("menu.volver"), text => dialog.Answer = text.Trim().ToUpperInvariant());
+            else
+                dialog.Answer = GUIUtility.systemCopyBuffer;
+        }
+
+        /// <summary>From the settings of the main menu: the progress as a text, to keep it or to take it to another device.</summary>
+        private void OpenProgressCode()
+        {
+            settings.Close();
+            dialog.Open("partida.titulo", "partida.detalle", null,
+                ("partida.copiar", CopyProgress), ("partida.cargar", PasteProgress), ("menu.volver", dialog.Close));
+        }
+
+        private void CopyProgress()
+        {
+            string code = ProgressStore.CodeOf(progress);
+            if (Browser.IsWeb)
+            {
+                Browser.ShowText(Texts.Get("partida.titulo"), code, Texts.Get("partida.copiar"), Texts.Get("menu.volver"));
+                return;
+            }
+            GUIUtility.systemCopyBuffer = code;
+            dialog.SetDetail("partida.copiada");
+        }
+
+        private void PasteProgress()
+        {
+            if (Browser.IsWeb)
+                Browser.AskText(Texts.Get("partida.cargar"), Texts.Get("partida.aceptar"), Texts.Get("menu.volver"), ReadProgress);
+            else
+                ReadProgress(GUIUtility.systemCopyBuffer);
+        }
+
+        /// <summary>Asks before it replaces anything. The main option is the safe one.</summary>
+        private void ReadProgress(string code)
+        {
+            if (ProgressStore.TryRead(code, data, out Progress other, out bool isLater))
+                dialog.Open("partida.sustituir", "partida.sustituir_detalle", null, ("reinicio.cancelar", dialog.Close), ("partida.cargar", () => LoadProgress(other)));
+            else
+                dialog.SetDetail(isLater ? "partida.otra_version" : "partida.no_valida");
+        }
+
+        // Many screens hold the progress of before, so the game starts again with the new one.
+        private void LoadProgress(Progress other)
+        {
+            store.Replace(other);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        /// <summary>Once in each visit, and only if there is something to lose.</summary>
+        private void WarnMayForget()
+        {
+            if (saidMayForget || !progress.HasPlayed || !Browser.MayForget)
+                return;
+            saidMayForget = true;
+            dialog.Open("iphone.titulo", "iphone.detalle", null, ("partida.copiar", CopyProgress), ("dormido.entendido", dialog.Close));
+        }
 
         private void PlaySeed()
         {
@@ -702,6 +912,7 @@ namespace KingOfTheStreet.Game
             menu.SetActive(true);
             recordBox.SetActive(progress.Record > 0);
             record.Set("menu.record", progress.Record);
+            WarnMayForget();
         }
 
         public void OpenPause()
@@ -728,17 +939,25 @@ namespace KingOfTheStreet.Game
 
         private void ShowSettings(bool fullScreen)
         {
-            settings.OpenPlain("menu.ajustes",
-                ("menu.idioma", NextLanguage),
-                (fullScreen ? "ajustes.pantalla_completa" : "ajustes.ventana", () => SetFullScreen(!fullScreen)),
-                ("menu.volver", settings.Close));
+            var options = new List<(string, Action)> { ("menu.idioma", NextLanguage) };
+            // An iPhone has none, and on the others the page of the game already fills the screen.
+            if (!TouchMode.IsPhone)
+                options.Add((fullScreen ? "ajustes.pantalla_completa" : "ajustes.ventana", () => SetFullScreen(!fullScreen)));
+            // During a run it would lose it.
+            if (session == null)
+                options.Add(("partida.titulo", OpenProgressCode));
+            options.Add(("menu.volver", settings.Close));
+            settings.OpenPlain("menu.ajustes", options.ToArray());
             settings.ShowVolumes();
         }
 
         private void SetFullScreen(bool fullScreen)
         {
+            // A page has no window of its own.
+            if (Browser.IsWeb)
+                Screen.fullScreen = fullScreen;
             // The editor would change the size of its Game view.
-            if (!Application.isEditor)
+            else if (!Application.isEditor)
             {
                 // A window as big as the display would leave its title bar out of it.
                 DisplayInfo display = Screen.mainWindowDisplayInfo;

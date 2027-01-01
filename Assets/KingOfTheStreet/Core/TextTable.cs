@@ -40,6 +40,8 @@ namespace KingOfTheStreet.Core
 
         public IReadOnlyCollection<string> Keys => values.Keys;
 
+        public bool Has(string key) => key != null && values.ContainsKey(key);
+
         /// <summary>A missing text shows its key, which makes the gap easy to spot in the game.</summary>
         public string Get(string key, params object[] args)
         {

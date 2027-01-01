@@ -21,6 +21,12 @@ namespace KingOfTheStreet.Game
         [SerializeField] private float topHeight = 96f;
         [SerializeField] private float shopHeight = 216f;
 
+        [Tooltip("What the closed shop covers on a touch screen, where the map takes the place that it leaves.")]
+        [SerializeField] private float closedShopHeight = 70f;
+        [Tooltip("Seconds that the shop takes to hide while the player drags a cat, or to come back.")]
+        [SerializeField, Min(0.01f)] private float tuckTime = 0.18f;
+        [SerializeField] private TouchLayout touchLayout;
+
         [Header("Top bar")]
         [SerializeField] private Text speed;
         [SerializeField] private Image speedIcon;
@@ -61,8 +67,17 @@ namespace KingOfTheStreet.Game
         [Header("Selected troop")]
         [SerializeField] private TroopPanel troopPanel;
 
+        [Tooltip("Seconds that what a cat does stays after the player taps its card, as there is no pointer to leave over it.")]
+        [SerializeField] private float tapTipTime = 4f;
+
         private readonly List<ShopCard> cards = new List<ShopCard>();
         private float openTabHeight;
+        private float shopPlace;
+        /// <summary>From 0, with the shop in its place, to 1.</summary>
+        private float tucked;
+        /// <summary>From 0, with the shop open, to 1.</summary>
+        private float freed;
+        private float tipEnd;
         private string notice = "";
         private float noticeEnd;
         private Tutorial tutorial;
@@ -70,8 +85,8 @@ namespace KingOfTheStreet.Game
         /// <summary>The player has just opened the shop, or closed it.</summary>
         public event Action<bool> ShopToggled;
 
-        public float TopHeight => topHeight;
-        public float ShopHeight => shopHeight;
+        public float TopHeight => topHeight * touchLayout.Growth;
+        public float ShopHeight => Mathf.Lerp(shopHeight, closedShopHeight, freed);
 
         public bool Visible
         {
@@ -81,6 +96,7 @@ namespace KingOfTheStreet.Game
         public void Init(GameData data, Catalog catalog, Action<TroopData> pickTroop)
         {
             openTabHeight = shopTab.anchoredPosition.y;
+            shopPlace = shop.anchoredPosition.y;
             foreach (TroopData troop in data.troops)
             {
                 ShopCard card = Instantiate(cardPrefab, shop);
@@ -112,8 +128,21 @@ namespace KingOfTheStreet.Game
 
         public RectTransform CardOf(TroopData troop) => (RectTransform)cards.Find(c => c.Troop == troop).transform;
 
+        /// <summary>For a touch screen: the player has tapped the card of a cat.</summary>
+        public void TapTip(TroopData troop)
+        {
+            ShopCard card = cards.Find(c => c.Troop == troop);
+            if (card.IsLocked)
+                return;
+            ShowTip(card, true);
+            tipEnd = Time.unscaledTime + tapTipTime;
+        }
+
         private void ShowTip(ShopCard card, bool isOver)
         {
+            // The finger leaves the card as soon as the tap ends.
+            if (!isOver && Time.unscaledTime < tipEnd)
+                return;
             // The arrow of the tutorial goes in the same place.
             bool isPointedAt = tutorial != null && tutorial.Step == TutorialStep.Place;
             if (isOver && !isPointedAt && !string.IsNullOrEmpty(card.Troop.detailKey))
@@ -138,8 +167,26 @@ namespace KingOfTheStreet.Game
                 return;
             shopTip.Hide();
             shop.gameObject.SetActive(open);
-            shopTab.anchoredPosition = new Vector2(shopTab.anchoredPosition.x, open ? openTabHeight : closedTabHeight);
+            PlaceShop();
             ShopToggled?.Invoke(open);
+        }
+
+        /// <summary>Moves the shop down, out of the screen, or up to its place again.</summary>
+        /// <param name="frees">Whether the map takes the room that it leaves.</param>
+        private void Tuck(bool frees, bool hides)
+        {
+            float step = Time.unscaledDeltaTime / tuckTime;
+            bool isOpen = shop.gameObject.activeSelf;
+            tucked = Mathf.MoveTowards(tucked, hides ? 1f : 0f, step);
+            freed = Mathf.MoveTowards(freed, TouchMode.IsOn && (frees || !isOpen) ? 1f : 0f, step);
+            PlaceShop();
+        }
+
+        private void PlaceShop()
+        {
+            float down = shopHeight * 1.5f * Mathf.SmoothStep(0f, 1f, tucked);
+            shop.anchoredPosition = new Vector2(shop.anchoredPosition.x, shopPlace - down);
+            shopTab.anchoredPosition = new Vector2(shopTab.anchoredPosition.x, (shop.gameObject.activeSelf ? openTabHeight : closedTabHeight) - down);
         }
 
         /// <summary>Shows a message for a few seconds.</summary>
@@ -154,9 +201,17 @@ namespace KingOfTheStreet.Game
         /// <param name="isAiming">Whether the player is choosing where an ability lands.</param>
         /// <param name="isMovingProp">Whether the run waits for the player to move a prop.</param>
         /// <param name="startsIn">Seconds until the phase starts by itself. Null if it does not wait for that.</param>
-        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming, bool isMovingProp, float? startsIn)
+        /// <param name="hidesShop">Whether the player drags something out of it on a touch screen.</param>
+        public void Refresh(GameSession session, string speedCode, Troop selected, TroopData dragged, bool isAiming, bool isMovingProp, float? startsIn, bool hidesShop)
         {
             propNotice.SetActive(isMovingProp);
+            // What is bigger on a touch screen would cover the last cards, so the shop also goes away while a cat is selected.
+            Tuck(hidesShop, hidesShop || TouchMode.IsOn && selected != null);
+            if (tipEnd > 0f && Time.unscaledTime >= tipEnd)
+            {
+                tipEnd = 0f;
+                shopTip.Hide();
+            }
             // It would cover the place where the cat goes.
             if (dragged != null || isMovingProp)
                 shopTip.Hide();

@@ -115,7 +115,7 @@ namespace KingOfTheStreet.Core
         }
 
         /// <summary>Whether there is a trace of any run.</summary>
-        private bool HasPlayed => Wins > 0 || Record > 0 || Statistics.Runs > 0 || experience.Count > 0 || cats.Count > 0 || bosses.Count > 0 || enemies.Count > 0;
+        public bool HasPlayed => Wins > 0 || Record > 0 || Statistics.Runs > 0 || experience.Count > 0 || cats.Count > 0 || bosses.Count > 0 || enemies.Count > 0;
 
         // In version 1, reaching a tier unlocked it in every branch, and nothing was spent.
         private void KeepReachedTiers(TroopData[] types)

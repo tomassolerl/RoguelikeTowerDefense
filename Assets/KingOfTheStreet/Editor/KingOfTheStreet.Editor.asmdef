@@ -1,0 +1,9 @@
+{
+    "name": "KingOfTheStreet.Editor",
+    "rootNamespace": "KingOfTheStreet.Editor",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

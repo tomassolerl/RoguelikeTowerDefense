@@ -1276,6 +1276,78 @@
     {
       "key": "tropa.gato_flotador_detalle",
       "value": "Solo se coloca en el agua. Golpea de cerca, fuerte y muy rápido."
+    },
+    {
+      "key": "habilidad.elegir_tactil",
+      "value": "Arrastra el dedo y suéltalo donde quieras que caiga"
+    },
+    {
+      "key": "mejora.confirmar_tactil",
+      "value": "¿Gastar {0:N0}? Toca otra vez"
+    },
+    {
+      "key": "gatonuevo.continuar_tactil",
+      "value": "Toca para continuar"
+    },
+    {
+      "key": "estadisticas.pulsa_gato_tactil",
+      "value": "Toca un gato para ver sus mejoras"
+    },
+    {
+      "key": "tutorial.elegir_tactil",
+      "value": "¡Ya tengo experiencia para mejorar! Tócame."
+    },
+    {
+      "key": "movil.girar",
+      "value": "Gira el móvil para jugar"
+    },
+    {
+      "key": "partida.titulo",
+      "value": "Pasar la partida"
+    },
+    {
+      "key": "partida.detalle",
+      "value": "Este código guarda todo tu progreso. Cópialo para no perderlo o para seguir jugando en otro dispositivo."
+    },
+    {
+      "key": "partida.copiar",
+      "value": "Copiar código"
+    },
+    {
+      "key": "partida.cargar",
+      "value": "Cargar código"
+    },
+    {
+      "key": "partida.aceptar",
+      "value": "Aceptar"
+    },
+    {
+      "key": "partida.copiada",
+      "value": "Copiado. Pégalo donde quieras guardarlo."
+    },
+    {
+      "key": "partida.sustituir",
+      "value": "¿Sustituir tu progreso?"
+    },
+    {
+      "key": "partida.sustituir_detalle",
+      "value": "El código es correcto. Se sustituirá el progreso guardado en este dispositivo. No se puede deshacer."
+    },
+    {
+      "key": "partida.no_valida",
+      "value": "Ese código no es válido. Cópialo entero y vuelve a probar."
+    },
+    {
+      "key": "partida.otra_version",
+      "value": "Ese código es de una versión posterior del juego. Actualiza esta para usarlo."
+    },
+    {
+      "key": "iphone.titulo",
+      "value": "Guarda tu progreso"
+    },
+    {
+      "key": "iphone.detalle",
+      "value": "En iPhone y iPad, la partida puede perderse al cerrar el navegador. Copia el código para recuperarla después, desde Ajustes."
     }
   ]
 }

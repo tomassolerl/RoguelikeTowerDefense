@@ -1276,6 +1276,78 @@
     {
       "key": "tropa.gato_flotador_detalle",
       "value": "It can only be placed on water. Hits up close, hard and very fast."
+    },
+    {
+      "key": "habilidad.elegir_tactil",
+      "value": "Drag your finger and let go where it should land"
+    },
+    {
+      "key": "mejora.confirmar_tactil",
+      "value": "Spend {0:N0}? Tap again"
+    },
+    {
+      "key": "gatonuevo.continuar_tactil",
+      "value": "Tap to continue"
+    },
+    {
+      "key": "estadisticas.pulsa_gato_tactil",
+      "value": "Tap a cat to see its upgrades"
+    },
+    {
+      "key": "tutorial.elegir_tactil",
+      "value": "I have enough experience to upgrade! Tap me."
+    },
+    {
+      "key": "movil.girar",
+      "value": "Turn your phone sideways to play"
+    },
+    {
+      "key": "partida.titulo",
+      "value": "Move your progress"
+    },
+    {
+      "key": "partida.detalle",
+      "value": "This code holds all your progress. Copy it to keep it safe or to go on playing on another device."
+    },
+    {
+      "key": "partida.copiar",
+      "value": "Copy code"
+    },
+    {
+      "key": "partida.cargar",
+      "value": "Load code"
+    },
+    {
+      "key": "partida.aceptar",
+      "value": "OK"
+    },
+    {
+      "key": "partida.copiada",
+      "value": "Copied. Paste it wherever you want to keep it."
+    },
+    {
+      "key": "partida.sustituir",
+      "value": "Replace your progress?"
+    },
+    {
+      "key": "partida.sustituir_detalle",
+      "value": "The code is good. The progress saved on this device will be replaced. This cannot be undone."
+    },
+    {
+      "key": "partida.no_valida",
+      "value": "That code is not valid. Copy all of it and try again."
+    },
+    {
+      "key": "partida.otra_version",
+      "value": "That code comes from a later version of the game. Update this one to use it."
+    },
+    {
+      "key": "iphone.titulo",
+      "value": "Keep your progress"
+    },
+    {
+      "key": "iphone.detalle",
+      "value": "On iPhone and iPad, your progress may be lost when you close the browser. Copy the code to get it back later, in Settings."
     }
   ]
 }

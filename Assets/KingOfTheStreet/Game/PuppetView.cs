@@ -26,6 +26,9 @@ namespace KingOfTheStreet.Game
         private static readonly Color32[] Colors = new Color32[Puppet.Points];
         private static Movements movements;
         private static int[] triangles;
+        // In the browser everything runs on one thread, and slower. With more than these, they take turns.
+        private const int MostPerFrame = 60;
+        private static int bending;
 
         private readonly float[] lastX = new float[Puppet.Points];
         private readonly float[] lastY = new float[Puppet.Points];
@@ -37,6 +40,7 @@ namespace KingOfTheStreet.Game
         private Puppet puppet;
         private Color32? color;
         private float seed;
+        private int turn;
 
         /// <summary>What it does now. The view of the cat or of the enemy fills it in.</summary>
         public MotionState State;
@@ -64,6 +68,10 @@ namespace KingOfTheStreet.Game
             block = new MaterialPropertyBlock();
             body.enabled = false;
         }
+
+        private void OnEnable() => turn = bending++;
+
+        private void OnDisable() => bending--;
 
         private void OnDestroy() => Destroy(mesh);
 
@@ -116,6 +124,12 @@ namespace KingOfTheStreet.Game
                 puppet = PuppetOf(shown);
                 Paint(picture, shown);
             }
+            else if (Browser.IsWeb && shownFlip == body.flipX && (Time.frameCount + turn) % TouchRules.FramesPerPose(bending, MostPerFrame) != 0)
+            {
+                // It still goes along the road, which is not up to the pose. What the player would notice changes at once.
+                Tint();
+                return;
+            }
             State.Time = Time.time;
             State.Seed = seed;
             puppet.Pose(State, lastX, lastY);
@@ -125,6 +139,17 @@ namespace KingOfTheStreet.Game
             for (int i = 0; i < Puppet.Points; i++)
                 Points[i] = new Vector3(lastX[i] * side, lastY[i] * size.y);
             mesh.SetVertices(Points);
+            Tint();
+            if (lids == null)
+                return;
+            Sprite eyes = Puppet.HasEyesClosed(State) ? Lids : State.Distracted > 0.5f ? Gaze : null;
+            lids.enabled = eyes != null;
+            if (lids.enabled && shownLids != eyes)
+                Paint(lids, shownLids = eyes);
+        }
+
+        private void Tint()
+        {
             Color32 now = body.color;
             if (color == null || !color.Value.Equals(now))
             {
@@ -133,14 +158,8 @@ namespace KingOfTheStreet.Game
                 mesh.SetColors(Colors);
             }
             picture.sortingOrder = body.sortingOrder;
-            if (lids == null)
-                return;
-            Sprite eyes = Puppet.HasEyesClosed(State) ? Lids : State.Distracted > 0.5f ? Gaze : null;
-            lids.enabled = eyes != null;
-            // The same order, and a bit nearer, so that nothing else of its row can get in between.
-            lids.sortingOrder = body.sortingOrder;
-            if (lids.enabled && shownLids != eyes)
-                Paint(lids, shownLids = eyes);
+            if (lids != null)
+                lids.sortingOrder = body.sortingOrder;
         }
 
         private void Paint(MeshRenderer view, Sprite sprite)

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #2b1d1b; overscroll-behavior: none; }
+    /* The fingers are for the game: they do not scroll, zoom or select the page. */
+    body { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+    #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; background: #2b1d1b; }
+    #loading img { width: min(40vh, 40vw); }
+    #bar { width: min(60vw, 480px); height: 18px; border: 4px solid #fff3d6; border-radius: 14px; overflow: hidden; }
+    #done { width: 0; height: 100%; background: #f7c53f; }
+    #error { display: none; max-width: 80vw; color: #fff3d6; font: 16px sans-serif; text-align: center; user-select: text; -webkit-user-select: text; }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="-1"></canvas>
+  <div id="loading">
+    <img src="logo.png" alt="{{{ PRODUCT_NAME }}}">
+    <div id="bar"><div id="done"></div></div>
+    <div id="error"></div>
+  </div>
+  <script>
+    var canvas = document.getElementById('game');
+    var loading = document.getElementById('loading');
+    var config = {
+      dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+      frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+      codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+#if MEMORY_FILENAME
+      memoryUrl: 'Build/{{{ MEMORY_FILENAME }}}',
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: 'Build/{{{ SYMBOLS_FILENAME }}}',
+#endif
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      // Some phones have three pixels or more in each one of the page. More than two cannot be told apart, and cost a lot.
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    };
+
+    function fail(message) {
+      var error = document.getElementById('error');
+      error.textContent = message;
+      error.style.display = 'block';
+      document.getElementById('bar').style.display = 'none';
+    }
+
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    // An iPhone zooms with two fingers whatever the page says.
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+
+    // The full screen button of itch.io is outside of this page and takes the focus. Without it the game stops, and the change of
+    // size leaves it blank, so it takes the focus back. A click does too, in case the browser does not allow it by itself.
+    function takeFocus() {
+      if (document.hasFocus())
+        return;
+      window.focus();
+      canvas.focus();
+    }
+    window.addEventListener('resize', takeFocus);
+    window.addEventListener('pointerdown', takeFocus, true);
+
+    // A phone does not let the page sound until the finger is lifted, and Unity only asks for it when it touches the screen. So it
+    // keeps what Unity makes for the sound, to ask again at the right time. Also after a call or another app, which stop it.
+    var sounds = [];
+    var NativeAudio = window.AudioContext;
+    if (NativeAudio)
+      window.AudioContext = function (options) {
+        var made = new NativeAudio(options);
+        sounds.push(made);
+        return made;
+      };
+    ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (type) {
+      window.addEventListener(type, function () {
+        sounds.forEach(function (sound) {
+          if (sound.state !== 'running' && sound.state !== 'closed')
+            sound.resume().catch(function () { });
+        });
+      }, true);
+    });
+
+    var script = document.createElement('script');
+    script.src = 'Build/{{{ LOADER_FILENAME }}}';
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        document.getElementById('done').style.width = 100 * progress + '%';
+      }).then(function () {
+        loading.remove();
+        canvas.focus();
+      }).catch(fail);
+    };
+    script.onerror = function () { fail('{{{ PRODUCT_NAME }}}: the game could not be loaded.'); };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
