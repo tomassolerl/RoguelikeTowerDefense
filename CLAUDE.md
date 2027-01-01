@@ -21,7 +21,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 5. **Todo se puede hacer solo con el ratón.** Las teclas son atajos, para no cerrar la puerta a la versión táctil. [GDD §2.2 y §5]
 6. **No se inventa diseño.** Lo que figure en «Pendiente de decidir» se pregunta. Si hace falta un valor para avanzar, se marca como provisional y se avisa. [Aceptada]
 7. **Bloons TD6 es solo una referencia de estilo.** No se copian sus gráficos, sonidos, nombres, textos ni mapas. [Aceptada]
-8. **Sin anuncios, micropagos ni recogida de datos del jugador.** Excepción, decidida por Tomás el 01/01/2027: el servidor de la 1.2 guarda el progreso con el nombre que elige el jugador, y nada más. El ranking de la 1.3, que también decidió Tomás, enseña ese nombre a los demás solo si el jugador acepta. [Aceptada]
+8. **Sin anuncios, micropagos ni recogida de datos del jugador.** Excepción, decidida por Tomás el 01/01/2027: el servidor de la 1.2 guarda el progreso con el nombre que elige el jugador, y nada más. El ranking de la 1.3, que también decidió Tomás, enseña a los demás ese nombre, hasta dónde ha llegado y sus puntos, solo si el jugador acepta. [Aceptada]
 
 ### Técnica y forma de trabajar
 
@@ -643,10 +643,11 @@ Pedido por Tomás el 01/01/2027. Ese día la probó y la dio por buena. Lo marca
 
 Pedido y decidido por Tomás el 01/01/2027. Lo marcado como provisional lo propuso Claude.
 
-- **Qué enseña:** los 5 jugadores que han llegado más lejos, contando juntas las fases y el modo infinito. Quien no está entre ellos ve además su propio puesto, en una sexta fila. La del jugador va resaltada. Solo se ve el nombre, nunca la etiqueta ni la puntuación.
+- **Qué enseña:** los 5 jugadores que han llegado más lejos, contando juntas las fases y el modo infinito. Quien no está entre ellos ve además su propio puesto, en una sexta fila. La del jugador va resaltada. De cada uno se ven el nombre, hasta qué oleada ha llegado y sus puntos, nunca la etiqueta.
 - **Orden:** primero, quien ha llegado más lejos; si dos pierden en la misma oleada, decide la puntuación, lo más exacta posible. Si también empatan, va delante quien llegó antes. Todo es un solo número, para ordenar sin condiciones: `oleadas × 100.000.000.000 + puntos × oleadas + dinero × 25`. Son números enteros y no se redondea nada. Las oleadas son todas las jugadas: la 4-3 es la 33, y la 1 del modo infinito, la 41.
 - **Puntos por cada enemigo debilitado:** normal 5, rápido 7, resistente 9, los que llevan a otros dentro 15, los que vuelan alto 20, jefe 50 y jefe con variante 75. Si es de varios tipos, cuenta el más alto. El dinero es el que queda al final más lo que daría vender todos los gatos.
-- El jugador no sabe cómo se calcula ni que hay una puntuación.
+- **Puntos a la vista:** `puntos × oleadas + dinero × 25`, en cada fila del ranking y al terminar la partida, tanto al ganar como al perder, también en el modo infinito. Decidido por Tomás el 01/01/2027, para que los jugadores se hagan una idea; antes iban ocultos. El número completo, con las oleadas, no se enseña.
+- Provisional: se ve la oleada al lado, porque quien llega más lejos va delante aunque tenga menos puntos, y una línea lo explica. El juego no dice cómo se calculan. Al terminar también se ven en las partidas que no cuentan para el ranking. Al superar una fase o salir al menú, no.
 - Provisional: el 25 iguala el peso de los enemigos y el del dinero. Está en `ranking`, en `balance.json`; el servidor repite la cuenta en `ranking.js`, y una prueba avisa si no coinciden. Las mediciones están en el README.
 - **Qué partidas cuentan:** la mejor de cada jugador. El tutorial y las partidas con una seed introducida, no. Provisional: el ranking empieza vacío, porque de las partidas anteriores no se sabe cuántos puntos dieron; y salir al menú cuenta como terminar la partida.
 - **Botones amarillos:** al usar cualquiera, el progreso queda marcado y el jugador sale del ranking y pierde su mejor partida. La marca va con el progreso, también al servidor y en el código largo. Solo la quita «Reiniciar todo», y vuelve si se usa otro después. Lo usado antes de la 1.3 no se puede saber.

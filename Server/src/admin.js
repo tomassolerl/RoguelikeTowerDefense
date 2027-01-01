@@ -1,5 +1,7 @@
 // The page where whoever keeps the server takes players out of the ranking, and lets them in again. It asks for the password of
 // the secret ADMIN_PASSWORD, in the settings of Cloudflare. Without one, or with a short one, there is no page.
+import { partsOf } from './ranking.js';
+
 const MIN_PASSWORD = 12;
 const SHOWN = 200;
 
@@ -40,11 +42,11 @@ export async function admin(request, env, run) {
   const rows = await run('SELECT id, name, waves, score, at, banned FROM ranking ORDER BY banned, score DESC, at, id LIMIT ?', SHOWN);
   let place = 0;
   const lines = rows.map((row) => `<tr class="${row.banned ? 'out' : ''}"><td>${row.banned ? 'Fuera' : ++place}<td>${escape(row.name)}<td>${
-    row.waves > 40 ? `Infinito, ${row.waves - 40}` : `Fase ${Math.ceil(row.waves / 10)}, oleada ${((row.waves - 1) % 10) + 1}`}<td>${row.score}<td>${escape(row.at.slice(0, 16).replace('T', ' '))}<td>
+    row.waves > 40 ? `Infinito, ${row.waves - 40}` : `Fase ${Math.ceil(row.waves / 10)}, oleada ${((row.waves - 1) % 10) + 1}`}<td>${partsOf(row.score).points}<td>${escape(row.at.slice(0, 16).replace('T', ' '))}<td>
 <form method="post" action="/admin"><input type="hidden" name="id" value="${row.id}"><button name="out" value="${row.banned ? 0 : 1}">${row.banned ? 'Volver a admitir' : 'Quitar'}</button></form>`);
   return page(200, `<h1>Ranking de King of the Street</h1>
 <p>«Quitar» saca a un jugador del ranking y no lo deja volver, aunque siga jugando. Su partida no se toca. Salen los ${SHOWN} primeros, y las fechas son UTC.</p>
-<table><tr><th>Puesto<th>Nombre<th>Hasta dónde<th>Puntuación<th>Fecha<th></tr>${lines.join('')}</table>${rows.length ? '' : '<p>Todavía no hay nadie.'}`);
+<table><tr><th>Puesto<th>Nombre<th>Hasta dónde<th>Puntos<th>Fecha<th></tr>${lines.join('')}</table>${rows.length ? '' : '<p>Todavía no hay nadie.'}`);
 }
 
 /** Whatever the name of the user. Both are compared whole, so the time that it takes tells nothing. */

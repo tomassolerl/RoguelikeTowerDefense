@@ -1527,7 +1527,7 @@
     },
     {
       "key": "ranking.detalle",
-      "value": "The ones who have got furthest"
+      "value": "Whoever gets furthest goes first. In the same wave, points decide."
     },
     {
       "key": "ranking.sin_conexion",
@@ -1539,7 +1539,7 @@
     },
     {
       "key": "ranking.oculto",
-      "value": "Your name is not in the ranking. If you want, everyone will see it, without the tag."
+      "value": "Your name is not in the ranking. If you want, everyone will see it, with your wave and points, but not the tag."
     },
     {
       "key": "ranking.sin_partida",
@@ -1571,7 +1571,15 @@
     },
     {
       "key": "ranking.pregunta",
-      "value": "Do you want \"{0}\" to be in the ranking? Everyone will see the name, but never your tag. You can change it at any time in \"Ranking\"."
+      "value": "Do you want \"{0}\" to be in the ranking? Everyone will see the name, how far you got and your points, but never your tag. You can change it at any time in \"Ranking\"."
+    },
+    {
+      "key": "ranking.puntos",
+      "value": "{0:N0} points"
+    },
+    {
+      "key": "fin.puntos",
+      "value": "Points: {0:N0}"
     }
   ]
 }

@@ -1039,7 +1039,7 @@ namespace KingOfTheStreet.Game
                 // The game may have started again with another progress, or the player may have left the screen.
                 if (this == null || cloud != asked || !ranking.IsOpen || ranksSoon)
                     return;
-                ranking.Show(status == 200 ? answer : null, progress, cloud.Name == null ? null : PlayerName.WithoutTag(cloud.Name));
+                ranking.Show(status == 200 ? answer : null, data, progress, cloud.Name == null ? null : PlayerName.WithoutTag(cloud.Name));
             });
         }
 
@@ -1302,6 +1302,9 @@ namespace KingOfTheStreet.Game
                 OpenEnd(session.BossEscaped ? "fin.derrota_jefe" : "fin.derrota_titulo", "fin.derrota_detalle", session.PhaseIndex + 1, session.WaveIndex + 1);
         }
 
+        /// <summary>The same points that the ranking shows, also in the runs that do not count for it.</summary>
+        private void ShowScore() => dialog.ShowScore(data.ranking.TotalOf(session.Result));
+
         private string EndlessDetail() =>
             session.IsPractice ? "fin.infinito_practica" : session.IsNewRecord ? "fin.infinito_record" : "fin.infinito_detalle";
 
@@ -1314,6 +1317,7 @@ namespace KingOfTheStreet.Game
             else
                 dialog.Open("fin.victoria_titulo", "fin.victoria_detalle", new object[] { session.PhaseCount }, ("fin.seguir", StartEndless),
                     ("fin.jugar_otra_vez", StartRun), ("menu.principal", ShowMenu));
+            ShowScore();
             dialog.ShowSeed(SeedText);
         }
 
@@ -1338,6 +1342,7 @@ namespace KingOfTheStreet.Game
             else
                 dialog.Open(titleCode, detailCode, detailArgs,
                     ("fin.jugar_otra_vez", StartRun), ("menu.principal", ShowMenu));
+            ShowScore();
             dialog.ShowSeed(SeedText);
         }
 

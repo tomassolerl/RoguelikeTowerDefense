@@ -34,7 +34,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | En `main`, 01/01/2027 |
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
 | [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
-| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) | 299 | En curso |
+| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) | 300 | En curso |
 
 ### Qué tiene el juego hoy
 
@@ -972,7 +972,8 @@ En curso. Las reglas están en «Ranking global», en [CLAUDE.md](CLAUDE.md).
 
 **Añadido**
 
-- **Ranking** en el menú principal, debajo del nombre del jugador: los 5 que han llegado más lejos y, si no está entre ellos, el puesto del jugador.
+- **Ranking** en el menú principal, debajo del nombre del jugador: los 5 que han llegado más lejos y, si no está entre ellos, el puesto del jugador. Cada fila dice hasta qué oleada ha llegado y sus puntos.
+- **Puntos al terminar la partida,** al ganar y al perder.
 - **Permiso:** el nombre solo se ve si el jugador acepta, y lo puede cambiar cuando quiera.
 - **Filtro de insultos** en los nombres, en los 4 idiomas.
 - **Página `/admin`** en el servidor, para quitar a un jugador del ranking.
@@ -982,6 +983,10 @@ En curso. Las reglas están en «Ranking global», en [CLAUDE.md](CLAUDE.md).
 
 - «Reiniciar todo» dejaba seguir la partida, que sumaba estadísticas y experiencia al progreso recién borrado. Ahora la termina.
 - Si el juego se cerraba justo después de «Reiniciar todo», el progreso antiguo podía volver desde el servidor.
+
+**Cambios durante el desarrollo**
+
+- Los puntos iban a ser ocultos. Tras ver el ranking, Tomás pidió enseñarlos, también al terminar la partida.
 
 **La puntuación, medida**
 
@@ -1002,7 +1007,7 @@ Al principio pesa más el dinero, porque hay pocos enemigos y se multiplican por
 
 Ejemplo de dos jugadores que pierden en la oleada 3 del modo infinito, la 43:
 
-| | Puntos × 43 | Dinero × 25 | Desempate |
+| | Puntos × 43 | Dinero × 25 | Puntos que se ven |
 |---|---|---|---|
 | A: 6.400 puntos y 10.000 Felipesos | 275.200 | 250.000 | 525.200 |
 | B: 6.100 puntos y 11.000 Felipesos | 262.300 | 275.000 | **537.300**, va delante |
@@ -1011,7 +1016,7 @@ Ejemplo de dos jugadores que pierden en la oleada 3 del modo infinito, la 43:
 
 Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity. Los nombres son inventados.
 
-**Comprobado:** 299 pruebas de las reglas, 16 del servidor y compilación del código con las librerías de Unity 6000.7.1f1. Falta probarlo en Unity.
+**Comprobado:** 300 pruebas de las reglas, 16 del servidor y compilación del código con las librerías de Unity 6000.7.1f1. Falta probarlo en Unity.
 
 ### Lo que viene
 

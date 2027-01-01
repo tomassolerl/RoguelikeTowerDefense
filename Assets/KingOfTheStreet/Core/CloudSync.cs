@@ -21,6 +21,10 @@ namespace KingOfTheStreet.Core
         public RankedPlayer[] top;
         /// <summary>Of the ranking: that of the player, from 1. Zero if they are not in it.</summary>
         public int place;
+        /// <summary>Of the ranking: how far the player has got, counting the waves of every phase and then those of the endless mode.</summary>
+        public int waves;
+        /// <summary>Of the ranking: see <see cref="RankingData.TotalOf"/>.</summary>
+        public long points;
     }
 
     [Serializable]
@@ -30,6 +34,8 @@ namespace KingOfTheStreet.Core
         public string name;
         /// <summary>Whether it is who asks.</summary>
         public bool you;
+        public int waves;
+        public long points;
     }
 
     /// <summary>

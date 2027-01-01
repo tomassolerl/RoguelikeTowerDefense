@@ -9,6 +9,9 @@ export const MONEY = 25;
 /** A single number for the order. The waves weigh more than all the rest can, and everything is whole, so nothing is rounded. */
 export const scoreOf = ({ waves, points, money }) => waves * WAVE + Math.min(WAVE - 1, points * waves + money * MONEY);
 
+/** What the players see of a score: how far, and the points that decide among those of the same wave. */
+export const partsOf = (score) => ({ waves: Math.floor(score / WAVE), points: score % WAVE });
+
 const CHOICE_SHOWN = 1;
 
 /** The run to show, or null if there is none or it should not be there: the player has not said yes, or has used the buttons of development. */

@@ -1527,7 +1527,7 @@
     },
     {
       "key": "ranking.detalle",
-      "value": "Los que han llegado más lejos"
+      "value": "Va delante quien llega más lejos. En la misma oleada, deciden los puntos."
     },
     {
       "key": "ranking.sin_conexion",
@@ -1539,7 +1539,7 @@
     },
     {
       "key": "ranking.oculto",
-      "value": "Tu nombre no sale en el ranking. Si quieres, todos lo verán, sin la etiqueta."
+      "value": "Tu nombre no sale en el ranking. Si quieres, todos lo verán, con tu oleada y tus puntos, pero sin la etiqueta."
     },
     {
       "key": "ranking.sin_partida",
@@ -1571,7 +1571,15 @@
     },
     {
       "key": "ranking.pregunta",
-      "value": "¿Quieres que «{0}» salga en el ranking? Todos verán el nombre, pero nunca tu etiqueta. Puedes cambiarlo cuando quieras en «Ranking»."
+      "value": "¿Quieres que «{0}» salga en el ranking? Todos verán el nombre, hasta dónde has llegado y tus puntos, pero nunca tu etiqueta. Puedes cambiarlo cuando quieras en «Ranking»."
+    },
+    {
+      "key": "ranking.puntos",
+      "value": "{0:N0} puntos"
+    },
+    {
+      "key": "fin.puntos",
+      "value": "Puntos: {0:N0}"
     }
   ]
 }

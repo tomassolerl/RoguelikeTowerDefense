@@ -8,12 +8,12 @@
 //   /join  {name, tag}                    -> 200 {name, tag, key, save, revision, device}, 404 if there is none, 423 if the name has had too many wrong tags today
 //   /load  {key}                          -> 200 the same as /join, 404 if there is none
 //   /save  {key, save, device, revision}  -> 200 {revision}, 409 if another device has saved since that revision, 404 if there is none
-//   /ranking {key}                       -> 200 {top: [{name, you}], place}, for anyone. The place is 0 for whoever is not there, or gives no key
+//   /ranking {key}                       -> 200 {top: [{name, you, waves, points}], place, waves, points}, for anyone. The last three are of who asks, and 0 for whoever is not there, or gives no key
 // /admin is a page for whoever keeps the server: see admin.js.
 // And 429 for whoever asks too much.
 import { admin } from './admin.js';
 import { cleanName, isTag, keyOf, newTag } from './names.js';
-import { runOf, scoreOf } from './ranking.js';
+import { partsOf, runOf, scoreOf } from './ranking.js';
 import { isRude } from './rude.js';
 
 // Ten times what everything takes.
@@ -158,10 +158,10 @@ async function rank(db, key, save) {
 }
 
 async function ranking(db, { key }) {
-  const top = await all(db, 'SELECT key, name FROM ranking WHERE banned = 0 ORDER BY score DESC, at, id LIMIT ?', TOP);
+  const top = await all(db, 'SELECT key, name, score FROM ranking WHERE banned = 0 ORDER BY score DESC, at, id LIMIT ?', TOP);
   const mine = isKey(key) && await run(db, 'SELECT id, score, at FROM ranking WHERE key = ? AND banned = 0', key);
   const ahead = mine && await run(db, 'SELECT COUNT(*) AS count FROM ranking WHERE banned = 0 AND (score > ?1 OR score = ?1 AND (at < ?2 OR at = ?2 AND id < ?3))', mine.score, mine.at, mine.id);
-  return answer(200, { top: top.map((row) => ({ name: isRude(row.name) ? '' : row.name, you: row.key === key })), place: ahead ? ahead.count + 1 : 0 });
+  return answer(200, { top: top.map((row) => ({ name: isRude(row.name) ? '' : row.name, you: row.key === key, ...partsOf(row.score) })), place: ahead ? ahead.count + 1 : 0, ...partsOf(mine ? mine.score : 0) });
 }
 
 /** The first row, or undefined. */

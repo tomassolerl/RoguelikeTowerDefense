@@ -4927,6 +4927,17 @@ internal static class Tests
         True(ranking.ScoreOf(Ran(1000, int.MaxValue, int.MaxValue)) < 1L << 53, "the server keeps it whole");
     }
 
+    public static void TheRankingSaysHowFarAndHowManyPoints()
+    {
+        GameData data = Program.LoadGame();
+        foreach ((int wave, int phase, int number) in new[] { (1, 0, 1), (10, 0, 10), (11, 1, 1), (33, 3, 3), (40, 3, 10) })
+            Equal((data.phases[phase].id, number), (data.PhaseOf(wave).phase.id, data.PhaseOf(wave).wave), "the wave " + wave);
+        Equal((data.endless.phase.id, 17), (data.PhaseOf(57).phase.id, data.PhaseOf(57).wave), "in the endless mode");
+        RunResult run = Ran(43, 6100, 11000);
+        Equal(537300L, data.ranking.TotalOf(run), "the points that the players see");
+        Equal(43 * data.ranking.waveWeight, data.ranking.ScoreOf(run) - data.ranking.TotalOf(run), "without the waves");
+    }
+
     public static void EachKindOfEnemyHasItsPoints()
     {
         GameData data = Program.LoadGame();

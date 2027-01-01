@@ -129,7 +129,8 @@ test('the ranking puts first whoever got further, and then the best score', asyn
   const poor = await enter('Tercera', rankedSave(100, { points: 9000, money: 299 }));
   const late = await enter('Cuarta', rankedSave(100, { points: 9000, money: 299 }));
   const { top, place } = await post('/ranking', { key: good.key });
-  assert.deepEqual(top, [{ name: 'Primera', you: false }, { name: 'Segunda', you: true }, { name: 'Tercera', you: false }, { name: 'Cuarta', you: false }].slice(0, 5));
+  assert.deepEqual(top.map(({ name, you }) => ({ name, you })), [{ name: 'Primera', you: false }, { name: 'Segunda', you: true }, { name: 'Tercera', you: false }, { name: 'Cuarta', you: false }].slice(0, 5));
+  assert.deepEqual([top[0].waves, top[0].points, top[1].waves], [101, 0, 100]);
   assert.deepEqual([place, await placeOf(further), await placeOf(poor), await placeOf(late)], [2, 1, 3, 4]);
   await again(late, rankedSave(102));
   assert.equal(await placeOf(late), 1);
@@ -141,10 +142,12 @@ test('whoever is not among the first ones knows their place, and nobody sees tag
   const answer = await post('/ranking', { key: made.key });
   assert.equal(answer.top.length, 5);
   assert.ok(answer.place > 5 && !answer.top.some((row) => row.you));
-  assert.deepEqual([...new Set(answer.top.flatMap((row) => Object.keys(row)))], ['name', 'you']);
+  assert.deepEqual([...new Set(answer.top.flatMap((row) => Object.keys(row)))], ['name', 'you', 'waves', 'points']);
+  assert.equal(answer.waves, 50);
+  assert.ok(answer.points > 0 && answer.points < 1e9);
   for (const key of ['', undefined, PHONE, "' OR 1=1 --"]) {
     const anyone = await post('/ranking', { key });
-    assert.deepEqual([anyone.status, anyone.place, anyone.top.some((row) => row.you)], [200, 0, false]);
+    assert.deepEqual([anyone.status, anyone.place + anyone.waves + anyone.points, anyone.top.some((row) => row.you)], [200, 0, false]);
   }
 });
 

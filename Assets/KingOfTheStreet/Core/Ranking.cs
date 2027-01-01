@@ -3,7 +3,7 @@ using System;
 namespace KingOfTheStreet.Core
 {
     /// <summary>
-    /// What a run is worth in the ranking. The player is never told about it. The server repeats the sum in
+    /// What a run is worth in the ranking. The server repeats the sum in
     /// Server/src/ranking.js, and a test checks that both agree.
     /// </summary>
     [Serializable]
@@ -33,9 +33,12 @@ namespace KingOfTheStreet.Core
             return variant == null ? points : Math.Max(points, variant.fliesHigh ? high : variant.speed > 1f ? fast : tough);
         }
 
+        /// <summary>The points that the players see: the enemies and the money. They only decide among runs that end in the same wave.</summary>
+        public long TotalOf(RunResult run) => Math.Min(waveWeight - 1, (long)run.points * run.waves + (long)run.money * money);
+
         /// <summary>The only number that orders the ranking: whoever got further is always ahead, whatever the rest, which decides among those of the same wave.</summary>
         public long ScoreOf(RunResult run) =>
-            run.waves * waveWeight + Math.Min(waveWeight - 1, (long)run.points * run.waves + (long)run.money * money);
+            run.waves * waveWeight + TotalOf(run);
     }
 
     /// <summary>How a run ended, for the ranking.</summary>
