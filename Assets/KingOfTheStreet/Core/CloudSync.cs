@@ -27,6 +27,47 @@ namespace KingOfTheStreet.Core
         public long points;
         /// <summary>Of the ranking: the number of the player if they do not say their name, or zero.</summary>
         public int anonymous;
+        /// <summary>Of a run of an event: with the waves and the points, all that its <see cref="RunResult"/> has.</summary>
+        public int money;
+        /// <summary>Of a run of an event: the event.</summary>
+        public int number;
+        /// <summary>Of the events: the one that is open.</summary>
+        public EventInfo @event;
+        /// <summary>Of the events: the one before.</summary>
+        public EventInfo last;
+        /// <summary>Of the events: seconds until the next one. Zero if one is open, or if none is planned.</summary>
+        public int next;
+        /// <summary>Of the events: the looks that the player has won, by id.</summary>
+        public string[] skins;
+
+        /// <summary>Null if none is open.</summary>
+        public EventInfo OpenEvent => EventInfo.IsReal(@event) ? @event : null;
+        /// <summary>Null if there has been none.</summary>
+        public EventInfo LastEvent => EventInfo.IsReal(last) ? last : null;
+    }
+
+    /// <summary>An event and how it goes.</summary>
+    [Serializable]
+    public sealed class EventInfo
+    {
+        /// <summary>From 1. Unity never leaves an object empty, so without an event this is zero.</summary>
+        public int number;
+        /// <summary>The look that the best ones win, by id.</summary>
+        public string skin;
+        /// <summary>Only of the one that is open: the run that everybody plays.</summary>
+        public int seed;
+        /// <summary>Only of the one that is open: the <see cref="RunData.generation"/> that its seed needs.</summary>
+        public int generation;
+        /// <summary>Only of the one that is open: seconds until it ends.</summary>
+        public int left;
+        /// <summary>As in the ranking.</summary>
+        public RankedPlayer[] top;
+        public int place;
+        public int waves;
+        public long points;
+        public int anonymous;
+
+        internal static bool IsReal(EventInfo info) => info != null && info.number > 0;
     }
 
     [Serializable]
@@ -112,6 +153,9 @@ namespace KingOfTheStreet.Core
         /// <summary>Whether it waits for an answer.</summary>
         public bool IsBusy => isBusy;
 
+        /// <summary>Whether the progress of this device is the last one of the player, so what the server gives can go into it.</summary>
+        public bool IsUpToDate => key != null && isChecked && Found == null;
+
         /// <summary>
         /// The player has chosen to start from nothing, so what the server has must not come back, even if the game closes before it
         /// knows. What another device has saved meanwhile does come back.
@@ -126,6 +170,14 @@ namespace KingOfTheStreet.Core
         /// <summary>Who has got furthest. Anyone can ask, also without a name.</summary>
         /// <param name="answered">Gets the status: 200 if it is right.</param>
         public void AskRanking(Action<int, CloudMessage> answered) => send("/ranking", new CloudMessage { key = key }, answered);
+
+        /// <summary>The event that is open, the one before and what the player has won. Anyone can ask, also without a name.</summary>
+        /// <param name="answered">Gets the status: 200 if it is right.</param>
+        public void AskEvents(Action<int, CloudMessage> answered) => send("/event", new CloudMessage { key = key }, answered);
+
+        /// <summary>Only for whoever has a name. See <see cref="EventRuns"/>.</summary>
+        internal void SendRun(int number, RunResult run, Action<int> answered) =>
+            send("/event-run", new CloudMessage { key = key, number = number, waves = run.waves, points = run.points, money = run.money }, (status, _) => answered(status));
 
         /// <summary>Asks the server again what it has, in the next <see cref="Refresh"/>.</summary>
         public void Recheck() => isChecked = false;

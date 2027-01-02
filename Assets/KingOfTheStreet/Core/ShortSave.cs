@@ -23,6 +23,8 @@ namespace KingOfTheStreet.Core
             public string[] variants;
             public string[] phases;
             public string[] scenes;
+            /// <summary>Since version 11.</summary>
+            public string[] skins;
         }
 
         /// <summary>
@@ -63,6 +65,24 @@ namespace KingOfTheStreet.Core
                 variants = new[] { "tough", "fast", "high" },
                 phases = new[] { "house", "street", "park", "countryside", "night" },
                 scenes = new[] { "postcard", "escape", "green_place", "last_stretch", "arrival", "paw_print" }
+            },
+            // The skins.
+            new Names
+            {
+                version = 11,
+                firstTroops = new[] { "basic_cat", "stone_cat", "sick_cat", "float_cat" },
+                otherTroops = new[] { "bowling_cat", "kite_cat", "music_cat", "laser_cat", "surf_cat", "ufo_cat" },
+                upgrades = new[] { "1", "2", "3a", "4a", "5a", "3b", "4b", "5b", "3c", "4c", "5c" },
+                commons = new[] { "mouse", "bird", "trench_coat", "coat_mouse", "pigeon", "hamster", "duck", "vole", "hen", "chick" },
+                bosses = new[]
+                {
+                    "robot_vacuum", "poodle", "mop", "toy_car", "garbage_truck", "courier", "loud_car", "pedestrian",
+                    "crow", "kid", "bulldog", "dog_catcher", "wolf", "scarecrow", "tractor", "bear"
+                },
+                variants = new[] { "tough", "fast", "high" },
+                phases = new[] { "house", "street", "park", "countryside", "night" },
+                scenes = new[] { "postcard", "escape", "green_place", "last_stretch", "arrival", "paw_print" },
+                skins = new[] { "basic_cat_tortie" }
             }
         };
 
@@ -202,6 +222,12 @@ namespace KingOfTheStreet.Core
                 Number(Content.Single, "bestPoints", new NumberOdds(12), 0);
                 Number(Content.Single, "bestMoney", new NumberOdds(12), 0);
             }
+            if (names.version < 11)
+                return to;
+            var wonOdds = new Odds(8, 1);
+            foreach (string skin in names.skins)
+                if (Flag(Content.Skins, skin, wonOdds))
+                    Flag(Content.Worn, skin, maybe);
             return to;
         }
 
@@ -216,7 +242,8 @@ namespace KingOfTheStreet.Core
         private sealed class Content
         {
             public const string Single = "single", Phases = "phases", Entries = "entries", Scenes = "scenes", Cats = "cats", Experience = "experience",
-                Unlocked = "unlocked", Placed = "placed", Bought = "bought", Weakened = "weakened", Enemies = "enemies", Bosses = "bosses";
+                Unlocked = "unlocked", Placed = "placed", Bought = "bought", Weakened = "weakened", Enemies = "enemies", Bosses = "bosses",
+                Skins = "skins", Worn = "worn";
 
             private readonly Dictionary<string, Dictionary<string, int>> lists = new Dictionary<string, Dictionary<string, int>>();
             private bool isStrange;
@@ -245,6 +272,8 @@ namespace KingOfTheStreet.Core
                 PutAll(Scenes, file.scenes);
                 PutAll(Enemies, file.enemies);
                 PutAll(Bosses, file.bosses);
+                PutAll(Skins, file.skins);
+                PutAll(Worn, file.worn);
                 StatisticsFile statistics = file.statistics ?? new StatisticsFile();
                 Put(Single, "runs", statistics.runs);
                 Put(Single, "farthestWave", statistics.farthestWave);
@@ -332,6 +361,7 @@ namespace KingOfTheStreet.Core
                     cats = Keys(Cats), scenes = Keys(Scenes), enemies = Keys(Enemies), bosses = Keys(Bosses), tutorial = Of(Single, "tutorial") != 0,
                     tampered = Of(Single, "tampered") != 0, ranking = Of(Single, "ranking"),
                     best = new RunResult { waves = Of(Single, "bestWaves"), points = Of(Single, "bestPoints"), money = Of(Single, "bestMoney") },
+                    skins = Keys(Skins), worn = Keys(Worn),
                     statistics = new StatisticsFile
                     {
                         runs = Of(Single, "runs"), farthestPhase = farthest > 0 && farthest <= phases.Length ? phases[farthest - 1] : "",

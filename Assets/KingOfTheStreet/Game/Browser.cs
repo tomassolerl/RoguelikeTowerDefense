@@ -92,18 +92,21 @@ namespace KingOfTheStreet.Game
         // Some are read in every frame, and asking the browser is slow. It also makes them last until the game closes if it keeps nothing.
         private static readonly Dictionary<string, string> Known = new Dictionary<string, string>();
 
+        /// <summary>What the game keeps while it tests another server is apart.</summary>
+        private static readonly string Start = Cloud.TestServer == null ? "" : "test.";
+
         public static string Get(string key, string fallback) =>
-            Browser.IsWeb ? Read(key) ?? fallback : PlayerPrefs.GetString(key, fallback);
+            Browser.IsWeb ? Read(key) ?? fallback : PlayerPrefs.GetString(Start + key, fallback);
 
         public static int Get(string key, int fallback) =>
-            Browser.IsWeb ? int.TryParse(Read(key), out int value) ? value : fallback : PlayerPrefs.GetInt(key, fallback);
+            Browser.IsWeb ? int.TryParse(Read(key), out int value) ? value : fallback : PlayerPrefs.GetInt(Start + key, fallback);
 
         public static void Set(string key, string value)
         {
             if (Browser.IsWeb)
                 Write(key, value);
             else
-                PlayerPrefs.SetString(key, value);
+                PlayerPrefs.SetString(Start + key, value);
         }
 
         public static void Set(string key, int value)
@@ -111,7 +114,7 @@ namespace KingOfTheStreet.Game
             if (Browser.IsWeb)
                 Write(key, value.ToString(CultureInfo.InvariantCulture));
             else
-                PlayerPrefs.SetInt(key, value);
+                PlayerPrefs.SetInt(Start + key, value);
         }
 
         private static string Read(string key)

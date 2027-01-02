@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "dev:event": "node dev-event.js",
     "deploy": "wrangler deploy",
     "test": "node --test"
   },

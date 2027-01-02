@@ -1,0 +1,109 @@
+// The events, on the real server, with one that is already open and closes while the tests run.
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { unstable_startWorker } from 'wrangler';
+import { calendarOf, EVENTS, startOf } from '../src/events.js';
+
+const DEVICE = 'a'.repeat(32);
+const PASSWORD = 'una contraseña larga';
+const HOUR = 60 * 60 * 1000;
+const OPEN_SECONDS = 8;
+
+let worker;
+let end;
+before(async () => {
+  const start = Date.now() - 60 * 1000;
+  const minutes = 1 + OPEN_SECONDS / 60;
+  end = start + minutes * 60 * 1000;
+  const bindings = { ADMIN_PASSWORD: PASSWORD, TEST_START: new Date(start).toISOString(), TEST_MINUTES: String(minutes) };
+  worker = await unstable_startWorker({
+    config: 'wrangler.jsonc', bindings: Object.fromEntries(Object.entries(bindings).map(([name, value]) => [name, { type: 'plain_text', value }])),
+    dev: { persist: false, server: { port: 0 }, logLevel: 'error' },
+  });
+});
+after(() => worker.dispose());
+
+let address = 0;
+async function post(path, body) {
+  const response = await worker.fetch('http://server' + path, { method: 'POST', body: JSON.stringify(body), headers: { 'CF-Connecting-IP': `address ${++address}` } });
+  return { status: response.status, ...(await response.json()) };
+}
+const saveOf = (more) => JSON.stringify({ version: 11, troops: [], tampered: false, ranking: 1, ...more });
+const enter = (name, more) => post('/new', { name, save: saveOf(more), device: DEVICE });
+const look = (made) => post('/event', { key: made?.key });
+const play = (made, number, waves, points = 100, money = 300) => post('/event-run', { key: made.key, number, waves, points, money });
+const admin = (options = {}) => worker.fetch('http://server/admin', {
+  redirect: 'manual', ...options,
+  headers: { 'CF-Connecting-IP': `address ${++address}`, Authorization: 'Basic ' + Buffer.from('x:' + PASSWORD).toString('base64'), ...options.headers },
+});
+
+test('the days start at midnight in Spain, in winter and in summer', () => {
+  assert.equal(new Date(startOf('2027-01-04')).toISOString(), '2027-01-03T23:00:00.000Z');
+  assert.equal(new Date(startOf('2027-07-05')).toISOString(), '2027-07-04T22:00:00.000Z');
+  // The clocks change in the middle of this one, so it has an hour less.
+  assert.equal(startOf('2027-03-22', 14) - startOf('2027-03-22'), 14 * 24 * HOUR - HOUR);
+});
+
+test('the events that are planned start on a Monday and do not overlap', () => {
+  const calendar = calendarOf({});
+  calendar.forEach((event, i) => {
+    assert.equal(new Date(event.from).getUTCDay(), 1);
+    assert.ok(event.end > event.start && (i === 0 || event.start >= calendar[i - 1].end && event.number > calendar[i - 1].number));
+  });
+  assert.equal(new Set(EVENTS.map((e) => e.skin)).size, EVENTS.length);
+});
+
+test('an event from its first run to its prizes', async () => {
+  const anyone = await look();
+  const { event } = anyone;
+  assert.deepEqual([anyone.status, anyone.last, anyone.next, anyone.skins, event.top, event.place], [200, null, 0, [], [], 0]);
+  assert.ok(event.left > 0 && event.left <= OPEN_SECONDS && event.skin === EVENTS[0].skin && event.generation === EVENTS[0].generation);
+  assert.ok(Number.isInteger(event.seed) && event.seed > 0 && event.seed < 2 ** 28);
+
+  const players = await Promise.all(Array.from({ length: 7 }, (_, i) => enter('Jugador ' + i, i === 1 ? { ranking: 3 } : {})));
+  const n = event.number;
+  for (let i = 0; i < 7; i++) assert.equal((await play(players[i], n, 50 - i)).status, 200);
+  // The same for everybody, and only the best attempt counts.
+  assert.equal((await look(players[6])).event.seed, event.seed);
+  assert.equal((await look(players[6])).event.place, 7);
+  await play(players[6], n, 46, 9000);
+  assert.equal((await look(players[6])).event.place, 5);
+  await play(players[6], n, 3);
+  const mine = (await look(players[6])).event;
+  assert.deepEqual([mine.place, mine.waves, mine.top.length, mine.top[4].you, mine.top[4].name], [5, 46, 5, true, 'Jugador 6']);
+  assert.ok(mine.top[1].name === '' && mine.top[1].anonymous > 0);
+  assert.ok(!JSON.stringify(mine).includes(players[6].key));
+  // Nothing of it goes to the global ranking, nor to the prizes until it ends.
+  assert.equal((await post('/ranking', { key: players[0].key })).place, 0);
+  assert.deepEqual((await look(players[0])).skins, []);
+  // Whoever hides their name later is hidden here too.
+  await post('/save', { key: players[2].key, save: saveOf({ ranking: 3 }), device: DEVICE, revision: 1 });
+  assert.equal((await look()).event.top[2].name, '');
+
+  assert.equal((await play(players[0], n + 1, 10)).status, 410);
+  assert.equal((await play(players[0], String(n), 10)).status, 410);
+  assert.equal((await play({ key: DEVICE }, n, 10)).status, 404);
+  for (const wrong of [[141], [3, 1e6], [3, 1, 1e6], [0], ['9'], [2.5]]) assert.equal((await play(players[0], n, ...wrong)).status, 400, String(wrong));
+
+  // Taken out: of this one, of the ranking and of whatever comes later.
+  const html = await (await admin()).text();
+  assert.match(html, new RegExp(`Evento ${n}`));
+  const id = /Jugador 0<td>Infinito, 10[\s\S]*?name="id" value="(\d+)"/.exec(html)[1];
+  const press = (out) => admin({ method: 'POST', body: new URLSearchParams({ of: 'event_runs', id, out }).toString(), headers: { Origin: 'http://server' } });
+  assert.equal((await press('1')).status, 303);
+  assert.equal((await look(players[0])).event.place, 0);
+  await play(players[0], n, 60);
+  assert.equal((await look(players[0])).event.place, 0);
+  await post('/save', { key: players[0].key, save: saveOf({ best: { waves: 30, points: 100, money: 100 } }), device: DEVICE, revision: 1 });
+  assert.equal((await post('/ranking', { key: players[0].key })).place, 0);
+
+  await new Promise((done) => setTimeout(done, end - Date.now() + 200));
+  assert.equal((await play(players[5], n, 99)).status, 410);
+  const [first, sixth, out] = [await look(players[1]), await look(players[5]), await look(players[0])];
+  assert.deepEqual([first.event, first.next, first.last.number, first.last.place, first.skins], [null, 0, n, 1, [EVENTS[0].skin]]);
+  assert.ok(!('seed' in first.last));
+  assert.deepEqual([sixth.last.place, sixth.skins], [6, []]);
+  assert.deepEqual([out.last.place, out.skins], [0, []]);
+  // The fifth of those who stay.
+  assert.deepEqual((await look(players[4])).skins, [EVENTS[0].skin]);
+});

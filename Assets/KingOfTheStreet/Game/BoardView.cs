@@ -980,6 +980,8 @@ namespace KingOfTheStreet.Game
                 seen.Add(troop);
                 if (!troops.TryGetValue(troop, out TroopView view))
                     troops.Add(troop, view = Instantiate(catalog.CatOf(troop.Type.id), units));
+                // The player can change it in the middle of a run.
+                view.Wear(catalog.CatOf(troop.Type.id).Skin, troop);
                 EnemyData distraction = troop.DistractedBy;
                 view.Refresh(troop, session.NoiseOn(troop) > 0f, distraction == null ? null : catalog.EnemyOf(distraction.id).PictureOf(null));
             }

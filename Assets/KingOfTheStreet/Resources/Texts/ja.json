@@ -1574,6 +1574,106 @@
     {
       "key": "fin.puntos",
       "value": "スコア：{0:N0}"
+    },
+    {
+      "key": "menu.evento",
+      "value": "イベント"
+    },
+    {
+      "key": "evento.titulo",
+      "value": "イベント"
+    },
+    {
+      "key": "evento.termina",
+      "value": "残り時間：{0}"
+    },
+    {
+      "key": "evento.empieza",
+      "value": "次の開始まで：{0}"
+    },
+    {
+      "key": "evento.dias",
+      "value": "{0}日{1}時間"
+    },
+    {
+      "key": "evento.horas",
+      "value": "{0}時間{1}分"
+    },
+    {
+      "key": "evento.premio",
+      "value": "賞品"
+    },
+    {
+      "key": "evento.para",
+      "value": "上位5名に贈呈"
+    },
+    {
+      "key": "evento.reglas",
+      "value": "全員が同じ内容でプレイします。すべてのネコと強化が使えます。一番よい記録が残ります。"
+    },
+    {
+      "key": "evento.sin_nombre",
+      "value": "イベントに参加するには、名前を決めてください"
+    },
+    {
+      "key": "evento.otra_version",
+      "value": "このイベントは別のバージョン用です。ゲームを更新してください。"
+    },
+    {
+      "key": "evento.ganadores",
+      "value": "前回のイベントの結果です。上位5名が賞品を獲得しました。"
+    },
+    {
+      "key": "evento.ninguno",
+      "value": "現在イベントはありません"
+    },
+    {
+      "key": "evento.anterior",
+      "value": "前回のイベントを見る"
+    },
+    {
+      "key": "evento.actual",
+      "value": "現在のイベントを見る"
+    },
+    {
+      "key": "evento.aviso",
+      "value": "イベント：すべてのネコと強化が使えます"
+    },
+    {
+      "key": "evento.partida",
+      "value": "イベントプレイ"
+    },
+    {
+      "key": "evento.otro_intento",
+      "value": "もう一度挑戦"
+    },
+    {
+      "key": "evento.victoria",
+      "value": "全{0}ステージをクリアしました。エンドレスモードでさらに先へ進めます。ネコにかかった費用は戻りますが、敵が1匹逃げるたびに今の逃げた数に5が加わります。"
+    },
+    {
+      "key": "fin.infinito_evento",
+      "value": "エンドレスモードでウェーブ{0}まで進みました。この記録はイベントに残ります。"
+    },
+    {
+      "key": "aspecto.titulo",
+      "value": "新しい見た目！"
+    },
+    {
+      "key": "aspecto.detalle",
+      "value": "イベントで上位5名に入ってもらった見た目です。コレクションで着せられます。"
+    },
+    {
+      "key": "aspecto.boton",
+      "value": "見た目：{0}"
+    },
+    {
+      "key": "aspecto.original",
+      "value": "オリジナル"
+    },
+    {
+      "key": "aspecto.carey",
+      "value": "サビ柄"
     }
   ]
 }

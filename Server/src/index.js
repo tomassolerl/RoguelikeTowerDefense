@@ -10,11 +10,16 @@
 //   /save  {key, save, device, revision}  -> 200 {revision}, 409 if another device has saved since that revision, 404 if there is none
 //   /ranking {key}                       -> 200 {top: [{name, anonymous, you, waves, points}], place, anonymous, waves, points}, for anyone. The last four are of who asks, and 0 for whoever is not there, or gives no key.
 //                                          Whoever does not want to say their name has it empty, and "anonymous" is their number
+//   /event {key}                         -> 200 {event, last, next, skins}, for anyone. "event" is the one that is open, and "last" the one before: both are
+//                                          {number, skin} and the same as in /ranking, or null. The open one also has {seed, generation, left}, with the seconds left.
+//                                          "next" is the seconds until the next one, or 0 if none is open or planned. "skins" are all that the player has won
+//   /event-run {key, number, waves, points, money} -> 200 once it has the best of that player, 400 if it cannot be, 404 if there is no such player, 410 if that event is not open
 // /admin is a page for whoever keeps the server: see admin.js.
 // And 429 for whoever asks too much.
 import { admin } from './admin.js';
+import { calendarOf, newSeed, PRIZES } from './events.js';
 import { cleanName, isTag, keyOf, newTag } from './names.js';
-import { partsOf, runOf, saysName, scoreOf } from './ranking.js';
+import { isPossible, partsOf, runOf, saysName, scoreOf } from './ranking.js';
 import { isRude } from './rude.js';
 
 // Ten times what everything takes.
@@ -62,15 +67,29 @@ const TABLES = [
   // The number of each one who has ever been anonymous. Nothing is deleted from here, so it is theirs for good, even if they say their name
   // or leave the ranking, and AUTOINCREMENT never gives one twice.
   'CREATE TABLE IF NOT EXISTS anonymous (number INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE)',
+  'CREATE TABLE IF NOT EXISTS events (number INTEGER PRIMARY KEY, seed INTEGER NOT NULL)',
+  // The best run of each one in each event. The rest is as in "ranking". Once an event closes nothing enters, so the first ones
+  // are who has won its skin.
+  `CREATE TABLE IF NOT EXISTS event_runs (
+    id INTEGER PRIMARY KEY,
+    event INTEGER NOT NULL,
+    key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    at TEXT NOT NULL,
+    banned INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (key, event)
+  )`,
+  'CREATE INDEX IF NOT EXISTS event_runs_order ON event_runs (event, banned, score DESC, at, id)',
 ];
 
-const ACTIONS = { '/new': create, '/join': join, '/load': load, '/save': save, '/ranking': ranking };
+const ACTIONS = { '/new': create, '/join': join, '/load': load, '/save': save, '/ranking': ranking, '/event': event, '/event-run': eventRun };
 
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname === '/admin') {
       try {
-        return await admin(request, env, (query, ...values) => all(env.DB, query, ...values));
+        return await admin(request, calendarOf(env), env, (query, ...values) => all(env.DB, query, ...values));
       } catch (error) {
         console.error(error);
         return new Response('El servidor no ha podido. Prueba más tarde.', { status: 503 });
@@ -98,7 +117,7 @@ async function handle(request, env) {
 
   if (Number(request.headers.get('Content-Length')) > MAX_LENGTH * 2) return answer(413);
   const body = parse(await request.text());
-  return body ? ACTIONS[path](env.DB, body) : answer(400);
+  return body ? ACTIONS[path](env.DB, body, env) : answer(400);
 }
 
 async function create(db, { name, save, device }) {
@@ -159,28 +178,93 @@ async function save(db, { key, save, device, revision }) {
 async function rank(db, key, shown, save) {
   const file = parse(save);
   const best = runOf(file);
+  const name = nameIn(file, shown);
+  // Also in the events that are over.
+  await run(db, 'UPDATE event_runs SET name = ?2 WHERE key = ?1 AND name <> ?2', key, name);
   if (!best) return run(db, 'DELETE FROM ranking WHERE key = ? AND banned = 0', key);
-  const name = saysName(file) && !isRude(shown) ? shown : '';
-  // Before the row, so that nobody is there without a number.
-  if (!name) await run(db, 'INSERT INTO anonymous (key) SELECT ?1 WHERE NOT EXISTS (SELECT 1 FROM anonymous WHERE key = ?1)', key);
-  return run(db, `INSERT INTO ranking (key, name, waves, score, at) VALUES (?1, ?2, ?3, ?4, ?5)
+  if (!name) await giveNumber(db, key);
+  return run(db, `INSERT INTO ranking (key, name, waves, score, at, banned) VALUES (?1, ?2, ?3, ?4, ?5, (SELECT COALESCE(MAX(banned), 0) FROM event_runs WHERE key = ?1))
     ON CONFLICT (key) DO UPDATE SET name = excluded.name, waves = excluded.waves, score = excluded.score,
       at = CASE WHEN score <> excluded.score THEN excluded.at ELSE at END
     WHERE score <> excluded.score OR name <> excluded.name`,
     key, name, best.waves, scoreOf(best), new Date().toISOString());
 }
 
+/** Empty for whoever does not say it. */
+const nameIn = (file, shown) => (file && saysName(file) && !isRude(shown) ? shown : '');
+
+/** Call it before the row of an anonymous player, so that nobody is there without a number. */
+const giveNumber = (db, key) => run(db, 'INSERT INTO anonymous (key) SELECT ?1 WHERE NOT EXISTS (SELECT 1 FROM anonymous WHERE key = ?1)', key);
+
 async function ranking(db, { key }) {
   // What it has may be from before the rules of now, and the game does not send again what has not changed.
   const player = isKey(key) && await run(db, 'SELECT shown, save FROM players WHERE key = ?', key);
   if (player) await rank(db, key, player.shown, player.save);
-  const top = await all(db, 'SELECT key, name, number, score FROM ranking LEFT JOIN anonymous USING (key) WHERE banned = 0 ORDER BY score DESC, at, id LIMIT ?', TOP);
-  const mine = isKey(key) && await run(db, 'SELECT id, name, number, score, at FROM ranking LEFT JOIN anonymous USING (key) WHERE key = ? AND banned = 0', key);
-  const ahead = mine && await run(db, 'SELECT COUNT(*) AS count FROM ranking WHERE banned = 0 AND (score > ?1 OR score = ?1 AND (at < ?2 OR at = ?2 AND id < ?3))', mine.score, mine.at, mine.id);
-  return answer(200, {
+  return answer(200, await boardOf(db, 'ranking', 'banned = 0', key));
+}
+
+/** The first ones and the place of who asks. */
+async function boardOf(db, table, where, key) {
+  const top = await all(db, `SELECT key, name, number, score FROM ${table} LEFT JOIN anonymous USING (key) WHERE ${where} ORDER BY score DESC, at, id LIMIT ?`, TOP);
+  const mine = isKey(key) && await run(db, `SELECT id, name, number, score, at FROM ${table} LEFT JOIN anonymous USING (key) WHERE key = ? AND ${where}`, key);
+  const ahead = mine && await run(db, `SELECT COUNT(*) AS count FROM ${table} WHERE ${where} AND (score > ?1 OR score = ?1 AND (at < ?2 OR at = ?2 AND id < ?3))`, mine.score, mine.at, mine.id);
+  return {
     top: top.map((row) => ({ name: row.name, anonymous: numberOf(row), you: row.key === key, ...partsOf(row.score) })),
     place: ahead ? ahead.count + 1 : 0, anonymous: mine ? numberOf(mine) : 0, ...partsOf(mine ? mine.score : 0),
+  };
+}
+
+async function event(db, { key }, env) {
+  const now = Date.now();
+  const calendar = calendarOf(env);
+  const open = calendar.find((e) => e.start <= now && now < e.end);
+  const over = calendar.filter((e) => e.end <= now);
+  const last = over.at(-1);
+  const next = calendar.find((e) => e.start > now);
+  const show = async (e) => ({ number: e.number, skin: e.skin, ...(await boardOf(db, 'event_runs', `event = ${e.number} AND banned = 0`, key)) });
+  return answer(200, {
+    event: open ? { ...(await show(open)), seed: await seedOf(db, open.number), generation: open.generation, left: secondsTo(open.end, now) } : null,
+    last: last ? await show(last) : null,
+    next: open || !next ? 0 : secondsTo(next.start, now),
+    skins: isKey(key) ? await skinsOf(db, key, over) : [],
   });
+}
+
+const secondsTo = (time, now) => Math.ceil((time - now) / 1000);
+
+/** The first one who asks draws it. */
+async function seedOf(db, number) {
+  await run(db, 'INSERT INTO events (number, seed) VALUES (?, ?) ON CONFLICT (number) DO NOTHING', number, newSeed());
+  return (await run(db, 'SELECT seed FROM events WHERE number = ?', number)).seed;
+}
+
+/** What a player has won in the events that are over. */
+async function skinsOf(db, key, over) {
+  const skins = [];
+  for (const { event: number } of await all(db, 'SELECT event FROM event_runs WHERE key = ? AND banned = 0', key)) {
+    const played = over.find((e) => e.number === number);
+    if (!played) continue;
+    const winners = await all(db, 'SELECT key FROM event_runs WHERE event = ? AND banned = 0 ORDER BY score DESC, at, id LIMIT ?', number, PRIZES);
+    if (winners.some((row) => row.key === key)) skins.push(played.skin);
+  }
+  return skins;
+}
+
+async function eventRun(db, { key, number, waves, points, money }, env) {
+  const result = { waves, points, money };
+  if (!isKey(key) || !isPossible(result)) return answer(400);
+  const now = Date.now();
+  if (!calendarOf(env).some((e) => e.number === number && e.start <= now && now < e.end)) return answer(410);
+  const player = await run(db, 'SELECT shown, save FROM players WHERE key = ?', key);
+  if (!player) return answer(404);
+  const name = nameIn(parse(player.save), player.shown);
+  if (!name) await giveNumber(db, key);
+  // Whoever has been taken out stays out of the next events too.
+  await run(db, `INSERT INTO event_runs (event, key, name, score, at, banned) VALUES (?1, ?2, ?3, ?4, ?5,
+      (SELECT COALESCE(MAX(banned), 0) FROM (SELECT banned FROM ranking WHERE key = ?2 UNION ALL SELECT banned FROM event_runs WHERE key = ?2)))
+    ON CONFLICT (key, event) DO UPDATE SET name = excluded.name, score = excluded.score, at = excluded.at WHERE excluded.score > score`,
+    number, key, name, scoreOf(result), new Date(now).toISOString());
+  return answer(200);
 }
 
 /** Zero for whoever says their name. */

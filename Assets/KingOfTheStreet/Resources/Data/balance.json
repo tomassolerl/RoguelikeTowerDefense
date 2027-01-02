@@ -895,6 +895,9 @@
     "escapeFactor": 5,
     "naps": { "catRest": 60, "maxShare": 0.75, "maxCats": 2, "minMoments": 2, "maxMoments": 3, "wavesPerMoment": 10, "minGap": 3, "maxGap": 8, "minRest": 60, "maxRest": 120 }
   },
+  "skins": [
+    { "id": "basic_cat_tortie", "troop": "basic_cat", "nameKey": "aspecto.carey" }
+  ],
   "ranking": { "common": 5, "fast": 7, "tough": 9, "carrier": 15, "high": 20, "boss": 50, "bossVariant": 75, "money": 25, "waveWeight": 100000000000 },
   "tutorial": {
     "troop": "basic_cat",

@@ -83,6 +83,14 @@ namespace KingOfTheStreet.Game
             SetLocked(true, "mejora.proximamente");
         }
 
+        /// <summary>The cat wears something else.</summary>
+        public void SetPicture(Sprite sprite)
+        {
+            openPicture = sprite;
+            if (!isLocked)
+                picture.sprite = sprite;
+        }
+
         /// <summary>Whether it hides which cat it is. Buying it is up to the rules.</summary>
         public void SetLocked(bool locked)
         {

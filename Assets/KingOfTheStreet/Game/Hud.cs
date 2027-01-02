@@ -127,6 +127,13 @@ namespace KingOfTheStreet.Game
             ShowTab();
         }
 
+        /// <summary>Call it when what the cats wear changes.</summary>
+        public void RefreshPictures()
+        {
+            foreach (ShopCard card in cards)
+                card.SetPicture(catalog.CatOf(card.Troop.id).Plain);
+        }
+
         /// <summary>Shows a padlock over the cats that the player lacks. Call it when a run starts.</summary>
         public void LockCards(Progress progress)
         {
@@ -329,7 +336,7 @@ namespace KingOfTheStreet.Game
                 return session.Troops.Count == 0
                     ? Texts.Get("tienda.ayuda")
                     : Texts.Get("hud.siguiente_oleada", Mathf.CeilToInt(session.WaitTime));
-            return session.IsPractice ? Texts.Get("seed.practica") : "";
+            return session.IsEvent ? Texts.Get("evento.partida") : session.IsPractice ? Texts.Get("seed.practica") : "";
         }
 
         private Color WaveColor(GameSession session, int wave)

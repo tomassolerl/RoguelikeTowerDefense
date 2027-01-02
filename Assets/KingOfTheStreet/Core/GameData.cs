@@ -18,6 +18,8 @@ namespace KingOfTheStreet.Core
         public TutorialData tutorial;
         public AbilityData[] abilities;
         public RankingData ranking = new RankingData();
+        /// <summary>The other looks that a cat can have.</summary>
+        public SkinData[] skins = new SkinData[0];
 
         /// <summary>The same game with the phase of the tutorial as the only one, and without what the tutorial does not teach.</summary>
         internal GameData ForTutorial()
@@ -30,6 +32,9 @@ namespace KingOfTheStreet.Core
 
         public TroopData Troop(string id) =>
             Array.Find(troops, t => t.id == id) ?? throw new ArgumentException("Unknown troop: " + id);
+
+        /// <summary>Null for one that this version of the game does not have.</summary>
+        public SkinData Skin(string id) => Array.Find(skins, s => s.id == id);
 
         public EnemyData Enemy(string id) =>
             Array.Find(enemies, e => e.id == id) ?? throw new ArgumentException("Unknown enemy: " + id);

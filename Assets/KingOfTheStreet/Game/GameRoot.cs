@@ -50,6 +50,9 @@ namespace KingOfTheStreet.Game
         [SerializeField] private RankingScreen ranking;
         [Tooltip("The one that opens it, in the main menu. It hides if the game has no server.")]
         [SerializeField] private GameObject rankingButton;
+        [SerializeField] private EventScreen eventScreen;
+        [Tooltip("The same for the events.")]
+        [SerializeField] private GameObject eventButton;
         [SerializeField] private StartScreens startScreens;
         [SerializeField] private StoryScreen storyScreen;
         [SerializeField] private TutorialGuide guide;
@@ -113,6 +116,18 @@ namespace KingOfTheStreet.Game
         private float spread;
         /// <summary>Null if the game has no server, or if the progress of this device could not be read.</summary>
         private CloudSync cloud;
+        /// <summary>Null without a server.</summary>
+        private EventRuns eventRuns;
+        /// <summary>What the server last said of the events. Null until then.</summary>
+        private CloudMessage events;
+        private float eventsAt;
+        /// <summary>Whether the server has to be asked about them. It is asked when the game opens, which brings what the player has won, and each time that the screen opens.</summary>
+        private bool asksEvents = true;
+        private bool isAskingEvents;
+        private bool takesSkins;
+        private readonly Queue<SkinData> newSkins = new Queue<SkinData>();
+        /// <summary>The event of this run, if it is of one.</summary>
+        private int eventNumber;
         private float sentAt;
         /// <summary>Whether something important has been saved, and the server should have it soon.</summary>
         private bool sendsSoon = true;
@@ -134,12 +149,15 @@ namespace KingOfTheStreet.Game
             store = new ProgressStore();
             progress = store.Load(data);
             cloud = store.CanSave ? Cloud.Open() : null;
+            eventRuns = cloud == null ? null : new EventRuns(cloud, Cloud.Read, Cloud.Write, data.ranking);
+            catalog.Wear(progress, data);
 
             board.Init(JsonUtility.FromJson<SceneryLooks>(Resources.Load<TextAsset>("Data/scenery").text));
             boardCamera.Init(data.run.gridWidth, data.run.gridHeight);
             hud.Init(data, catalog, PickTroop, UseAbilityOf);
             devTools.Init();
-            collection.Init(data, catalog, progress, type => upgrades.Open(progress, type));
+            collection.Init(data, catalog, progress, type => upgrades.Open(progress, type), ChangeSkin);
+            eventScreen.Init(data, catalog);
             statistics.Init(data, catalog, progress);
             upgrades.Init(data, catalog, () =>
             {
@@ -158,6 +176,7 @@ namespace KingOfTheStreet.Game
             collection.Close();
             statistics.Close();
             ranking.Close();
+            eventScreen.Close();
             newCatNotice.Hide();
             storyScreen.Init(story);
             guide.Close();
@@ -252,6 +271,11 @@ namespace KingOfTheStreet.Game
             else if (escape && ranking.IsOpen)
             {
                 ranking.Close();
+                escape = false;
+            }
+            else if (escape && eventScreen.IsOpen)
+            {
+                eventScreen.Close();
                 escape = false;
             }
             else if (escape && settings.IsOpen)
@@ -839,6 +863,41 @@ namespace KingOfTheStreet.Game
                 hud.Announce(Texts.Get("seed.aviso"));
         }
 
+        /// <summary>From the screen of the events. The run has a name to go under.</summary>
+        public void PlayEvent()
+        {
+            if (cloud == null || events?.OpenEvent == null)
+                return;
+            if (cloud.Name == null)
+            {
+                eventScreen.Close();
+                OpenAccount();
+                return;
+            }
+            StartEvent();
+        }
+
+        /// <summary>It can be over by the time that the player wants another try. Then the screen tells how it ended.</summary>
+        private void StartEvent()
+        {
+            EventInfo open = events.OpenEvent;
+            if (open.left <= Time.realtimeSinceStartup - eventsAt)
+            {
+                if (session == null)
+                    OpenEvents();
+                else
+                    ShowMenu();
+                return;
+            }
+            eventScreen.Close();
+            Tell(story.SceneAt(StoryScene.Run), () =>
+            {
+                eventNumber = open.number;
+                Enter(GameSession.ForEvent(data, open.seed));
+                hud.Announce(Texts.Get("evento.aviso"));
+            });
+        }
+
         /// <summary>Shows a run from its start.</summary>
         private void Enter(GameSession run)
         {
@@ -861,7 +920,8 @@ namespace KingOfTheStreet.Game
             StopActions();
             menu.SetActive(false);
             hud.Visible = true;
-            devTools.Visible = tutorial == null;
+            // In an event everybody has the same.
+            devTools.Visible = tutorial == null && !session.IsEvent;
             boardCamera.ResetZoom();
             board.Show(session, data);
         }
@@ -953,10 +1013,13 @@ namespace KingOfTheStreet.Game
             account.Refresh(cloud);
             if (rankingButton.activeSelf != (cloud != null))
                 rankingButton.SetActive(cloud != null);
+            if (eventButton.activeSelf != (cloud != null))
+                eventButton.SetActive(cloud != null);
             if (cloud == null)
                 return;
             if (ranksSoon && !cloud.IsBusy)
                 AskRanking();
+            RefreshEvents();
             const float soonest = 5f;
             float passed = Time.unscaledTime - sentAt;
             if (passed >= sendEvery || sendsSoon && passed >= soonest || sentAt == 0f)
@@ -964,9 +1027,10 @@ namespace KingOfTheStreet.Game
                 sentAt = Time.unscaledTime;
                 sendsSoon = false;
                 cloud.Refresh(ProgressStore.TextOf(progress), progress.HasPlayed);
+                eventRuns.Refresh();
             }
             // Never in the middle of a run or over another question.
-            if (cloud.Found != null && session == null && !storyScreen.IsOpen && !IsPaused && !statistics.IsOpen && !ranking.IsOpen)
+            if (cloud.Found != null && session == null && !storyScreen.IsOpen && !IsPaused && !statistics.IsOpen && !ranking.IsOpen && !eventScreen.IsOpen)
                 TakeFound();
         }
 
@@ -1009,6 +1073,108 @@ namespace KingOfTheStreet.Game
             Preferences.Set(offeredKey, 1);
             Preferences.Save();
             OpenAccount();
+        }
+
+        // ---- The events
+
+        /// <summary>From the main menu.</summary>
+        public void OpenEvents()
+        {
+            if (cloud == null)
+                return;
+            eventScreen.Open();
+            asksEvents = true;
+        }
+
+        private void RefreshEvents()
+        {
+            if (eventScreen.IsOld && !isAskingEvents)
+                asksEvents = true;
+            // Until the server has the progress it does not know who asks. What the player has just done goes first.
+            if (asksEvents && !isAskingEvents && !cloud.IsBusy && !eventRuns.IsBusy)
+            {
+                asksEvents = false;
+                isAskingEvents = true;
+                eventRuns.Refresh(AskEvents);
+            }
+            if (session != null || storyScreen.IsOpen || startScreens.gameObject.activeSelf)
+                return;
+            if (takesSkins && cloud.IsUpToDate)
+                TakeSkins();
+            if (newSkins.Count > 0 && !IsPaused && !statistics.IsOpen && !ranking.IsOpen && !eventScreen.IsOpen)
+            {
+                SkinData skin = newSkins.Dequeue();
+                newCatNotice.Open(skin, catalog.SkinOf(skin).Plain, catalog.CardColorOf(skin.troop));
+            }
+        }
+
+        private void AskEvents()
+        {
+            if (this == null || cloud == null)
+            {
+                isAskingEvents = false;
+                return;
+            }
+            CloudSync asked = cloud;
+            string player = cloud.Name;
+            cloud.AskEvents((status, answer) =>
+            {
+                isAskingEvents = false;
+                // The game may have started again with another progress.
+                if (this == null || cloud != asked)
+                    return;
+                // What it says of the player is about the one of before.
+                if (cloud.Name != player)
+                {
+                    asksEvents = true;
+                    return;
+                }
+                // A server of before the events has none.
+                if (status == 200 || status == 404)
+                {
+                    events = answer;
+                    eventsAt = Time.realtimeSinceStartup;
+                    takesSkins = true;
+                }
+                if (eventScreen.IsOpen)
+                    eventScreen.Show(status == 200 || status == 404 ? answer : null, cloud.Name == null ? null : PlayerName.WithoutTag(cloud.Name), eventsAt);
+            });
+        }
+
+        /// <summary>Puts what the player has won in their collection.</summary>
+        private void TakeSkins()
+        {
+            takesSkins = false;
+            foreach (string id in events.skins ?? new string[0])
+                // One of a later version waits until the player has that version.
+                if (data.Skin(id) is SkinData skin && progress.AddSkin(id))
+                    newSkins.Enqueue(skin);
+            if (newSkins.Count == 0)
+                return;
+            store.Save(progress);
+            sendsSoon = true;
+        }
+
+        /// <summary>From the collection: the next look that the player has for a cat, and then its own one again.</summary>
+        private void ChangeSkin(TroopData type)
+        {
+            SkinData[] owned = Array.FindAll(data.skins, s => s.troop == type.id && progress.HasSkin(s));
+            int next = Array.IndexOf(owned, progress.SkinOf(type.id, data)) + 1;
+            progress.Wear(type.id, next < owned.Length ? owned[next] : null, data);
+            store.Save(progress);
+            sendsSoon = true;
+            catalog.Wear(progress, data);
+            collection.Refresh();
+            hud.RefreshPictures();
+        }
+
+        /// <summary>Keeps what this run is worth in its event, which goes to the server with the next <see cref="RefreshCloud"/>.</summary>
+        private void KeepEventRun()
+        {
+            if (session == null || !session.IsEvent || eventRuns == null)
+                return;
+            eventRuns.Add(eventNumber, session.EventResult);
+            sendsSoon = true;
         }
 
         // ---- The ranking
@@ -1068,7 +1234,7 @@ namespace KingOfTheStreet.Game
         /// <summary>Until they answer they are anonymous. It only asks whoever has something to show.</summary>
         private void OfferRanking()
         {
-            if (askedRanking || dialog.IsOpen || cloud?.Name == null || progress.Ranking != RankingChoice.NotAsked || progress.Best == null)
+            if (askedRanking || dialog.IsOpen || cloud?.Name == null || progress.Ranking != RankingChoice.NotAsked || progress.Best == null && !eventRuns.HasPlayed)
                 return;
             askedRanking = true;
             dialog.Open("ranking.titulo", "ranking.pregunta", new object[] { PlayerName.WithoutTag(cloud.Name) },
@@ -1211,6 +1377,8 @@ namespace KingOfTheStreet.Game
             // Leaving the run ends it.
             if (tutorial == null)
                 session?.Rank();
+            KeepEventRun();
+            bool wasInEvent = session != null && session.IsEvent;
             board.Clear();
             session = null;
             StopActions();
@@ -1223,6 +1391,9 @@ namespace KingOfTheStreet.Game
             record.Set("menu.record", progress.Record);
             WarnMayForget();
             OfferRanking();
+            // To see how it has gone.
+            if (wasInEvent && !dialog.IsOpen)
+                OpenEvents();
         }
 
         public void OpenPause()
@@ -1234,9 +1405,16 @@ namespace KingOfTheStreet.Game
                     ("tutorial.saltar", SkipTutorial), ("menu.principal", () => LeaveTutorial(false)));
                 return;
             }
-            dialog.Open("pausa.titulo", session.IsPractice ? "seed.practica" : null, null,
+            dialog.Open("pausa.titulo", session.IsEvent ? "evento.partida" : session.IsPractice ? "seed.practica" : null, null,
                 ("pausa.continuar", dialog.Close), ("menu.coleccion", OpenCollection), ("menu.ajustes", OpenSettings), ("menu.principal", ShowMenu));
-            dialog.ShowSeed(SeedText);
+            ShowSeed();
+        }
+
+        /// <summary>That of an event stays hidden, so that nobody practises it apart.</summary>
+        private void ShowSeed()
+        {
+            if (!session.IsEvent)
+                dialog.ShowSeed(SeedText);
         }
 
         // Both open over the screen that is there, so closing them returns to it.
@@ -1284,6 +1462,7 @@ namespace KingOfTheStreet.Game
         {
             store.Save(progress);
             sendsSoon = true;
+            KeepEventRun();
             if (state == SessionState.Waiting || state == SessionState.Fighting)
                 return;
 
@@ -1305,19 +1484,22 @@ namespace KingOfTheStreet.Game
         private void ShowScore() => dialog.ShowScore(data.ranking.TotalOf(session.Result));
 
         private string EndlessDetail() =>
-            session.IsPractice ? "fin.infinito_practica" : session.IsNewRecord ? "fin.infinito_record" : "fin.infinito_detalle";
+            session.IsEvent ? "fin.infinito_evento" : session.IsPractice ? "fin.infinito_practica" : session.IsNewRecord ? "fin.infinito_record" : "fin.infinito_detalle";
 
         private void OpenVictory()
         {
             int seed = session.Seed;
-            if (session.IsPractice)
+            if (session.IsEvent)
+                dialog.Open("fin.victoria_titulo", "evento.victoria", new object[] { session.PhaseCount }, ("fin.seguir", StartEndless),
+                    ("evento.otro_intento", StartEvent), ("menu.principal", ShowMenu));
+            else if (session.IsPractice)
                 dialog.Open("fin.victoria_titulo", "fin.victoria_detalle", new object[] { session.PhaseCount }, ("fin.seguir", StartEndless),
                     ("seed.repetir", () => StartRun(seed, true)), ("fin.partida_nueva", StartRun), ("menu.principal", ShowMenu));
             else
                 dialog.Open("fin.victoria_titulo", "fin.victoria_detalle", new object[] { session.PhaseCount }, ("fin.seguir", StartEndless),
                     ("fin.jugar_otra_vez", StartRun), ("menu.principal", ShowMenu));
             ShowScore();
-            dialog.ShowSeed(SeedText);
+            ShowSeed();
         }
 
         /// <summary>It starts stopped, so that the player places the cats without hurry.</summary>
@@ -1335,14 +1517,16 @@ namespace KingOfTheStreet.Game
         private void OpenEnd(string titleCode, string detailCode, params object[] detailArgs)
         {
             int seed = session.Seed;
-            if (session.IsPractice)
+            if (session.IsEvent)
+                dialog.Open(titleCode, detailCode, detailArgs, ("evento.otro_intento", StartEvent), ("menu.principal", ShowMenu));
+            else if (session.IsPractice)
                 dialog.Open(titleCode, detailCode, detailArgs, ("seed.repetir", () => StartRun(seed, true)),
                     ("fin.partida_nueva", StartRun), ("menu.principal", ShowMenu));
             else
                 dialog.Open(titleCode, detailCode, detailArgs,
                     ("fin.jugar_otra_vez", StartRun), ("menu.principal", ShowMenu));
             ShowScore();
-            dialog.ShowSeed(SeedText);
+            ShowSeed();
         }
 
         private void StartNextPhase() => Tell(story.BeforeNextPhase(session), BeginNextPhase);
@@ -1375,7 +1559,7 @@ namespace KingOfTheStreet.Game
         /// <summary>The same for the common ones, but the run goes on. The ones that come out of another have no notice.</summary>
         private void AnnounceEnemy(Enemy enemy)
         {
-            if (enemy.IsBoss || string.IsNullOrEmpty(enemy.Data.detailKey) || !session.Progress.MeetEnemy(enemy.Data.id))
+            if (enemy.IsBoss || string.IsNullOrEmpty(enemy.Data.detailKey) || !(tutorial != null ? session.Progress : progress).MeetEnemy(enemy.Data.id))
                 return;
             store.Save(progress);
             // It has just told about it.

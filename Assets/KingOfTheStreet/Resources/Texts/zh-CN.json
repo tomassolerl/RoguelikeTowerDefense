@@ -1574,6 +1574,106 @@
     {
       "key": "fin.puntos",
       "value": "得分：{0:N0}"
+    },
+    {
+      "key": "menu.evento",
+      "value": "活动"
+    },
+    {
+      "key": "evento.titulo",
+      "value": "活动"
+    },
+    {
+      "key": "evento.termina",
+      "value": "剩余时间：{0}"
+    },
+    {
+      "key": "evento.empieza",
+      "value": "下次活动开始于：{0}后"
+    },
+    {
+      "key": "evento.dias",
+      "value": "{0}天{1}小时"
+    },
+    {
+      "key": "evento.horas",
+      "value": "{0}小时{1}分钟"
+    },
+    {
+      "key": "evento.premio",
+      "value": "奖品"
+    },
+    {
+      "key": "evento.para",
+      "value": "前5名可获得"
+    },
+    {
+      "key": "evento.reglas",
+      "value": "所有玩家挑战同一局，可使用全部猫咪和升级。以最佳成绩为准。"
+    },
+    {
+      "key": "evento.sin_nombre",
+      "value": "要参加活动，请先选择名字"
+    },
+    {
+      "key": "evento.otra_version",
+      "value": "此活动属于其他版本。请更新游戏后参加。"
+    },
+    {
+      "key": "evento.ganadores",
+      "value": "上次活动的最终结果。前5名获得了奖品。"
+    },
+    {
+      "key": "evento.ninguno",
+      "value": "目前没有活动"
+    },
+    {
+      "key": "evento.anterior",
+      "value": "查看上次活动"
+    },
+    {
+      "key": "evento.actual",
+      "value": "查看当前活动"
+    },
+    {
+      "key": "evento.aviso",
+      "value": "活动：可使用全部猫咪和升级"
+    },
+    {
+      "key": "evento.partida",
+      "value": "活动局"
+    },
+    {
+      "key": "evento.otro_intento",
+      "value": "再试一次"
+    },
+    {
+      "key": "evento.victoria",
+      "value": "你通过了全部{0}关。继续挑战无尽模式可以走得更远：花在猫咪身上的钱会退还，但每逃脱一个敌人，逃脱数就会在现有基础上加5。"
+    },
+    {
+      "key": "fin.infinito_evento",
+      "value": "你在无尽模式中到达了第{0}波。成绩已计入活动。"
+    },
+    {
+      "key": "aspecto.titulo",
+      "value": "新外观！"
+    },
+    {
+      "key": "aspecto.detalle",
+      "value": "你在活动中进入前5名，获得了这个外观。可以在图鉴中换上。"
+    },
+    {
+      "key": "aspecto.boton",
+      "value": "外观：{0}"
+    },
+    {
+      "key": "aspecto.original",
+      "value": "原版"
+    },
+    {
+      "key": "aspecto.carey",
+      "value": "玳瑁"
     }
   ]
 }

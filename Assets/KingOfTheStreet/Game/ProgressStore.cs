@@ -11,7 +11,7 @@ namespace KingOfTheStreet.Game
     /// </summary>
     public sealed class ProgressStore
     {
-        private const string FileName = "progress";
+        private static readonly string FileName = Cloud.TestServer == null ? "progress" : "progress-test";
 
         private readonly string path = Browser.IsWeb ? FileName : Path.Combine(Application.persistentDataPath, FileName + ".json");
         private bool canSave = true;
@@ -22,7 +22,7 @@ namespace KingOfTheStreet.Game
         {
             try
             {
-                if (!Browser.IsWeb)
+                if (!Browser.IsWeb && Cloud.TestServer == null)
                     OldSave.Bring(Application.persistentDataPath, Path.GetFileName(path), Path.GetFileName(Backup));
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)

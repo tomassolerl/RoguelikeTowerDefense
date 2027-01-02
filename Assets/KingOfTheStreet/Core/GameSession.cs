@@ -98,9 +98,17 @@ namespace KingOfTheStreet.Core
         /// <summary>The run of the <see cref="Tutorial"/>. The cats earn experience, but the statistics do not count it, and winning it is not a win.</summary>
         internal static GameSession ForTutorial(GameData data, Progress progress) => new GameSession(data.ForTutorial(), 1, progress) { IsTutorial = true };
 
+        /// <summary>A run of an event: with every cat and every upgrade, and without a trace in the progress of the player.</summary>
+        public static GameSession ForEvent(GameData data, int seed) =>
+            new GameSession(data, seed, Progress.ForEvent(data), true) { IsEvent = true };
+
         public int Seed { get; }
         public bool IsPractice { get; }
         public bool IsTutorial { get; private set; }
+        /// <summary>It is also a practice.</summary>
+        public bool IsEvent { get; private set; }
+        /// <summary>What the run is worth in its event. Null until the first wave, and if a button of development has been used.</summary>
+        public RunResult EventResult { get; private set; }
         /// <summary>Whether the statistics and the wins count it.</summary>
         private bool Counts => !IsPractice && !IsTutorial;
         public Progress Progress { get; }
@@ -1691,7 +1699,11 @@ namespace KingOfTheStreet.Core
         public void Rank()
         {
             // Between waves there is nothing new to tell.
-            if (!Counts || State == SessionState.Waiting)
+            if (State == SessionState.Waiting)
+                return;
+            if (IsEvent)
+                EventResult = Progress.IsTampered ? null : Result;
+            if (!Counts)
                 return;
             RunResult run = Result;
             // It replaces what this same run was worth before, even if it had more money then.

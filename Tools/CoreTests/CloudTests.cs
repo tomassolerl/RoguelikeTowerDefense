@@ -184,6 +184,36 @@ internal static class CloudTests
         Is(404, Status(send, "/load", new CloudMessage { key = new string('0', 32) }), "a player that the server does not have");
     }
 
+    /// <summary>Needs a server with an event open: npm run dev:event.</summary>
+    private static void RunEvent(CloudSync.Sender send)
+    {
+        CloudMessage Ask(Device device)
+        {
+            CloudMessage got = null;
+            device.Cloud.AskEvents((status, answer) => got = status == 200 ? answer : null);
+            True(got != null, "the events");
+            return got;
+        }
+        var kept = new Dictionary<string, string>();
+        var pc = new Device(send);
+        EventInfo open = Ask(pc).OpenEvent;
+        True(open != null && open.seed > 0 && open.left > 0 && open.place == 0, "one is open, also for whoever has no name");
+        pc.Create("Evento de prueba");
+        var runs = new EventRuns(pc.Cloud, k => kept.TryGetValue(k, out string v) ? v : null, (k, v) => kept[k] = v, Program.LoadGame().ranking);
+        runs.Add(open.number, new RunResult { waves = 3, points = 50, money = 100 });
+        runs.Refresh();
+        True(!runs.IsPending, "the run arrives");
+        open = Ask(pc).OpenEvent;
+        True(open.place > 0 && open.anonymous > 0, "the player is there, without their name");
+        Is(3, open.waves, "its waves");
+        Is(50L * 3 + 100 * 25, open.points, "its points");
+        runs.Add(open.number, new RunResult { waves = 4, points = 60, money = 90 });
+        runs.Refresh();
+        Is(4, Ask(pc).OpenEvent.waves, "the best one");
+        Is(0, Ask(pc).skins.Length, "nothing is won until it ends");
+        Console.WriteLine("The event works.");
+    }
+
     private static int Status(CloudSync.Sender send, string path, CloudMessage question)
     {
         int got = -1;
@@ -195,12 +225,17 @@ internal static class CloudTests
     {
         using var client = new HttpClient();
         int asked = 0;
-        Run((path, question, answered) =>
+        void Send(string path, CloudMessage question, Action<int, CloudMessage> answered)
         {
             asked++;
             using HttpResponseMessage response = client.PostAsync(address + path, new StringContent(JsonSerializer.Serialize(question, Options))).Result;
             answered((int)response.StatusCode, JsonSerializer.Deserialize<CloudMessage>(response.Content.ReadAsStringAsync().Result, Options));
-        });
+        }
+
+        Run(Send);
+        // Never in the real one, where it would compete with the players.
+        if (new Uri(address).IsLoopback)
+            RunEvent(Send);
         Console.WriteLine("The server works: " + asked + " questions.");
     }
 

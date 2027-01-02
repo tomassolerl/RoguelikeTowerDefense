@@ -1572,6 +1572,106 @@
     {
       "key": "fin.puntos",
       "value": "Puntos: {0:N0}"
+    },
+    {
+      "key": "menu.evento",
+      "value": "Evento"
+    },
+    {
+      "key": "evento.titulo",
+      "value": "Evento"
+    },
+    {
+      "key": "evento.termina",
+      "value": "Termina en {0}"
+    },
+    {
+      "key": "evento.empieza",
+      "value": "El próximo empieza en {0}"
+    },
+    {
+      "key": "evento.dias",
+      "value": "{0} d {1} h"
+    },
+    {
+      "key": "evento.horas",
+      "value": "{0} h {1} min"
+    },
+    {
+      "key": "evento.premio",
+      "value": "Premio"
+    },
+    {
+      "key": "evento.para",
+      "value": "Para los 5 primeros"
+    },
+    {
+      "key": "evento.reglas",
+      "value": "Todos juegan la misma partida, con todos los gatos y mejoras. Cuenta tu mejor intento."
+    },
+    {
+      "key": "evento.sin_nombre",
+      "value": "Para participar en el evento, elige un nombre"
+    },
+    {
+      "key": "evento.otra_version",
+      "value": "Este evento es de otra versión. Actualiza el juego para participar."
+    },
+    {
+      "key": "evento.ganadores",
+      "value": "Así terminó el último evento. Los 5 primeros ganaron el premio."
+    },
+    {
+      "key": "evento.ninguno",
+      "value": "Ahora mismo no hay ningún evento"
+    },
+    {
+      "key": "evento.anterior",
+      "value": "Ver el evento anterior"
+    },
+    {
+      "key": "evento.actual",
+      "value": "Ver el evento actual"
+    },
+    {
+      "key": "evento.aviso",
+      "value": "Evento: tienes todos los gatos y mejoras"
+    },
+    {
+      "key": "evento.partida",
+      "value": "Partida del evento"
+    },
+    {
+      "key": "evento.otro_intento",
+      "value": "Otro intento"
+    },
+    {
+      "key": "evento.victoria",
+      "value": "Has superado las {0} fases. Sigue en el modo infinito para llegar más lejos: recuperas lo que costaron tus gatos, pero cada presa que se escape suma 5 a las que ya llevas."
+    },
+    {
+      "key": "fin.infinito_evento",
+      "value": "Has llegado a la oleada {0} del modo infinito. Ya cuenta para el evento."
+    },
+    {
+      "key": "aspecto.titulo",
+      "value": "¡Nuevo aspecto!"
+    },
+    {
+      "key": "aspecto.detalle",
+      "value": "Lo has ganado por quedar entre los 5 primeros de un evento. Póntelo en la Colección."
+    },
+    {
+      "key": "aspecto.boton",
+      "value": "Aspecto: {0}"
+    },
+    {
+      "key": "aspecto.original",
+      "value": "Original"
+    },
+    {
+      "key": "aspecto.carey",
+      "value": "Carey"
     }
   ]
 }
