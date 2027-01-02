@@ -16,7 +16,7 @@ namespace KingOfTheStreet.Game
         [Tooltip("The player, when they are not among the first ones.")]
         [SerializeField] private Transform ownRow;
         [SerializeField] private RankingRow rowPrefab;
-        [Tooltip("Puts the name of the player in the ranking, or takes it out.")]
+        [Tooltip("Changes between the name of the player and being anonymous.")]
         [SerializeField] private TextButton choice;
 
         private readonly List<RankingRow> rowList = new List<RankingRow>();
@@ -39,17 +39,20 @@ namespace KingOfTheStreet.Game
         /// <param name="player">The name of the player, without the tag. Null if they have none.</param>
         public void Show(CloudMessage answer, GameData data, Progress progress, string player)
         {
-            bool isShown = progress.Ranking == RankingChoice.Shown;
             message.Set(
                 answer == null ? "ranking.sin_conexion"
                 : progress.IsTampered ? "ranking.bloqueado"
                 : player == null ? "ranking.sin_nombre"
-                : !isShown ? "ranking.oculto"
+                : progress.Ranking == RankingChoice.NotAsked ? "ranking.sin_elegir"
                 : answer.place > 0 ? "ranking.detalle"
                 : progress.Best == null ? "ranking.sin_partida"
                 : "ranking.fuera");
-            choice.gameObject.SetActive(answer != null && (!progress.IsTampered || isShown && player != null));
-            choice.SetText(player == null ? "jugador.elegir" : isShown ? "ranking.quitar" : "ranking.aparecer");
+            choice.gameObject.SetActive(answer != null && !progress.IsTampered);
+            choice.SetText(
+                player == null ? "jugador.elegir"
+                : progress.Ranking == RankingChoice.NotAsked ? "ranking.elegir"
+                : progress.Ranking == RankingChoice.WithName ? "ranking.como_anonimo"
+                : "ranking.con_nombre");
             Show(data, answer?.top ?? new RankedPlayer[0], answer ?? new CloudMessage(), player);
         }
 
@@ -61,7 +64,7 @@ namespace KingOfTheStreet.Game
             for (int i = 0; i < First; i++)
                 if (i < top.Length)
                 {
-                    rowList[i].Show(i + 1, string.IsNullOrEmpty(top[i].name) ? Texts.Get("ranking.anonimo") : top[i].name, top[i].you);
+                    rowList[i].Show(i + 1, NameOf(top[i].name, top[i].anonymous), top[i].you);
                     ShowRun(rowList[i], data, top[i].waves, top[i].points);
                 }
                 else
@@ -74,9 +77,11 @@ namespace KingOfTheStreet.Game
                 return;
             if (own == null)
                 own = Instantiate(rowPrefab, ownRow);
-            own.Show(place, player, true);
+            own.Show(place, NameOf(player, mine.anonymous), true);
             ShowRun(own, data, mine.waves, mine.points);
         }
+
+        private static string NameOf(string player, int anonymous) => anonymous > 0 ? Texts.Get("ranking.anonimo", anonymous) : player;
 
         private static void ShowRun(RankingRow row, GameData data, int waves, long points)
         {

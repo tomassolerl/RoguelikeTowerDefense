@@ -53,11 +53,15 @@ namespace KingOfTheStreet.Core
         public int money;
     }
 
-    /// <summary>Whether the player wants their name in the ranking, which everybody sees. They have to say so first.</summary>
+    /// <summary>
+    /// How the player is in the ranking, which everybody sees. They have to say so first. The numbers are saved.
+    /// 2 was the "no" of the first 1.3, which promised that they would not appear: it counts as not asked.
+    /// </summary>
     public enum RankingChoice
     {
-        NotAsked,
-        Shown,
-        Hidden
+        NotAsked = 0,
+        WithName = 1,
+        /// <summary>As "Anonymous" and a number that the server gives.</summary>
+        Anonymous = 3
     }
 }

@@ -1540,8 +1540,8 @@
       "value": "想上榜的话，请先选择名字"
     },
     {
-      "key": "ranking.oculto",
-      "value": "你的名字没有出现在排行榜上。如果你愿意，所有人都能看到它和你的波数、得分，但看不到标签。"
+      "key": "ranking.sin_elegir",
+      "value": "请选择用名字上榜还是匿名上榜"
     },
     {
       "key": "ranking.sin_partida",
@@ -1557,23 +1557,23 @@
     },
     {
       "key": "ranking.anonimo",
-      "value": "匿名猫咪"
+      "value": "匿名({0})"
     },
     {
-      "key": "ranking.aparecer",
-      "value": "出现在排行榜上"
+      "key": "ranking.elegir",
+      "value": "选择上榜方式"
     },
     {
-      "key": "ranking.quitar",
-      "value": "不再出现"
+      "key": "ranking.con_nombre",
+      "value": "用我的名字"
     },
     {
-      "key": "ranking.no",
-      "value": "不出现"
+      "key": "ranking.como_anonimo",
+      "value": "匿名"
     },
     {
       "key": "ranking.pregunta",
-      "value": "要让“{0}”出现在排行榜上吗？所有人都会看到名字、到达的波数和得分，但看不到你的标签。你可以随时在“排行榜”里更改。"
+      "value": "要让“{0}”出现在排行榜上吗？所有人都会看到名字、到达的波数和得分，但看不到你的标签。如果不愿意，你的成绩会以“匿名”加编号的形式出现。你可以随时在“排行榜”里更改。"
     },
     {
       "key": "ranking.puntos",

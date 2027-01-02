@@ -1538,8 +1538,8 @@
       "value": "Para salir en el ranking, elige un nombre"
     },
     {
-      "key": "ranking.oculto",
-      "value": "Tu nombre no sale en el ranking. Si quieres, todos lo verán, con tu oleada y tus puntos, pero sin la etiqueta."
+      "key": "ranking.sin_elegir",
+      "value": "Elige si sales con tu nombre o como anónimo"
     },
     {
       "key": "ranking.sin_partida",
@@ -1555,23 +1555,23 @@
     },
     {
       "key": "ranking.anonimo",
-      "value": "Gato anónimo"
+      "value": "Anónimo({0})"
     },
     {
-      "key": "ranking.aparecer",
-      "value": "Aparecer en el ranking"
+      "key": "ranking.elegir",
+      "value": "Elegir cómo salir"
     },
     {
-      "key": "ranking.quitar",
-      "value": "Dejar de aparecer"
+      "key": "ranking.con_nombre",
+      "value": "Salir con mi nombre"
     },
     {
-      "key": "ranking.no",
-      "value": "No aparecer"
+      "key": "ranking.como_anonimo",
+      "value": "Salir como anónimo"
     },
     {
       "key": "ranking.pregunta",
-      "value": "¿Quieres que «{0}» salga en el ranking? Todos verán el nombre, hasta dónde has llegado y tus puntos, pero nunca tu etiqueta. Puedes cambiarlo cuando quieras en «Ranking»."
+      "value": "¿Quieres que «{0}» salga en el ranking? Todos verán tu nombre, hasta dónde has llegado y tus puntos, pero nunca tu etiqueta. Si prefieres que no, tu partida saldrá como «Anónimo» y un número. Puedes cambiarlo cuando quieras en «Ranking»."
     },
     {
       "key": "ranking.puntos",

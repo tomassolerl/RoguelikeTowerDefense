@@ -2412,7 +2412,7 @@ internal static class Tests
         progress.SeeTutorial();
         ProgressFile file = progress.ToFile();
         file.tampered = false;
-        file.ranking = (int)RankingChoice.Shown;
+        file.ranking = (int)RankingChoice.WithName;
         file.best = new RunResult { waves = next(), points = next(), money = next() };
         Tally[] Of(IEnumerable<string> ids) => ids.Select(id => new Tally { id = id, count = next() }).Where(t => t.count > 0).ToArray();
         file.wins = next();
@@ -2472,7 +2472,7 @@ internal static class Tests
             file.troops = Some(file.troops);
             file.tutorial = random.Next(2) == 0;
             file.tampered = random.Next(2) == 0;
-            file.ranking = random.Next(3);
+            file.ranking = random.Next(4);
             foreach (TroopProgress troop in file.troops)
             {
                 troop.upgrades = Some(troop.upgrades);
@@ -5037,7 +5037,7 @@ internal static class Tests
                 True(SaveCode.TryReadShort(SaveCode.WriteShort(progress.ToFile()), out ProgressFile file, out _) && file.tampered, name + ": the code too");
                 progress.ResetAll();
             }
-            Equal("False Shown", $"{progress.IsTampered} {progress.Ranking}", name + ": after erasing everything");
+            Equal("False WithName", $"{progress.IsTampered} {progress.Ranking}", name + ": after erasing everything");
         }
     }
 
@@ -5045,6 +5045,8 @@ internal static class Tests
     {
         Progress read = Progress.FromFile(new ProgressFile { version = 9, wins = 2, tutorial = true, troops = new TroopProgress[0] }, Program.LoadGame());
         Equal("2 True False NotAsked none", $"{read.Wins} {read.HasSeenTutorial} {read.IsTampered} {read.Ranking} {(read.Best == null ? "none" : "some")}", "what it has");
+        foreach ((int saved, RankingChoice choice) in new[] { (1, RankingChoice.WithName), (2, RankingChoice.NotAsked), (3, RankingChoice.Anonymous), (9, RankingChoice.NotAsked) })
+            Equal(choice, Progress.FromFile(new ProgressFile { version = Progress.CurrentVersion, ranking = saved, troops = new TroopProgress[0] }, Program.LoadGame()).Ranking, "the \"no\" of the first 1.3 is asked again: " + saved);
     }
 
     public static void TheServerOrdersTheRankingAsTheGame()

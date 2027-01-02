@@ -8,12 +8,13 @@
 //   /join  {name, tag}                    -> 200 {name, tag, key, save, revision, device}, 404 if there is none, 423 if the name has had too many wrong tags today
 //   /load  {key}                          -> 200 the same as /join, 404 if there is none
 //   /save  {key, save, device, revision}  -> 200 {revision}, 409 if another device has saved since that revision, 404 if there is none
-//   /ranking {key}                       -> 200 {top: [{name, you, waves, points}], place, waves, points}, for anyone. The last three are of who asks, and 0 for whoever is not there, or gives no key
+//   /ranking {key}                       -> 200 {top: [{name, anonymous, you, waves, points}], place, anonymous, waves, points}, for anyone. The last four are of who asks, and 0 for whoever is not there, or gives no key.
+//                                          Whoever does not want to say their name has it empty, and "anonymous" is their number
 // /admin is a page for whoever keeps the server: see admin.js.
 // And 429 for whoever asks too much.
 import { admin } from './admin.js';
 import { cleanName, isTag, keyOf, newTag } from './names.js';
-import { partsOf, runOf, scoreOf } from './ranking.js';
+import { partsOf, runOf, saysName, scoreOf } from './ranking.js';
 import { isRude } from './rude.js';
 
 // Ten times what everything takes.
@@ -45,7 +46,8 @@ const TABLES = [
     UNIQUE (name, tag)
   ) WITHOUT ROWID`,
   'CREATE TABLE IF NOT EXISTS wrong (name TEXT PRIMARY KEY, day TEXT NOT NULL, count INTEGER NOT NULL) WITHOUT ROWID',
-  // The best run of those who want to be seen. "at" is when they got there, because among equals the first one goes ahead.
+  // The best run of each one. "at" is when they got there, because among equals the first one goes ahead. The name is empty if they do
+  // not want to say it.
   // Whoever is banned keeps their row, so that they do not come back with the next save.
   `CREATE TABLE IF NOT EXISTS ranking (
     id INTEGER PRIMARY KEY,
@@ -57,6 +59,9 @@ const TABLES = [
     banned INTEGER NOT NULL DEFAULT 0
   )`,
   'CREATE INDEX IF NOT EXISTS ranking_order ON ranking (banned, score DESC, at, id)',
+  // The number of each one who has ever been anonymous. Nothing is deleted from here, so it is theirs for good, even if they say their name
+  // or leave the ranking, and AUTOINCREMENT never gives one twice.
+  'CREATE TABLE IF NOT EXISTS anonymous (number INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE)',
 ];
 
 const ACTIONS = { '/new': create, '/join': join, '/load': load, '/save': save, '/ranking': ranking };
@@ -100,7 +105,7 @@ async function create(db, { name, save, device }) {
   const version = versionOf(save);
   if (!version || !isKey(device)) return answer(400);
   const shown = cleanName(name);
-  // Everybody can see it in the ranking. The names of before stay, and the ranking does not say them.
+  // Everybody can see it in the ranking. The names of before stay, and are anonymous in the ranking.
   if (!shown || isRude(shown)) return answer(422);
   const key = newKey();
   // Two players can have the same name, but not the same tag too.
@@ -109,7 +114,7 @@ async function create(db, { name, save, device }) {
     const made = await run(db, `INSERT INTO players (key, name, tag, shown, save, version, revision, device, day)
       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?) ON CONFLICT (name, tag) DO NOTHING RETURNING revision`,
       key, keyOf(shown), tag, shown, save, version, device, today());
-    if (made) await rank(db, key, save);
+    if (made) await rank(db, key, shown, save);
     if (made) return answer(201, { name: shown, tag, key, revision: made.revision });
   }
   return answer(409);
@@ -142,27 +147,39 @@ async function save(db, { key, save, device, revision }) {
   // In a single step, so that two devices cannot both believe that theirs is the one that stays. The same device can always save
   // again, because an answer may not have reached it. An older version of the game never covers what a later one saved.
   const saved = await run(db, `UPDATE players SET save = ?2, version = ?3, revision = revision + 1, device = ?4, day = ?5
-    WHERE key = ?1 AND (device = ?4 OR revision = ?6) AND version <= ?3 RETURNING revision`, key, save, version, device, today(), revision);
-  if (saved) await rank(db, key, save);
-  if (saved) return answer(200, saved);
+    WHERE key = ?1 AND (device = ?4 OR revision = ?6) AND version <= ?3 RETURNING revision, shown`, key, save, version, device, today(), revision);
+  if (saved) await rank(db, key, saved.shown, save);
+  if (saved) return answer(200, { revision: saved.revision });
   return answer((await run(db, 'SELECT 1 FROM players WHERE key = ?', key)) ? 409 : 404);
 }
 
 /** Leaves in the ranking what the last progress of a player says. It writes only if something changes, because the free plan counts it. */
-async function rank(db, key, save) {
-  const best = runOf(parse(save));
+async function rank(db, key, shown, save) {
+  const file = parse(save);
+  const best = runOf(file);
   if (!best) return run(db, 'DELETE FROM ranking WHERE key = ? AND banned = 0', key);
-  return run(db, `INSERT INTO ranking (key, name, waves, score, at) SELECT key, shown, ?2, ?3, ?4 FROM players WHERE key = ?1
-    ON CONFLICT (key) DO UPDATE SET waves = excluded.waves, score = excluded.score, at = excluded.at WHERE score <> excluded.score`,
-    key, best.waves, scoreOf(best), new Date().toISOString());
+  const name = saysName(file) && !isRude(shown) ? shown : '';
+  // Before the row, so that nobody is there without a number.
+  if (!name) await run(db, 'INSERT INTO anonymous (key) SELECT ?1 WHERE NOT EXISTS (SELECT 1 FROM anonymous WHERE key = ?1)', key);
+  return run(db, `INSERT INTO ranking (key, name, waves, score, at) VALUES (?1, ?2, ?3, ?4, ?5)
+    ON CONFLICT (key) DO UPDATE SET name = excluded.name, waves = excluded.waves, score = excluded.score,
+      at = CASE WHEN score <> excluded.score THEN excluded.at ELSE at END
+    WHERE score <> excluded.score OR name <> excluded.name`,
+    key, name, best.waves, scoreOf(best), new Date().toISOString());
 }
 
 async function ranking(db, { key }) {
-  const top = await all(db, 'SELECT key, name, score FROM ranking WHERE banned = 0 ORDER BY score DESC, at, id LIMIT ?', TOP);
-  const mine = isKey(key) && await run(db, 'SELECT id, score, at FROM ranking WHERE key = ? AND banned = 0', key);
+  const top = await all(db, 'SELECT key, name, number, score FROM ranking LEFT JOIN anonymous USING (key) WHERE banned = 0 ORDER BY score DESC, at, id LIMIT ?', TOP);
+  const mine = isKey(key) && await run(db, 'SELECT id, name, number, score, at FROM ranking LEFT JOIN anonymous USING (key) WHERE key = ? AND banned = 0', key);
   const ahead = mine && await run(db, 'SELECT COUNT(*) AS count FROM ranking WHERE banned = 0 AND (score > ?1 OR score = ?1 AND (at < ?2 OR at = ?2 AND id < ?3))', mine.score, mine.at, mine.id);
-  return answer(200, { top: top.map((row) => ({ name: isRude(row.name) ? '' : row.name, you: row.key === key, ...partsOf(row.score) })), place: ahead ? ahead.count + 1 : 0, ...partsOf(mine ? mine.score : 0) });
+  return answer(200, {
+    top: top.map((row) => ({ name: row.name, anonymous: numberOf(row), you: row.key === key, ...partsOf(row.score) })),
+    place: ahead ? ahead.count + 1 : 0, anonymous: mine ? numberOf(mine) : 0, ...partsOf(mine ? mine.score : 0),
+  });
 }
+
+/** Zero for whoever says their name. */
+const numberOf = ({ name, number }) => (name ? 0 : number);
 
 /** The first row, or undefined. */
 const run = async (db, query, ...values) => (await all(db, query, ...values))[0];

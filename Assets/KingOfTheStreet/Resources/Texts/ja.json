@@ -1540,8 +1540,8 @@
       "value": "ランキングに載るには、名前を決めてください"
     },
     {
-      "key": "ranking.oculto",
-      "value": "あなたの名前はランキングに載っていません。載せると名前、ウェーブ、スコアが全員に見えますが、タグは表示されません。"
+      "key": "ranking.sin_elegir",
+      "value": "名前を出すか、匿名にするかを選んでください"
     },
     {
       "key": "ranking.sin_partida",
@@ -1557,23 +1557,23 @@
     },
     {
       "key": "ranking.anonimo",
-      "value": "名無しのネコ"
+      "value": "匿名({0})"
     },
     {
-      "key": "ranking.aparecer",
-      "value": "ランキングに載る"
+      "key": "ranking.elegir",
+      "value": "表示方法を選ぶ"
     },
     {
-      "key": "ranking.quitar",
-      "value": "載るのをやめる"
+      "key": "ranking.con_nombre",
+      "value": "名前を出す"
     },
     {
-      "key": "ranking.no",
-      "value": "載らない"
+      "key": "ranking.como_anonimo",
+      "value": "匿名にする"
     },
     {
       "key": "ranking.pregunta",
-      "value": "「{0}」をランキングに載せますか？名前、進んだウェーブ、スコアは全員に見えますが、タグは表示されません。「ランキング」でいつでも変更できます。"
+      "value": "「{0}」をランキングに載せますか？名前、進んだウェーブ、スコアは全員に見えますが、タグは表示されません。載せない場合、記録は「匿名」と番号で表示されます。「ランキング」でいつでも変更できます。"
     },
     {
       "key": "ranking.puntos",
