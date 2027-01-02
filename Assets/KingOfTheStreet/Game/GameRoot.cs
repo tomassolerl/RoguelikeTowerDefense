@@ -1232,9 +1232,10 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>Until they answer they are anonymous. It only asks whoever has something to show.</summary>
-        private void OfferRanking()
+        /// <param name="left">The run that they leave, or null.</param>
+        private void OfferRanking(GameSession left)
         {
-            if (askedRanking || dialog.IsOpen || cloud?.Name == null || progress.Ranking != RankingChoice.NotAsked || progress.Best == null && !eventRuns.HasPlayed)
+            if (askedRanking || dialog.IsOpen || cloud?.Name == null || !progress.AsksRanking(left))
                 return;
             askedRanking = true;
             dialog.Open("ranking.titulo", "ranking.pregunta", new object[] { PlayerName.WithoutTag(cloud.Name) },
@@ -1378,7 +1379,7 @@ namespace KingOfTheStreet.Game
             if (tutorial == null)
                 session?.Rank();
             KeepEventRun();
-            bool wasInEvent = session != null && session.IsEvent;
+            GameSession left = session;
             board.Clear();
             session = null;
             StopActions();
@@ -1390,9 +1391,9 @@ namespace KingOfTheStreet.Game
             recordBox.SetActive(progress.Record > 0);
             record.Set("menu.record", progress.Record);
             WarnMayForget();
-            OfferRanking();
+            OfferRanking(left);
             // To see how it has gone.
-            if (wasInEvent && !dialog.IsOpen)
+            if (left != null && left.IsEvent && !dialog.IsOpen)
                 OpenEvents();
         }
 

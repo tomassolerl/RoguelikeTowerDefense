@@ -5190,6 +5190,29 @@ internal static class Tests
         }
     }
 
+    /// <summary>A run of an event is not for the ranking, so it is not the moment to talk about it.</summary>
+    public static void OnlyARunOfTheRankingAsksHowToBeInIt()
+    {
+        GameData data = Program.LoadGame();
+        var progress = new Progress();
+        // As the menu does, which ends the run.
+        GameSession Leave(GameSession session)
+        {
+            RunUntil(session, () => session.State == SessionState.Fighting, 60);
+            session.Rank();
+            return session;
+        }
+        True(!progress.AsksRanking(null), "nothing to show");
+        GameSession inEvent = Leave(GameSession.ForEvent(data, 5, new EventCat[0]));
+        True(!progress.AsksRanking(inEvent), "after the first one");
+        GameSession normal = Leave(new GameSession(data, 5, progress));
+        True(progress.AsksRanking(normal), "after a normal run");
+        True(!progress.AsksRanking(inEvent), "after an event, even with a run in the ranking");
+        True(progress.AsksRanking(null), "the next time");
+        progress.Ranking = RankingChoice.Anonymous;
+        True(!progress.AsksRanking(normal), "already answered");
+    }
+
     /// <summary>The best run waits in the device until the server has it, and each one goes only once.</summary>
     public static void TheBestRunOfAnEventReachesTheServer()
     {
@@ -5213,7 +5236,7 @@ internal static class Tests
         EventRuns Open() => new EventRuns(cloud, Read, Write, ranking);
         EventRuns runs = Open();
         runs.Add(1, Ran(5, 10, 10));
-        True(!runs.IsPending && !runs.HasPlayed, "without a name there is nobody to give it to");
+        True(!runs.IsPending, "without a name there is nobody to give it to");
         cloud.Create("Gato con botas", "{}", _ => { });
         runs.Add(1, null);
         runs.Add(1, Ran(0, 0, 300));
@@ -5222,7 +5245,7 @@ internal static class Tests
         status = 0;
         runs.Add(1, Ran(5, 10, 10));
         runs.Refresh();
-        True(runs.IsPending && runs.HasPlayed, "without a connection");
+        True(runs.IsPending, "without a connection");
         runs = Open();
         True(runs.IsPending, "after closing the game");
         status = 200;

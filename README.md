@@ -35,7 +35,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
 | [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
 | [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027 |
-| [1.4](#14-eventos-con-aspectos) | Eventos de 7 días, con un aspecto de gato para los 5 primeros | [56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56) | 307 | Por probar |
+| [1.4](#14-eventos-con-aspectos) | Eventos de 7 días, con un aspecto de gato para los 5 primeros | [56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56) | 308 | Por probar |
 
 ### Qué tiene el juego hoy
 
@@ -1067,7 +1067,7 @@ Son 100 partidas simuladas de cada forma de jugar, en una seed tan difícil como
 
 Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity. Los nombres son inventados.
 
-**Comprobado:** 307 pruebas de las reglas, 24 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. También, que la 1.3 guarda, carga y ve el ranking con el servidor de la 1.4, que está publicado desde el 02/01/2027. Falta probar el juego en Unity y en la web.
+**Comprobado:** 308 pruebas de las reglas, 24 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. También, que la 1.3 guarda, carga y ve el ranking con el servidor de la 1.4, que está publicado desde el 02/01/2027. Falta probar el juego en Unity y en la web.
 
 ### Lo que viene
 

@@ -46,9 +46,6 @@ namespace KingOfTheStreet.Core
         /// <summary>Whether it waits for an answer.</summary>
         public bool IsBusy => isBusy;
 
-        /// <summary>Whether this player has played in an event here.</summary>
-        public bool HasPlayed => best != null && player == cloud.Name;
-
         /// <summary>Call it as often as needed: a run worth less than the best one changes nothing.</summary>
         /// <param name="run">Null for none.</param>
         public void Add(int eventNumber, RunResult run)

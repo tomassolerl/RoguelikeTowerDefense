@@ -255,6 +255,10 @@ namespace KingOfTheStreet.Core
 
         public RankingChoice Ranking { get; set; }
 
+        /// <summary>Whether to ask the player how they want to be in the ranking, on the way back to the menu.</summary>
+        /// <param name="left">The run that they leave, or null. One of an event is not for the ranking, so it can wait.</param>
+        public bool AsksRanking(GameSession left) => Ranking == RankingChoice.NotAsked && Best != null && (left == null || !left.IsEvent);
+
         internal void SetBest(RunResult run)
         {
             if (!IsTampered)
