@@ -43,14 +43,12 @@ namespace KingOfTheStreet.Game
                 answer == null ? "ranking.sin_conexion"
                 : progress.IsTampered ? "ranking.bloqueado"
                 : player == null ? "ranking.sin_nombre"
-                : progress.Ranking == RankingChoice.NotAsked ? "ranking.sin_elegir"
                 : answer.place > 0 ? "ranking.detalle"
                 : progress.Best == null ? "ranking.sin_partida"
                 : "ranking.fuera");
             choice.gameObject.SetActive(answer != null && !progress.IsTampered);
             choice.SetText(
                 player == null ? "jugador.elegir"
-                : progress.Ranking == RankingChoice.NotAsked ? "ranking.elegir"
                 : progress.Ranking == RankingChoice.WithName ? "ranking.como_anonimo"
                 : "ranking.con_nombre");
             Show(data, answer?.top ?? new RankedPlayer[0], answer ?? new CloudMessage(), player);

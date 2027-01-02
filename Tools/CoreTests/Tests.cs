@@ -5045,8 +5045,8 @@ internal static class Tests
     {
         Progress read = Progress.FromFile(new ProgressFile { version = 9, wins = 2, tutorial = true, troops = new TroopProgress[0] }, Program.LoadGame());
         Equal("2 True False NotAsked none", $"{read.Wins} {read.HasSeenTutorial} {read.IsTampered} {read.Ranking} {(read.Best == null ? "none" : "some")}", "what it has");
-        foreach ((int saved, RankingChoice choice) in new[] { (1, RankingChoice.WithName), (2, RankingChoice.NotAsked), (3, RankingChoice.Anonymous), (9, RankingChoice.NotAsked) })
-            Equal(choice, Progress.FromFile(new ProgressFile { version = Progress.CurrentVersion, ranking = saved, troops = new TroopProgress[0] }, Program.LoadGame()).Ranking, "the \"no\" of the first 1.3 is asked again: " + saved);
+        foreach ((int saved, RankingChoice choice) in new[] { (1, RankingChoice.WithName), (2, RankingChoice.Anonymous), (3, RankingChoice.Anonymous), (9, RankingChoice.NotAsked) })
+            Equal(choice, Progress.FromFile(new ProgressFile { version = Progress.CurrentVersion, ranking = saved, troops = new TroopProgress[0] }, Program.LoadGame()).Ranking, "the \"no\" of the first 1.3 is anonymous: " + saved);
     }
 
     public static void TheServerOrdersTheRankingAsTheGame()

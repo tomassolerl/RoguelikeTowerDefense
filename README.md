@@ -1021,7 +1021,7 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 
 **Publicación:** Tomás autorizó el 02/01/2027 publicarla en la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street). La web y la de Windows van a la vez, porque la 1.2.1 no puede abrir una partida guardada con la 1.3.
 
-Del cambio de los anónimos: 300 pruebas de las reglas, 18 del servidor y compilación del código. Falta probarlo en Unity.
+Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compilación del código. Falta probarlo en Unity.
 
 **Sin comprobar por separado:** el ranking en el móvil.
 

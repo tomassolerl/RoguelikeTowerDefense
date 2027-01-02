@@ -151,10 +151,10 @@ test('whoever is not among the first ones knows their place, and nobody sees tag
   }
 });
 
-test('only who wants to be there, without buttons of development and with a run that can be', async () => {
+test('only without buttons of development and with a run that can be', async () => {
   const good = rankedSave(70);
   const made = await enter('Visible', good);
-  for (const more of [{ ranking: 0 }, { ranking: 2 }, { tampered: true }, { tampered: undefined }, { best: null }, { best: 'x' }, { best: { waves: 0, points: 0, money: 0 } },
+  for (const more of [{ tampered: true }, { tampered: undefined }, { best: null }, { best: 'x' }, { best: { waves: 0, points: 0, money: 0 } },
     { best: { waves: 141, points: 1, money: 1 } }, { best: { waves: 3, points: 1e6, money: 1 } }, { best: { waves: 3, points: 1, money: 1e6 } },
     { best: { waves: 3.5, points: 1, money: 1 } }, { best: { waves: '9', points: 1, money: 1 } }, { best: { waves: 3, points: -1, money: 1 } }]) {
     assert.equal((await again(made, rankedSave(70))).status, 200);
@@ -203,6 +203,14 @@ test('whoever keeps their name is anonymous, with a number that is always the sa
   const numbers = await Promise.all(many.map(async (made) => (await post('/ranking', { key: made.key })).anonymous));
   assert.equal(new Set(numbers).size, 8);
   for (const made of [first, second, third, fourth]) await again(made, rankedSave(10));
+});
+
+test('whoever has not answered, or said no to the first 1.3, is anonymous too', async () => {
+  for (const choice of [0, 2, undefined, 'x']) {
+    const made = await enter('Mudo ' + choice, rankedSave(25, { ranking: choice }));
+    const { place, anonymous } = await post('/ranking', { key: made.key });
+    assert.ok(place > 0 && anonymous > 0, String(choice));
+  }
 });
 
 test('a new name or number does not change who got there first', async () => {

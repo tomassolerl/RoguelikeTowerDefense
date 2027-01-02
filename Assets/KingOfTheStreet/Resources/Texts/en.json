@@ -1538,10 +1538,6 @@
       "value": "To be in the ranking, choose a name"
     },
     {
-      "key": "ranking.sin_elegir",
-      "value": "Choose whether to appear with your name or as anonymous"
-    },
-    {
       "key": "ranking.sin_partida",
       "value": "Play a run to enter the ranking"
     },
@@ -1558,10 +1554,6 @@
       "value": "Anonymous({0})"
     },
     {
-      "key": "ranking.elegir",
-      "value": "Choose how to appear"
-    },
-    {
       "key": "ranking.con_nombre",
       "value": "Use my name"
     },
@@ -1571,7 +1563,7 @@
     },
     {
       "key": "ranking.pregunta",
-      "value": "Do you want \"{0}\" to be in the ranking? Everyone will see your name, how far you got and your points, but never your tag. If not, your run will appear as \"Anonymous\" and a number. You can change it at any time in \"Ranking\"."
+      "value": "Your run is in the ranking as \"Anonymous\" and a number. Would you rather use your name, \"{0}\"? Everyone will see it, with your wave and points, but never your tag. You can change it at any time in \"Ranking\"."
     },
     {
       "key": "ranking.puntos",

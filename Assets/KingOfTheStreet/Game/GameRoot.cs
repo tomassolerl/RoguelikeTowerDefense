@@ -1054,12 +1054,6 @@ namespace KingOfTheStreet.Game
                 OpenAccount();
                 return;
             }
-            if (progress.Ranking == RankingChoice.NotAsked)
-            {
-                ranking.Close();
-                AskHowToRank();
-                return;
-            }
             SetRanking(progress.Ranking == RankingChoice.WithName ? RankingChoice.Anonymous : RankingChoice.WithName);
             OpenRanking();
         }
@@ -1071,16 +1065,11 @@ namespace KingOfTheStreet.Game
             sendsSoon = true;
         }
 
-        /// <summary>Nobody appears in it, not even as anonymous, before they answer. It only asks whoever has something to show.</summary>
+        /// <summary>Until they answer they are anonymous. It only asks whoever has something to show.</summary>
         private void OfferRanking()
         {
             if (askedRanking || dialog.IsOpen || cloud?.Name == null || progress.Ranking != RankingChoice.NotAsked || progress.Best == null)
                 return;
-            AskHowToRank();
-        }
-
-        private void AskHowToRank()
-        {
             askedRanking = true;
             dialog.Open("ranking.titulo", "ranking.pregunta", new object[] { PlayerName.WithoutTag(cloud.Name) },
                 ("ranking.con_nombre", () => AnswerRanking(RankingChoice.WithName)), ("ranking.como_anonimo", () => AnswerRanking(RankingChoice.Anonymous)));

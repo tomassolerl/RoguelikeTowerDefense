@@ -54,11 +54,12 @@ namespace KingOfTheStreet.Core
     }
 
     /// <summary>
-    /// How the player is in the ranking, which everybody sees. They have to say so first. The numbers are saved.
-    /// 2 was the "no" of the first 1.3, which promised that they would not appear: it counts as not asked.
+    /// How the player is in the ranking, which everybody sees. Their name is there only if they say so. The numbers are saved.
+    /// 2 was the "no" of the first 1.3: see <see cref="Progress.FromFile"/>.
     /// </summary>
     public enum RankingChoice
     {
+        /// <summary>They are anonymous until they answer.</summary>
         NotAsked = 0,
         WithName = 1,
         /// <summary>As "Anonymous" and a number that the server gives.</summary>

@@ -138,7 +138,9 @@ async function join(db, { name, tag }) {
 async function load(db, { key }) {
   if (!isKey(key)) return answer(400);
   const player = await run(db, `SELECT ${PLAYER} FROM players WHERE key = ?`, key);
-  return player ? answer(200, player) : answer(404);
+  if (!player) return answer(404);
+  await rank(db, key, player.name, player.save);
+  return answer(200, player);
 }
 
 async function save(db, { key, save, device, revision }) {
@@ -169,6 +171,9 @@ async function rank(db, key, shown, save) {
 }
 
 async function ranking(db, { key }) {
+  // What it has may be from before the rules of now, and the game does not send again what has not changed.
+  const player = isKey(key) && await run(db, 'SELECT shown, save FROM players WHERE key = ?', key);
+  if (player) await rank(db, key, player.shown, player.save);
   const top = await all(db, 'SELECT key, name, number, score FROM ranking LEFT JOIN anonymous USING (key) WHERE banned = 0 ORDER BY score DESC, at, id LIMIT ?', TOP);
   const mine = isKey(key) && await run(db, 'SELECT id, name, number, score, at FROM ranking LEFT JOIN anonymous USING (key) WHERE key = ? AND banned = 0', key);
   const ahead = mine && await run(db, 'SELECT COUNT(*) AS count FROM ranking WHERE banned = 0 AND (score > ?1 OR score = ?1 AND (at < ?2 OR at = ?2 AND id < ?3))', mine.score, mine.at, mine.id);
