@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2, la 1.2.1 y la 1.3 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. También ese día pidió la 1.3, el ranking global, y el 02/01/2027 la probó, la cerró y autorizó publicarla en itch.io; entró en `main` con el PR 53 y es pública desde ese día. Después pidió un cambio sin subir de versión, los jugadores anónimos del ranking, que entró en `main` con el PR 54: el 02/01/2027 lo probó, lo dio por bueno y autorizó publicarlo. Los eventos con aspectos para los gatos, que serían la 1.4, esperan a que Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2, la 1.2.1, la 1.3 y la 1.4 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. También ese día pidió la 1.3, el ranking global, y el 02/01/2027 la probó, la cerró y autorizó publicarla en itch.io; entró en `main` con el PR 53 y es pública desde ese día. Después pidió un cambio sin subir de versión, los jugadores anónimos del ranking, que entró en `main` con el PR 54: el 02/01/2027 lo probó, lo dio por bueno y autorizó publicarlo. Esa misma noche pidió la 1.4, los eventos con aspectos para los gatos, y aprobó su diseño y el primer aspecto. El 02/01/2027 la probó en la web de pruebas, la dio por buena y autorizó publicarla en itch.io. Está en el PR 56, y el servidor publicado es el suyo desde ese día. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -21,7 +21,7 @@ Origen: **[GDD]** sale del documento; **[Tomás]** la definió él; **[Aceptada]
 5. **Todo se puede hacer solo con el ratón.** Las teclas son atajos, para no cerrar la puerta a la versión táctil. [GDD §2.2 y §5]
 6. **No se inventa diseño.** Lo que figure en «Pendiente de decidir» se pregunta. Si hace falta un valor para avanzar, se marca como provisional y se avisa. [Aceptada]
 7. **Bloons TD6 es solo una referencia de estilo.** No se copian sus gráficos, sonidos, nombres, textos ni mapas. [Aceptada]
-8. **Sin anuncios, micropagos ni recogida de datos del jugador.** Excepción, decidida por Tomás el 01/01/2027: el servidor de la 1.2 guarda el progreso con el nombre que elige el jugador, y nada más. El ranking de la 1.3, que también decidió Tomás, enseña a los demás hasta dónde ha llegado y sus puntos, y su nombre solo si el jugador acepta; si no, sale como «Anónimo» y un número. [Aceptada]
+8. **Sin anuncios, micropagos ni recogida de datos del jugador.** Excepción, decidida por Tomás el 01/01/2027: el servidor de la 1.2 guarda el progreso con el nombre que elige el jugador, y nada más. El ranking de la 1.3, que también decidió Tomás, enseña a los demás hasta dónde ha llegado y sus puntos, y su nombre solo si el jugador acepta; si no, sale como «Anónimo» y un número. Los eventos de la 1.4 enseñan lo mismo, del mismo modo. [Aceptada]
 
 ### Técnica y forma de trabajar
 
@@ -657,10 +657,35 @@ Pedido y decidido por Tomás el 01/01/2027. El 02/01/2027 la probó y la dio por
 - **Anónimos:** si el jugador no quiere enseñar su nombre, o todavía no ha respondido, su partida sale igual, como «Anónimo(1)», «Anónimo(2)», etc. Decidido por Tomás el 02/01/2027. El número es suyo para siempre: no se da a otro aunque pase a salir con su nombre, y lo recupera si vuelve a ocultarlo. Los números van por orden de llegada, no por puesto.
 - Provisional: el número tampoco se pierde al salir del ranking por los botones amarillos o por «Reiniciar todo». «Anónimo» se traduce a los 4 idiomas, y en `/admin` tampoco se ve el nombre.
 - Quien dijo que no en la primera 1.3 pasa a ser anónimo, sin volver a preguntarle. Decidido por Tomás el 02/01/2027.
-- Provisional: el juego pregunta si prefiere salir con su nombre una vez en cada visita, hasta que responde, y solo si tiene nombre y alguna partida; se cambia en la pantalla del ranking.
+- Provisional: el juego pregunta si prefiere salir con su nombre una vez en cada visita, hasta que responde, y solo si tiene nombre y alguna partida en el ranking; se cambia en la pantalla del ranking. Al volver de una partida del evento no pregunta, porque esa no cuenta para el ranking.
 - Quien no ha elegido un nombre de jugador no sale en el ranking, porque su partida no está en el servidor.
 - **Trampas:** el servidor rechaza los resultados que el juego no puede dar (`limits.js`), pero no puede saber si una partida posible es inventada.
 - **Técnica:** el juego no envía la puntuación: el servidor la saca del progreso que ya recibía, así que no hay nada más que enviar. `RankingData`, en `Core`, hace la cuenta; `RankingScreen`, en `Canvas`, la enseña. Al cambiar los enemigos, las oleadas o el dinero, `limits.js` se vuelve a crear con `--limits`, como explica el README.
+
+### Eventos y aspectos (1.4)
+
+Pedidos por Tomás el 01/01/2027. El 02/01/2027 aprobó las reglas que propuso Claude y el primer aspecto. Ese día la probó en la web de pruebas y dio el evento por bueno. Lo marcado como provisional lo propuso Claude y se queda así.
+
+- **Cuándo:** cada evento dura 7 días, del sábado a las 20:00 al siguiente a las 19:00, hora de España, y después hay una semana sin evento. Se abre y se cierra solo. Decidido por Tomás el 02/01/2027; antes, dos semanas.
+- El primero va del sábado 02/01/2027 al sábado 09/01/2027. El segundo sería del 16/01 al 23/01, y todavía no tiene aspecto.
+- **Qué se juega:** la misma seed para todos, las 4 fases y el modo infinito. Se puede intentar las veces que se quiera y cuenta el mejor intento, con el orden y los puntos del ranking global.
+- **Iguales para todos:** se juega con los 4 gatos iniciales, algunos de los que se desbloquean y solo algunas mejoras, aunque el jugador no los tenga. Tiene que ser complicado, pero no imposible. Decidido por Tomás el 02/01/2027; antes, con todo. La selección es de cada evento.
+- Provisional, la del primero: Básico y Lanza piedras hasta 4A o 4B, Flotador hasta 4A, Enfermo hasta 4B, Bolos hasta 5B, Puntero Láser hasta 5A y Cometa hasta 5C. En las simulaciones, en una seed como la del evento, todos pasan de la Calle; quien coloca bien gana alrededor de la mitad de las veces, y quien coloca sin fijarse, nunca, aunque 8 de cada 10 llegan al Campo.
+- **La seed se elige:** con los mismos gatos, unas se ganan siempre y otras nunca. Claude prueba varias al azar y deja una intermedia en la base de datos del servidor, no en el repositorio. Provisional.
+- No da experiencia, no suma estadísticas ni encuentra gatos, y no cuenta para el ranking global ni para el récord.
+- **Premio:** los 5 primeros ganan para siempre el aspecto de ese evento, también los anónimos. Nadie más recibe nada, de momento.
+- **Aspectos:** solo cambian el dibujo del gato. Se ponen y se quitan desde la Colección, con el botón «Aspecto» de la tarjeta, que solo sale si se tiene alguno.
+- **Primer evento:** el Gato básico carey, con una gran mancha blanca en la barriga. Lo dibujó Claude a partir de una foto de Tomás, que lo aprobó. La foto no está en el repositorio, que es público.
+- Con un solo aspecto hay un solo evento; para el siguiente hacen falta un aspecto nuevo y una versión nueva del juego.
+- Provisional: en la partida del evento, los gatos y las mejoras que no da dicen «No disponible».
+- Provisional: el botón «Evento» está debajo de «Ranking». La pantalla enseña el premio, el tiempo que queda, los 5 primeros y el puesto del jugador. Cuando no hay evento, enseña cómo terminó el último.
+- Provisional: hace falta un nombre de jugador y conexión para empezar. Si se corta a mitad, el resultado espera en el dispositivo y se envía después, mientras siga abierto el evento.
+- Provisional: la partida del evento no enseña su seed ni tiene botones amarillos. Haberlos usado antes no impide participar, porque todos juegan con lo mismo.
+- Provisional: un aviso, con el panel de gato nuevo, anuncia el aspecto ganado en el menú principal. No se pone solo.
+- Provisional: quitar a un jugador en `/admin` lo saca del ranking y de los eventos.
+- **Técnica:** el calendario está en `Server/src/events.js`. También dice los gatos y las mejoras de cada uno, así que cambiarlos no pide compilar el juego. Si no hay una seed elegida, el servidor la sortea al abrirse el evento. No se sube `run.generation` en mitad de un evento: quien tenga otra versión ve que tiene que actualizar.
+- `EventRuns`, en `Core`, guarda y envía el mejor intento; `EventScreen`, en `Canvas`, enseña el evento. Los aspectos están en `skins`, en `balance.json`, y cada uno es un prefab de `Resources/Skins`, con sus dibujos en `Sprites/Skins`. Añadir uno pide también otra edición en `ShortSave`. El README explica cómo añadir un evento y cómo probarlo sin tocar a los jugadores.
+- **Versión de pruebas:** se compila con `TestBuild`, en `Editor`, y solo se sube a la página de pruebas de itch.io. Usa el servidor publicado, como decidió Tomás el 02/01/2027, en una zona aparte (`/test`), con una partida, un ranking y unos eventos propios.
 
 ### Controles en PC (§5)
 
@@ -776,6 +801,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **1.2** | Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que iban en un código. Decidido por Tomás el 31/12/2026 y cerrada el 01/01/2027 | Sin definir |
 | **1.2.1** | Pestaña de habilidades junto a la tienda, con sus iconos, y número de versión en el menú principal. Decidido por Tomás y cerrada el 01/01/2027 | Sin definir |
 | **1.3** | Ranking global, con filtro de insultos, bloqueo por los botones amarillos y una página para quitar jugadores. Decidido por Tomás el 01/01/2027 y cerrada el 02/01/2027 | Sin definir |
+| **1.4** | Eventos de 7 días, con un aspecto de gato para los 5 primeros. Decidido por Tomás y cerrada el 02/01/2027 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. La 1.2 une el progreso de las dos. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 
@@ -797,7 +823,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - Hay un archivo por idioma. Si falta una traducción, se muestra el código.
   - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
   - No se usa el paquete Localization de Unity.
-  - El juego empieza siempre en inglés, y recuerda el idioma que elija el jugador. El chino y el japonés se añadieron en la 1.0. Decidido por Tomás el 31/12/2026. Provisional: el chino es el simplificado.
+  - La primera vez, el juego sale en el idioma del dispositivo: español, chino o japonés, e inglés para todos los demás. Después recuerda el que elija el jugador. Decidido por Tomás el 02/01/2027, en la 1.4; antes empezaba siempre en inglés. Provisional: a quien ya jugaba sin haberlo cambiado nunca se le queda en inglés; el catalán, el gallego y el euskera cuentan como español, y el chino tradicional, como simplificado. El chino y el japonés se añadieron en la 1.0. Decidido por Tomás el 31/12/2026. Provisional: el chino es el simplificado.
   - Un texto nuevo va en los cuatro archivos: `en`, `es`, `zh-CN` y `ja`. En chino y en japonés no lleva espacios, porque Unity parte la línea en ellos. «Felipesos» y «King of the Street» no se traducen.
   - Las traducciones al chino y al japonés son de Claude; falta que las revise alguien nativo.
   - El chino y el japonés usan tipografías propias, en `Resources/Fonts`, que dice cada archivo de textos en `titleFont` y `bodyFont`. Las crea `Tools/Fonts/build.py`. Todo `Text` lleva el componente `LanguageFont`, que cambia la suya, y una prueba lo avisa.
@@ -805,7 +831,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
 - **Lo que es de desarrollo:** todo botón o mensaje para probar el juego se ve de amarillo chillón, `#FFFF00`, para que no se confunda con el resto. Pedido por Tomás el 30/12/2026. Los botones usan el prefab `Yellow button` y van dentro de un objeto `Development`, que está oculto al abrir el juego. Alt + D los muestra y los vuelve a ocultar, también en la versión pública. Decidido por Tomás el 31/12/2026; sustituye a la tecla C. «Reiniciar todo» pide confirmación antes de borrar el progreso, para que nadie lo pierda sin querer; decidido por Tomás el 31/12/2026. Ese amarillo no se usa en nada más.
 - **Separación:** las reglas del juego (combate, oleadas, economía, mejoras) van en C# puro, sin depender de Unity, para poder probarlas con .NET. Unity se ocupa de pantalla, sonido y entrada.
 - **Azar:** mapas y oleadas salen de la seed de la partida, con `SeededRandom`. Cada mapa y cada oleada tienen su propia secuencia, para que nada de lo que haga el jugador cambie lo que viene después.
-- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La 8 añadió las escenas de la historia ya vistas. La 9 añadió si se ha visto el tutorial. La actual es la 10, que añade la mejor partida para el ranking, cómo quiere salir el jugador y si ha usado los botones amarillos.
+- **Progreso:** se guarda en `progress.json`, en la carpeta de datos del usuario, con un número de versión y una copia de la vez anterior. Al cambiar el formato, sube `Progress.CurrentVersion` y convierte las versiones anteriores en `Progress.FromFile`. La versión 3 añadió las victorias y el récord. La 4 añadió los gatos desbloqueados y las entradas en cada zona. La 5 añadió las estadísticas. La 6 añadió los jefes que el jugador ya ha visto. La 7 añadió los enemigos comunes ya vistos. La 8 añadió las escenas de la historia ya vistas. La 9 añadió si se ha visto el tutorial. La 10 añadió la mejor partida para el ranking, cómo quiere salir el jugador y si ha usado los botones amarillos. La actual es la 11, que añade los aspectos ganados y los puestos.
 - **Unity y git:** cada archivo de `Assets/` se sube con su `.meta`. No se suben `Library/`, `Temp/` ni compilaciones.
 - **Idioma:** código en inglés; documentación, commits y pull requests en español.
 - **Historia de versiones:** cada vez que se pasa a una versión nueva, se actualiza `README.md` con todos los cambios de la que se acaba de cerrar. Por ejemplo, al pasar a la 0.5.0 se completa la anterior. Decidido por Tomás el 30/12/2026.

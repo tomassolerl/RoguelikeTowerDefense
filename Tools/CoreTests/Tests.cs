@@ -2299,6 +2299,19 @@ internal static class Tests
         True(!progress.FollowsUnlocked(cat, Of("4b")), "another branch");
     }
 
+    public static void TheFirstLanguageIsTheOneOfTheDevice()
+    {
+        string[] game = { "en", "es", "zh-CN", "ja" };
+        foreach ((string device, string expected) in new[]
+        {
+            ("es-ES,es,en", "es"), ("es-MX", "es"), ("ES_es", "es"), ("ca,en", "es"), ("gl-ES", "es"), ("eu", "es"),
+            ("zh-CN", "zh-CN"), ("zh-Hant-TW", "zh-CN"), ("ja-JP,en", "ja"), ("en-GB,es", "en"),
+            // The first one that the game speaks, and English if there is none.
+            ("fr-FR,es-ES,en", "es"), ("de-DE", "en"), ("est", "en"), ("", "en"), (null, "en"), (",, ", "en"),
+        })
+            Equal(expected, DeviceLanguage.Choose(device, game), $"first language for {device}");
+    }
+
     public static void EveryLanguageHasEveryText()
     {
         GameData data = Program.LoadGame();
@@ -2311,6 +2324,7 @@ internal static class Tests
             .Concat(Program.TextKeysInScene())
             .Concat(data.phases.Append(data.endless.phase).Append(data.tutorial.phase).Select(p => p.nameKey))
             .Concat(data.troops.Select(t => t.nameKey))
+            .Concat(data.skins.Select(s => s.nameKey))
             .Concat(data.enemies.Select(e => e.nameKey))
             .Concat(data.Bosses().Select(b => b.detailKey))
             .Concat(data.CommonEnemies().Select(e => e.detailKey).Where(k => !string.IsNullOrEmpty(k)))
@@ -2410,6 +2424,11 @@ internal static class Tests
         foreach (string scene in StoryScenes())
             progress.SeeScene(scene);
         progress.SeeTutorial();
+        foreach (SkinData skin in data.skins)
+        {
+            progress.AddSkin(skin.id);
+            progress.Wear(skin.troop, skin, data);
+        }
         ProgressFile file = progress.ToFile();
         file.tampered = false;
         file.ranking = (int)RankingChoice.WithName;
@@ -2436,7 +2455,7 @@ internal static class Tests
         string All(IEnumerable<string> lines) => string.Join(",", lines.OrderBy(l => l, StringComparer.Ordinal));
         string Counts(Tally[] tallies) => All(tallies.Where(t => t.count != 0).Select(t => t.id + "=" + t.count));
         StatisticsFile s = file.statistics;
-        return string.Join("\n", file.version, file.wins, file.record, file.tutorial, file.tampered, file.ranking, file.best.waves, file.best.points, file.best.money, All(file.cats), All(file.bosses), All(file.enemies), All(file.scenes),
+        return string.Join("\n", file.version, file.wins, file.record, file.tutorial, file.tampered, file.ranking, file.best.waves, file.best.points, file.best.money, All(file.cats), All(file.bosses), All(file.enemies), All(file.scenes), All(file.skins), All(file.worn),
             All(file.entries.Where(e => e.count != 0).Select(e => e.phase + "=" + e.count)),
             All(file.troops.Where(t => t.experience != 0 || t.upgrades.Length > 0).Select(t => t.id + "=" + t.experience + ":" + All(t.upgrades))),
             s.runs, s.farthestPhase ?? "", s.farthestWave, Counts(s.phases), Counts(s.placed), Counts(s.upgrades), Counts(s.weakened));
@@ -2470,6 +2489,8 @@ internal static class Tests
             file.enemies = Some(file.enemies);
             file.scenes = Some(file.scenes);
             file.troops = Some(file.troops);
+            file.skins = Some(file.skins);
+            file.worn = Some(file.skins);
             file.tutorial = random.Next(2) == 0;
             file.tampered = random.Next(2) == 0;
             file.ranking = random.Next(4);
@@ -5047,6 +5068,204 @@ internal static class Tests
         Equal("2 True False NotAsked none", $"{read.Wins} {read.HasSeenTutorial} {read.IsTampered} {read.Ranking} {(read.Best == null ? "none" : "some")}", "what it has");
         foreach ((int saved, RankingChoice choice) in new[] { (1, RankingChoice.WithName), (2, RankingChoice.Anonymous), (3, RankingChoice.Anonymous), (9, RankingChoice.NotAsked) })
             Equal(choice, Progress.FromFile(new ProgressFile { version = Progress.CurrentVersion, ranking = saved, troops = new TroopProgress[0] }, Program.LoadGame()).Ranking, "the \"no\" of the first 1.3 is anonymous: " + saved);
+    }
+
+    private static readonly SkinData[] TwoSkins =
+    {
+        new SkinData { id = "basic_cat_one", troop = "basic_cat" }, new SkinData { id = "basic_cat_two", troop = "basic_cat" }
+    };
+
+    public static void ACatWearsOnlyASkinThatThePlayerHas()
+    {
+        GameData data = Program.LoadGame();
+        data.skins = TwoSkins;
+        var progress = new Progress();
+        string Worn() => progress.SkinOf("basic_cat", data)?.id;
+        progress.Wear("basic_cat", TwoSkins[0], data);
+        Equal(null, Worn(), "one that the player lacks");
+        True(progress.AddSkin("basic_cat_one") && !progress.AddSkin("basic_cat_one") && progress.AddSkin("basic_cat_two"), "each one is new only once");
+        Equal(null, Worn(), "winning it does not put it on");
+        progress.Wear("stone_cat", TwoSkins[0], data);
+        Equal(null, progress.SkinOf("stone_cat", data)?.id, "that of another cat");
+        progress.Wear("basic_cat", TwoSkins[0], data);
+        progress.Wear("basic_cat", TwoSkins[1], data);
+        Equal("basic_cat_two", Worn(), "the last one");
+        progress.AddSkin("of_a_later_version");
+        progress = Progress.FromFile(CloudTests.FileOf(CloudTests.TextOf(progress)), data);
+        Equal("basic_cat_two", Worn(), "it is saved");
+        Equal("basic_cat_one,basic_cat_two,of_a_later_version", string.Join(",", progress.ToFile().skins), "nothing is lost");
+        True(SaveCode.WriteShort(progress.ToFile()) == null, "the short code leaves the unknown one for the long one");
+        progress.Wear("basic_cat", null, data);
+        Equal(null, Worn(), "its own look again");
+        progress.Wear("basic_cat", TwoSkins[0], data);
+        progress.ResetAll();
+        Equal("0 0", $"{progress.ToFile().skins.Length} {progress.ToFile().worn.Length}", "erasing everything");
+    }
+
+    public static void ProgressOfVersion10HasNoSkins()
+    {
+        GameData data = Program.LoadGame();
+        var old = new ProgressFile { version = 10, wins = 3, record = 7, ranking = 1, best = Ran(20, 9, 9), troops = new[] { new TroopProgress { id = "basic_cat", experience = 40, upgrades = new[] { "1" } } } };
+        ProgressFile read = Progress.FromFile(old, data).ToFile();
+        Equal($"{Progress.CurrentVersion} 3 7 1 20 40 1 0 0",
+            $"{read.version} {read.wins} {read.record} {read.ranking} {read.best.waves} {read.troops[0].experience} {read.troops[0].upgrades.Length} {read.skins.Length} {read.worn.Length}", "what it keeps");
+    }
+
+    /// <summary>Each skin has all the drawings that its cat changes with, and the events give skins that the game has.</summary>
+    public static void EverySkinHasItsPictures()
+    {
+        GameData data = Program.LoadGame();
+        True(data.skins.Length > 0, "there is one");
+        foreach (SkinData skin in data.skins)
+        {
+            TroopData troop = data.Troop(skin.troop);
+            string prefab = System.IO.File.ReadAllText(System.IO.Path.Combine(Program.Assets, "Resources", "Skins", skin.id + ".prefab"));
+            foreach (string end in troop.upgrades.Select(u => "_" + u.Id).Concat(new[] { "", "_lids", "_gaze" }))
+                True(prefab.Contains(SkinPicture(skin.id + end)), "the picture " + skin.id + end);
+        }
+        string events = ServerFile("events.js");
+        MatchCollection given = Regex.Matches(events, @"number: (\d+), skin: '(\w+)', from: '([\dT:-]+)', to: '([\dT:-]+)', generation: (\d+)");
+        True(given.Count > 0, "the events");
+        foreach (Match match in given)
+        {
+            True(data.Skin(match.Groups[2].Value) != null, "the prize of the event " + match.Groups[1].Value);
+        }
+        Equal(data.run.generation, int.Parse(given[given.Count - 1].Groups[5].Value), "the last event is for the maps and the waves of now: if they change in the middle of it, its seed gives another run");
+    }
+
+    /// <summary>The guid of a picture of a skin, as the prefab has it.</summary>
+    private static string SkinPicture(string name) =>
+        Regex.Match(System.IO.File.ReadAllText(System.IO.Path.Combine(Program.Assets, "Resources", "Sprites", "Skins", name + ".png.meta")), "guid: ([0-9a-f]+)").Groups[1].Value;
+
+    private static string ServerFile(string name) => System.IO.File.ReadAllText(System.IO.Path.Combine(Program.Assets, "..", "..", "Server", "src", name));
+
+    /// <summary>Tomás: everybody plays with the same cats and upgrades, and it gives no experience and does not count for the ranking.</summary>
+    public static void AnEventRunHasWhatItGivesAndLeavesNoTrace()
+    {
+        GameData data = Program.LoadGame();
+        EventCat[] cats = { new EventCat { id = "basic_cat", upgrades = new[] { "4a", "3b" } }, new EventCat { id = "kite_cat", upgrades = new[] { "5c" } }, new EventCat { id = "of another version" } };
+        var session = GameSession.ForEvent(data, 5, cats);
+        True(session.IsEvent && session.IsPractice, "what it is");
+        string UpgradesOf(string id) => string.Join(" ", data.Troop(id).upgrades.Where(u => session.Progress.IsUnlocked(data.Troop(id), u)).Select(u => u.Id).OrderBy(u => u, StringComparer.Ordinal));
+        Equal("1 2 3a 3b 4a", UpgradesOf("basic_cat"), "the ones before come too");
+        Equal("1 2 3c 4c 5c", UpgradesOf("kite_cat"), "a cat to find");
+        Equal("", UpgradesOf("stone_cat"), "without upgrades");
+        Equal("basic_cat float_cat kite_cat sick_cat stone_cat", string.Join(" ", data.troops.Where(session.Progress.Has).Select(t => t.id).OrderBy(t => t, StringComparer.Ordinal)), "the cats");
+        True(!session.Progress.IsTampered, "as if the player had earned it");
+        True(session.EventResult == null, "nothing yet");
+        string before = CloudTests.TextOf(session.Progress);
+        Cell cell = default;
+        for (int x = 0; x < data.run.gridWidth; x++)
+            for (int y = 0; y < data.run.gridHeight; y++)
+                if (session.CanPlace(data.troops[0], new Cell(x, y)))
+                    cell = new Cell(x, y);
+        True(session.PlaceTroop(data.troops[0], cell) != null, "a cat");
+        RunUntil(session, () => session.State == SessionState.Fighting, 60);
+        Equal(1, session.EventResult.waves, "the first wave");
+        while (!session.IsOver && session.State != SessionState.PhaseCleared)
+            session.Advance(1f);
+        True(session.EventResult.waves > 1, "how it ends");
+        Equal(before, CloudTests.TextOf(session.Progress), "no trace");
+
+        var other = GameSession.ForEvent(data, 5, cats);
+        Equal(Describe(GameSession.ForEvent(data, 5, cats).Map), Describe(other.Map), "the same for everybody");
+        other.AddMoney(1);
+        RunUntil(other, () => other.State == SessionState.Fighting, 60);
+        True(other.EventResult == null, "the buttons of development leave it out");
+    }
+
+    /// <summary>A mistake in what an event gives would only show once it is open.</summary>
+    public static void TheEventsGiveWhatTheGameHas()
+    {
+        GameData data = Program.LoadGame();
+        string list = ServerFile("events.js").Split("export const EVENTS = [")[1].Split("\n];")[0];
+        var given = System.Text.RegularExpressions.Regex.Matches(list, @"(\w+_cat): \[([^\]]*)\]");
+        True(given.Count > 0, "some cats");
+        foreach (System.Text.RegularExpressions.Match cat in given)
+        {
+            TroopData type = Array.Find(data.troops, t => t.id == cat.Groups[1].Value);
+            True(type != null, cat.Value);
+            foreach (string id in cat.Groups[2].Value.Replace("'", "").Split(", "))
+                True(type.upgrades.Any(u => u.Id == id), cat.Value);
+        }
+    }
+
+    /// <summary>A run of an event is not for the ranking, so it is not the moment to talk about it.</summary>
+    public static void OnlyARunOfTheRankingAsksHowToBeInIt()
+    {
+        GameData data = Program.LoadGame();
+        var progress = new Progress();
+        // As the menu does, which ends the run.
+        GameSession Leave(GameSession session)
+        {
+            RunUntil(session, () => session.State == SessionState.Fighting, 60);
+            session.Rank();
+            return session;
+        }
+        True(!progress.AsksRanking(null), "nothing to show");
+        GameSession inEvent = Leave(GameSession.ForEvent(data, 5, new EventCat[0]));
+        True(!progress.AsksRanking(inEvent), "after the first one");
+        GameSession normal = Leave(new GameSession(data, 5, progress));
+        True(progress.AsksRanking(normal), "after a normal run");
+        True(!progress.AsksRanking(inEvent), "after an event, even with a run in the ranking");
+        True(progress.AsksRanking(null), "the next time");
+        progress.Ranking = RankingChoice.Anonymous;
+        True(!progress.AsksRanking(normal), "already answered");
+    }
+
+    /// <summary>The best run waits in the device until the server has it, and each one goes only once.</summary>
+    public static void TheBestRunOfAnEventReachesTheServer()
+    {
+        RankingData ranking = Program.LoadGame().ranking;
+        var kept = new Dictionary<string, string>();
+        string Read(string key) => kept.TryGetValue(key, out string value) ? value : null;
+        void Write(string key, string value) => kept[key] = value;
+        int status = 200;
+        var sent = new List<string>();
+        var server = new CloudTests.FakeServer();
+        var cloud = new CloudSync(Read, Write, (path, question, answered) =>
+        {
+            if (path != "/event-run")
+            {
+                server.Send(path, question, answered);
+                return;
+            }
+            sent.Add($"{question.number}:{question.waves}/{question.points}/{question.money}");
+            answered(status, new CloudMessage());
+        }, "device");
+        EventRuns Open() => new EventRuns(cloud, Read, Write, ranking);
+        EventRuns runs = Open();
+        runs.Add(1, Ran(5, 10, 10));
+        True(!runs.IsPending, "without a name there is nobody to give it to");
+        cloud.Create("Gato con botas", "{}", _ => { });
+        runs.Add(1, null);
+        runs.Add(1, Ran(0, 0, 300));
+        True(!runs.IsPending, "without a wave there is nothing");
+
+        status = 0;
+        runs.Add(1, Ran(5, 10, 10));
+        runs.Refresh();
+        True(runs.IsPending, "without a connection");
+        runs = Open();
+        True(runs.IsPending, "after closing the game");
+        status = 200;
+        bool told = false;
+        runs.Refresh(() => told = true);
+        True(told && !runs.IsPending, "it arrives");
+        runs.Add(1, Ran(4, 99, 99));
+        runs.Refresh();
+        Equal("1:5/10/10 1:5/10/10", string.Join(" ", sent), "a worse one does not go");
+        runs.Add(1, Ran(5, 11, 10));
+        runs.Refresh();
+        runs.Add(2, Ran(1, 1, 1));
+        status = 410;
+        runs.Refresh();
+        True(!Open().IsPending, "the event is over: it does not insist");
+        Equal("1:5/11/10 2:1/1/1", string.Join(" ", sent.Skip(2)), "a better one does, and any of the next event");
+        status = 429;
+        runs.Add(3, Ran(2, 2, 2));
+        runs.Refresh();
+        True(runs.IsPending, "a busy server");
     }
 
     public static void TheServerOrdersTheRankingAsTheGame()

@@ -19,6 +19,13 @@ namespace KingOfTheStreet.Game
         [SerializeField] private LocalizedText experience;
         [SerializeField] private LocalizedText upgrades;
 
+        [Header("What it wears")]
+        [Tooltip("Changes the look of the cat. It only shows if the player has won another one.")]
+        [SerializeField] private TextButton skinButton;
+        [Tooltip("How much of its size the picture keeps to leave room for that button, and how far up it goes.")]
+        [SerializeField, Range(0.5f, 1f)] private float pictureShare = 0.8f;
+        [SerializeField] private float pictureRise = 22f;
+
         [Header("Not unlocked yet")]
         [SerializeField] private GameObject padlock;
         [SerializeField] private Sprite lockedCard;
@@ -30,14 +37,14 @@ namespace KingOfTheStreet.Game
         private Sprite openPicture;
         private Color openPortrait;
 
-        public void Init(TroopData newType, Sprite sprite, Color color, UnityAction onClick)
+        public void Init(TroopData newType, Color color, UnityAction onClick, UnityAction onDress)
         {
             type = newType;
             name = type.id;
             openCard = background.sprite;
-            openPicture = sprite;
             openPortrait = color;
             button.onClick.AddListener(onClick);
+            skinButton.Set(null, onDress);
         }
 
         /// <summary>A cat that the game does not have yet.</summary>
@@ -45,6 +52,7 @@ namespace KingOfTheStreet.Game
         {
             name = "Cat to come";
             SetLocked(true, "mejora.proximamente");
+            ShowSkin(false);
         }
 
         // It says nothing about a locked cat.
@@ -59,11 +67,21 @@ namespace KingOfTheStreet.Game
             button.interactable = !isLocked;
         }
 
-        public void Refresh(Progress progress)
+        private void ShowSkin(bool hasSkins)
+        {
+            skinButton.gameObject.SetActive(hasSkins);
+            picture.transform.localScale = Vector3.one * (hasSkins ? pictureShare : 1f);
+            picture.rectTransform.anchoredPosition = hasSkins ? new Vector2(0f, pictureRise) : Vector2.zero;
+        }
+
+        public void Refresh(Progress progress, GameData data, Catalog catalog)
         {
             if (type == null)
                 return;
             bool isLocked = !progress.Has(type);
+            openPicture = catalog.CatOf(type.id).Plain;
+            ShowSkin(!isLocked && System.Array.Exists(data.skins, s => s.troop == type.id && progress.HasSkin(s)));
+            skinButton.SetText("aspecto.boton", Texts.Get(progress.SkinOf(type.id, data)?.nameKey ?? "aspecto.original"));
             SetLocked(isLocked, isLocked ? "coleccion.bloqueado" : type.nameKey);
             int unlocked = 0;
             foreach (UpgradeData upgrade in type.upgrades)

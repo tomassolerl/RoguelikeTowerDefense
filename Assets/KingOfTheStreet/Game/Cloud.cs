@@ -19,19 +19,38 @@ namespace KingOfTheStreet.Game
 
         private static string address;
 
+        /// <summary>
+        /// Only to test: the part of the server for the test builds (see TestBuild, in Editor), or the address after -server, in the line that opens
+        /// the game. What the player has is then apart, so nothing of theirs changes or goes to that server. Null in any other game.
+        /// </summary>
+        public static readonly string TestServer = ReadTestServer();
+
+        private static string ReadTestServer()
+        {
+#if KING_TEST_BUILD
+            return "https://king-of-the-street.tsolerdeveloper.workers.dev/test";
+#else
+            if (Browser.IsWeb)
+                return null;
+            string[] words = Environment.GetCommandLineArgs();
+            int place = Array.IndexOf(words, "-server") + 1;
+            return place > 0 && place < words.Length ? words[place].TrimEnd('/') : null;
+#endif
+        }
+
         /// <summary>Null if the game has no server: then everything works as without a connection, and nothing speaks of players.</summary>
         public static CloudSync Open()
         {
-            address = JsonUtility.FromJson<ServerFile>(Resources.Load<TextAsset>("Data/server").text).address;
-            return string.IsNullOrEmpty(address)
-                ? null
-                : new CloudSync(name => Preferences.Get(name, ""), Write, Send, Guid.NewGuid().ToString("N"));
+            address = TestServer ?? JsonUtility.FromJson<ServerFile>(Resources.Load<TextAsset>("Data/server").text).address;
+            return string.IsNullOrEmpty(address) ? null : new CloudSync(Read, Write, Send, Guid.NewGuid().ToString("N"));
         }
 
         /// <summary>Sends it without waiting, for when the browser may be about to close the game.</summary>
         public static void SendLast(CloudMessage message) => Browser.SendLast(address + "/save", JsonUtility.ToJson(message));
 
-        private static void Write(string name, string value)
+        public static string Read(string name) => Preferences.Get(name, "");
+
+        public static void Write(string name, string value)
         {
             Preferences.Set(name, value);
             Preferences.Save();

@@ -1510,6 +1510,10 @@
       "value": "v{0}"
     },
     {
+      "key": "menu.version_pruebas",
+      "value": "v{0} (test)"
+    },
+    {
       "key": "menu.ranking",
       "value": "Ranking"
     },
@@ -1572,6 +1576,110 @@
     {
       "key": "fin.puntos",
       "value": "Points: {0:N0}"
+    },
+    {
+      "key": "menu.evento",
+      "value": "Event"
+    },
+    {
+      "key": "evento.titulo",
+      "value": "Event"
+    },
+    {
+      "key": "evento.termina",
+      "value": "Ends in {0}"
+    },
+    {
+      "key": "evento.empieza",
+      "value": "Next one starts in {0}"
+    },
+    {
+      "key": "evento.dias",
+      "value": "{0} d {1} h"
+    },
+    {
+      "key": "evento.horas",
+      "value": "{0} h {1} min"
+    },
+    {
+      "key": "evento.premio",
+      "value": "Prize"
+    },
+    {
+      "key": "evento.para",
+      "value": "For the top 5"
+    },
+    {
+      "key": "evento.reglas",
+      "value": "Everyone plays the same run, with the same cats and upgrades. Your best try counts."
+    },
+    {
+      "key": "evento.sin_nombre",
+      "value": "To join the event, choose a name"
+    },
+    {
+      "key": "evento.otra_version",
+      "value": "This event is for another version. Update the game to join."
+    },
+    {
+      "key": "evento.ganadores",
+      "value": "This is how the last event ended. The top 5 won the prize."
+    },
+    {
+      "key": "evento.ninguno",
+      "value": "There is no event right now"
+    },
+    {
+      "key": "evento.anterior",
+      "value": "See the last event"
+    },
+    {
+      "key": "evento.actual",
+      "value": "See the current event"
+    },
+    {
+      "key": "evento.aviso",
+      "value": "Event: everyone has the same cats and upgrades"
+    },
+    {
+      "key": "evento.no_disponible",
+      "value": "Not available"
+    },
+    {
+      "key": "evento.partida",
+      "value": "Event run"
+    },
+    {
+      "key": "evento.otro_intento",
+      "value": "Try again"
+    },
+    {
+      "key": "evento.victoria",
+      "value": "You have cleared all {0} phases. Go on in endless mode to get further: you get back what your cats cost, but each enemy that escapes adds 5 to your count."
+    },
+    {
+      "key": "fin.infinito_evento",
+      "value": "You reached wave {0} of endless mode. It counts for the event."
+    },
+    {
+      "key": "aspecto.titulo",
+      "value": "New look!"
+    },
+    {
+      "key": "aspecto.detalle",
+      "value": "You won it by finishing in the top 5 of an event. Put it on in the Collection."
+    },
+    {
+      "key": "aspecto.boton",
+      "value": "Look: {0}"
+    },
+    {
+      "key": "aspecto.original",
+      "value": "Original"
+    },
+    {
+      "key": "aspecto.carey",
+      "value": "Tortoiseshell"
     }
   ]
 }

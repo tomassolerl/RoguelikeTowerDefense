@@ -72,6 +72,17 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--event"))
+        {
+            string cats = args.SkipWhile(a => a != "--event").Skip(1).First();
+            if (args.Contains("--find"))
+                Bots.FindEventSeeds(LoadGame, cats, int.Parse(args.SkipWhile(a => a != "--find").Skip(1).First()));
+            else
+                Bots.ReportEvent(LoadGame, cats, int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "100"),
+                    int.Parse(args.SkipWhile(a => a != "--seed").Skip(1).FirstOrDefault() ?? "0"));
+            return 0;
+        }
+
         if (args.Contains("--limits"))
         {
             File.WriteAllText(Path.Combine(Root, "Server", "src", "limits.js"), Limits.Write(LoadGame()));

@@ -83,11 +83,20 @@ namespace KingOfTheStreet.Game
             SetLocked(true, "mejora.proximamente");
         }
 
+        /// <summary>The cat wears something else.</summary>
+        public void SetPicture(Sprite sprite)
+        {
+            openPicture = sprite;
+            if (!isLocked)
+                picture.sprite = sprite;
+        }
+
         /// <summary>Whether it hides which cat it is. Buying it is up to the rules.</summary>
-        public void SetLocked(bool locked)
+        /// <param name="isEvent">Then finding it changes nothing: the event does not give it.</param>
+        public void SetLocked(bool locked, bool isEvent)
         {
             StopBreaking();
-            SetLocked(locked, locked ? "coleccion.bloqueado" : troop.nameKey);
+            SetLocked(locked, !locked ? troop.nameKey : isEvent ? "evento.no_disponible" : "coleccion.bloqueado");
         }
 
         /// <summary>The player has just found the cat. The rules already sell it, and the card shows it once the padlock has broken.</summary>
@@ -110,7 +119,7 @@ namespace KingOfTheStreet.Game
         private void OnDisable()
         {
             if (breaks && isLocked)
-                SetLocked(false);
+                SetLocked(false, false);
             else
                 StopBreaking();
         }

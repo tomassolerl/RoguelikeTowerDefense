@@ -66,6 +66,18 @@ namespace KingOfTheStreet.Game
 
         public TroopView CatOf(string id) => Find(cats, c => c.Id == id, id);
 
+        /// <summary>From now on every picture of a cat is the one of what it wears. Whoever keeps one has to ask for it again.</summary>
+        public void Wear(Progress progress, GameData data)
+        {
+            foreach (TroopData troop in data.troops)
+            {
+                SkinData skin = progress.SkinOf(troop.id, data);
+                CatOf(troop.id).Skin = skin == null ? null : SkinOf(skin);
+            }
+        }
+
+        public CatSkin SkinOf(SkinData skin) => Resources.Load<CatSkin>("Skins/" + skin.id);
+
         public Color CardColorOf(string id) => Find(cardColors, c => c.id == id, id).color;
 
         public Sprite AbilityIconOf(string id) => Find(abilityIcons, a => a.id == id, id).sprite;

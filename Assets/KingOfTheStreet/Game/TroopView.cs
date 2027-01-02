@@ -80,6 +80,8 @@ namespace KingOfTheStreet.Game
         private Vector3 thoughtSize;
         private float thoughtOut;
         private int level;
+        /// <summary>The picture of the prefab, without upgrades.</summary>
+        private Sprite ownLook;
         private Cell? cell;
         private bool wasDistracted;
         /// <summary>When it was last placed, moved, upgraded or woken up, and how flat that leaves it.</summary>
@@ -98,17 +100,37 @@ namespace KingOfTheStreet.Game
         private SpriteRenderer beamView;
 
         public string Id => id;
-        public Sprite Plain => body.sprite;
+        public Sprite Plain => Skin != null ? Skin.Plain : body.sprite;
+        /// <summary>What the cats of this type wear, in the prefab, and what this one wears, on the map. Null for their own look.</summary>
+        public CatSkin Skin { get; set; }
         /// <summary>What stands in the cell of a cat that moves. Null for the others.</summary>
         public Sprite Stand => stand == null ? null : stand.sprite;
 
         // Only for the prefab: a cat on the map changes the picture of its body.
-        public Sprite PictureOf(UpgradeData upgrade) => Picture.Find(upgrades, upgrade.Id, body);
+        public Sprite PictureOf(UpgradeData upgrade) => Skin != null ? Skin.PictureOf(upgrade.Id) : Picture.Find(upgrades, upgrade.Id, body);
 
         public Sprite PictureOf(Troop troop) => troop.Level == 0 ? Plain : PictureOf(troop.Upgrades[troop.Level - 1]);
 
+        /// <summary>Changes the look of a cat of the map. Nothing else changes.</summary>
+        public void Wear(CatSkin skin, Troop troop)
+        {
+            if (Skin == skin)
+                return;
+            Skin = skin;
+            Dress(troop);
+        }
+
+        private void Dress(Troop troop)
+        {
+            string upgrade = troop.Level == 0 ? "plain" : troop.Upgrades[troop.Level - 1].Id;
+            body.sprite = troop.Level == 0 ? Skin != null ? Skin.Plain : ownLook : PictureOf(troop);
+            puppet.Lids = EyesOf(Skin != null ? Skin.Lids : lids, upgrade);
+            puppet.Gaze = EyesOf(Skin != null ? Skin.Gazes : gazes, upgrade);
+        }
+
         private void Awake()
         {
+            ownLook = body.sprite;
             size = transform.localScale;
             sleepPlace = sleep.transform.localPosition;
             sleepSize = sleep.transform.localScale;
@@ -188,9 +210,7 @@ namespace KingOfTheStreet.Game
             if (level != troop.Level)
             {
                 level = troop.Level;
-                body.sprite = PictureOf(troop);
-                puppet.Lids = EyesOf(lids, troop.Upgrades[level - 1].Id);
-                puppet.Gaze = EyesOf(gazes, troop.Upgrades[level - 1].Id);
+                Dress(troop);
                 Shake(landing);
             }
             // Also the first time, when the player has just placed it. The ones that a boss moves slide there instead.

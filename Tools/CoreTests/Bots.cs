@@ -420,6 +420,66 @@ internal static class Bots
         }
     }
 
+    /// <summary>How far the runs of an event get with what it gives, to choose it: hard, but not impossible.</summary>
+    /// <param name="cats">As "basic_cat 5a 4b, bowling_cat 4c": each cat with the last upgrade of each of its branches.</param>
+    /// <param name="runs">Of each way of playing.</param>
+    /// <param name="seed">The one of the event. Zero for another one in each run.</param>
+    public static void ReportEvent(Func<GameData> load, string cats, int runs, int seed)
+    {
+        EventCat[] given = Given(cats);
+        Console.WriteLine(cats);
+        string[] buys = given.Select(c => c.id).ToArray();
+        foreach (Player player in new[]
+        {
+            new Player { Name = "good cells", Choices = 5, MovesProps = true },
+            new Player { Name = "good cells, slow with the distracted cats", Choices = 5, Reaction = 15 },
+            new Player { Name = "careless cells", Choices = 60 },
+            new Player { Name = "careless cells, never saves", Choices = 60, Impulsive = true }
+        })
+        {
+            player.Buys = buys;
+            player.Tier = UpgradeData.MaxTier;
+            player.Branches = "abc";
+            player.GoesOn = true;
+            var results = new Result[runs];
+            Parallel.For(0, runs, i =>
+            {
+                GameData data = load();
+                results[i] = Play(data, player, seed > 0 ? seed : i + 1, Progress.ForEvent(data, given), i);
+            });
+            int[] waves = results.Select(r => r.Ranked.waves).OrderBy(w => w).ToArray();
+            string Wave(float part)
+            {
+                int wave = waves[(int)(part * (runs - 1))];
+                return wave > 40 ? "endless " + (wave - 40) : $"{(wave - 1) / 10 + 1}-{(wave - 1) % 10 + 1}";
+            }
+            string Share(int from) => $"{100f * waves.Count(w => w > from) / runs:0} %";
+            Console.WriteLine($"  {player.Name}: clears the phases {Share(10)}, {Share(20)}, {Share(30)}, {Share(40)}; 10 / 50 / 90 / 100 % of the runs end in {Wave(0.1f)} / {Wave(0.5f)} / {Wave(0.9f)} / {Wave(1f)}");
+        }
+    }
+
+    /// <summary>Everybody plays the same seed, and some are much kinder than others. This tries many, drawn at random, to choose one.</summary>
+    public static void FindEventSeeds(Func<GameData> load, string cats, int seeds)
+    {
+        const int attempts = 10;
+        EventCat[] given = Given(cats);
+        int[] drawn = Enumerable.Range(0, seeds).Select(_ => System.Security.Cryptography.RandomNumberGenerator.GetInt32(1, RunSeed.Max)).ToArray();
+        var wins = new int[seeds];
+        Parallel.For(0, seeds * attempts, i =>
+        {
+            var player = new Player { Buys = given.Select(c => c.id).ToArray(), Choices = 5, MovesProps = true, Tier = UpgradeData.MaxTier, Branches = "abc" };
+            GameData data = load();
+            if (Play(data, player, drawn[i % seeds], Progress.ForEvent(data, given), i / seeds).Won)
+                System.Threading.Interlocked.Increment(ref wins[i % seeds]);
+        });
+        Console.WriteLine($"{cats}: of {attempts} attempts with good cells at each seed, wins");
+        foreach (var group in wins.Select((w, i) => (w, seed: drawn[i])).GroupBy(p => p.w, p => p.seed).OrderBy(g => g.Key))
+            Console.WriteLine($"  {group.Key,2}: {string.Join(" ", group)}");
+    }
+
+    private static EventCat[] Given(string cats) => cats.Split(',').Select(c => c.Trim().Split(' '))
+        .Select(c => new EventCat { id = c[0], upgrades = c.Skip(1).ToArray() }).ToArray();
+
     /// <summary>
     /// How many runs each way of playing needs to unlock a whole branch, and all of them. The ones that upgrade play
     /// one run after another from zero, each starting with another branch. The ones that only repeat cats earn the
@@ -573,7 +633,8 @@ internal static class Bots
     }
 
     /// <param name="progress">Null to start with what the player says.</param>
-    private static Result Play(GameData data, Player player, int seed, Progress progress)
+    /// <param name="attempt">Another number is another attempt at the same seed.</param>
+    private static Result Play(GameData data, Player player, int seed, Progress progress, int attempt = 0)
     {
         if (progress == null)
         {
@@ -591,7 +652,7 @@ internal static class Bots
         var session = new GameSession(data, seed, progress);
         var attacks = data.troops.ToDictionary(t => t.id, _ => 0);
         session.TroopAttacked += t => attacks[t.Type.id]++;
-        var random = new Random(seed);
+        var random = new Random(seed + attempt * 100003);
         int lost = 0;
         bool resell = false;
         var escaped = new int[data.phases.Length];

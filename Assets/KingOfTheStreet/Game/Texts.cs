@@ -7,7 +7,7 @@ namespace KingOfTheStreet.Game
     /// <summary>Every text that the player reads comes from here, by its code and in the current language.</summary>
     public static class Texts
     {
-        /// <summary>The first one is the language of the game until the player chooses another.</summary>
+        /// <summary>The first one is for whoever has the device in a language that the game does not speak.</summary>
         public static readonly string[] Languages = { "en", "es", "zh-CN", "ja" };
         private const string PreferenceKey = "language";
         /// <summary>What the code of a text ends in when it is only for those who touch the screen, who have no click or right button.</summary>
@@ -63,12 +63,42 @@ namespace KingOfTheStreet.Game
 
         private static void Refresh() => Changed?.Invoke();
 
+        // Before anything saves a progress, which is how it knows that the player is new.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void EnsureLoaded()
         {
             if (table != null)
                 return;
-            string saved = Preferences.Get(PreferenceKey, Languages[0]);
-            Load(Array.IndexOf(Languages, saved) >= 0 ? saved : Languages[0]);
+            string saved = Preferences.Get(PreferenceKey, "");
+            if (Array.IndexOf(Languages, saved) < 0)
+            {
+                // The game always started in English until 1.4: whoever already played and never changed it keeps it.
+                saved = ProgressStore.Exists ? Languages[0] : DeviceLanguage.Choose(OfDevice(), Languages);
+                Preferences.Set(PreferenceKey, saved);
+                Preferences.Save();
+            }
+            Load(saved);
+        }
+
+        private static string OfDevice()
+        {
+            if (Browser.IsWeb)
+                return Browser.Languages;
+            switch (Application.systemLanguage)
+            {
+                case SystemLanguage.Spanish:
+                case SystemLanguage.Catalan:
+                case SystemLanguage.Basque:
+                    return "es";
+                case SystemLanguage.Chinese:
+                case SystemLanguage.ChineseSimplified:
+                case SystemLanguage.ChineseTraditional:
+                    return "zh";
+                case SystemLanguage.Japanese:
+                    return "ja";
+                default:
+                    return "en";
+            }
         }
 
         private static void Load(string newLanguage)

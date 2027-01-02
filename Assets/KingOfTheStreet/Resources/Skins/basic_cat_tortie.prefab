@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3100000000000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3100000000000000002}
+  - component: {fileID: 3100000000000000003}
+  m_Layer: 0
+  m_Name: basic_cat_tortie
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3100000000000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000000000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bea6f23500af47529383929d8bfda1d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KingOfTheStreet.Game::KingOfTheStreet.Game.CatSkin
+  plain: {fileID: 21300000, guid: 93688ff7aaba4968ad67a7689a8da074, type: 3}
+  upgrades:
+  - id: 1
+    sprite: {fileID: 21300000, guid: c1b973a486ea4cbaa6ca8a3b1c5025f9, type: 3}
+  - id: 2
+    sprite: {fileID: 21300000, guid: 9dde162950a842ebb03b532e3c3a08d8, type: 3}
+  - id: 3a
+    sprite: {fileID: 21300000, guid: 3b66a6846ebe4d608c9f15840c8ebf8d, type: 3}
+  - id: 4a
+    sprite: {fileID: 21300000, guid: 6cfe7368bbff4732a41c8c86486689fb, type: 3}
+  - id: 5a
+    sprite: {fileID: 21300000, guid: 692c7de9ed7c4dc0b2f7c3371566f32c, type: 3}
+  - id: 3b
+    sprite: {fileID: 21300000, guid: da336bfb880b4c9bbc0ea41a5d5ff87f, type: 3}
+  - id: 4b
+    sprite: {fileID: 21300000, guid: 255654b995a042e4a0f578904dbdd34f, type: 3}
+  - id: 5b
+    sprite: {fileID: 21300000, guid: d7a9d11320fd4313bb39f2b237c60d6d, type: 3}
+  - id: 3c
+    sprite: {fileID: 21300000, guid: 64e5393a9ccb420bb26ff7fdcc407364, type: 3}
+  - id: 4c
+    sprite: {fileID: 21300000, guid: 64881a7974c84e3b9832453fbf6e8ac0, type: 3}
+  - id: 5c
+    sprite: {fileID: 21300000, guid: b8798848cbf74daeae77a7b736dab4ed, type: 3}
+  lids:
+  - id: plain
+    sprite: {fileID: 21300000, guid: 76bc479613e34c1eb015821f8bc3ea2c, type: 3}
+  gazes:
+  - id: plain
+    sprite: {fileID: 21300000, guid: 901cdc761e994fbe968afb02cc3cf70f, type: 3}

@@ -14,16 +14,20 @@ namespace KingOfTheStreet.Game
 
         private readonly List<CollectionCard> cardList = new List<CollectionCard>();
         private Progress progress;
+        private GameData data;
+        private Catalog catalog;
 
         public bool IsOpen => gameObject.activeSelf;
 
-        public void Init(GameData data, Catalog catalog, Progress newProgress, Action<TroopData> onPick)
+        public void Init(GameData newData, Catalog newCatalog, Progress newProgress, Action<TroopData> onPick, Action<TroopData> onDress)
         {
             progress = newProgress;
+            data = newData;
+            catalog = newCatalog;
             foreach (TroopData type in data.troops)
             {
                 CollectionCard card = Instantiate(cardPrefab, cards);
-                card.Init(type, catalog.CatOf(type.id).Plain, catalog.CardColorOf(type.id), () => onPick(type));
+                card.Init(type, catalog.CardColorOf(type.id), () => onPick(type), () => onDress(type));
                 cardList.Add(card);
             }
             for (int i = catalog.CatsToCome(data); i > 0; i--)
@@ -41,7 +45,7 @@ namespace KingOfTheStreet.Game
         public void Refresh()
         {
             foreach (CollectionCard card in cardList)
-                card.Refresh(progress);
+                card.Refresh(progress, data, catalog);
         }
     }
 }

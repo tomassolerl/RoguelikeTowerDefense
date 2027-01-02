@@ -15,6 +15,7 @@ namespace KingOfTheStreet.Game
         // The strings that they return are freed by Unity.
         [DllImport("__Internal")] private static extern string KingRead(string key);
         [DllImport("__Internal")] private static extern int KingWrite(string key, string value);
+        [DllImport("__Internal")] private static extern string KingLanguages();
         [DllImport("__Internal")] private static extern int KingMayForget();
         [DllImport("__Internal")] private static extern void KingShowText(string title, string text, string action, string back, string note, string copied);
         [DllImport("__Internal")] private static extern void KingAskText(string title, string action, string back, Action<string> answered);
@@ -25,6 +26,7 @@ namespace KingOfTheStreet.Game
 
         private static string KingRead(string key) => null;
         private static int KingWrite(string key, string value) => 0;
+        private static string KingLanguages() => "";
         private static int KingMayForget() => 0;
         private static void KingShowText(string title, string text, string action, string back, string note, string copied) { }
         private static void KingAskText(string title, string action, string back, Action<string> answered) { }
@@ -34,7 +36,12 @@ namespace KingOfTheStreet.Game
 
         // Never change it: what players have saved is under it. It does not depend on the address of the game, which itch.io
         // changes with each upload, unlike PlayerPrefs and persistentDataPath.
+#if KING_TEST_BUILD
+        // All the games of itch.io share what the browser keeps, so without its own folder this one would touch the real progress.
+        private const string Folder = "king-of-the-street-test/";
+#else
         private const string Folder = "king-of-the-street/";
+#endif
 
         private static Action<string> onAnswer;
         private static bool wasShowing;
@@ -44,6 +51,9 @@ namespace KingOfTheStreet.Game
 
         /// <summary>Returns false if the browser does not let the page keep it.</summary>
         public static bool Write(string name, string value) => KingWrite(Folder + name, value) != 0;
+
+        /// <summary>The codes of the languages that the browser asks for, such as "es-ES,en", with the best first.</summary>
+        public static string Languages => KingLanguages();
 
         /// <summary>
         /// Whether it is a phone or a tablet of Apple with the game inside another page, as in itch.io. Its browsers accept what
@@ -92,18 +102,21 @@ namespace KingOfTheStreet.Game
         // Some are read in every frame, and asking the browser is slow. It also makes them last until the game closes if it keeps nothing.
         private static readonly Dictionary<string, string> Known = new Dictionary<string, string>();
 
+        /// <summary>What the game keeps while it tests another server is apart.</summary>
+        private static readonly string Start = Cloud.TestServer == null ? "" : "test.";
+
         public static string Get(string key, string fallback) =>
-            Browser.IsWeb ? Read(key) ?? fallback : PlayerPrefs.GetString(key, fallback);
+            Browser.IsWeb ? Read(key) ?? fallback : PlayerPrefs.GetString(Start + key, fallback);
 
         public static int Get(string key, int fallback) =>
-            Browser.IsWeb ? int.TryParse(Read(key), out int value) ? value : fallback : PlayerPrefs.GetInt(key, fallback);
+            Browser.IsWeb ? int.TryParse(Read(key), out int value) ? value : fallback : PlayerPrefs.GetInt(Start + key, fallback);
 
         public static void Set(string key, string value)
         {
             if (Browser.IsWeb)
                 Write(key, value);
             else
-                PlayerPrefs.SetString(key, value);
+                PlayerPrefs.SetString(Start + key, value);
         }
 
         public static void Set(string key, int value)
@@ -111,7 +124,7 @@ namespace KingOfTheStreet.Game
             if (Browser.IsWeb)
                 Write(key, value.ToString(CultureInfo.InvariantCulture));
             else
-                PlayerPrefs.SetInt(key, value);
+                PlayerPrefs.SetInt(Start + key, value);
         }
 
         private static string Read(string key)

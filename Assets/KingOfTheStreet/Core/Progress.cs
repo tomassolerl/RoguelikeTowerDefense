@@ -37,6 +37,10 @@ namespace KingOfTheStreet.Core
         public int ranking;
         /// <summary>The run of the ranking. Without waves if there is none. Since version 10.</summary>
         public RunResult best;
+        /// <summary>The looks that the player has won, by id. Since version 11.</summary>
+        public string[] skins;
+        /// <summary>The ones that their cats wear. Since version 11.</summary>
+        public string[] worn;
     }
 
     /// <summary>How many times the player has entered a phase since they last found a cat there.</summary>
@@ -63,7 +67,7 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
@@ -73,6 +77,9 @@ namespace KingOfTheStreet.Core
         private readonly List<string> bosses = new List<string>();
         private readonly List<string> enemies = new List<string>();
         private readonly List<string> scenes = new List<string>();
+        // Also the ones that this version of the game does not know.
+        private readonly List<string> skins = new List<string>();
+        private readonly List<string> worn = new List<string>();
         private readonly Dictionary<string, int> entries = new Dictionary<string, int>();
 
         /// <summary>Throws an exception when the file is broken or comes from a later version of the game.</summary>
@@ -122,10 +129,16 @@ namespace KingOfTheStreet.Core
             // The "no" of the first 1.3 is that of now, so nobody is asked twice.
             progress.Ranking = file.ranking == 2 ? RankingChoice.Anonymous : Enum.IsDefined(typeof(RankingChoice), file.ranking) ? (RankingChoice)file.ranking : RankingChoice.NotAsked;
             progress.Best = file.best != null && file.best.waves > 0 ? file.best : null;
+            // Before version 11 there were no skins.
+            foreach (string skin in file.skins ?? new string[0])
+                progress.AddSkin(skin);
+            foreach (string skin in file.worn ?? new string[0])
+                if (progress.skins.Contains(skin))
+                    Meet(progress.worn, skin);
             return progress;
         }
 
-        /// <summary>Whether there is a trace of any run.</summary>
+        /// <summary>Whether there is a trace of any run. The skins do not count: the server always gives them back.</summary>
         public bool HasPlayed => Wins > 0 || Record > 0 || Statistics.Runs > 0 || experience.Count > 0 || cats.Count > 0 || bosses.Count > 0 || enemies.Count > 0;
 
         // In version 1, reaching a tier unlocked it in every branch, and nothing was spent.
@@ -155,7 +168,8 @@ namespace KingOfTheStreet.Core
                 version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record, cats = cats.ToArray(), entries = phases.ToArray(),
                 statistics = Statistics.ToFile(), bosses = bosses.ToArray(), enemies = enemies.ToArray(),
                 scenes = scenes.ToArray(), tutorial = HasSeenTutorial,
-                tampered = IsTampered, ranking = (int)Ranking, best = Best ?? new RunResult()
+                tampered = IsTampered, ranking = (int)Ranking, best = Best ?? new RunResult(),
+                skins = skins.ToArray(), worn = worn.ToArray()
             };
         }
 
@@ -216,6 +230,9 @@ namespace KingOfTheStreet.Core
             ResetRecord();
             Statistics = new Statistics();
             Best = null;
+            // The server still knows what the player has won, and gives it back.
+            skins.Clear();
+            worn.Clear();
             // The last thing, because the ones before mark it.
             IsTampered = false;
         }
@@ -238,6 +255,10 @@ namespace KingOfTheStreet.Core
 
         public RankingChoice Ranking { get; set; }
 
+        /// <summary>Whether to ask the player how they want to be in the ranking, on the way back to the menu.</summary>
+        /// <param name="left">The run that they leave, or null. One of an event is not for the ranking, so it can wait.</param>
+        public bool AsksRanking(GameSession left) => Ranking == RankingChoice.NotAsked && Best != null && (left == null || !left.IsEvent);
+
         internal void SetBest(RunResult run)
         {
             if (!IsTampered)
@@ -248,6 +269,49 @@ namespace KingOfTheStreet.Core
         {
             if (!cats.Contains(id))
                 cats.Add(id);
+        }
+
+        /// <summary>The progress of an event, where everybody has the same cats and upgrades. It is not saved.</summary>
+        /// <param name="cats">What the event gives. The cats that everybody has are always there, but without upgrades if it does not name them.</param>
+        public static Progress ForEvent(GameData data, EventCat[] cats)
+        {
+            var progress = new Progress();
+            foreach (EventCat cat in cats ?? new EventCat[0])
+            {
+                TroopData type = Array.Find(data.troops, t => t.id == cat.id);
+                if (type == null)
+                    continue;
+                progress.AddCat(type.id);
+                foreach (string last in cat.upgrades ?? new string[0])
+                {
+                    UpgradeData upTo = Array.Find(type.upgrades, u => u.Id == last);
+                    foreach (UpgradeData upgrade in type.upgrades)
+                        if (upTo != null && upgrade.tier <= upTo.tier && (string.IsNullOrEmpty(upgrade.branch) || upgrade.branch == upTo.branch))
+                            progress.Keep(type.id, upgrade.Id);
+                }
+            }
+            return progress;
+        }
+
+        /// <summary>Returns whether the player did not have it.</summary>
+        public bool AddSkin(string id) => Meet(skins, id);
+
+        public bool HasSkin(SkinData skin) => skins.Contains(skin.id);
+
+        /// <summary>What the cats of a type wear. Null for their own look.</summary>
+        public SkinData SkinOf(string troopId, GameData data) => Array.Find(data.skins, s => s.troop == troopId && worn.Contains(s.id));
+
+        /// <summary>From then on the cats of that type wear it.</summary>
+        /// <param name="skin">Null for their own look. One that the player lacks changes nothing.</param>
+        public void Wear(string troopId, SkinData skin, GameData data)
+        {
+            if (skin != null && (skin.troop != troopId || !HasSkin(skin)))
+                return;
+            foreach (SkinData other in data.skins)
+                if (other.troop == troopId)
+                    worn.Remove(other.id);
+            if (skin != null)
+                worn.Add(skin.id);
         }
 
         /// <summary>Call it when a boss comes out. Returns whether it is the first time that the player sees it.</summary>

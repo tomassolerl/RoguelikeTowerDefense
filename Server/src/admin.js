@@ -4,6 +4,8 @@ import { partsOf } from './ranking.js';
 
 const MIN_PASSWORD = 12;
 const SHOWN = 200;
+// Each one is another question to the database, and the free plan has a limit for each request.
+const EVENTS_SHOWN = 20;
 
 const HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
@@ -19,8 +21,11 @@ ${body}</html>`, { status, headers: { ...HEADERS, ...headers } });
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** @param run Asks the database for all the rows. */
-export async function admin(request, env, run) {
+/**
+ * @param calendar The events.
+ * @param run Asks the database for all the rows.
+ */
+export async function admin(request, calendar, env, run) {
   const password = env.ADMIN_PASSWORD;
   if (typeof password !== 'string' || password.length < MIN_PASSWORD) return page(404, '<p>No hay nada aquí.');
   const address = request.headers.get('CF-Connecting-IP') ?? '';
@@ -33,20 +38,33 @@ export async function admin(request, env, run) {
     // The browser sends the password by itself, so another page could try to use it.
     if (request.headers.get('Origin') !== url.origin) return page(403, '<p>Esa petición no viene de esta página.');
     const form = new URLSearchParams(await request.text());
-    const id = Number(form.get('id'));
-    if (Number.isInteger(id) && id > 0) await run('UPDATE ranking SET banned = ? WHERE id = ?', form.get('out') === '1' ? 1 : 0, id);
+    const table = form.get('of') === 'event_runs' ? 'event_runs' : 'ranking';
+    const [row] = await run(`SELECT key FROM ${table} WHERE id = ?`, Number(form.get('id')));
+    // Out of everything, or back to everything.
+    if (row) for (const each of ['ranking', 'event_runs']) await run(`UPDATE ${each} SET banned = ? WHERE key = ?`, form.get('out') === '1' ? 1 : 0, row.key);
     return new Response(null, { status: 303, headers: { Location: '/admin' } });
   }
   if (request.method !== 'GET') return page(405, '<p>No se puede.');
 
-  const rows = await run('SELECT id, name, number, waves, score, at, banned FROM ranking LEFT JOIN anonymous USING (key) ORDER BY banned, score DESC, at, id LIMIT ?', SHOWN);
-  let place = 0;
-  const lines = rows.map((row) => `<tr class="${row.banned ? 'out' : ''}"><td>${row.banned ? 'Fuera' : ++place}<td>${escape(row.name || `Anónimo(${row.number})`)}<td>${
-    row.waves > 40 ? `Infinito, ${row.waves - 40}` : `Fase ${Math.ceil(row.waves / 10)}, oleada ${((row.waves - 1) % 10) + 1}`}<td>${partsOf(row.score).points}<td>${escape(row.at.slice(0, 16).replace('T', ' '))}<td>
-<form method="post" action="/admin"><input type="hidden" name="id" value="${row.id}"><button name="out" value="${row.banned ? 0 : 1}">${row.banned ? 'Volver a admitir' : 'Quitar'}</button></form>`);
+  const rows = await run('SELECT id, name, number, score, at, banned FROM ranking LEFT JOIN anonymous USING (key) ORDER BY banned, score DESC, at, id LIMIT ?', SHOWN);
+  const events = [];
+  for (const { number, skin } of calendar.filter((e) => e.start <= Date.now()).slice(-EVENTS_SHOWN).reverse())
+    events.push(`<h2>Evento ${number}: ${escape(skin)}</h2>` + tableOf('event_runs', await run(
+      'SELECT id, name, number, score, at, banned FROM event_runs LEFT JOIN anonymous USING (key) WHERE event = ? ORDER BY banned, score DESC, at, id LIMIT ?', number, SHOWN)));
   return page(200, `<h1>Ranking de King of the Street</h1>
-<p>«Quitar» saca a un jugador del ranking y no lo deja volver, aunque siga jugando. Su partida no se toca. Salen los ${SHOWN} primeros, y las fechas son UTC.</p>
-<table><tr><th>Puesto<th>Nombre<th>Hasta dónde<th>Puntos<th>Fecha<th></tr>${lines.join('')}</table>${rows.length ? '' : '<p>Todavía no hay nadie.'}`);
+<p>«Quitar» saca a un jugador del ranking y de los eventos, y no lo deja volver, aunque siga jugando. Su partida no se toca. Salen los ${SHOWN} primeros, y las fechas son UTC.</p>
+${tableOf('ranking', rows)}${events.join('')}`);
+}
+
+function tableOf(name, rows) {
+  let place = 0;
+  const lines = rows.map((row) => {
+    const { waves, points } = partsOf(row.score);
+    return `<tr class="${row.banned ? 'out' : ''}"><td>${row.banned ? 'Fuera' : ++place}<td>${escape(row.name || `Anónimo(${row.number})`)}<td>${
+      waves > 40 ? `Infinito, ${waves - 40}` : `Fase ${Math.ceil(waves / 10)}, oleada ${((waves - 1) % 10) + 1}`}<td>${points}<td>${escape(row.at.slice(0, 16).replace('T', ' '))}<td>
+<form method="post" action="/admin"><input type="hidden" name="of" value="${name}"><input type="hidden" name="id" value="${row.id}"><button name="out" value="${row.banned ? 0 : 1}">${row.banned ? 'Volver a admitir' : 'Quitar'}</button></form>`;
+  });
+  return `<table><tr><th>Puesto<th>Nombre<th>Hasta dónde<th>Puntos<th>Fecha<th></tr>${lines.join('')}</table>${rows.length ? '' : '<p>Todavía no hay nadie.'}`;
 }
 
 /** Whatever the name of the user. Both are compared whole, so the time that it takes tells nothing. */

@@ -30,6 +30,10 @@ namespace KingOfTheStreet.Game
         public void Open(EnemyData boss, Sprite sprite, Color color) =>
             Open("jefe.titulo", boss.nameKey, boss.detailKey, sprite, color, null);
 
+        /// <summary>The player has won a skin.</summary>
+        public void Open(SkinData skin, Sprite sprite, Color color) =>
+            Open("aspecto.titulo", skin.nameKey, "aspecto.detalle", sprite, color, null);
+
         private void Open(string titleKey, string nameKey, string detailKey, Sprite sprite, Color color, Action newOnClose)
         {
             title.Set(titleKey);
