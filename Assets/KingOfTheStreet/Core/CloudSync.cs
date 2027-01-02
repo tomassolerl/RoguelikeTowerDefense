@@ -25,13 +25,17 @@ namespace KingOfTheStreet.Core
         public int waves;
         /// <summary>Of the ranking: see <see cref="RankingData.TotalOf"/>.</summary>
         public long points;
+        /// <summary>Of the ranking: the number of the player if they do not say their name, or zero.</summary>
+        public int anonymous;
     }
 
     [Serializable]
     public sealed class RankedPlayer
     {
-        /// <summary>Without the tag. Empty if it is not a name to show.</summary>
+        /// <summary>Without the tag. Empty if they do not say it.</summary>
         public string name;
+        /// <summary>The number of whoever does not say their name, or zero.</summary>
+        public int anonymous;
         /// <summary>Whether it is who asks.</summary>
         public bool you;
         public int waves;

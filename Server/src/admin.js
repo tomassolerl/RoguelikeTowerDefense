@@ -39,9 +39,9 @@ export async function admin(request, env, run) {
   }
   if (request.method !== 'GET') return page(405, '<p>No se puede.');
 
-  const rows = await run('SELECT id, name, waves, score, at, banned FROM ranking ORDER BY banned, score DESC, at, id LIMIT ?', SHOWN);
+  const rows = await run('SELECT id, name, number, waves, score, at, banned FROM ranking LEFT JOIN anonymous USING (key) ORDER BY banned, score DESC, at, id LIMIT ?', SHOWN);
   let place = 0;
-  const lines = rows.map((row) => `<tr class="${row.banned ? 'out' : ''}"><td>${row.banned ? 'Fuera' : ++place}<td>${escape(row.name)}<td>${
+  const lines = rows.map((row) => `<tr class="${row.banned ? 'out' : ''}"><td>${row.banned ? 'Fuera' : ++place}<td>${escape(row.name || `Anónimo(${row.number})`)}<td>${
     row.waves > 40 ? `Infinito, ${row.waves - 40}` : `Fase ${Math.ceil(row.waves / 10)}, oleada ${((row.waves - 1) % 10) + 1}`}<td>${partsOf(row.score).points}<td>${escape(row.at.slice(0, 16).replace('T', ' '))}<td>
 <form method="post" action="/admin"><input type="hidden" name="id" value="${row.id}"><button name="out" value="${row.banned ? 0 : 1}">${row.banned ? 'Volver a admitir' : 'Quitar'}</button></form>`);
   return page(200, `<h1>Ranking de King of the Street</h1>

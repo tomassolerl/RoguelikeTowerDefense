@@ -119,7 +119,8 @@ namespace KingOfTheStreet.Core
             progress.HasSeenTutorial = file.version < 9 ? progress.HasPlayed : file.tutorial;
             // Before version 10 nothing was known about these three: the ranking starts empty.
             progress.IsTampered = file.tampered;
-            progress.Ranking = Enum.IsDefined(typeof(RankingChoice), file.ranking) ? (RankingChoice)file.ranking : RankingChoice.NotAsked;
+            // The "no" of the first 1.3 is that of now, so nobody is asked twice.
+            progress.Ranking = file.ranking == 2 ? RankingChoice.Anonymous : Enum.IsDefined(typeof(RankingChoice), file.ranking) ? (RankingChoice)file.ranking : RankingChoice.NotAsked;
             progress.Best = file.best != null && file.best.waves > 0 ? file.best : null;
             return progress;
         }

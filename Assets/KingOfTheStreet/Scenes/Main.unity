@@ -28862,11 +28862,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2330875124218508233, guid: d0cf2e7c334071848a939c32cf7e92b9, type: 3}
       propertyPath: m_Text
-      value: Aparecer en el ranking
+      value: Salir con mi nombre
       objectReference: {fileID: 0}
     - target: {fileID: 8250506077343300777, guid: d0cf2e7c334071848a939c32cf7e92b9, type: 3}
       propertyPath: code
-      value: ranking.aparecer
+      value: ranking.con_nombre
       objectReference: {fileID: 0}
     - target: {fileID: 2330875124218508233, guid: d0cf2e7c334071848a939c32cf7e92b9, type: 3}
       propertyPath: m_FontData.m_FontSize

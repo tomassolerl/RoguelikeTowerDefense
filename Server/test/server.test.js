@@ -142,7 +142,7 @@ test('whoever is not among the first ones knows their place, and nobody sees tag
   const answer = await post('/ranking', { key: made.key });
   assert.equal(answer.top.length, 5);
   assert.ok(answer.place > 5 && !answer.top.some((row) => row.you));
-  assert.deepEqual([...new Set(answer.top.flatMap((row) => Object.keys(row)))], ['name', 'you', 'waves', 'points']);
+  assert.deepEqual([...new Set(answer.top.flatMap((row) => Object.keys(row)))], ['name', 'anonymous', 'you', 'waves', 'points']);
   assert.equal(answer.waves, 50);
   assert.ok(answer.points > 0 && answer.points < 1e9);
   for (const key of ['', undefined, PHONE, "' OR 1=1 --"]) {
@@ -151,10 +151,10 @@ test('whoever is not among the first ones knows their place, and nobody sees tag
   }
 });
 
-test('only who wants to be there, without buttons of development and with a run that can be', async () => {
+test('only without buttons of development and with a run that can be', async () => {
   const good = rankedSave(70);
   const made = await enter('Visible', good);
-  for (const more of [{ ranking: 0 }, { ranking: 2 }, { tampered: true }, { tampered: undefined }, { best: null }, { best: 'x' }, { best: { waves: 0, points: 0, money: 0 } },
+  for (const more of [{ tampered: true }, { tampered: undefined }, { best: null }, { best: 'x' }, { best: { waves: 0, points: 0, money: 0 } },
     { best: { waves: 141, points: 1, money: 1 } }, { best: { waves: 3, points: 1e6, money: 1 } }, { best: { waves: 3, points: 1, money: 1e6 } },
     { best: { waves: 3.5, points: 1, money: 1 } }, { best: { waves: '9', points: 1, money: 1 } }, { best: { waves: 3, points: -1, money: 1 } }]) {
     assert.equal((await again(made, rankedSave(70))).status, 200);
@@ -166,6 +166,59 @@ test('only who wants to be there, without buttons of development and with a run 
   const old = await create('Antigua');
   assert.equal((await post('/load', { key: old.key })).status, 200);
   assert.equal(await placeOf(old), 0);
+});
+
+test('whoever keeps their name is anonymous, with a number that is always the same', async () => {
+  const secret = { ranking: 3 };
+  const first = await enter('Secreto uno', rankedSave(130, secret));
+  const second = await enter('Secreto dos', rankedSave(131, secret));
+  const look = async (made) => {
+    const { top, anonymous, place } = await post('/ranking', { key: made.key });
+    assert.equal(top[place - 1].anonymous, anonymous);
+    assert.ok(!anonymous || !top[place - 1].name);
+    return [top[place - 1].name, anonymous];
+  };
+  const [, number] = await look(first);
+  assert.ok(number > 0);
+  assert.deepEqual(await look(second), ['', number + 1]);
+  assert.ok(!JSON.stringify(await post('/ranking', { key: second.key })).includes('Secreto'));
+  // Another place, and then another choice.
+  await again(first, rankedSave(132, secret));
+  assert.deepEqual(await look(first), ['', number]);
+  await again(first, rankedSave(132));
+  assert.deepEqual(await look(first), ['Secreto uno', 0]);
+  const third = await enter('Secreto tres', rankedSave(133, secret));
+  assert.deepEqual(await look(third), ['', number + 2]);
+  await again(first, rankedSave(132, secret));
+  assert.deepEqual(await look(first), ['', number]);
+  assert.match(await (await visit()).text(), new RegExp(`Anónimo\\(${number}\\)`));
+  // The last number, out of the ranking: nobody else gets it, and it comes back with its player.
+  await again(third, rankedSave(1, { tampered: true }));
+  assert.equal(await placeOf(third), 0);
+  const fourth = await enter('Secreto cuatro', rankedSave(134, secret));
+  assert.deepEqual(await look(fourth), ['', number + 3]);
+  await again(third, rankedSave(133, secret));
+  assert.deepEqual(await look(third), ['', number + 2]);
+  const many = await Promise.all(Array.from({ length: 8 }, (_, i) => enter('A la vez ' + i, rankedSave(20, secret))));
+  const numbers = await Promise.all(many.map(async (made) => (await post('/ranking', { key: made.key })).anonymous));
+  assert.equal(new Set(numbers).size, 8);
+  for (const made of [first, second, third, fourth]) await again(made, rankedSave(10));
+});
+
+test('whoever has not answered, or said no to the first 1.3, is anonymous too', async () => {
+  for (const choice of [0, 2, undefined, 'x']) {
+    const made = await enter('Mudo ' + choice, rankedSave(25, { ranking: choice }));
+    const { place, anonymous } = await post('/ranking', { key: made.key });
+    assert.ok(place > 0 && anonymous > 0, String(choice));
+  }
+});
+
+test('a new name or number does not change who got there first', async () => {
+  const one = await enter('Empate uno', rankedSave(90));
+  const two = await enter('Empate dos', rankedSave(90));
+  const before = await placeOf(one);
+  await again(one, rankedSave(90, { ranking: 3 }));
+  assert.deepEqual([await placeOf(one), await placeOf(two)], [before, before + 1]);
 });
 
 test('rude names cannot be chosen', async () => {

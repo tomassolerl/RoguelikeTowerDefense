@@ -12,11 +12,14 @@ export const scoreOf = ({ waves, points, money }) => waves * WAVE + Math.min(WAV
 /** What the players see of a score: how far, and the points that decide among those of the same wave. */
 export const partsOf = (score) => ({ waves: Math.floor(score / WAVE), points: score % WAVE });
 
-const CHOICE_SHOWN = 1;
+// The only answer that shows the name. Whoever has said anything else, or nothing, is anonymous.
+const WITH_NAME = 1;
 
-/** The run to show, or null if there is none or it should not be there: the player has not said yes, or has used the buttons of development. */
+export const saysName = (file) => file.ranking === WITH_NAME;
+
+/** The run to show, or null if there is none or it should not be there: the player has used the buttons of development. */
 export function runOf(file) {
-  if (file.ranking !== CHOICE_SHOWN || file.tampered !== false) return null;
+  if (file.tampered !== false) return null;
   const run = file.best;
   return run && isPossible(run) ? run : null;
 }

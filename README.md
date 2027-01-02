@@ -34,7 +34,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | En `main`, 01/01/2027 |
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
 | [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
-| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) | 300 | Terminada, 02/01/2027 |
+| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027 |
 
 ### Qué tiene el juego hoy
 
@@ -974,7 +974,7 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 
 - **Ranking** en el menú principal, debajo del nombre del jugador: los 5 que han llegado más lejos y, si no está entre ellos, el puesto del jugador. Cada fila dice hasta qué oleada ha llegado y sus puntos.
 - **Puntos al terminar la partida,** al ganar y al perder.
-- **Permiso:** el nombre solo se ve si el jugador acepta, y lo puede cambiar cuando quiera.
+- **Permiso:** el nombre solo se ve si el jugador acepta, y lo puede cambiar cuando quiera. Si no, su partida sale como «Anónimo» y un número que es suyo para siempre.
 - **Filtro de insultos** en los nombres, en los 4 idiomas.
 - **Página `/admin`** en el servidor, para quitar a un jugador del ranking.
 - **Bloqueo:** quien usa un botón amarillo no sale en el ranking hasta que pulsa «Reiniciar todo».
@@ -987,6 +987,7 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 **Cambios durante el desarrollo**
 
 - Los puntos iban a ser ocultos. Tras ver el ranking, Tomás pidió enseñarlos, también al terminar la partida.
+- Quien no aceptaba enseñar su nombre no salía en el ranking. Con la 1.3 ya publicada, Tomás pidió que saliera como anónimo, sin cambiar el número de versión. Está en el [PR 54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54). Tomás lo probó, lo dio por bueno y autorizó publicarlo el 02/01/2027.
 
 **La puntuación, medida**
 
@@ -1019,6 +1020,8 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 **Comprobado:** 300 pruebas de las reglas, 16 del servidor y compilación del código con las librerías de Unity 6000.7.1f1. En la versión web compilada, en el PC, se comprobaron el ranking, en los 4 idiomas, y los puntos al perder y al ganar. La de Windows arranca sin errores. Tomás probó la versión y la dio por buena el 02/01/2027.
 
 **Publicación:** Tomás autorizó el 02/01/2027 publicarla en la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street). La web y la de Windows van a la vez, porque la 1.2.1 no puede abrir una partida guardada con la 1.3.
+
+Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compilación del código. Tomás lo probó y lo dio por bueno el 02/01/2027.
 
 **Sin comprobar por separado:** el ranking en el móvil.
 
@@ -1389,7 +1392,7 @@ Se hace en `https://king-of-the-street.tsolerdeveloper.workers.dev/admin`, sin p
 2. En «Settings > Variables and Secrets», añade un secreto («Secret») llamado `ADMIN_PASSWORD`, con una contraseña de al menos 12 caracteres, y publícalo con «Deploy».
 3. Abre la página. Pide un usuario, que puede ser cualquiera, y esa contraseña.
 
-Cada jugador tiene un botón «Quitar». Su partida no se borra, y el botón pasa a ser «Volver a admitir». Sin la contraseña puesta, la página no existe. La contraseña no se escribe nunca en el repositorio, que es público.
+Cada jugador tiene un botón «Quitar». Los anónimos salen con su número, sin el nombre. Su partida no se borra, y el botón pasa a ser «Volver a admitir». Sin la contraseña puesta, la página no existe. La contraseña no se escribe nunca en el repositorio, que es público.
 
 ## Progreso guardado
 
