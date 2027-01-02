@@ -13,6 +13,8 @@ namespace KingOfTheStreet.Game
         [SerializeField, Min(1f)] private float touchGrowth = 1.25f;
         [Tooltip("Only shows when there is something to say.")]
         [SerializeField] private LocalizedText detail;
+        [Tooltip("The points of a run. Only shows when it ends.")]
+        [SerializeField] private LocalizedText score;
         [Tooltip("Only shows when the dialog asks for something.")]
         [SerializeField] private InputField input;
         [Tooltip("What the box says while it is empty.")]
@@ -75,6 +77,7 @@ namespace KingOfTheStreet.Game
         {
             input.gameObject.SetActive(false);
             seedBox.SetActive(false);
+            score.gameObject.SetActive(false);
             volumes.SetActive(false);
             title.Set(titleCode);
             SetDetail(detailCode, detailArgs ?? new object[0]);
@@ -106,6 +109,13 @@ namespace KingOfTheStreet.Game
         {
             detail.gameObject.SetActive(!string.IsNullOrEmpty(code));
             detail.Set(code, args);
+        }
+
+        /// <summary>Adds the points of the run to the dialog that is open.</summary>
+        public void ShowScore(long points)
+        {
+            score.Set("fin.puntos", points);
+            score.gameObject.SetActive(true);
         }
 
         /// <summary>Adds the seed to the dialog that is open, with a button that copies it.</summary>

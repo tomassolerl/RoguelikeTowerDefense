@@ -160,6 +160,26 @@ internal static class CloudTests
         pc.Open();
         pc.Refresh();
         True(pc.Cloud.Found != null && !pc.IsConflict, "an empty one never covers the one of the server");
+        pc.Take(pc.Cloud.Found);
+
+        // The player erases everything, and closes the game before the server knows.
+        pc.IsOffline = true;
+        pc.Progress = Empty;
+        pc.Cloud.Erase();
+        pc.Refresh();
+        pc.IsOffline = false;
+        pc.Open();
+        pc.Refresh();
+        True(pc.Cloud.Found == null && pc.IsSaved, "what the player has erased does not come back");
+        phone.Open();
+        phone.Refresh();
+        Is(Empty, phone.Cloud.Found.save, "and the phone finds it erased");
+        phone.Take(phone.Cloud.Found);
+        phone.Play(5);
+        pc.Cloud.Erase();
+        pc.Open();
+        pc.Refresh();
+        Is(Save(5), pc.Cloud.Found.save, "what another device has played meanwhile is not lost");
 
         Is(404, Status(send, "/load", new CloudMessage { key = new string('0', 32) }), "a player that the server does not have");
     }

@@ -31,6 +31,12 @@ namespace KingOfTheStreet.Core
         public string[] scenes;
         /// <summary>Whether the player has finished or skipped the tutorial. Since version 9.</summary>
         public bool tutorial;
+        /// <summary>Whether the player has used a button of development, which keeps them out of the ranking. Since version 10.</summary>
+        public bool tampered;
+        /// <summary>A <see cref="RankingChoice"/>. Since version 10.</summary>
+        public int ranking;
+        /// <summary>The run of the ranking. Without waves if there is none. Since version 10.</summary>
+        public RunResult best;
     }
 
     /// <summary>How many times the player has entered a phase since they last found a cat there.</summary>
@@ -57,7 +63,7 @@ namespace KingOfTheStreet.Core
     /// </summary>
     public sealed class Progress
     {
-        public const int CurrentVersion = 9;
+        public const int CurrentVersion = 10;
 
         // It also keeps the types that this version of the game does not know.
         private readonly Dictionary<string, int> experience = new Dictionary<string, int>();
@@ -111,6 +117,10 @@ namespace KingOfTheStreet.Core
                         progress.MeetEnemy(enemy.id);
             // Before version 9 there was no tutorial, and whoever has already played does not need it.
             progress.HasSeenTutorial = file.version < 9 ? progress.HasPlayed : file.tutorial;
+            // Before version 10 nothing was known about these three: the ranking starts empty.
+            progress.IsTampered = file.tampered;
+            progress.Ranking = Enum.IsDefined(typeof(RankingChoice), file.ranking) ? (RankingChoice)file.ranking : RankingChoice.NotAsked;
+            progress.Best = file.best != null && file.best.waves > 0 ? file.best : null;
             return progress;
         }
 
@@ -143,7 +153,8 @@ namespace KingOfTheStreet.Core
             {
                 version = CurrentVersion, troops = troops.ToArray(), wins = Wins, record = Record, cats = cats.ToArray(), entries = phases.ToArray(),
                 statistics = Statistics.ToFile(), bosses = bosses.ToArray(), enemies = enemies.ToArray(),
-                scenes = scenes.ToArray(), tutorial = HasSeenTutorial
+                scenes = scenes.ToArray(), tutorial = HasSeenTutorial,
+                tampered = IsTampered, ranking = (int)Ranking, best = Best ?? new RunResult()
             };
         }
 
@@ -172,6 +183,7 @@ namespace KingOfTheStreet.Core
         /// <summary>Only for development: the next cat that the player lacks, found right now. Null if there is none.</summary>
         public TroopData FindNext(GameData data)
         {
+            Tamper();
             TroopData found = Array.Find(data.troops, t => !Has(t));
             if (found != null)
                 AddCat(found.id);
@@ -181,11 +193,15 @@ namespace KingOfTheStreet.Core
         /// <summary>Only for development: loses the cats found, and starts counting the entries again.</summary>
         public void ResetCats()
         {
+            Tamper();
             cats.Clear();
             entries.Clear();
         }
 
-        /// <summary>Only for development: leaves it as that of someone who has never played.</summary>
+        /// <summary>
+        /// Only for development: leaves it as that of someone who has never played, who can be in the ranking again. Only what they
+        /// said about showing their name stays.
+        /// </summary>
         public void ResetAll()
         {
             experience.Clear();
@@ -198,6 +214,33 @@ namespace KingOfTheStreet.Core
             Wins = 0;
             ResetRecord();
             Statistics = new Statistics();
+            Best = null;
+            // The last thing, because the ones before mark it.
+            IsTampered = false;
+        }
+
+        /// <summary>
+        /// Whether the player has used any button of development. The progress carries the mark wherever it goes, and only
+        /// <see cref="ResetAll"/> takes it away.
+        /// </summary>
+        public bool IsTampered { get; private set; }
+
+        /// <summary>Call it when a button of development does anything. What the player had in the ranking goes too.</summary>
+        public void Tamper()
+        {
+            IsTampered = true;
+            Best = null;
+        }
+
+        /// <summary>The run that the ranking compares with those of the others. Null for none.</summary>
+        public RunResult Best { get; private set; }
+
+        public RankingChoice Ranking { get; set; }
+
+        internal void SetBest(RunResult run)
+        {
+            if (!IsTampered)
+                Best = run;
         }
 
         private void AddCat(string id)
@@ -257,7 +300,11 @@ namespace KingOfTheStreet.Core
         }
 
         /// <summary>Only for development.</summary>
-        public void ResetRecord() => Record = 0;
+        public void ResetRecord()
+        {
+            Tamper();
+            Record = 0;
+        }
 
         /// <summary>What the type has left to spend.</summary>
         public int ExperienceOf(string troopId) => experience.TryGetValue(troopId, out int points) ? points : 0;
@@ -268,6 +315,7 @@ namespace KingOfTheStreet.Core
         /// <summary>Only for development: leaves a type without experience or unlocked upgrades.</summary>
         public void Reset(string troopId)
         {
+            Tamper();
             experience.Remove(troopId);
             unlocked.Remove(troopId);
         }

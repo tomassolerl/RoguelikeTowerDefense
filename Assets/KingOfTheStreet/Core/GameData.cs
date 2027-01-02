@@ -17,6 +17,7 @@ namespace KingOfTheStreet.Core
         public EndlessData endless;
         public TutorialData tutorial;
         public AbilityData[] abilities;
+        public RankingData ranking = new RankingData();
 
         /// <summary>The same game with the phase of the tutorial as the only one, and without what the tutorial does not teach.</summary>
         internal GameData ForTutorial()
@@ -36,6 +37,18 @@ namespace KingOfTheStreet.Core
         /// <summary>The place of a phase in a run. The endless mode comes last. Negative for an unknown one.</summary>
         public int OrderOf(string phase) =>
             endless?.phase != null && endless.phase.id == phase ? phases.Length : Array.FindIndex(phases, p => p.id == phase);
+
+        /// <summary>Where a wave of a whole run is, counted from 1 through every phase and then the endless mode: its phase and its number there.</summary>
+        public (PhaseData phase, int wave) PhaseOf(int wave)
+        {
+            foreach (PhaseData phase in phases)
+            {
+                if (wave <= phase.waves.Length)
+                    return (phase, wave);
+                wave -= phase.waves.Length;
+            }
+            return (endless.phase, wave);
+        }
 
         public PhaseData Phase(string id) =>
             Array.Find(phases, p => p.id == id) ?? throw new ArgumentException("Unknown phase: " + id);

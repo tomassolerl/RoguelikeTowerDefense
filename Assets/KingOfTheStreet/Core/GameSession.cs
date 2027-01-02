@@ -74,6 +74,10 @@ namespace KingOfTheStreet.Core
         private Naps naps;
         /// <summary>The last wave of this phase in which the player moved a prop, or chose not to. Negative if there is none.</summary>
         private int propMoveWave;
+        /// <summary>What the enemies weakened are worth in the ranking.</summary>
+        private int points;
+        /// <summary>The run of the ranking when this one started. Null for none.</summary>
+        private readonly RunResult bestBefore;
 
         /// <param name="seed">The same one gives the same maps and the same enemies, whatever the player does.</param>
         /// <param name="progress">The experience of the player, which grows during the run.</param>
@@ -84,6 +88,7 @@ namespace KingOfTheStreet.Core
             this.luck = luck ?? new Random();
             this.data = data;
             Progress = progress ?? new Progress();
+            bestBefore = Progress.Best;
             Seed = seed;
             IsPractice = isPractice;
             Money = data.run.startingMoney;
@@ -100,9 +105,29 @@ namespace KingOfTheStreet.Core
         private bool Counts => !IsPractice && !IsTutorial;
         public Progress Progress { get; }
         /// <summary>Only for development: makes every upgrade available in this run, whatever the experience.</summary>
-        public bool AllUnlocked { get; set; }
+        public bool AllUnlocked
+        {
+            get => allUnlocked;
+            set
+            {
+                allUnlocked = value;
+                Progress.Tamper();
+            }
+        }
+
+        private bool allUnlocked;
         /// <summary>Only for development: the boss that comes in every wave that has one. Null for the one of the seed.</summary>
-        public string OnlyBoss { get; set; }
+        public string OnlyBoss
+        {
+            get => onlyBoss;
+            set
+            {
+                onlyBoss = value;
+                Progress.Tamper();
+            }
+        }
+
+        private string onlyBoss;
         public SessionState State { get; private set; } = SessionState.Waiting;
         public int Money { get; private set; }
         public int Escaped { get; private set; }
@@ -671,6 +696,7 @@ namespace KingOfTheStreet.Core
         {
             if (!IsPlaying)
                 return;
+            Progress.Tamper();
             PreparePhase(mapSeed ?? ShortSeed(new SeededRandom(MapSeed)));
             SetState(SessionState.Waiting);
         }
@@ -704,6 +730,7 @@ namespace KingOfTheStreet.Core
         {
             if (!IsPlaying)
                 return;
+            Progress.Tamper();
             ClearEnemies();
             WaveIndex = NextBossWave;
             WaitTime = data.run.waveDelay;
@@ -727,6 +754,7 @@ namespace KingOfTheStreet.Core
         {
             if (!IsPlaying || IsEndless)
                 return;
+            Progress.Tamper();
             ClearEnemies();
             EndPhase();
         }
@@ -734,12 +762,18 @@ namespace KingOfTheStreet.Core
         /// <summary>Only for development: puts one troop to sleep now, whatever the limits of the phase and of the troop.</summary>
         public void DistractOne()
         {
-            if (IsPlaying)
-                Distract(1, new Random(), true);
+            if (!IsPlaying)
+                return;
+            Progress.Tamper();
+            Distract(1, new Random(), true);
         }
 
         /// <summary>Only for development.</summary>
-        public void AddMoney(int amount) => Money += amount;
+        public void AddMoney(int amount)
+        {
+            Progress.Tamper();
+            Money += amount;
+        }
 
         public void Advance(float seconds)
         {
@@ -1588,6 +1622,7 @@ namespace KingOfTheStreet.Core
                 Money += data.Enemy(enemy.Data.eggEnemy).reward;
             if (enemy.Data.inside > 0)
                 LetOut(enemy);
+            points += data.ranking.PointsOf(enemy);
             if (Counts)
                 Progress.Statistics.AddWeakened(enemy);
             EnemyWeakened?.Invoke(enemy);
@@ -1637,6 +1672,32 @@ namespace KingOfTheStreet.Core
             stains.Clear();
         }
 
+        /// <summary>What the run is worth until now. Without waves if none has come out.</summary>
+        public RunResult Result
+        {
+            get
+            {
+                int waves = State == SessionState.Waiting ? WaveIndex : WaveIndex + 1;
+                for (int i = 0; i < PhaseIndex; i++)
+                    waves += data.phases[i].waves.Length;
+                int money = Money;
+                foreach (Troop troop in troops)
+                    money += SellValue(troop);
+                return new RunResult { waves = waves, points = points, money = money };
+            }
+        }
+
+        /// <summary>Call it also when the player leaves the run, which ends it. Each wave that starts counts, so closing the game loses little.</summary>
+        public void Rank()
+        {
+            // Between waves there is nothing new to tell.
+            if (!Counts || State == SessionState.Waiting)
+                return;
+            RunResult run = Result;
+            // It replaces what this same run was worth before, even if it had more money then.
+            Progress.SetBest(bestBefore == null || data.ranking.ScoreOf(run) > data.ranking.ScoreOf(bestBefore) ? run : bestBefore);
+        }
+
         private void SetState(SessionState state)
         {
             State = state;
@@ -1645,6 +1706,8 @@ namespace KingOfTheStreet.Core
                 Progress.AddWin();
             else if (Counts && state == SessionState.Lost && IsEndless)
                 IsNewRecord = Progress.LoseEndless(WaveIndex + 1);
+            if (state == SessionState.Fighting || IsOver)
+                Rank();
             StateChanged?.Invoke(state);
         }
     }

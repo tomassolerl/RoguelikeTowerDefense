@@ -13,8 +13,6 @@ namespace KingOfTheStreet.Game
         [SerializeField] private GameObject box;
         [SerializeField] private LocalizedText title;
         [SerializeField] private Text player;
-        [Tooltip("In order, until one has all the letters of the name, which can be in any language. Files of Resources/Fonts.")]
-        [SerializeField] private string[] otherFonts = { "KingTitleJapanese", "KingTitleChinese" };
         [Tooltip("The one of the name in the languages that have none of their own.")]
         [SerializeField] private Font usualFont;
 
@@ -49,33 +47,9 @@ namespace KingOfTheStreet.Game
             if (name == shown)
                 return;
             player.text = shown = name;
-            player.font = FontFor(name);
+            player.font = NameFont.For(name, usualFont);
         }
 
         public static string Hide(string name) => name.Substring(0, name.LastIndexOf(PlayerName.Mark) + 1) + "***";
-
-        private Font FontFor(string text)
-        {
-            Font usual = Texts.FontFor(true);
-            if (usual == null)
-                usual = usualFont;
-            if (Has(usual, text))
-                return usual;
-            foreach (string file in otherFonts)
-            {
-                Font font = Resources.Load<Font>("Fonts/" + file);
-                if (font != null && Has(font, text))
-                    return font;
-            }
-            return usual;
-        }
-
-        private static bool Has(Font font, string text)
-        {
-            foreach (char c in text)
-                if (c != ' ' && !font.HasCharacter(c))
-                    return false;
-            return true;
-        }
     }
 }

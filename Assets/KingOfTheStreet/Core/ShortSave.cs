@@ -46,6 +46,23 @@ namespace KingOfTheStreet.Core
                 variants = new[] { "tough", "fast", "high" },
                 phases = new[] { "house", "street", "park", "countryside", "night" },
                 scenes = new[] { "postcard", "escape", "green_place", "last_stretch", "arrival", "paw_print" }
+            },
+            // The ranking.
+            new Names
+            {
+                version = 10,
+                firstTroops = new[] { "basic_cat", "stone_cat", "sick_cat", "float_cat" },
+                otherTroops = new[] { "bowling_cat", "kite_cat", "music_cat", "laser_cat", "surf_cat", "ufo_cat" },
+                upgrades = new[] { "1", "2", "3a", "4a", "5a", "3b", "4b", "5b", "3c", "4c", "5c" },
+                commons = new[] { "mouse", "bird", "trench_coat", "coat_mouse", "pigeon", "hamster", "duck", "vole", "hen", "chick" },
+                bosses = new[]
+                {
+                    "robot_vacuum", "poodle", "mop", "toy_car", "garbage_truck", "courier", "loud_car", "pedestrian",
+                    "crow", "kid", "bulldog", "dog_catcher", "wolf", "scarecrow", "tractor", "bear"
+                },
+                variants = new[] { "tough", "fast", "high" },
+                phases = new[] { "house", "street", "park", "countryside", "night" },
+                scenes = new[] { "postcard", "escape", "green_place", "last_stretch", "arrival", "paw_print" }
             }
         };
 
@@ -175,6 +192,16 @@ namespace KingOfTheStreet.Core
                         Number(Content.Weakened, boss + "." + variant, missingOdds, 1);
                 Flag(Content.Bosses, boss, count > 0 ? always : metOdds);
             }
+            if (names.version < 10)
+                return to;
+            Flag(Content.Single, "tampered", never);
+            Number(Content.Single, "ranking", new NumberOdds(0), 1);
+            int waves = Number(Content.Single, "bestWaves", new NumberOdds(3), 30);
+            if (coder.Flag(waves > 0 || from.Of(Content.Single, "bestPoints") > 0 || from.Of(Content.Single, "bestMoney") > 0, waves > 0 ? always : never))
+            {
+                Number(Content.Single, "bestPoints", new NumberOdds(12), 0);
+                Number(Content.Single, "bestMoney", new NumberOdds(12), 0);
+            }
             return to;
         }
 
@@ -201,6 +228,11 @@ namespace KingOfTheStreet.Core
                 Put(Single, "wins", file.wins);
                 Put(Single, "record", file.record);
                 Put(Single, "tutorial", file.tutorial ? 1 : 0);
+                Put(Single, "tampered", file.tampered ? 1 : 0);
+                Put(Single, "ranking", file.ranking);
+                Put(Single, "bestWaves", file.best?.waves ?? 0);
+                Put(Single, "bestPoints", file.best?.points ?? 0);
+                Put(Single, "bestMoney", file.best?.money ?? 0);
                 foreach (TroopProgress troop in file.troops ?? new TroopProgress[0])
                 {
                     Put(Experience, troop.id, troop.experience);
@@ -298,6 +330,8 @@ namespace KingOfTheStreet.Core
                 {
                     version = version, troops = progress.ToArray(), wins = Of(Single, "wins"), record = Of(Single, "record"), entries = entries.ToArray(),
                     cats = Keys(Cats), scenes = Keys(Scenes), enemies = Keys(Enemies), bosses = Keys(Bosses), tutorial = Of(Single, "tutorial") != 0,
+                    tampered = Of(Single, "tampered") != 0, ranking = Of(Single, "ranking"),
+                    best = new RunResult { waves = Of(Single, "bestWaves"), points = Of(Single, "bestPoints"), money = Of(Single, "bestMoney") },
                     statistics = new StatisticsFile
                     {
                         runs = Of(Single, "runs"), farthestPhase = farthest > 0 && farthest <= phases.Length ? phases[farthest - 1] : "",

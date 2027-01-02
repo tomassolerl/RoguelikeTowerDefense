@@ -17,6 +17,25 @@ namespace KingOfTheStreet.Core
         public int revision;
         /// <summary>Who saved it.</summary>
         public string device;
+        /// <summary>Of the ranking: the first ones, in order.</summary>
+        public RankedPlayer[] top;
+        /// <summary>Of the ranking: that of the player, from 1. Zero if they are not in it.</summary>
+        public int place;
+        /// <summary>Of the ranking: how far the player has got, counting the waves of every phase and then those of the endless mode.</summary>
+        public int waves;
+        /// <summary>Of the ranking: see <see cref="RankingData.TotalOf"/>.</summary>
+        public long points;
+    }
+
+    [Serializable]
+    public sealed class RankedPlayer
+    {
+        /// <summary>Without the tag. Empty if it is not a name to show.</summary>
+        public string name;
+        /// <summary>Whether it is who asks.</summary>
+        public bool you;
+        public int waves;
+        public long points;
     }
 
     /// <summary>
@@ -34,6 +53,7 @@ namespace KingOfTheStreet.Core
         private const string DeviceKey = "cloud.device";
         private const string RevisionKey = "cloud.revision";
         private const string SavedKey = "cloud.saved";
+        private const string ErasedKey = "cloud.erased";
 
         private readonly Action<string, string> write;
         private readonly Sender send;
@@ -46,6 +66,8 @@ namespace KingOfTheStreet.Core
         /// <summary>Whether the server has been asked what it has. Until then nothing is sent, because it could be newer.</summary>
         private bool isChecked;
         private bool isBusy;
+        /// <summary>Whether the player has erased their progress and the server may still have it.</summary>
+        private bool isErased;
         /// <summary>Changes with the player, so that an answer about the one of before is not taken for one about this.</summary>
         private int turn;
 
@@ -65,6 +87,7 @@ namespace KingOfTheStreet.Core
                 Name = PlayerName.Format(read(NameKey), read(TagKey));
             int.TryParse(read(RevisionKey), NumberStyles.None, CultureInfo.InvariantCulture, out revision);
             saved = read(SavedKey) ?? "";
+            isErased = !string.IsNullOrEmpty(read(ErasedKey));
         }
 
         /// <summary>With its tag. Null until the player chooses one or gets in with theirs.</summary>
@@ -81,6 +104,24 @@ namespace KingOfTheStreet.Core
 
         /// <summary>Whether taking <see cref="Found"/> would lose something of this device.</summary>
         public bool IsConflict(string local, bool hasPlayed) => Found != null && hasPlayed && !IsSaved(local);
+
+        /// <summary>Whether it waits for an answer.</summary>
+        public bool IsBusy => isBusy;
+
+        /// <summary>
+        /// The player has chosen to start from nothing, so what the server has must not come back, even if the game closes before it
+        /// knows. What another device has saved meanwhile does come back.
+        /// </summary>
+        public void Erase()
+        {
+            if (key != null)
+                write(ErasedKey, "1");
+            isErased = key != null;
+        }
+
+        /// <summary>Who has got furthest. Anyone can ask, also without a name.</summary>
+        /// <param name="answered">Gets the status: 200 if it is right.</param>
+        public void AskRanking(Action<int, CloudMessage> answered) => send("/ranking", new CloudMessage { key = key }, answered);
 
         /// <summary>Asks the server again what it has, in the next <see cref="Refresh"/>.</summary>
         public void Recheck() => isChecked = false;
@@ -117,7 +158,7 @@ namespace KingOfTheStreet.Core
             {
                 bool isFromAnother = answer.revision != revision && answer.device != device;
                 // Without having played, this device has lost its progress, or the player has deleted it. It does not count as a change.
-                if (isFromAnother || !hasPlayed && answer.save != local)
+                if (isFromAnother || !hasPlayed && !isErased && answer.save != local)
                 {
                     Found = answer;
                     return;
@@ -196,6 +237,9 @@ namespace KingOfTheStreet.Core
             revision = newRevision;
             saved = MarkOf(local);
             isChecked = true;
+            if (isErased)
+                write(ErasedKey, "");
+            isErased = false;
             write(RevisionKey, revision.ToString(CultureInfo.InvariantCulture));
             write(SavedKey, saved);
         }

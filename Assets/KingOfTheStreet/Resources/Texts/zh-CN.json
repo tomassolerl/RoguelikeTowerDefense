@@ -637,7 +637,7 @@
     },
     {
       "key": "reinicio.detalle",
-      "value": "经验、已解锁的升级、找到的猫咪、最高纪录和统计都会消失，而且无法恢复。"
+      "value": "这一局会结束。经验、已解锁的升级、图鉴、最高纪录、统计和排行榜名次都会消失，而且无法恢复。"
     },
     {
       "key": "reinicio.cancelar",
@@ -1393,7 +1393,7 @@
     },
     {
       "key": "jugador.reglas_mal",
-      "value": "这个名字不能用。需要6到16个字母或数字，中文名字2个字起。"
+      "value": "这个名字不能用。需要6到16个字母或数字，中文名字2个字起，而且不能有脏话。"
     },
     {
       "key": "jugador.repetido",
@@ -1510,6 +1510,78 @@
     {
       "key": "menu.version",
       "value": "v{0}"
+    },
+    {
+      "key": "menu.ranking",
+      "value": "排行榜"
+    },
+    {
+      "key": "ranking.titulo",
+      "value": "全球排行榜"
+    },
+    {
+      "key": "ranking.puesto",
+      "value": "{0}."
+    },
+    {
+      "key": "ranking.cargando",
+      "value": "正在加载……"
+    },
+    {
+      "key": "ranking.detalle",
+      "value": "走得更远的玩家排在前面。同一波则比较得分。"
+    },
+    {
+      "key": "ranking.sin_conexion",
+      "value": "无法加载排行榜。请稍后再试。"
+    },
+    {
+      "key": "ranking.sin_nombre",
+      "value": "想上榜的话，请先选择名字"
+    },
+    {
+      "key": "ranking.oculto",
+      "value": "你的名字没有出现在排行榜上。如果你愿意，所有人都能看到它和你的波数、得分，但看不到标签。"
+    },
+    {
+      "key": "ranking.sin_partida",
+      "value": "玩一局就能进入排行榜"
+    },
+    {
+      "key": "ranking.fuera",
+      "value": "你的成绩不在排行榜上"
+    },
+    {
+      "key": "ranking.bloqueado",
+      "value": "你使用过黄色的测试按钮，所以不会出现在排行榜上。想回来，请按“全部重置”。"
+    },
+    {
+      "key": "ranking.anonimo",
+      "value": "匿名猫咪"
+    },
+    {
+      "key": "ranking.aparecer",
+      "value": "出现在排行榜上"
+    },
+    {
+      "key": "ranking.quitar",
+      "value": "不再出现"
+    },
+    {
+      "key": "ranking.no",
+      "value": "不出现"
+    },
+    {
+      "key": "ranking.pregunta",
+      "value": "要让“{0}”出现在排行榜上吗？所有人都会看到名字、到达的波数和得分，但看不到你的标签。你可以随时在“排行榜”里更改。"
+    },
+    {
+      "key": "ranking.puntos",
+      "value": "{0:N0}分"
+    },
+    {
+      "key": "fin.puntos",
+      "value": "得分：{0:N0}"
     }
   ]
 }

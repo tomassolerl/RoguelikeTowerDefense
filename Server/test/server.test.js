@@ -10,7 +10,7 @@ const saveOf = (wins, version = 9) => JSON.stringify({ version, troops: [], wins
 
 let worker;
 before(async () => {
-  worker = await unstable_startWorker({ config: 'wrangler.jsonc', dev: { persist: false, server: { port: 0 }, logLevel: 'error' } });
+  worker = await unstable_startWorker({ config: 'wrangler.jsonc', bindings: { ADMIN_PASSWORD: { type: 'plain_text', value: 'una contraseña larga' } }, dev: { persist: false, server: { port: 0 }, logLevel: 'error' } });
 });
 after(() => worker.dispose());
 
@@ -112,4 +112,104 @@ test('it refuses what is not from the game', async () => {
   assert.equal((await create('a#b')).status, 422);
   assert.equal((await post('/constructor', good)).status, 404);
   assert.equal((await worker.fetch('http://server/load')).status, 405);
+});
+
+// ---- The ranking. All the tests share it, so each one only looks at its own players.
+
+let runs = 0;
+const rankedSave = (waves, { points = 100, money = 300, ...more } = {}) =>
+  JSON.stringify({ version: 10, troops: [], n: ++runs, tampered: false, ranking: 1, best: { waves, points, money }, ...more });
+const enter = (name, save) => post('/new', { name, save, device: PHONE });
+const again = (made, save) => post('/save', { key: made.key, save, device: PHONE, revision: 1 });
+const placeOf = async (made) => (await post('/ranking', { key: made.key })).place;
+
+test('the ranking puts first whoever got further, and then the best score', async () => {
+  const good = await enter('Segunda', rankedSave(100, { points: 9000 }));
+  const further = await enter('Primera', rankedSave(101, { points: 0, money: 0 }));
+  const poor = await enter('Tercera', rankedSave(100, { points: 9000, money: 299 }));
+  const late = await enter('Cuarta', rankedSave(100, { points: 9000, money: 299 }));
+  const { top, place } = await post('/ranking', { key: good.key });
+  assert.deepEqual(top.map(({ name, you }) => ({ name, you })), [{ name: 'Primera', you: false }, { name: 'Segunda', you: true }, { name: 'Tercera', you: false }, { name: 'Cuarta', you: false }].slice(0, 5));
+  assert.deepEqual([top[0].waves, top[0].points, top[1].waves], [101, 0, 100]);
+  assert.deepEqual([place, await placeOf(further), await placeOf(poor), await placeOf(late)], [2, 1, 3, 4]);
+  await again(late, rankedSave(102));
+  assert.equal(await placeOf(late), 1);
+});
+
+test('whoever is not among the first ones knows their place, and nobody sees tags or keys', async () => {
+  for (let i = 0; i < 6; i++) await enter('Delante ' + i, rankedSave(60 + i));
+  const made = await enter('Detrás', rankedSave(50));
+  const answer = await post('/ranking', { key: made.key });
+  assert.equal(answer.top.length, 5);
+  assert.ok(answer.place > 5 && !answer.top.some((row) => row.you));
+  assert.deepEqual([...new Set(answer.top.flatMap((row) => Object.keys(row)))], ['name', 'you', 'waves', 'points']);
+  assert.equal(answer.waves, 50);
+  assert.ok(answer.points > 0 && answer.points < 1e9);
+  for (const key of ['', undefined, PHONE, "' OR 1=1 --"]) {
+    const anyone = await post('/ranking', { key });
+    assert.deepEqual([anyone.status, anyone.place + anyone.waves + anyone.points, anyone.top.some((row) => row.you)], [200, 0, false]);
+  }
+});
+
+test('only who wants to be there, without buttons of development and with a run that can be', async () => {
+  const good = rankedSave(70);
+  const made = await enter('Visible', good);
+  for (const more of [{ ranking: 0 }, { ranking: 2 }, { tampered: true }, { tampered: undefined }, { best: null }, { best: 'x' }, { best: { waves: 0, points: 0, money: 0 } },
+    { best: { waves: 141, points: 1, money: 1 } }, { best: { waves: 3, points: 1e6, money: 1 } }, { best: { waves: 3, points: 1, money: 1e6 } },
+    { best: { waves: 3.5, points: 1, money: 1 } }, { best: { waves: '9', points: 1, money: 1 } }, { best: { waves: 3, points: -1, money: 1 } }]) {
+    assert.equal((await again(made, rankedSave(70))).status, 200);
+    assert.ok((await placeOf(made)) > 0);
+    assert.equal((await again(made, rankedSave(70, more))).status, 200);
+    assert.equal(await placeOf(made), 0, JSON.stringify(more));
+  }
+  // The 1.2, which knows nothing about it.
+  const old = await create('Antigua');
+  assert.equal((await post('/load', { key: old.key })).status, 200);
+  assert.equal(await placeOf(old), 0);
+});
+
+test('rude names cannot be chosen', async () => {
+  for (const name of ['Hijo de Puta', 'PUTA madre', 'p.u.t.a. gato', 'Gilipollas', 'G1l1p0ll4s', 'Cabrón 33', 'mierdaaaa', 'el coño azul', 'Fuck you', 'fuuuuck you', 'F-u-c-k cats', 'big sh1t',
+    'puta123', '傻逼猫', '操你妈', '死ね', 'シネ', 'バカヤロウ', 'マンコ猫'])
+    assert.equal((await enter(name, saveOf(1))).status, 422, name);
+  for (const name of ['Diputado Gato', 'Disputa', 'Computo', 'Pussycat', 'Scunthorpe'.replace('cunt', 'kunt'), 'Cockatoo', 'Classic', 'Reputación', 'Nigeria 99', 'Cono de luz', 'Essex cat', 'Dickens',
+    'やくそく', 'ばかり猫', 'しまねこ', '小白猫', '猫の王様', 'Tomasín', 'Zorrito', 'Penelope', 'Analisis', 'Massimo'])
+    assert.equal((await enter(name, saveOf(1))).status, 201, name);
+});
+
+// ---- The page to take players out
+
+const PASSWORD = 'una contraseña larga';
+const auth = (password) => 'Basic ' + Buffer.from('tomás:' + password).toString('base64');
+const visit = (options = {}, password = PASSWORD) =>
+  worker.fetch('http://server/admin', { redirect: 'manual', ...options, headers: { 'CF-Connecting-IP': `address ${++address}`, ...(password && { Authorization: auth(password) }), ...options.headers } });
+
+test('the page takes a player out for good, and lets them in again', async () => {
+  const made = await enter('Tramposo', rankedSave(139));
+  assert.equal(await placeOf(made), 1);
+  const html = await (await visit()).text();
+  assert.ok(!html.includes(made.key) && !html.includes('#' + made.tag));
+  const id = /Tramposo<td>Infinito, 99[\s\S]*?name="id" value="(\d+)"/.exec(html)[1];
+  const press = (out, origin = 'http://server', password) =>
+    visit({ method: 'POST', body: new URLSearchParams({ id, out }).toString(), headers: { Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded' } }, password);
+  assert.equal((await press('1', 'http://evil.example')).status, 403);
+  assert.equal((await press('1', undefined, 'otra contraseña larga')).status, 401);
+  assert.equal(await placeOf(made), 1);
+  assert.equal((await press('1')).status, 303);
+  assert.equal(await placeOf(made), 0);
+  // Not even after erasing everything and playing again.
+  await again(made, rankedSave(1, { ranking: 0 }));
+  await again(made, rankedSave(140));
+  assert.equal(await placeOf(made), 0);
+  assert.equal((await post('/load', { key: made.key })).status, 200);
+  assert.equal((await press('0')).status, 303);
+  assert.equal(await placeOf(made), 1);
+});
+
+test('the page needs its password', async () => {
+  for (const password of [null, '', 'x', PASSWORD + ' ']) assert.equal((await visit({}, password)).status, 401, String(password));
+  assert.equal((await visit({ headers: { Authorization: 'Basic %%%' } })).status, 401);
+  const statuses = await Promise.all(Array.from({ length: 35 }, () => visit({ headers: { 'CF-Connecting-IP': 'guesser' } }, 'wrong').then((r) => r.status)));
+  assert.ok(statuses.includes(429));
+  assert.equal((await visit({ headers: { 'CF-Connecting-IP': 'guesser' } })).status, 429);
 });

@@ -117,6 +117,7 @@ namespace KingOfTheStreet.Game
 
         private void ChangeProgress(Action change)
         {
+            progress.Tamper();
             change();
             save();
             Refresh();

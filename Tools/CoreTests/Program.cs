@@ -66,6 +66,18 @@ internal static class Program
             return 0;
         }
 
+        if (args.Contains("--ranking"))
+        {
+            Bots.ReportRanking(LoadGame, int.Parse(args.SkipWhile(a => a != "--runs").Skip(1).FirstOrDefault() ?? "40"));
+            return 0;
+        }
+
+        if (args.Contains("--limits"))
+        {
+            File.WriteAllText(Path.Combine(Root, "Server", "src", "limits.js"), Limits.Write(LoadGame()));
+            return 0;
+        }
+
         if (args.Contains("--career"))
         {
             Bots.ReportCareer(LoadGame);
