@@ -34,7 +34,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | En `main`, 01/01/2027 |
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
 | [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
-| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027; el PR 54, por probar |
+| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027 |
 
 ### Qué tiene el juego hoy
 
@@ -987,7 +987,7 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 **Cambios durante el desarrollo**
 
 - Los puntos iban a ser ocultos. Tras ver el ranking, Tomás pidió enseñarlos, también al terminar la partida.
-- Quien no aceptaba enseñar su nombre no salía en el ranking. Con la 1.3 ya publicada, Tomás pidió que saliera como anónimo, sin cambiar el número de versión. Está en el [PR 54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54), pendiente de que lo pruebe.
+- Quien no aceptaba enseñar su nombre no salía en el ranking. Con la 1.3 ya publicada, Tomás pidió que saliera como anónimo, sin cambiar el número de versión. Está en el [PR 54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54). Tomás lo probó, lo dio por bueno y autorizó publicarlo el 02/01/2027.
 
 **La puntuación, medida**
 
@@ -1021,7 +1021,7 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 
 **Publicación:** Tomás autorizó el 02/01/2027 publicarla en la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street). La web y la de Windows van a la vez, porque la 1.2.1 no puede abrir una partida guardada con la 1.3.
 
-Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compilación del código. Falta probarlo en Unity.
+Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compilación del código. Tomás lo probó y lo dio por bueno el 02/01/2027.
 
 **Sin comprobar por separado:** el ranking en el móvil.
 
