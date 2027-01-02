@@ -23,15 +23,24 @@ export function startOf(date, daysLater = 0) {
 }
 
 /**
- * All of them, with when they start and end. To test on a computer, TEST_START and TEST_MINUTES put a short one in their place:
- * see "Probar los eventos", in the README. The published server has neither.
+ * All of them, with when they start and end. To test, TEST_START and TEST_MINUTES put a short one in their place, and TEST_EVERY
+ * starts another every so many minutes: see "Probar los eventos", in the README. The published server only has them under /test.
  */
 export function calendarOf(env) {
   const start = Date.parse(env.TEST_START ?? '');
   const minutes = Number(env.TEST_MINUTES);
-  if (start > 0 && minutes > 0) return [{ ...EVENTS[0], number: Math.floor(start / MINUTE), start, end: start + minutes * MINUTE }];
+  const every = Number(env.TEST_EVERY) || 0;
+  if (start > 0 && minutes > 0) {
+    // Up to the one after the last that has started.
+    const count = every > 0 ? Math.max(0, Math.floor((Date.now() - start) / (every * MINUTE)) + 1) + 1 : 1;
+    return Array.from({ length: count }, (_, i) => start + i * every * MINUTE)
+      .map((from) => ({ ...EVENTS[0], number: Math.floor(from / MINUTE), start: from, end: from + minutes * MINUTE }));
+  }
   return EVENTS.map((event) => ({ ...event, start: startOf(event.from), end: startOf(event.from, event.days) }));
 }
+
+/** The ones of the test builds: from an even hour of Spain in winter, 110 minutes open and 10 closed, one after another. */
+export const TEST_EVENTS = { TEST_START: '2027-01-02T11:00:00Z', TEST_MINUTES: '110', TEST_EVERY: '120' };
 
 /** The seed of an event is not here, because everybody can read this: the server draws it when the event opens. */
 export const newSeed = () => 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % MAX_SEED);

@@ -17,30 +17,34 @@ namespace KingOfTheStreet.Editor
         private const string Zip = "Builds/king-of-the-street-web.zip";
 
         [MenuItem("King of the Street/Build web version")]
-        public static void Build()
+        public static void Build() => Build(Folder, Zip);
+
+        /// <param name="defines">Only for this build: they do not stay in the project.</param>
+        internal static void Build(string folder, string zipPath, params string[] defines)
         {
             // Phones can use this format as it is, with a quarter of the memory or less. Computers unpack it, and have room for it.
             EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC;
 
-            if (Directory.Exists(Folder))
-                Directory.Delete(Folder, true);
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, true);
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = Array.ConvertAll(Array.FindAll(EditorBuildSettings.scenes, s => s.enabled), s => s.path),
-                locationPathName = Folder,
+                locationPathName = folder,
                 target = BuildTarget.WebGL,
-                options = BuildOptions.None
+                options = BuildOptions.None,
+                extraScriptingDefines = defines
             });
             if (report.summary.result != BuildResult.Succeeded)
                 // Without the editor, it also makes Unity end with an error.
                 throw new Exception("The web build has failed: " + report.summary.result);
 
-            File.Delete(Zip);
+            File.Delete(zipPath);
             // By hand, because in some versions the one of .NET writes the folders with the bar of Windows, and itch.io does not find them.
-            using (ZipArchive zip = ZipFile.Open(Zip, ZipArchiveMode.Create))
-                foreach (string file in Directory.GetFiles(Folder, "*", SearchOption.AllDirectories))
-                    zip.CreateEntryFromFile(file, file.Substring(Folder.Length + 1).Replace('\\', '/'), System.IO.Compression.CompressionLevel.Optimal);
-            Debug.Log($"Web version ready: {Zip}, {new FileInfo(Zip).Length / 1048576f:0.0} MB");
+            using (ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+                foreach (string file in Directory.GetFiles(folder, "*", SearchOption.AllDirectories))
+                    zip.CreateEntryFromFile(file, file.Substring(folder.Length + 1).Replace('\\', '/'), System.IO.Compression.CompressionLevel.Optimal);
+            Debug.Log($"Web version ready: {zipPath}, {new FileInfo(zipPath).Length / 1048576f:0.0} MB");
         }
     }
 }

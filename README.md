@@ -34,7 +34,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.1](#11-versión-web-para-pc-y-móvil) | Versión web para PC y móvil, controles con el dedo, y código para guardar y pasar la partida | [50](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/50) | 285 | En `main`, 01/01/2027 |
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
 | [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
-| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027; el PR 54, por probar |
+| [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027 |
 | [1.4](#14-eventos-con-aspectos) | Eventos de dos semanas, con un aspecto de gato para los 5 primeros | [56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56) | 305 | Por probar |
 
 ### Qué tiene el juego hoy
@@ -989,7 +989,7 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 **Cambios durante el desarrollo**
 
 - Los puntos iban a ser ocultos. Tras ver el ranking, Tomás pidió enseñarlos, también al terminar la partida.
-- Quien no aceptaba enseñar su nombre no salía en el ranking. Con la 1.3 ya publicada, Tomás pidió que saliera como anónimo, sin cambiar el número de versión. Está en el [PR 54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54), pendiente de que lo pruebe.
+- Quien no aceptaba enseñar su nombre no salía en el ranking. Con la 1.3 ya publicada, Tomás pidió que saliera como anónimo, sin cambiar el número de versión. Está en el [PR 54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54). Tomás lo probó, lo dio por bueno y autorizó publicarlo el 02/01/2027.
 
 **La puntuación, medida**
 
@@ -1023,7 +1023,7 @@ Es un montaje con las medidas de la escena y los dibujos del juego, no una captu
 
 **Publicación:** Tomás autorizó el 02/01/2027 publicarla en la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street). La web y la de Windows van a la vez, porque la 1.2.1 no puede abrir una partida guardada con la 1.3.
 
-Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compilación del código. Falta probarlo en Unity.
+Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compilación del código. Tomás lo probó y lo dio por bueno el 02/01/2027.
 
 **Sin comprobar por separado:** el ranking en el móvil.
 
@@ -1417,6 +1417,10 @@ No hace falta tocar el servidor publicado ni la partida propia:
 3. Elige un nombre, juega el evento y espera a que termine. Al volver a abrir el juego, o la pantalla «Evento», llega el premio.
 
 Cada vez que se arranca `dev:event` empieza un evento nuevo. Los jugadores de prueba se guardan en `Server/.wrangler`, que se puede borrar. Sin `-server`, el juego usa siempre el servidor publicado. La versión web no tiene esta opción.
+
+**En la web de pruebas de itch.io**, también desde el móvil, se usa el servidor publicado, pero en una zona aparte: sus direcciones empiezan por `/test` y sus tablas, por `test_`. Tiene sus propios jugadores, ranking y eventos, así que no toca los de verdad. Abre un evento cada 2 horas, a las horas pares de España en invierno, que dura 1 hora y 50 minutos.
+
+Esa versión se compila en el editor con «King of the Street > Build web test version» o «Build Windows test version», o sin abrirlo con `-executeMethod KingOfTheStreet.Editor.TestBuild.Web` y `TestBuild.Windows`. Deja `Builds/WebTest`, `king-of-the-street-web-test.zip` y `Builds/WindowsTest`. Guarda la partida aparte, porque itch.io comparte lo guardado entre todos los juegos web, y enseña «pruebas» en amarillo junto al número de versión. Nada de eso entra en las compilaciones normales. Esa compilación no se sube nunca a la página oficial.
 
 ### Añadir un evento
 

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { unstable_startWorker } from 'wrangler';
-import { calendarOf, EVENTS, startOf } from '../src/events.js';
+import { calendarOf, EVENTS, startOf, TEST_EVENTS } from '../src/events.js';
 
 const DEVICE = 'a'.repeat(32);
 const PASSWORD = 'una contraseña larga';
@@ -51,6 +51,13 @@ test('the events that are planned start on a Monday and do not overlap', () => {
     assert.ok(event.end > event.start && (i === 0 || event.start >= calendar[i - 1].end && event.number > calendar[i - 1].number));
   });
   assert.equal(new Set(EVENTS.map((e) => e.skin)).size, EVENTS.length);
+});
+
+test('the test builds have one after another', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-02T15:30:00Z') });
+  const calendar = calendarOf(TEST_EVENTS);
+  assert.deepEqual(calendar.map((e) => new Date(e.start).toISOString().slice(11, 16)), ['11:00', '13:00', '15:00', '17:00']);
+  assert.ok(calendar.every((e, i) => e.end - e.start === 110 * 60 * 1000 && (i === 0 || e.number > calendar[i - 1].number)));
 });
 
 test('an event from its first run to its prizes', async () => {
@@ -106,4 +113,29 @@ test('an event from its first run to its prizes', async () => {
   assert.deepEqual([out.last.place, out.skins], [0, []]);
   // The fifth of those who stay.
   assert.deepEqual((await look(players[4])).skins, [EVENTS[0].skin]);
+});
+
+test('the test builds never reach the players, nor the players them', async () => {
+  const best = { waves: 30, points: 2000, money: 500 };
+  const body = { name: 'Solo de prueba', save: saveOf({ best }), device: DEVICE };
+  const before = await post('/ranking', {});
+  const made = await post('/test/new', body);
+  assert.equal(made.status, 201);
+  assert.deepEqual(await post('/ranking', {}), before);
+  assert.equal((await post('/load', { key: made.key })).status, 404);
+  assert.equal((await post('/join', { name: made.name, tag: made.tag })).status, 404);
+  assert.equal((await post('/test/load', { key: made.key })).status, 200);
+
+  const real = await enter('Solo de verdad');
+  assert.equal((await post('/test/load', { key: real.key })).status, 404);
+  const { event, next } = await post('/test/event', { key: made.key });
+  // Ten minutes in every two hours there is none.
+  if (!event) return assert.ok(next > 0);
+  assert.ok(event.left <= 110 * 60);
+  const run = { number: event.number, ...best };
+  assert.equal((await post('/test/event-run', { key: real.key, ...run })).status, 404);
+  assert.equal((await post('/event-run', { key: made.key, ...run })).status, 410);
+  assert.equal((await post('/test/event-run', { key: made.key, ...run })).status, 200);
+  assert.equal((await post('/test/event', { key: made.key })).event.place, 1);
+  assert.notEqual((await look(real)).event?.number, event.number);
 });

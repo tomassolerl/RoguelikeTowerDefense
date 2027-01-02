@@ -1510,6 +1510,10 @@
       "value": "v{0}"
     },
     {
+      "key": "menu.version_pruebas",
+      "value": "v{0} (pruebas)"
+    },
+    {
       "key": "menu.ranking",
       "value": "Ranking"
     },

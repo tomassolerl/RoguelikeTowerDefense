@@ -14,10 +14,11 @@
 //                                          {number, skin} and the same as in /ranking, or null. The open one also has {seed, generation, left}, with the seconds left.
 //                                          "next" is the seconds until the next one, or 0 if none is open or planned. "skins" are all that the player has won
 //   /event-run {key, number, waves, points, money} -> 200 once it has the best of that player, 400 if it cannot be, 404 if there is no such player, 410 if that event is not open
+// With /test before, as in /test/new, it is the same for the builds that test a version, with players, ranking and events of their own.
 // /admin is a page for whoever keeps the server: see admin.js.
 // And 429 for whoever asks too much.
 import { admin } from './admin.js';
-import { calendarOf, newSeed, PRIZES } from './events.js';
+import { calendarOf, newSeed, PRIZES, TEST_EVENTS } from './events.js';
 import { cleanName, isTag, keyOf, newTag } from './names.js';
 import { isPossible, partsOf, runOf, saysName, scoreOf } from './ranking.js';
 import { isRude } from './rude.js';
@@ -83,6 +84,14 @@ const TABLES = [
   'CREATE INDEX IF NOT EXISTS event_runs_order ON event_runs (event, banned, score DESC, at, id)',
 ];
 
+// What is only to test a version never reaches a table of the players: each query goes to one with the same name after "test_".
+const TEST = '/test';
+const NAMES = /\b(players|wrong|ranking|anonymous|events|event_runs|ranking_order|event_runs_order)\b/g;
+const testDatabase = (db) => ({
+  prepare: (query) => db.prepare(query.replace(NAMES, 'test_$1')),
+  batch: (queries) => db.batch(queries),
+});
+
 const ACTIONS = { '/new': create, '/join': join, '/load': load, '/save': save, '/ranking': ranking, '/event': event, '/event-run': eventRun };
 
 export default {
@@ -108,10 +117,14 @@ export default {
 };
 
 async function handle(request, env) {
-  const path = new URL(request.url).pathname;
+  let path = new URL(request.url).pathname;
+  const address = (path.startsWith(TEST) ? TEST : '') + (request.headers.get('CF-Connecting-IP') ?? '');
+  if (path.startsWith(TEST)) {
+    path = path.slice(TEST.length);
+    env = { ...env, ...TEST_EVENTS, DB: testDatabase(env.DB) };
+  }
   if (!Object.hasOwn(ACTIONS, path)) return answer(404);
 
-  const address = request.headers.get('CF-Connecting-IP') ?? '';
   const limit = path === '/new' || path === '/join' ? env.FEW : env.MANY;
   if (!(await limit.limit({ key: path + address })).success) return answer(429);
 

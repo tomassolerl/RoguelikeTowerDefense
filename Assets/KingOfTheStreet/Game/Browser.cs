@@ -34,7 +34,12 @@ namespace KingOfTheStreet.Game
 
         // Never change it: what players have saved is under it. It does not depend on the address of the game, which itch.io
         // changes with each upload, unlike PlayerPrefs and persistentDataPath.
+#if KING_TEST_BUILD
+        // All the games of itch.io share what the browser keeps, so without its own folder this one would touch the real progress.
+        private const string Folder = "king-of-the-street-test/";
+#else
         private const string Folder = "king-of-the-street/";
+#endif
 
         private static Action<string> onAnswer;
         private static bool wasShowing;

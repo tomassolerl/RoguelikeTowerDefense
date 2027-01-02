@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2, la 1.2.1 y la 1.3 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. También ese día pidió la 1.3, el ranking global, y el 02/01/2027 la probó, la cerró y autorizó publicarla en itch.io; entró en `main` con el PR 53 y es pública desde ese día. Después pidió un cambio sin subir de versión, los jugadores anónimos del ranking, que está en el PR 54, pendiente de que lo pruebe. Esa misma noche pidió la 1.4, los eventos con aspectos para los gatos, y aprobó su diseño y el primer aspecto. Está programada, sin probar en Unity y sin desplegar; el servidor publicado sigue siendo el de la 1.3. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2, la 1.2.1 y la 1.3 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. También ese día pidió la 1.3, el ranking global, y el 02/01/2027 la probó, la cerró y autorizó publicarla en itch.io; entró en `main` con el PR 53 y es pública desde ese día. Después pidió un cambio sin subir de versión, los jugadores anónimos del ranking, que entró en `main` con el PR 54: el 02/01/2027 lo probó, lo dio por bueno y autorizó publicarlo. Esa misma noche pidió la 1.4, los eventos con aspectos para los gatos, y aprobó su diseño y el primer aspecto. Está programada, sin probar en Unity y sin desplegar; el servidor publicado sigue siendo el de la 1.3. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -680,7 +680,8 @@ Pedidos por Tomás el 01/01/2027. El 02/01/2027 aprobó las reglas que propuso C
 - Provisional: un aviso, con el panel de gato nuevo, anuncia el aspecto ganado en el menú principal. No se pone solo.
 - Provisional: quitar a un jugador en `/admin` lo saca del ranking y de los eventos.
 - **Técnica:** el calendario está en `Server/src/events.js`. La seed la sortea el servidor al abrirse el evento, para que no se pueda ver antes en el repositorio. No se sube `run.generation` en mitad de un evento: quien tenga otra versión ve que tiene que actualizar.
-- `EventRuns`, en `Core`, guarda y envía el mejor intento; `EventScreen`, en `Canvas`, enseña el evento. Los aspectos están en `skins`, en `balance.json`, y cada uno es un prefab de `Resources/Skins`, con sus dibujos en `Sprites/Skins`. Añadir uno pide también otra edición en `ShortSave`. El README explica cómo añadir un evento y cómo probarlo sin tocar el servidor publicado.
+- `EventRuns`, en `Core`, guarda y envía el mejor intento; `EventScreen`, en `Canvas`, enseña el evento. Los aspectos están en `skins`, en `balance.json`, y cada uno es un prefab de `Resources/Skins`, con sus dibujos en `Sprites/Skins`. Añadir uno pide también otra edición en `ShortSave`. El README explica cómo añadir un evento y cómo probarlo sin tocar a los jugadores.
+- **Versión de pruebas:** se compila con `TestBuild`, en `Editor`, y solo se sube a la página de pruebas de itch.io. Usa el servidor publicado, como decidió Tomás el 02/01/2027, en una zona aparte (`/test`), con una partida, un ranking y unos eventos propios.
 
 ### Controles en PC (§5)
 
@@ -833,6 +834,11 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - En «Historia de las versiones», su apartado recoge lo añadido, los valores, los cambios durante el desarrollo y lo comprobado.
   - En «Resumen del desarrollo» se ponen al día la situación, la tabla de versiones, lo que tiene el juego y los cambios respecto al GDD.
   - Se hace antes de empezar el trabajo de la versión nueva, o en su primer pull request.
+- **Novedades en itch.io:** cada vez que se termina o se da por cerrada una versión, se actualizan sus novedades en la página del juego. Decidido por Tomás el 02/01/2027.
+  - Se hace desde el Brave de Tomás, con la extensión Claude in Chrome, en el [editor de la página](https://itch.io/game/edit/5858813): «Details», «Description», apartado «Patch notes». El navegador integrado no pasa la verificación de itch.io.
+  - Las novedades de la versión nueva sustituyen a las de la anterior, en inglés. El resto de la descripción no se toca.
+  - Solo se cuenta lo que es útil para el jugador y va a ver en el juego. Nada de detalles técnicos ni de cambios internos, como el servidor, las pruebas o las herramientas de desarrollo.
+  - Provisional, propuesto por Claude: antes de pulsar «Save» se le enseña el texto a Tomás, porque la página es pública, y se comprueba que los archivos de esa versión ya están subidos.
 - **Pruebas:** todo cambio en las reglas lleva las suyas. Se pasan con `dotnet run --project Tools/CoreTests`; el README explica cómo simular partidas para ver el equilibrio.
 
 ## Pendiente de decidir

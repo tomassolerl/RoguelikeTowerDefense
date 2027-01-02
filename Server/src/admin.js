@@ -4,6 +4,8 @@ import { partsOf } from './ranking.js';
 
 const MIN_PASSWORD = 12;
 const SHOWN = 200;
+// Each one is another question to the database, and the free plan has a limit for each request.
+const EVENTS_SHOWN = 20;
 
 const HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
@@ -46,7 +48,7 @@ export async function admin(request, calendar, env, run) {
 
   const rows = await run('SELECT id, name, number, score, at, banned FROM ranking LEFT JOIN anonymous USING (key) ORDER BY banned, score DESC, at, id LIMIT ?', SHOWN);
   const events = [];
-  for (const { number, skin } of calendar.filter((e) => e.start <= Date.now()).reverse())
+  for (const { number, skin } of calendar.filter((e) => e.start <= Date.now()).slice(-EVENTS_SHOWN).reverse())
     events.push(`<h2>Evento ${number}: ${escape(skin)}</h2>` + tableOf('event_runs', await run(
       'SELECT id, name, number, score, at, banned FROM event_runs LEFT JOIN anonymous USING (key) WHERE event = ? ORDER BY banned, score DESC, at, id LIMIT ?', number, SHOWN)));
   return page(200, `<h1>Ranking de King of the Street</h1>
