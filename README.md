@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 02/01/2027:** la 1.3, con el [ranking global](#13-ranking-global), está terminada. Tomás la probó, la dio por buena y autorizó publicarla en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Se juega en el navegador o se descarga para Windows. La 1.4, con los [eventos](#14-eventos-con-aspectos), está programada y pendiente de que Tomás la pruebe.
+**Situación a 02/01/2027:** la 1.4, con los [eventos](#14-eventos-con-aspectos), está terminada. Tomás la probó, la dio por buena y autorizó publicarla en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Se juega en el navegador o se descarga para Windows.
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
 | [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
 | [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027 |
-| [1.4](#14-eventos-con-aspectos) | Eventos de 7 días, con un aspecto de gato para los 5 primeros | [56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56) | 308 | Por probar |
+| [1.4](#14-eventos-con-aspectos) | Eventos de 7 días, con un aspecto de gato para los 5 primeros | [56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56) | 308 | Terminada y autorizada su publicación, 02/01/2027 |
 
 ### Qué tiene el juego hoy
 
@@ -56,7 +56,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Partida en el servidor:** con un nombre y su etiqueta, el progreso se carga en cualquier dispositivo, en la web o en Windows. Es opcional, y sin conexión se juega igual.
 - **Código de la partida:** todo el progreso cabe en un texto que se copia y se carga desde Ajustes, para no perderlo o seguir en otro dispositivo.
 - **Eventos:** durante 7 días, todos juegan la misma partida con los mismos gatos. Los 5 primeros ganan un aspecto para un gato, que se pone desde la Colección. Todavía sin publicar.
-- **Idiomas:** inglés, español de España, chino simplificado y japonés. La versión publicada empieza en inglés; la 1.4, en el idioma del dispositivo. Se cambia sin reiniciar.
+- **Idiomas:** inglés, español de España, chino simplificado y japonés. Empieza en el idioma del dispositivo. Se cambia sin reiniciar.
 
 ### Qué ha cambiado respecto al GDD
 
@@ -1029,7 +1029,7 @@ Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compil
 
 ### 1.4: eventos con aspectos
 
-[PR 56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56), por probar. Las reglas están en «Eventos y aspectos», en [CLAUDE.md](CLAUDE.md).
+[PR 56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56). Las reglas están en «Eventos y aspectos», en [CLAUDE.md](CLAUDE.md).
 
 **Añadido**
 
@@ -1067,7 +1067,11 @@ Son 100 partidas simuladas de cada forma de jugar, en una seed tan difícil como
 
 Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity. Los nombres son inventados.
 
-**Comprobado:** 308 pruebas de las reglas, 24 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. También, que la 1.3 guarda, carga y ve el ranking con el servidor de la 1.4, que está publicado desde el 02/01/2027. Falta probar el juego en Unity y en la web.
+**Comprobado:** 308 pruebas de las reglas, 24 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. También, que la 1.3 guarda, carga y ve el ranking con el servidor de la 1.4, que está publicado desde el 02/01/2027. Tomás probó el evento en la web de pruebas y lo dio por bueno el 02/01/2027.
+
+**Publicación:** Tomás autorizó ese día publicarla en la [página de itch.io](https://tsolerdeveloper.itch.io/king-of-the-street). La web y la de Windows van a la vez, porque la 1.3 no puede abrir una partida guardada con la 1.4.
+
+**Sin comprobar por separado:** el aviso del premio al terminar un evento, el aspecto carey en una partida y el idioma del primer arranque.
 
 ### Lo que viene
 

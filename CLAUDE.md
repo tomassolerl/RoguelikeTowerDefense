@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2, la 1.2.1 y la 1.3 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. También ese día pidió la 1.3, el ranking global, y el 02/01/2027 la probó, la cerró y autorizó publicarla en itch.io; entró en `main` con el PR 53 y es pública desde ese día. Después pidió un cambio sin subir de versión, los jugadores anónimos del ranking, que entró en `main` con el PR 54: el 02/01/2027 lo probó, lo dio por bueno y autorizó publicarlo. Esa misma noche pidió la 1.4, los eventos con aspectos para los gatos, y aprobó su diseño y el primer aspecto. Está programada, sin probar en Unity. El servidor publicado es el de la 1.4 desde el 02/01/2027, con permiso de Tomás para probarla en la web de pruebas, y sigue funcionando con la 1.3, que es la versión pública. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2, la 1.2.1, la 1.3 y la 1.4 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. También ese día pidió la 1.3, el ranking global, y el 02/01/2027 la probó, la cerró y autorizó publicarla en itch.io; entró en `main` con el PR 53 y es pública desde ese día. Después pidió un cambio sin subir de versión, los jugadores anónimos del ranking, que entró en `main` con el PR 54: el 02/01/2027 lo probó, lo dio por bueno y autorizó publicarlo. Esa misma noche pidió la 1.4, los eventos con aspectos para los gatos, y aprobó su diseño y el primer aspecto. El 02/01/2027 la probó en la web de pruebas, la dio por buena y autorizó publicarla en itch.io. Está en el PR 56, y el servidor publicado es el suyo desde ese día. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -664,7 +664,7 @@ Pedido y decidido por Tomás el 01/01/2027. El 02/01/2027 la probó y la dio por
 
 ### Eventos y aspectos (1.4)
 
-Pedidos por Tomás el 01/01/2027. El 02/01/2027 aprobó las reglas que propuso Claude y el primer aspecto. Lo marcado como provisional lo propuso Claude. Falta probarla en Unity.
+Pedidos por Tomás el 01/01/2027. El 02/01/2027 aprobó las reglas que propuso Claude y el primer aspecto. Ese día la probó en la web de pruebas y dio el evento por bueno. Lo marcado como provisional lo propuso Claude y se queda así.
 
 - **Cuándo:** cada evento dura 7 días, del sábado a las 20:00 al siguiente a las 19:00, hora de España, y después hay una semana sin evento. Se abre y se cierra solo. Decidido por Tomás el 02/01/2027; antes, dos semanas.
 - El primero va del sábado 02/01/2027 al sábado 09/01/2027. El segundo sería del 16/01 al 23/01, y todavía no tiene aspecto.
@@ -801,7 +801,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **1.2** | Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que iban en un código. Decidido por Tomás el 31/12/2026 y cerrada el 01/01/2027 | Sin definir |
 | **1.2.1** | Pestaña de habilidades junto a la tienda, con sus iconos, y número de versión en el menú principal. Decidido por Tomás y cerrada el 01/01/2027 | Sin definir |
 | **1.3** | Ranking global, con filtro de insultos, bloqueo por los botones amarillos y una página para quitar jugadores. Decidido por Tomás el 01/01/2027 y cerrada el 02/01/2027 | Sin definir |
-| **1.4** | Eventos de 7 días, con un aspecto de gato para los 5 primeros. Decidido por Tomás el 02/01/2027 | Sin definir |
+| **1.4** | Eventos de 7 días, con un aspecto de gato para los 5 primeros. Decidido por Tomás y cerrada el 02/01/2027 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. La 1.2 une el progreso de las dos. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 
