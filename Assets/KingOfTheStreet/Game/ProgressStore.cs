@@ -13,10 +13,15 @@ namespace KingOfTheStreet.Game
     {
         private static readonly string FileName = Cloud.TestServer == null ? "progress" : "progress-test";
 
-        private readonly string path = Browser.IsWeb ? FileName : Path.Combine(Application.persistentDataPath, FileName + ".json");
+        private readonly string path = DefaultPath;
         private bool canSave = true;
 
+        private static string DefaultPath => Browser.IsWeb ? FileName : Path.Combine(Application.persistentDataPath, FileName + ".json");
+
         private string Backup => path + ".bak";
+
+        /// <summary>Whether somebody has already played on this device.</summary>
+        public static bool Exists => Browser.IsWeb ? ReadInBrowser(DefaultPath) != null : File.Exists(DefaultPath);
 
         public Progress Load(GameData data)
         {

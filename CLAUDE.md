@@ -819,7 +819,7 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - Hay un archivo por idioma. Si falta una traducción, se muestra el código.
   - Al cambiar de idioma, los textos en pantalla se actualizan sin reiniciar.
   - No se usa el paquete Localization de Unity.
-  - El juego empieza siempre en inglés, y recuerda el idioma que elija el jugador. El chino y el japonés se añadieron en la 1.0. Decidido por Tomás el 31/12/2026. Provisional: el chino es el simplificado.
+  - La primera vez, el juego sale en el idioma del dispositivo: español, chino o japonés, e inglés para todos los demás. Después recuerda el que elija el jugador. Decidido por Tomás el 02/01/2027, en la 1.4; antes empezaba siempre en inglés. Provisional: a quien ya jugaba sin haberlo cambiado nunca se le queda en inglés; el catalán, el gallego y el euskera cuentan como español, y el chino tradicional, como simplificado. El chino y el japonés se añadieron en la 1.0. Decidido por Tomás el 31/12/2026. Provisional: el chino es el simplificado.
   - Un texto nuevo va en los cuatro archivos: `en`, `es`, `zh-CN` y `ja`. En chino y en japonés no lleva espacios, porque Unity parte la línea en ellos. «Felipesos» y «King of the Street» no se traducen.
   - Las traducciones al chino y al japonés son de Claude; falta que las revise alguien nativo.
   - El chino y el japonés usan tipografías propias, en `Resources/Fonts`, que dice cada archivo de textos en `titleFont` y `bodyFont`. Las crea `Tools/Fonts/build.py`. Todo `Text` lleva el componente `LanguageFont`, que cambia la suya, y una prueba lo avisa.

@@ -128,6 +128,12 @@ var KingBrowser = {
     }
   },
 
+  KingLanguages__deps: ['$stringToNewUTF8'],
+  KingLanguages: function () {
+    var all = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    return stringToNewUTF8(all.join(','));
+  },
+
   // An iPhone or an iPad whose browser forgets what a game inside another page keeps.
   KingMayForget__deps: ['$King'],
   KingMayForget: function () {

@@ -2299,6 +2299,19 @@ internal static class Tests
         True(!progress.FollowsUnlocked(cat, Of("4b")), "another branch");
     }
 
+    public static void TheFirstLanguageIsTheOneOfTheDevice()
+    {
+        string[] game = { "en", "es", "zh-CN", "ja" };
+        foreach ((string device, string expected) in new[]
+        {
+            ("es-ES,es,en", "es"), ("es-MX", "es"), ("ES_es", "es"), ("ca,en", "es"), ("gl-ES", "es"), ("eu", "es"),
+            ("zh-CN", "zh-CN"), ("zh-Hant-TW", "zh-CN"), ("ja-JP,en", "ja"), ("en-GB,es", "en"),
+            // The first one that the game speaks, and English if there is none.
+            ("fr-FR,es-ES,en", "es"), ("de-DE", "en"), ("est", "en"), ("", "en"), (null, "en"), (",, ", "en"),
+        })
+            Equal(expected, DeviceLanguage.Choose(device, game), $"first language for {device}");
+    }
+
     public static void EveryLanguageHasEveryText()
     {
         GameData data = Program.LoadGame();
