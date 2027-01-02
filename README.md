@@ -1044,7 +1044,7 @@ Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compil
 
 Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity. Los nombres son inventados.
 
-**Comprobado:** 305 pruebas de las reglas, 22 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. Falta probarlo todo en Unity y desplegar el servidor.
+**Comprobado:** 305 pruebas de las reglas, 24 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. También, que la 1.3 guarda, carga y ve el ranking con el servidor de la 1.4, que está publicado desde el 02/01/2027. Falta probar el juego en Unity y en la web.
 
 ### Lo que viene
 
