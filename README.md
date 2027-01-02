@@ -6,7 +6,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero el 29/12/2026. Hoy se puede jugar una partida completa: 4 fases de 10 oleadas, con un jefe al final de cada una, 10 tipos de gato con mejoras, progreso que se conserva entre partidas, mapas distintos cada vez y un modo infinito para quien gana.
 
-**Situación a 02/01/2027:** la 1.3, con el [ranking global](#13-ranking-global), está terminada. Tomás la probó, la dio por buena y autorizó publicarla en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Se juega en el navegador o se descarga para Windows.
+**Situación a 02/01/2027:** la 1.3, con el [ranking global](#13-ranking-global), está terminada. Tomás la probó, la dio por buena y autorizó publicarla en itch.io: [King of the Street](https://tsolerdeveloper.itch.io/king-of-the-street). Se juega en el navegador o se descarga para Windows. La 1.4, con los [eventos](#14-eventos-con-aspectos), está programada y pendiente de que Tomás la pruebe.
 
 | Versión | Qué aportó | Pull requests | Pruebas de las reglas | Estado |
 |---|---|---|---|---|
@@ -35,6 +35,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
 | [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
 | [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027; el PR 54, por probar |
+| [1.4](#14-eventos-con-aspectos) | Eventos de dos semanas, con un aspecto de gato para los 5 primeros | [56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56) | 305 | Por probar |
 
 ### Qué tiene el juego hoy
 
@@ -54,6 +55,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Plataformas:** Windows y navegador, en PC y en móvil. En el móvil se juega en horizontal y con el dedo.
 - **Partida en el servidor:** con un nombre y su etiqueta, el progreso se carga en cualquier dispositivo, en la web o en Windows. Es opcional, y sin conexión se juega igual.
 - **Código de la partida:** todo el progreso cabe en un texto que se copia y se carga desde Ajustes, para no perderlo o seguir en otro dispositivo.
+- **Eventos:** durante dos semanas, todos juegan la misma partida con los mismos gatos. Los 5 primeros ganan un aspecto para un gato, que se pone desde la Colección. Todavía sin publicar.
 - **Idiomas:** inglés, con el que empieza, español de España, chino simplificado y japonés, con cambio sin reiniciar.
 
 ### Qué ha cambiado respecto al GDD
@@ -78,7 +80,7 @@ Las reglas y decisiones vigentes están en [CLAUDE.md](CLAUDE.md). Este document
 
 ### Índice
 
-- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil), [1.2](#12-la-partida-en-el-servidor), [1.2.1](#121-pestaña-de-habilidades), [1.3](#13-ranking-global) y [lo que viene](#lo-que-viene)
+- **Historia:** [preparación](#preparación-reglas-del-proyecto), [0.1.0](#010-base-jugable), [0.2.0](#020-clases-de-gatos-y-entorno), [0.3.0](#030-mejoras-e-interfaces), [0.4.0](#040-mapas-al-azar-seed-y-equilibrio), [0.4.1](#041-gatos-que-se-distraen-y-obstáculos-que-se-mueven), [0.5.0](#050-modo-infinito-colección-y-costes-por-rama), [0.6.0](#060-tres-gatos-nuevos-tienda-y-desbloqueo), [0.6.5](#065-gatos-que-se-mueven-y-ramas-del-flotador), [0.7.0](#070-estadísticas), [0.7.1](#071-jefes-de-la-casa), [0.7.2](#072-jefes-de-la-calle), [0.7.3](#073-jefes-del-parque), [0.7.4](#074-jefes-del-campo), [0.7.5](#075-enemigos-comunes-nuevos), [0.8.0](#080-música-y-sonido), [0.8.1](#081-más-sonidos), [0.8.5](#085-animaciones), [0.8.6](#086-escenas-de-la-historia), [0.9.0](#090-tutorial), [1.0](#10-equilibrio-idiomas-y-publicación), [1.1](#11-versión-web-para-pc-y-móvil), [1.2](#12-la-partida-en-el-servidor), [1.2.1](#121-pestaña-de-habilidades), [1.3](#13-ranking-global), [1.4](#14-eventos-con-aspectos) y [lo que viene](#lo-que-viene)
 - **Uso:** [jugar en el editor](#jugar-en-el-editor), [estructura](#estructura), [editar la escena y los prefabs](#editar-la-escena-y-los-prefabs), [compilar la versión web](#compilar-la-versión-web), [el servidor de las partidas](#el-servidor-de-las-partidas) y [progreso guardado](#progreso-guardado)
 - **Ajustes:** [tropas y mapas](#ajustar-las-tropas-y-los-mapas), [escenarios](#ajustar-los-escenarios), [mejoras](#ajustar-las-mejoras), [oleadas](#ajustar-las-oleadas), [escenas de la historia](#ajustar-las-escenas-de-la-historia), [tutorial](#ajustar-el-tutorial) y [sonido](#ajustar-el-sonido)
 - **Otros:** [licencias](#licencias) y [probar las reglas sin Unity](#probar-las-reglas-sin-unity)
@@ -1025,9 +1027,28 @@ Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compil
 
 **Sin comprobar por separado:** el ranking en el móvil.
 
+### 1.4: eventos con aspectos
+
+[PR 56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56), por probar. Las reglas están en «Eventos y aspectos», en [CLAUDE.md](CLAUDE.md).
+
+**Añadido**
+
+- **Pantalla «Evento»** en el menú principal: el premio, el tiempo que queda, los 5 primeros y el puesto del jugador.
+- **Partida del evento:** la misma para todos, con los 10 gatos y todas las mejoras.
+- **Aspectos:** el primero es el Gato básico carey, con sus 11 mejoras, los ojos cerrados y la mirada de distraído.
+- **Botón «Aspecto»** en la Colección, para quien tenga alguno, y un aviso al ganarlo.
+- **Servidor:** se abren y se cierran solos, y `/admin` enseña también cada evento.
+- El progreso pasa a la versión 11. Una partida guardada con la 1.4 no se abre en la 1.3.
+
+![Evento](Design/Historia/1.4-evento.jpg)
+
+Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity. Los nombres son inventados.
+
+**Comprobado:** 305 pruebas de las reglas, 22 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. Falta probarlo todo en Unity y desplegar el servidor.
+
 ### Lo que viene
 
-Después de la 1.3 no hay ninguna versión decidida. Tomás ha pensado en eventos con un aspecto de gato único para los 5 primeros, que esperan a que él lo diga.
+Después de la 1.4 no hay ninguna versión decidida.
 
 **Sin versión asignada:** las apps nativas de móvil y la versión de Switch.
 
@@ -1059,6 +1080,8 @@ Abre `Assets/KingOfTheStreet/Scenes/Main.unity` y pulsa Play. La primera vez que
 ### Dibujos de los gatos nuevos
 
 Los de los seis gatos nuevos y las ramas B y C del flotador salen de `Design/Gatos/Fuentes`: `cats.js` tiene el aspecto inicial y `upgrades.js`, el de cada mejora. `node export.js` vuelve a crear los sprites en la carpeta del juego; necesita Playwright.
+
+Los aspectos salen de `skins.js`, en la misma carpeta, que cambia los colores de los dibujos del gato y les añade manchas: `node skins.js`.
 
 ### Botones de desarrollo
 
@@ -1377,12 +1400,30 @@ Hace falta Node.js 22 o posterior. Desde la carpeta `Server`:
 | `npm install` | Descarga las herramientas, solo la primera vez |
 | `npm test` | Prueba el servidor en el ordenador, con una base de datos que se borra al terminar |
 | `npm run dev` | Lo pone en marcha en el ordenador, en `http://localhost:8787` |
+| `npm run dev:event 30` | Lo mismo, con un evento abierto durante 30 minutos, para probarlo |
 | `npx wrangler login` | Entra en la cuenta de Cloudflare, con el navegador |
 | `npm run deploy` | Lo publica. La primera vez crea también la base de datos. Al terminar dice su dirección |
 
 La dirección se escribe en `Assets/KingOfTheStreet/Resources/Data/server.json`, sin barra al final, y hay que volver a compilar el juego. No es secreta. Si está vacía, el juego funciona sin servidor. La de ahora es `https://king-of-the-street.tsolerdeveloper.workers.dev`, en la cuenta de Tomás. No se cambia, porque los juegos ya descargados dejarían de encontrar el servidor.
 
 Para comprobar las reglas del juego contra un servidor en marcha: `dotnet run --project Tools/CoreTests -- --server http://localhost:8787`. Crea un jugador de prueba.
+
+### Probar los eventos
+
+No hace falta tocar el servidor publicado ni la partida propia:
+
+1. En la carpeta `Server`, `npm install` y después `npm run dev:event 30`. El evento dura los minutos que se digan.
+2. Abre el juego de Windows desde una consola, en su carpeta: `& ".\King of the Street.exe" -server http://localhost:8787`. Así usa ese servidor y una partida aparte, `progress-test.json`, que empieza de cero.
+3. Elige un nombre, juega el evento y espera a que termine. Al volver a abrir el juego, o la pantalla «Evento», llega el premio.
+
+Cada vez que se arranca `dev:event` empieza un evento nuevo. Los jugadores de prueba se guardan en `Server/.wrangler`, que se puede borrar. Sin `-server`, el juego usa siempre el servidor publicado. La versión web no tiene esta opción.
+
+### Añadir un evento
+
+1. Dibuja el aspecto: una entrada en `SKINS`, en `Design/Gatos/Fuentes/skins.js`, y su prefab en `Resources/Skins`, copiado del que hay.
+2. Añádelo a `skins`, en `balance.json`, con su nombre en los 4 idiomas, y a una edición nueva de `ShortSave`.
+3. Añade una línea a `EVENTS`, en `Server/src/events.js`, con el número siguiente, un lunes y la `generation` de ese momento. Cambiar la fecha del que aún no ha empezado es editar su línea.
+4. Publica el servidor y la versión nueva del juego antes de ese lunes.
 
 ### Quitar a un jugador del ranking
 
@@ -1398,7 +1439,7 @@ Cada jugador tiene un botón «Quitar». Los anónimos salen con su número, sin
 
 En la versión web se guarda en el navegador, como explica «Versión web y móvil», en [CLAUDE.md](CLAUDE.md). En Windows:
 
-La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas, los enemigos y jefes ya vistos, las escenas de la historia ya vistas, si se ha visto el tutorial y lo del ranking se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
+La experiencia, las mejoras canjeadas, los gatos encontrados, las victorias, el récord del modo infinito, las estadísticas, los enemigos y jefes ya vistos, las escenas de la historia ya vistas, si se ha visto el tutorial, lo del ranking y los aspectos se guardan en `progress.json`, en la carpeta [persistentDataPath](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) de Unity. Para empezar de cero, borra ese archivo y `progress.json.bak`.
 
 ## Ajustar las oleadas
 

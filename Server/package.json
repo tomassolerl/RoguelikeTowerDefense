@@ -6,7 +6,7 @@
     "dev": "wrangler dev",
     "dev:event": "node dev-event.js",
     "deploy": "wrangler deploy",
-    "test": "node --test"
+    "test": "node --test --test-concurrency=1"
   },
   "devDependencies": {
     "wrangler": "^4.57.0"
