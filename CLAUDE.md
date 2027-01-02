@@ -4,7 +4,7 @@ Tower defense con elementos roguelike: gatos que defienden su comida de ratones 
 
 - **Fuente del diseño:** el GDD de Tomás (versión 0.0.3). Las referencias `§` de este archivo apuntan a sus secciones.
 - **Quién decide:** Tomás. Si este archivo y el GDD no coinciden, pregúntale.
-- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2 y la 1.2.1 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. Está en curso la 1.3, el ranking global, que pidió ese mismo día. Los eventos con aspectos para los gatos, que serían la 1.4, esperan a que Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
+- **Estado:** la 0.1.0, la 0.2.0, la 0.3.0, la 0.4.0, la 0.4.1, la 0.5.0, la 0.6.0, la 0.6.5, la 0.7.0, la 0.7.1, la 0.7.2, la 0.7.3, la 0.7.4, la 0.7.5, la 0.8.0, la 0.8.1, la 0.8.5, la 0.8.6, la 0.9.0, la 1.0, la 1.1, la 1.2, la 1.2.1 y la 1.3 están terminadas. Tomás cerró la 1.0 y la publicó en itch.io el 31/12/2026, y ese mismo día cerró la 1.1, la versión web, que entró en `main` con el PR 50. El 01/01/2027 cerró la 1.2, el servidor de las partidas, que entró en `main` con el PR 51, y publicó en itch.io la web y la de Windows. Ese mismo día pidió, probó, cerró y publicó en itch.io la 1.2.1, la pestaña de habilidades, que entró en `main` con el PR 52. También ese día pidió la 1.3, el ranking global, y el 02/01/2027 la probó, la cerró y autorizó publicarla en itch.io; entra en `main` con el PR 53. No hay ninguna versión en curso. Los eventos con aspectos para los gatos, que serían la 1.4, esperan a que Tomás lo diga. Los valores de equilibrio siguen siendo provisionales.
 
 ## Líneas rojas
 
@@ -641,7 +641,7 @@ Pedido por Tomás el 01/01/2027. Ese día la probó y la dio por buena. Lo marca
 
 ### Ranking global (1.3)
 
-Pedido y decidido por Tomás el 01/01/2027. Lo marcado como provisional lo propuso Claude.
+Pedido y decidido por Tomás el 01/01/2027. El 02/01/2027 la probó y la dio por buena. Lo marcado como provisional lo propuso Claude y se queda así.
 
 - **Qué enseña:** los 5 jugadores que han llegado más lejos, contando juntas las fases y el modo infinito. Quien no está entre ellos ve además su propio puesto, en una sexta fila. La del jugador va resaltada. De cada uno se ven el nombre, hasta qué oleada ha llegado y sus puntos, nunca la etiqueta.
 - **Orden:** primero, quien ha llegado más lejos; si dos pierden en la misma oleada, decide la puntuación, lo más exacta posible. Si también empatan, va delante quien llegó antes. Todo es un solo número, para ordenar sin condiciones: `oleadas × 100.000.000.000 + puntos × oleadas + dinero × 25`. Son números enteros y no se redondea nada. Las oleadas son todas las jugadas: la 4-3 es la 33, y la 1 del modo infinito, la 41.
@@ -771,7 +771,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **1.1** | Versión web, para PC y móvil: rendimiento, guardado en el navegador, exportar e importar la partida, y controles e interfaz para móvil. Sin cuentas ni datos del jugador. Decidido por Tomás el 30/12/2026 y cerrada el 31/12/2026 | Sin definir |
 | **1.2** | Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que iban en un código. Decidido por Tomás el 31/12/2026 y cerrada el 01/01/2027 | Sin definir |
 | **1.2.1** | Pestaña de habilidades junto a la tienda, con sus iconos, y número de versión en el menú principal. Decidido por Tomás y cerrada el 01/01/2027 | Sin definir |
-| **1.3** | Ranking global, con filtro de insultos, bloqueo por los botones amarillos y una página para quitar jugadores. Decidido por Tomás el 01/01/2027. En curso | Sin definir |
+| **1.3** | Ranking global, con filtro de insultos, bloqueo por los botones amarillos y una página para quitar jugadores. Decidido por Tomás el 01/01/2027 y cerrada el 02/01/2027 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. La 1.2 une el progreso de las dos. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 
