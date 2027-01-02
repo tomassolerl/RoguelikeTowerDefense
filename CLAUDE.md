@@ -808,6 +808,11 @@ Salvo el motor, los gráficos y los textos, esta sección es una propuesta de Cl
   - En «Historia de las versiones», su apartado recoge lo añadido, los valores, los cambios durante el desarrollo y lo comprobado.
   - En «Resumen del desarrollo» se ponen al día la situación, la tabla de versiones, lo que tiene el juego y los cambios respecto al GDD.
   - Se hace antes de empezar el trabajo de la versión nueva, o en su primer pull request.
+- **Novedades en itch.io:** cada vez que se termina o se da por cerrada una versión, se actualizan sus novedades en la página del juego. Decidido por Tomás el 02/01/2027.
+  - Se hace desde el Brave de Tomás, con la extensión Claude in Chrome, en el [editor de la página](https://itch.io/game/edit/5858813): «Details», «Description», apartado «Patch notes». El navegador integrado no pasa la verificación de itch.io.
+  - Las novedades de la versión nueva sustituyen a las de la anterior, en inglés. El resto de la descripción no se toca.
+  - Solo se cuenta lo que es útil para el jugador y va a ver en el juego. Nada de detalles técnicos ni de cambios internos, como el servidor, las pruebas o las herramientas de desarrollo.
+  - Provisional, propuesto por Claude: antes de pulsar «Save» se le enseña el texto a Tomás, porque la página es pública, y se comprueba que los archivos de esa versión ya están subidos.
 - **Pruebas:** todo cambio en las reglas lleva las suyas. Se pasan con `dotnet run --project Tools/CoreTests`; el README explica cómo simular partidas para ver el equilibrio.
 
 ## Pendiente de decidir
