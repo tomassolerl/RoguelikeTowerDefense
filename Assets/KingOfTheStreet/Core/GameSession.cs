@@ -98,9 +98,9 @@ namespace KingOfTheStreet.Core
         /// <summary>The run of the <see cref="Tutorial"/>. The cats earn experience, but the statistics do not count it, and winning it is not a win.</summary>
         internal static GameSession ForTutorial(GameData data, Progress progress) => new GameSession(data.ForTutorial(), 1, progress) { IsTutorial = true };
 
-        /// <summary>A run of an event: with every cat and every upgrade, and without a trace in the progress of the player.</summary>
-        public static GameSession ForEvent(GameData data, int seed) =>
-            new GameSession(data, seed, Progress.ForEvent(data), true) { IsEvent = true };
+        /// <summary>A run of an event: with the cats and the upgrades that it gives, and without a trace in the progress of the player.</summary>
+        public static GameSession ForEvent(GameData data, int seed, EventCat[] cats) =>
+            new GameSession(data, seed, Progress.ForEvent(data, cats), true) { IsEvent = true };
 
         public int Seed { get; }
         public bool IsPractice { get; }

@@ -666,20 +666,24 @@ Pedido y decidido por Tomás el 01/01/2027. El 02/01/2027 la probó y la dio por
 
 Pedidos por Tomás el 01/01/2027. El 02/01/2027 aprobó las reglas que propuso Claude y el primer aspecto. Lo marcado como provisional lo propuso Claude. Falta probarla en Unity.
 
-- **Cuándo:** cada evento dura dos semanas, de lunes a domingo, con la hora de España. Se abre y se cierra solo.
+- **Cuándo:** cada evento dura 7 días, del sábado a las 20:00 al siguiente a las 19:00, hora de España, y después hay una semana sin evento. Se abre y se cierra solo. Decidido por Tomás el 02/01/2027; antes, dos semanas.
+- El primero va del sábado 02/01/2027 al sábado 09/01/2027. El segundo sería del 16/01 al 23/01, y todavía no tiene aspecto.
 - **Qué se juega:** la misma seed para todos, las 4 fases y el modo infinito. Se puede intentar las veces que se quiera y cuenta el mejor intento, con el orden y los puntos del ranking global.
-- **Iguales para todos:** se juega con los 10 gatos y todas las mejoras, aunque el jugador no los tenga.
+- **Iguales para todos:** se juega con los 4 gatos iniciales, algunos de los que se desbloquean y solo algunas mejoras, aunque el jugador no los tenga. Tiene que ser complicado, pero no imposible. Decidido por Tomás el 02/01/2027; antes, con todo. La selección es de cada evento.
+- Provisional, la del primero: Básico y Lanza piedras hasta 4A o 4B, Flotador hasta 4A, Enfermo hasta 4B, Bolos hasta 5B, Puntero Láser hasta 5A y Cometa hasta 5C. En las simulaciones, en una seed como la del evento, todos pasan de la Calle; quien coloca bien gana alrededor de la mitad de las veces, y quien coloca sin fijarse, nunca, aunque 8 de cada 10 llegan al Campo.
+- **La seed se elige:** con los mismos gatos, unas se ganan siempre y otras nunca. Claude prueba varias al azar y deja una intermedia en la base de datos del servidor, no en el repositorio. Provisional.
 - No da experiencia, no suma estadísticas ni encuentra gatos, y no cuenta para el ranking global ni para el récord.
 - **Premio:** los 5 primeros ganan para siempre el aspecto de ese evento, también los anónimos. Nadie más recibe nada, de momento.
 - **Aspectos:** solo cambian el dibujo del gato. Se ponen y se quitan desde la Colección, con el botón «Aspecto» de la tarjeta, que solo sale si se tiene alguno.
 - **Primer evento:** el Gato básico carey, con una gran mancha blanca en la barriga. Lo dibujó Claude a partir de una foto de Tomás, que lo aprobó. La foto no está en el repositorio, que es público.
-- Provisional: el primer evento empieza el lunes 04/01/2027. Con un solo aspecto hay un solo evento; para el siguiente hacen falta un aspecto nuevo y una versión nueva del juego.
+- Con un solo aspecto hay un solo evento; para el siguiente hacen falta un aspecto nuevo y una versión nueva del juego.
+- Provisional: en la partida del evento, los gatos y las mejoras que no da dicen «No disponible».
 - Provisional: el botón «Evento» está debajo de «Ranking». La pantalla enseña el premio, el tiempo que queda, los 5 primeros y el puesto del jugador. Cuando no hay evento, enseña cómo terminó el último.
 - Provisional: hace falta un nombre de jugador y conexión para empezar. Si se corta a mitad, el resultado espera en el dispositivo y se envía después, mientras siga abierto el evento.
 - Provisional: la partida del evento no enseña su seed ni tiene botones amarillos. Haberlos usado antes no impide participar, porque todos juegan con lo mismo.
 - Provisional: un aviso, con el panel de gato nuevo, anuncia el aspecto ganado en el menú principal. No se pone solo.
 - Provisional: quitar a un jugador en `/admin` lo saca del ranking y de los eventos.
-- **Técnica:** el calendario está en `Server/src/events.js`. La seed la sortea el servidor al abrirse el evento, para que no se pueda ver antes en el repositorio. No se sube `run.generation` en mitad de un evento: quien tenga otra versión ve que tiene que actualizar.
+- **Técnica:** el calendario está en `Server/src/events.js`. También dice los gatos y las mejoras de cada uno, así que cambiarlos no pide compilar el juego. Si no hay una seed elegida, el servidor la sortea al abrirse el evento. No se sube `run.generation` en mitad de un evento: quien tenga otra versión ve que tiene que actualizar.
 - `EventRuns`, en `Core`, guarda y envía el mejor intento; `EventScreen`, en `Canvas`, enseña el evento. Los aspectos están en `skins`, en `balance.json`, y cada uno es un prefab de `Resources/Skins`, con sus dibujos en `Sprites/Skins`. Añadir uno pide también otra edición en `ShortSave`. El README explica cómo añadir un evento y cómo probarlo sin tocar a los jugadores.
 - **Versión de pruebas:** se compila con `TestBuild`, en `Editor`, y solo se sube a la página de pruebas de itch.io. Usa el servidor publicado, como decidió Tomás el 02/01/2027, en una zona aparte (`/test`), con una partida, un ranking y unos eventos propios.
 
@@ -797,7 +801,7 @@ Música ambiental relajada. Programada en la 0.8.0, que empezó Tomás el 30/12/
 | **1.2** | Un servidor gratuito que guarda la partida del jugador, con el mismo acceso en la web y en Windows, y el paso de las partidas que iban en un código. Decidido por Tomás el 31/12/2026 y cerrada el 01/01/2027 | Sin definir |
 | **1.2.1** | Pestaña de habilidades junto a la tienda, con sus iconos, y número de versión en el menú principal. Decidido por Tomás y cerrada el 01/01/2027 | Sin definir |
 | **1.3** | Ranking global, con filtro de insultos, bloqueo por los botones amarillos y una página para quitar jugadores. Decidido por Tomás el 01/01/2027 y cerrada el 02/01/2027 | Sin definir |
-| **1.4** | Eventos de dos semanas, con un aspecto de gato para los 5 primeros. Decidido por Tomás el 02/01/2027 | Sin definir |
+| **1.4** | Eventos de 7 días, con un aspecto de gato para los 5 primeros. Decidido por Tomás el 02/01/2027 | Sin definir |
 
 Plataforma: Windows en la 1.0 y web, también para móvil, en la 1.1. La 1.2 une el progreso de las dos. Decidido por Tomás el 30/12/2026. Las apps nativas de móvil y la versión de Switch siguen sin versión asignada (§2.2).
 

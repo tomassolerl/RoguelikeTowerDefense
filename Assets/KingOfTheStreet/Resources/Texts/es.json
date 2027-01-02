@@ -1611,7 +1611,7 @@
     },
     {
       "key": "evento.reglas",
-      "value": "Todos juegan la misma partida, con todos los gatos y mejoras. Cuenta tu mejor intento."
+      "value": "Todos juegan la misma partida, con los mismos gatos y mejoras. Cuenta tu mejor intento."
     },
     {
       "key": "evento.sin_nombre",
@@ -1639,7 +1639,11 @@
     },
     {
       "key": "evento.aviso",
-      "value": "Evento: tienes todos los gatos y mejoras"
+      "value": "Evento: todos tienen los mismos gatos y mejoras"
+    },
+    {
+      "key": "evento.no_disponible",
+      "value": "No disponible"
     },
     {
       "key": "evento.partida",

@@ -202,6 +202,9 @@ namespace KingOfTheStreet.Game
                 case UpgradeState.Taken: return (UpgradeLook.Locked, Texts.Get("mejora.ocupada"), UpgradeCost.None);
                 case UpgradeState.Available: return (UpgradeLook.Action, Texts.Get("mejora.comprar", upgrade.cost), UpgradeCost.Money);
                 case UpgradeState.Away: return (UpgradeLook.Plain, Texts.Get("tropa.en_la_red"), UpgradeCost.None);
+                // Experience does not open it.
+                case UpgradeState.Locked when session != null && session.IsEvent:
+                    return (UpgradeLook.Locked, Texts.Get("evento.no_disponible"), UpgradeCost.None);
                 case UpgradeState.Locked:
                     return progress.FollowsUnlocked(type, upgrade)
                         ? (UpgradeLook.Saving, Texts.Get("mejora.experiencia", progress.ExperienceOf(type.id), experienceCost), UpgradeCost.Experience)

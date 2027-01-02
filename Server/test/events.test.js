@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { unstable_startWorker } from 'wrangler';
-import { calendarOf, EVENTS, startOf, TEST_EVENTS } from '../src/events.js';
+import { calendarOf, EVENTS, TEST_EVENTS, timeOf } from '../src/events.js';
 
 const DEVICE = 'a'.repeat(32);
 const PASSWORD = 'una contraseña larga';
@@ -37,20 +37,23 @@ const admin = (options = {}) => worker.fetch('http://server/admin', {
   headers: { 'CF-Connecting-IP': `address ${++address}`, Authorization: 'Basic ' + Buffer.from('x:' + PASSWORD).toString('base64'), ...options.headers },
 });
 
-test('the days start at midnight in Spain, in winter and in summer', () => {
-  assert.equal(new Date(startOf('2027-01-04')).toISOString(), '2027-01-03T23:00:00.000Z');
-  assert.equal(new Date(startOf('2027-07-05')).toISOString(), '2027-07-04T22:00:00.000Z');
-  // The clocks change in the middle of this one, so it has an hour less.
-  assert.equal(startOf('2027-03-22', 14) - startOf('2027-03-22'), 14 * 24 * HOUR - HOUR);
+test('the times are those of Spain, in winter and in summer', () => {
+  const at = (text) => new Date(timeOf(text)).toISOString();
+  assert.equal(at('2027-01-02T20:00'), '2027-01-02T19:00:00.000Z');
+  assert.equal(at('2027-07-05T00:00'), '2027-07-04T22:00:00.000Z');
+  // The clocks change between these two.
+  assert.equal(timeOf('2027-04-03T19:00') - timeOf('2027-03-27T19:00'), 7 * 24 * HOUR - HOUR);
 });
 
-test('the events that are planned start on a Monday and do not overlap', () => {
+// Tomás: from Saturday at 20:00 to the next one at 19:00.
+test('the events that are planned last a week and do not overlap', () => {
   const calendar = calendarOf({});
   calendar.forEach((event, i) => {
-    assert.equal(new Date(event.from).getUTCDay(), 1);
-    assert.ok(event.end > event.start && (i === 0 || event.start >= calendar[i - 1].end && event.number > calendar[i - 1].number));
+    assert.equal(event.end - event.start, (7 * 24 - 1) * HOUR);
+    assert.ok(i === 0 || event.start >= calendar[i - 1].end && event.number > calendar[i - 1].number);
   });
   assert.equal(new Set(EVENTS.map((e) => e.skin)).size, EVENTS.length);
+  assert.equal(new Date(calendar[0].start).toISOString(), '2027-01-02T19:00:00.000Z');
 });
 
 test('the test builds have one after another', (t) => {
@@ -66,6 +69,8 @@ test('an event from its first run to its prizes', async () => {
   assert.deepEqual([anyone.status, anyone.last, anyone.next, anyone.skins, event.top, event.place], [200, null, 0, [], [], 0]);
   assert.ok(event.left > 0 && event.left <= OPEN_SECONDS && event.skin === EVENTS[0].skin && event.generation === EVENTS[0].generation);
   assert.ok(Number.isInteger(event.seed) && event.seed > 0 && event.seed < 2 ** 28);
+
+  assert.deepEqual(event.cats, Object.entries(EVENTS[0].cats).map(([id, upgrades]) => ({ id, upgrades })));
 
   const players = await Promise.all(Array.from({ length: 7 }, (_, i) => enter('Jugador ' + i, i === 1 ? { ranking: 3 } : {})));
   const n = event.number;
@@ -108,7 +113,7 @@ test('an event from its first run to its prizes', async () => {
   assert.equal((await play(players[5], n, 99)).status, 410);
   const [first, sixth, out] = [await look(players[1]), await look(players[5]), await look(players[0])];
   assert.deepEqual([first.event, first.next, first.last.number, first.last.place, first.skins], [null, 0, n, 1, [EVENTS[0].skin]]);
-  assert.ok(!('seed' in first.last));
+  assert.ok(!('seed' in first.last) && !('cats' in first.last));
   assert.deepEqual([sixth.last.place, sixth.skins], [6, []]);
   assert.deepEqual([out.last.place, out.skins], [0, []]);
   // The fifth of those who stay.
@@ -132,6 +137,7 @@ test('the test builds never reach the players, nor the players them', async () =
   // Ten minutes in every two hours there is none.
   if (!event) return assert.ok(next > 0);
   assert.ok(event.left <= 110 * 60);
+  assert.equal(event.seed, Number(TEST_EVENTS.TEST_SEED));
   const run = { number: event.number, ...best };
   assert.equal((await post('/test/event-run', { key: real.key, ...run })).status, 404);
   assert.equal((await post('/event-run', { key: made.key, ...run })).status, 410);

@@ -35,7 +35,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 | [1.2](#12-la-partida-en-el-servidor) | La partida se guarda en un servidor y se carga en la web y en Windows con un nombre y una etiqueta | [51](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/51) | 290 | En `main` y publicada, 01/01/2027 |
 | [1.2.1](#121-pestaña-de-habilidades) | Pestaña para usar las habilidades sin pulsar antes el gato, y número de versión en el menú | [52](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/52) | 292 | En `main` y publicada, 01/01/2027 |
 | [1.3](#13-ranking-global) | Ranking global, filtro de insultos y página para quitar jugadores | [53](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/53) y [54](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/54) | 300 | Publicada, 02/01/2027 |
-| [1.4](#14-eventos-con-aspectos) | Eventos de dos semanas, con un aspecto de gato para los 5 primeros | [56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56) | 306 | Por probar |
+| [1.4](#14-eventos-con-aspectos) | Eventos de 7 días, con un aspecto de gato para los 5 primeros | [56](https://github.com/tomassolerl/RoguelikeTowerDefense/pull/56) | 307 | Por probar |
 
 ### Qué tiene el juego hoy
 
@@ -55,7 +55,7 @@ El juego parte del documento de diseño (GDD) de Tomás y se empezó desde cero 
 - **Plataformas:** Windows y navegador, en PC y en móvil. En el móvil se juega en horizontal y con el dedo.
 - **Partida en el servidor:** con un nombre y su etiqueta, el progreso se carga en cualquier dispositivo, en la web o en Windows. Es opcional, y sin conexión se juega igual.
 - **Código de la partida:** todo el progreso cabe en un texto que se copia y se carga desde Ajustes, para no perderlo o seguir en otro dispositivo.
-- **Eventos:** durante dos semanas, todos juegan la misma partida con los mismos gatos. Los 5 primeros ganan un aspecto para un gato, que se pone desde la Colección. Todavía sin publicar.
+- **Eventos:** durante 7 días, todos juegan la misma partida con los mismos gatos. Los 5 primeros ganan un aspecto para un gato, que se pone desde la Colección. Todavía sin publicar.
 - **Idiomas:** inglés, español de España, chino simplificado y japonés. La versión publicada empieza en inglés; la 1.4, en el idioma del dispositivo. Se cambia sin reiniciar.
 
 ### Qué ha cambiado respecto al GDD
@@ -1034,7 +1034,29 @@ Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compil
 **Añadido**
 
 - **Pantalla «Evento»** en el menú principal: el premio, el tiempo que queda, los 5 primeros y el puesto del jugador.
-- **Partida del evento:** la misma para todos, con los 10 gatos y todas las mejoras.
+- **Partida del evento:** la misma para todos, con los 4 gatos iniciales, Bolos, Puntero Láser y Cometa, y solo algunas mejoras.
+
+| Lo que da el primer evento | Hasta la mejora |
+|---|---|
+| Gato básico y lanza piedras | 4A o 4B |
+| Gato flotador | 4A |
+| Gato enfermo | 4B |
+| Gato Bolos | 5B |
+| Gato Puntero Láser | 5A |
+| Gato Cometa | 5C |
+
+Son 100 partidas simuladas de cada forma de jugar, en una seed tan difícil como la del evento:
+
+| Cómo se juega | Llega al Campo | Gana | La mitad pierde en |
+|---|---|---|---|
+| Coloca bien | 100 % | 55 % | Infinito, 6 |
+| Coloca bien, pero tarda 15 segundos en mover a los gatos dormidos | 100 % | 31 % | 4-10 |
+| Coloca sin fijarse | 78 % | 0 % | 4-8 |
+| Coloca sin fijarse y nunca ahorra | 17 % | 0 % | 3-7 |
+
+- **La seed importa más que los gatos.** En 50 seeds al azar, con 10 intentos en cada una, 17 no se ganaron nunca y 3, siempre. Por eso se elige una intermedia.
+- Con el Gato básico hasta 5A se gana el 87 %. Con Bolos solo hasta 4B, el 25 %, y con la Cometa solo hasta 4C, nunca. Son 60 partidas de cada una, colocando bien.
+
 - **Aspectos:** el primero es el Gato básico carey, con sus 11 mejoras, los ojos cerrados y la mirada de distraído.
 - **Botón «Aspecto»** en la Colección, para quien tenga alguno, y un aviso al ganarlo.
 - **Servidor:** se abren y se cierran solos, y `/admin` enseña también cada evento.
@@ -1045,7 +1067,7 @@ Del cambio de los anónimos: 300 pruebas de las reglas, 19 del servidor y compil
 
 Es un montaje con las medidas de la escena y los dibujos del juego, no una captura de Unity. Los nombres son inventados.
 
-**Comprobado:** 306 pruebas de las reglas, 24 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. También, que la 1.3 guarda, carga y ve el ranking con el servidor de la 1.4, que está publicado desde el 02/01/2027. Falta probar el juego en Unity y en la web.
+**Comprobado:** 307 pruebas de las reglas, 24 del servidor, compilación del código con las librerías de Unity 6000.7.1f1 y un evento completo contra un servidor en el ordenador, sin el juego. También, que la 1.3 guarda, carga y ve el ranking con el servidor de la 1.4, que está publicado desde el 02/01/2027. Falta probar el juego en Unity y en la web.
 
 ### Lo que viene
 
@@ -1419,7 +1441,7 @@ No hace falta tocar el servidor publicado ni la partida propia:
 
 Cada vez que se arranca `dev:event` empieza un evento nuevo. Los jugadores de prueba se guardan en `Server/.wrangler`, que se puede borrar. Sin `-server`, el juego usa siempre el servidor publicado. La versión web no tiene esta opción.
 
-**En la web de pruebas de itch.io**, también desde el móvil, se usa el servidor publicado, pero en una zona aparte: sus direcciones empiezan por `/test` y sus tablas, por `test_`. Tiene sus propios jugadores, ranking y eventos, así que no toca los de verdad. Abre un evento cada 2 horas, a las horas pares de España en invierno, que dura 1 hora y 50 minutos.
+**En la web de pruebas de itch.io**, también desde el móvil, se usa el servidor publicado, pero en una zona aparte: sus direcciones empiezan por `/test` y sus tablas, por `test_`. Tiene sus propios jugadores, ranking y eventos, así que no toca los de verdad. Abre un evento cada 2 horas, a las horas pares de España en invierno, que dura 1 hora y 50 minutos. Da los mismos gatos que el primero de `EVENTS`, con una seed fija que no es la del evento de verdad.
 
 Esa versión se compila en el editor con «King of the Street > Build web test version» o «Build Windows test version», o sin abrirlo con `-executeMethod KingOfTheStreet.Editor.TestBuild.Web` y `TestBuild.Windows`. Deja `Builds/WebTest`, `king-of-the-street-web-test.zip` y `Builds/WindowsTest`. Guarda la partida aparte, porque itch.io comparte lo guardado entre todos los juegos web, y enseña «pruebas» en amarillo junto al número de versión. Nada de eso entra en las compilaciones normales. Esa compilación no se sube nunca a la página oficial.
 
@@ -1427,8 +1449,12 @@ Esa versión se compila en el editor con «King of the Street > Build web test v
 
 1. Dibuja el aspecto: una entrada en `SKINS`, en `Design/Gatos/Fuentes/skins.js`, y su prefab en `Resources/Skins`, copiado del que hay.
 2. Añádelo a `skins`, en `balance.json`, con su nombre en los 4 idiomas, y a una edición nueva de `ShortSave`.
-3. Añade una línea a `EVENTS`, en `Server/src/events.js`, con el número siguiente, un lunes y la `generation` de ese momento. Cambiar la fecha del que aún no ha empezado es editar su línea.
-4. Publica el servidor y la versión nueva del juego antes de ese lunes.
+3. Elige los gatos y las mejoras con el simulador. Cada gato va con la última mejora de cada rama, y las anteriores se dan por incluidas:
+   - `dotnet run -c Release --project Tools/CoreTests -- --event "basic_cat 4a 4b,laser_cat 5a" --find 50` prueba 50 seeds al azar y dice cuántas veces se gana en cada una, de 10.
+   - Con `--seed` y una de ellas, en vez de `--find 50`, dice hasta dónde llega cada forma de jugar.
+4. Añade el evento a `EVENTS`, en `Server/src/events.js`, con el número siguiente, las horas de España, la `generation` de ese momento y los gatos. Cambiar la fecha del que aún no ha empezado es editar su línea.
+5. Deja la seed elegida en la tabla `events` de la base de datos, con el número del evento, antes de que empiece. No se escribe en el repositorio, que es público. Si no hay ninguna, el servidor sortea una.
+6. Publica el servidor y la versión nueva del juego antes de que empiece.
 
 ### Quitar a un jugador del ranking
 

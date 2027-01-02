@@ -893,7 +893,7 @@ namespace KingOfTheStreet.Game
             Tell(story.SceneAt(StoryScene.Run), () =>
             {
                 eventNumber = open.number;
-                Enter(GameSession.ForEvent(data, open.seed));
+                Enter(GameSession.ForEvent(data, open.seed, open.cats));
                 hud.Announce(Texts.Get("evento.aviso"));
             });
         }
@@ -913,7 +913,7 @@ namespace KingOfTheStreet.Game
             session.EnemyAppeared += AnnounceEnemy;
             enemyNotice.Clear();
             devTools.ShowBoss(null);
-            hud.LockCards(session.Progress);
+            hud.LockCards(session.Progress, session.IsEvent);
             hud.Follow(tutorial);
             WaitToStart();
             explainedSleep = explainedDistraction = false;
@@ -1636,7 +1636,7 @@ namespace KingOfTheStreet.Game
         public void LoseCats()
         {
             progress.ResetCats();
-            hud.LockCards(progress);
+            hud.LockCards(progress, false);
             store.Save(progress);
         }
 

@@ -5124,13 +5124,11 @@ internal static class Tests
                 True(prefab.Contains(SkinPicture(skin.id + end)), "the picture " + skin.id + end);
         }
         string events = ServerFile("events.js");
-        MatchCollection given = Regex.Matches(events, @"number: (\d+), skin: '(\w+)', from: '([\d-]+)', days: (\d+), generation: (\d+)");
+        MatchCollection given = Regex.Matches(events, @"number: (\d+), skin: '(\w+)', from: '([\dT:-]+)', to: '([\dT:-]+)', generation: (\d+)");
         True(given.Count > 0, "the events");
         foreach (Match match in given)
         {
             True(data.Skin(match.Groups[2].Value) != null, "the prize of the event " + match.Groups[1].Value);
-            Equal(DayOfWeek.Monday, DateTime.Parse(match.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture).DayOfWeek, "it starts on a Monday");
-            Equal(0, int.Parse(match.Groups[4].Value) % 7, "it ends on a Sunday");
         }
         Equal(data.run.generation, int.Parse(given[given.Count - 1].Groups[5].Value), "the last event is for the maps and the waves of now: if they change in the middle of it, its seed gives another run");
     }
@@ -5141,14 +5139,18 @@ internal static class Tests
 
     private static string ServerFile(string name) => System.IO.File.ReadAllText(System.IO.Path.Combine(Program.Assets, "..", "..", "Server", "src", name));
 
-    /// <summary>Tomás: everybody plays with everything, and it gives no experience and does not count for the ranking.</summary>
-    public static void AnEventRunHasEverythingAndLeavesNoTrace()
+    /// <summary>Tomás: everybody plays with the same cats and upgrades, and it gives no experience and does not count for the ranking.</summary>
+    public static void AnEventRunHasWhatItGivesAndLeavesNoTrace()
     {
         GameData data = Program.LoadGame();
-        var session = GameSession.ForEvent(data, 5);
+        EventCat[] cats = { new EventCat { id = "basic_cat", upgrades = new[] { "4a", "3b" } }, new EventCat { id = "kite_cat", upgrades = new[] { "5c" } }, new EventCat { id = "of another version" } };
+        var session = GameSession.ForEvent(data, 5, cats);
         True(session.IsEvent && session.IsPractice, "what it is");
-        foreach (TroopData type in data.troops)
-            True(session.Progress.Has(type) && type.upgrades.All(u => session.Progress.IsUnlocked(type, u)), "everything of " + type.id);
+        string UpgradesOf(string id) => string.Join(" ", data.Troop(id).upgrades.Where(u => session.Progress.IsUnlocked(data.Troop(id), u)).Select(u => u.Id).OrderBy(u => u, StringComparer.Ordinal));
+        Equal("1 2 3a 3b 4a", UpgradesOf("basic_cat"), "the ones before come too");
+        Equal("1 2 3c 4c 5c", UpgradesOf("kite_cat"), "a cat to find");
+        Equal("", UpgradesOf("stone_cat"), "without upgrades");
+        Equal("basic_cat float_cat kite_cat sick_cat stone_cat", string.Join(" ", data.troops.Where(session.Progress.Has).Select(t => t.id).OrderBy(t => t, StringComparer.Ordinal)), "the cats");
         True(!session.Progress.IsTampered, "as if the player had earned it");
         True(session.EventResult == null, "nothing yet");
         string before = CloudTests.TextOf(session.Progress);
@@ -5165,11 +5167,27 @@ internal static class Tests
         True(session.EventResult.waves > 1, "how it ends");
         Equal(before, CloudTests.TextOf(session.Progress), "no trace");
 
-        var other = GameSession.ForEvent(data, 5);
-        Equal(Describe(GameSession.ForEvent(data, 5).Map), Describe(other.Map), "the same for everybody");
+        var other = GameSession.ForEvent(data, 5, cats);
+        Equal(Describe(GameSession.ForEvent(data, 5, cats).Map), Describe(other.Map), "the same for everybody");
         other.AddMoney(1);
         RunUntil(other, () => other.State == SessionState.Fighting, 60);
         True(other.EventResult == null, "the buttons of development leave it out");
+    }
+
+    /// <summary>A mistake in what an event gives would only show once it is open.</summary>
+    public static void TheEventsGiveWhatTheGameHas()
+    {
+        GameData data = Program.LoadGame();
+        string list = ServerFile("events.js").Split("export const EVENTS = [")[1].Split("\n];")[0];
+        var given = System.Text.RegularExpressions.Regex.Matches(list, @"(\w+_cat): \[([^\]]*)\]");
+        True(given.Count > 0, "some cats");
+        foreach (System.Text.RegularExpressions.Match cat in given)
+        {
+            TroopData type = Array.Find(data.troops, t => t.id == cat.Groups[1].Value);
+            True(type != null, cat.Value);
+            foreach (string id in cat.Groups[2].Value.Replace("'", "").Split(", "))
+                True(type.upgrades.Any(u => u.Id == id), cat.Value);
+        }
     }
 
     /// <summary>The best run waits in the device until the server has it, and each one goes only once.</summary>

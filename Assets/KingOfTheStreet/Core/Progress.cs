@@ -267,15 +267,24 @@ namespace KingOfTheStreet.Core
                 cats.Add(id);
         }
 
-        /// <summary>The progress of an event, where everybody has every cat and every upgrade. It is not saved.</summary>
-        public static Progress ForEvent(GameData data)
+        /// <summary>The progress of an event, where everybody has the same cats and upgrades. It is not saved.</summary>
+        /// <param name="cats">What the event gives. The cats that everybody has are always there, but without upgrades if it does not name them.</param>
+        public static Progress ForEvent(GameData data, EventCat[] cats)
         {
             var progress = new Progress();
-            foreach (TroopData type in data.troops)
+            foreach (EventCat cat in cats ?? new EventCat[0])
             {
+                TroopData type = Array.Find(data.troops, t => t.id == cat.id);
+                if (type == null)
+                    continue;
                 progress.AddCat(type.id);
-                foreach (UpgradeData upgrade in type.upgrades ?? new UpgradeData[0])
-                    progress.Keep(type.id, upgrade.Id);
+                foreach (string last in cat.upgrades ?? new string[0])
+                {
+                    UpgradeData upTo = Array.Find(type.upgrades, u => u.Id == last);
+                    foreach (UpgradeData upgrade in type.upgrades)
+                        if (upTo != null && upgrade.tier <= upTo.tier && (string.IsNullOrEmpty(upgrade.branch) || upgrade.branch == upTo.branch))
+                            progress.Keep(type.id, upgrade.Id);
+                }
             }
             return progress;
         }

@@ -1613,7 +1613,7 @@
     },
     {
       "key": "evento.reglas",
-      "value": "全員が同じ内容でプレイします。すべてのネコと強化が使えます。一番よい記録が残ります。"
+      "value": "全員が同じ内容でプレイします。使えるネコと強化も全員同じです。一番よい記録が残ります。"
     },
     {
       "key": "evento.sin_nombre",
@@ -1641,7 +1641,11 @@
     },
     {
       "key": "evento.aviso",
-      "value": "イベント：すべてのネコと強化が使えます"
+      "value": "イベント：使えるネコと強化は全員同じです"
+    },
+    {
+      "key": "evento.no_disponible",
+      "value": "使用不可"
     },
     {
       "key": "evento.partida",

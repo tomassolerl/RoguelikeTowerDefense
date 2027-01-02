@@ -46,6 +46,15 @@ namespace KingOfTheStreet.Core
         public EventInfo LastEvent => EventInfo.IsReal(last) ? last : null;
     }
 
+    /// <summary>A cat that an event gives to everybody.</summary>
+    [Serializable]
+    public sealed class EventCat
+    {
+        public string id;
+        /// <summary>The last upgrade that it gives of each branch, as in <see cref="UpgradeData.Id"/>. The ones before come with it.</summary>
+        public string[] upgrades;
+    }
+
     /// <summary>An event and how it goes.</summary>
     [Serializable]
     public sealed class EventInfo
@@ -58,6 +67,8 @@ namespace KingOfTheStreet.Core
         public int seed;
         /// <summary>Only of the one that is open: the <see cref="RunData.generation"/> that its seed needs.</summary>
         public int generation;
+        /// <summary>Only of the one that is open: what everybody plays with.</summary>
+        public EventCat[] cats;
         /// <summary>Only of the one that is open: seconds until it ends.</summary>
         public int left;
         /// <summary>As in the ranking.</summary>

@@ -1611,7 +1611,7 @@
     },
     {
       "key": "evento.reglas",
-      "value": "Everyone plays the same run, with every cat and upgrade. Your best try counts."
+      "value": "Everyone plays the same run, with the same cats and upgrades. Your best try counts."
     },
     {
       "key": "evento.sin_nombre",
@@ -1639,7 +1639,11 @@
     },
     {
       "key": "evento.aviso",
-      "value": "Event: you have every cat and upgrade"
+      "value": "Event: everyone has the same cats and upgrades"
+    },
+    {
+      "key": "evento.no_disponible",
+      "value": "Not available"
     },
     {
       "key": "evento.partida",

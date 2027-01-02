@@ -1613,7 +1613,7 @@
     },
     {
       "key": "evento.reglas",
-      "value": "所有玩家挑战同一局，可使用全部猫咪和升级。以最佳成绩为准。"
+      "value": "所有玩家挑战同一局，使用相同的猫咪和升级。以最佳成绩为准。"
     },
     {
       "key": "evento.sin_nombre",
@@ -1641,7 +1641,11 @@
     },
     {
       "key": "evento.aviso",
-      "value": "活动：可使用全部猫咪和升级"
+      "value": "活动：所有玩家的猫咪和升级都相同"
+    },
+    {
+      "key": "evento.no_disponible",
+      "value": "不可用"
     },
     {
       "key": "evento.partida",

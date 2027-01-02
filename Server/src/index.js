@@ -11,7 +11,7 @@
 //   /ranking {key}                       -> 200 {top: [{name, anonymous, you, waves, points}], place, anonymous, waves, points}, for anyone. The last four are of who asks, and 0 for whoever is not there, or gives no key.
 //                                          Whoever does not want to say their name has it empty, and "anonymous" is their number
 //   /event {key}                         -> 200 {event, last, next, skins}, for anyone. "event" is the one that is open, and "last" the one before: both are
-//                                          {number, skin} and the same as in /ranking, or null. The open one also has {seed, generation, left}, with the seconds left.
+//                                          {number, skin} and the same as in /ranking, or null. The open one also has {seed, generation, cats: [{id, upgrades}], left}, with the seconds left.
 //                                          "next" is the seconds until the next one, or 0 if none is open or planned. "skins" are all that the player has won
 //   /event-run {key, number, waves, points, money} -> 200 once it has the best of that player, 400 if it cannot be, 404 if there is no such player, 410 if that event is not open
 // With /test before, as in /test/new, it is the same for the builds that test a version, with players, ranking and events of their own.
@@ -236,12 +236,14 @@ async function event(db, { key }, env) {
   const next = calendar.find((e) => e.start > now);
   const show = async (e) => ({ number: e.number, skin: e.skin, ...(await boardOf(db, 'event_runs', `event = ${e.number} AND banned = 0`, key)) });
   return answer(200, {
-    event: open ? { ...(await show(open)), seed: await seedOf(db, open.number), generation: open.generation, left: secondsTo(open.end, now) } : null,
+    event: open ? { ...(await show(open)), seed: open.seed || await seedOf(db, open.number), generation: open.generation, cats: catsOf(open), left: secondsTo(open.end, now) } : null,
     last: last ? await show(last) : null,
     next: open || !next ? 0 : secondsTo(next.start, now),
     skins: isKey(key) ? await skinsOf(db, key, over) : [],
   });
 }
+
+const catsOf = ({ cats }) => Object.entries(cats).map(([id, upgrades]) => ({ id, upgrades }));
 
 const secondsTo = (time, now) => Math.ceil((time - now) / 1000);
 

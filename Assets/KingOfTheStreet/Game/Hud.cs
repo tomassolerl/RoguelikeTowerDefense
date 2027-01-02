@@ -135,10 +135,10 @@ namespace KingOfTheStreet.Game
         }
 
         /// <summary>Shows a padlock over the cats that the player lacks. Call it when a run starts.</summary>
-        public void LockCards(Progress progress)
+        public void LockCards(Progress progress, bool isEvent)
         {
             foreach (ShopCard card in cards)
-                card.SetLocked(!progress.Has(card.Troop));
+                card.SetLocked(!progress.Has(card.Troop), isEvent);
         }
 
         /// <summary>Follows the steps of the tutorial, or stops doing so. Call it when a run starts.</summary>
